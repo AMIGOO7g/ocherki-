@@ -34,8 +34,11 @@ const body=result.pages.filter(p=>p.rhythm),cycle=['important','inline-quote','i
 // v126: the two pages of a text spread share their kind of accent; the cycle goes spread by spread
 // (the opening's own page and the page after it stay single).
 // v140: the opening page keeps its quote; then handwriting every other spread, no rest page by default.
-const expectedRhythm=i=>i===0?'inline-quote':i===1?cycle[0]:cycle[(1+Math.floor((i-2)/2))%4];
-body.forEach((p,i)=>assert.equal(p.rhythm,expectedRhythm(i)));checks++;
+// v277: the author's pairs, spread by spread — a quote on the left and handwriting with a note on the right, then handwriting on
+// the left and a note on the right (the right page no longer copies the left page's accent)
+void cycle;assert.equal(body[0].rhythm,'inline-quote');
+{const pairs=result.spreads.filter(s=>s.left?.rhythm&&s.right?.rhythm&&s.left!==body[0]).map(s=>s.left.rhythm+'|'+s.right.rhythm);
+ assert(pairs.length>0,'no text spreads');pairs.forEach(p=>assert(['inline-quote|important-margin','important|margin'].includes(p),'unexpected pair '+p));}checks++;
 const combined=body.find(p=>p.rhythm==='important-margin');assert.equal(combined.importantLine,'Исправленная  строка.');assert.equal(combined.marginNote,'Исправленная\tзаметка.');checks++;
 const markup=renderer.renderPage(combined,'right',{});
 assert(markup.includes('data-editorial-key="important-margin:0"'));assert(markup.includes('data-editorial-key="important-margin:0:margin"'));checks++;

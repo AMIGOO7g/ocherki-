@@ -1583,7 +1583,9 @@
           if(!rest||(side==='right'&&pendingEpisode()))break;
           // v126: a spread reads as one: the right page takes the left page's kind of accent
           // (quote, handwriting, margin note), and the handwriting is three phrases, not four.
-          const pair=side==='right'&&spread.left&&spread.left.rhythmKind?{forceRhythm:spread.left.rhythmKind}:{};
+          // v277: no more — the two pages of a spread carry a pair of different accents (see nextRhythm: quote | handwriting with a
+          // note, then handwriting | note)
+          const pair={};
           spread[side]=nextTextPage(side,pair);
         }
         // The previous episode ended on a left page: a quiet quote pause closes
