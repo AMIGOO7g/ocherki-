@@ -2486,12 +2486,13 @@
   // contents, at a change of format). The page numbers are those the part will have in the whole book when it is known.
   const localPeek=new Map();
   const PROBE={id:'__oc_probe',type:'chapter',title:'Глава',included:true,pages:[{uid:'__oc_probe_p',id:'__oc_probe_p',type:'chapter',title:'Глава',episode:'',text:'Текст.',userEdited:true,photos:[]}]};
-  const chapterNoOf=sec=>{for(const sp of bookSpreads)for(const pg of [sp?.left,sp?.right])if(pg&&pg.sectionId===sec.id&&pg.chapterNo)return pg.chapterNo;
-    const chs=(structure?.sections||[]).filter(x=>x.type==='chapter'&&x.included!==false);return Math.max(1,chs.indexOf(sec)+1);};
+  // v277: the chapter's number is its place among the chapters now (the book laid out before a reorder kept the old one)
+  const chapterNoOf=sec=>{const chs=(structure?.sections||[]).filter(x=>x.type==='chapter'&&x.included!==false);const at=chs.indexOf(sec);if(at>=0)return at+1;
+    for(const sp of bookSpreads)for(const pg of [sp?.left,sp?.right])if(pg&&pg.sectionId===sec.id&&pg.chapterNo)return pg.chapterNo;return 1;};
   function localSpreads(sec,stand){const secs=(structure?.sections||[]).filter(x=>x.included!==false);
     const part=secs.filter(x=>FRONT_IDS.has(x.id)||x===sec).map(x=>x===sec&&stand?stand:x);const hasCh=part.some(x=>x.type==='chapter'&&(x.pages||[]).some(pg=>String(pg.text||'').trim()||(pg.photos||[]).length));
     const st=Object.assign({},structure,{sections:hasCh?part:part.concat([PROBE])});
-    const key=JSON.stringify([activeFormat,activeDesign,window.OCHERKI_BOOK_META?.bookPhotoMode||'',st.sections]);
+    const key=JSON.stringify([activeFormat,activeDesign,window.OCHERKI_BOOK_META?.bookPhotoMode||'',sec.type==='chapter'?chapterNoOf(sec):0,st.sections]);
     const hit=localPeek.get(key);if(hit)return hit;
     const longWord=/[^\s\u200b]{24,}/gu,breakLong=t=>typeof t==='string'&&/[^\s\u200b]{24,}/u.test(t)?t.replace(longWord,w=>w.replace(/([^\s]{7})(?=[^\s])/gu,'$1\u200b')):t;
     const sb=JSON.parse(JSON.stringify(st));(sb.sections||[]).forEach(x=>(x.pages||[]).forEach(pg=>{pg.text=breakLong(pg.text);if(pg.semanticHtml&&/[^\s<>\u200b]{24,}/.test(pg.semanticHtml))delete pg.semanticHtml;}));
@@ -3107,7 +3108,8 @@
     const spreadMode=mode==='spreads';
     let sheets='';
     if(spreadMode){
-      sheets=bookSpreads.map(spread=>`<section class="book-print-sheet spread-sheet"><div class="spread-cell left-cell">${spread.left?renderBookPage(spread.left,'left'):''}</div><div class="spread-cell right-cell">${spread.right?renderBookPage(spread.right,'right'):''}</div></section>`).join('');
+      // v277: the cover and the back cover are sheets of their own, one page wide (they lay beside an empty half)
+      sheets=bookSpreads.map(spread=>!!spread.left!==!!spread.right?`<section class="book-print-sheet single-sheet">${spread.left?renderBookPage(spread.left,'left'):renderBookPage(spread.right,'right')}</section>`:`<section class="book-print-sheet spread-sheet"><div class="spread-cell left-cell">${spread.left?renderBookPage(spread.left,'left'):''}</div><div class="spread-cell right-cell">${spread.right?renderBookPage(spread.right,'right'):''}</div></section>`).join('');
     }else{
       const ordered=[];
       bookSpreads.forEach(spread=>{if(spread.left)ordered.push({page:spread.left,side:'left'});if(spread.right)ordered.push({page:spread.right,side:'right'});});
@@ -3116,12 +3118,15 @@
     const sheetWidth=spreadMode?size[0]*2:size[0];
     // Page mode keeps the canonical rule: @page{size:${size[0]}mm ${size[1]}mm;margin:0}
     const [,pageHeight]=currentPageSize();
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261107-v276"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261107-v277"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
 .book-preview-spread.is-cover::after,.book-preview-spread.is-cover::before{display:none!important}
 .book-preview-spread>.book-preview-half.is-ghost{visibility:hidden!important;background:none!important;box-shadow:none!important;pointer-events:none}
 </style>
 </body></html>`;
   }
+  // v277: the role a photo has in the book as last laid out — 'opening' when it opens its chapter (a replaced photo keeps it)
+  window.__ocherkiPhotoRole=id=>{if(!id)return '';for(const sp of bookSpreads)for(const pg of [sp?.left,sp?.right]){if(!pg||pg.layout!=='chapter-photo')continue;const ph=pg.source?.photos?.[pg.photoIndex];if(ph&&String(ph.id)===String(id))return 'opening';}return '';};
+  window.__ocherkiPrintHtml=mode=>standalonePrintHtmlForMode(mode||pdfExportMode);
   async function exportBookPdf(){
     const el=pdfElements();
     if(!built||!bookPages.length)return;

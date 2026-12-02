@@ -735,6 +735,9 @@
       const primeAmbientSilently = async () => {
         if (ambientPrimed || allMuted || !musicPreference) return;
         ambientPrimed = true;
+        // v277: music already playing (the browser let it start by itself) is left alone — the first key pressed, a volume
+        // key too, paused it and put it back to its start
+        try { if (audioState === 'playing' || !currentMusic().paused || !audioTracks.vinyl.paused) return; } catch(_) {}
         try {
           // Unlock the media elements inside the user gesture, but immediately
           // pause and rewind them. Previously they kept running at volume 0, so
@@ -988,7 +991,7 @@
         if (!frame || frame.dataset.preloaded) return;
         frame.dataset.preloaded = "1";
         frame.addEventListener("load", () => { shellLoaded = true; }, { once:true });
-        frame.src = "shell.html?embedded=1&v=demo-book-20261107-v276";
+        frame.src = "shell.html?embedded=1&v=demo-book-20261107-v277";
       };
       if (constructorEntry?.classList.contains("is-visible")) window.OCHERKI_PRELOAD_SHELL();
 

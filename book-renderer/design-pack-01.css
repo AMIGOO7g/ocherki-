@@ -273,7 +273,8 @@ body .dpk-page.dpk-back-cover h2{font:700 35px/1.2 'CormorantCy',Georgia,serif!i
 body .dpk-page.dpk-back-cover .dpk-short-rule{margin:28px auto!important;background:#8a7454!important}
 body .dpk-page.dpk-back-cover p{max-width:520px!important;margin:0 auto!important;font:italic 400 16px/1.55 'PTSerifCy',Georgia,serif!important}
 body .dpk-page.dpk-back-cover .dpk-back-mark{position:absolute!important;left:70px!important;right:70px!important;bottom:70px!important;text-align:center!important;font:700 13px/1 'PTSerifCy',Georgia,serif!important;font-variant-caps:small-caps!important;letter-spacing:.14em!important;color:#b9ad97!important}
-body .dpk-page.dpk-back-cover{background-color:#151513!important;background-image:repeating-linear-gradient(45deg,transparent 0 52px,rgba(255,255,255,.035) 52px 53px)!important}
+/* v277: a clean dark back cover (the thin diagonal stripes read as a fault) */
+body .dpk-page.dpk-back-cover{background-color:#151513!important;background-image:none!important}
 body .dpk-page.dpk-back-cover .dpk-back-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;filter:none!important}
 body .dpk-page.dpk-back-cover .dpk-back-scrim{position:absolute!important;inset:0!important;background:linear-gradient(to top,rgba(5,5,4,.90),rgba(5,5,4,.22) 65%,rgba(5,5,4,.42))!important}
 body .dpk-page.dpk-back-cover .dpk-back-copy,body .dpk-page.dpk-back-cover .dpk-back-mark{z-index:2!important}

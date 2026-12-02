@@ -1310,3 +1310,7 @@ html body .ws-left .ws-tabs button{font-size:clamp(10px,calc(var(--ws-w,320px)*.
 .ws-fn-fly.laid{transition:scale .42s cubic-bezier(.5,0,.75,0),opacity .4s .05s!important;scale:.16;opacity:0}
 .ws-fn-fly.back{transition:transform .38s cubic-bezier(.2,.9,.25,1.12),opacity .3s!important}
 html.sh-shell.sh-is-night .ws-face .ws-fn-slot::after{color:#3a2008!important;opacity:0}html.sh-shell.sh-is-night .ws-face .ws-fn-slot.say::after{opacity:1}
+/* v277: at night the tag lies in the lamp's light as the sheet under it does (it shone as a bright spot on the dim sheet) */
+html.sh-shell.sh-is-night .ws-fn-tag,html.sh-shell.sh-is-night .ws-fn-fly{background:linear-gradient(160deg,#a8957c,#8b7861);color:#2e1a08;box-shadow:0 6px 14px rgba(10,5,2,.45),0 0 0 1px rgba(60,38,16,.45);transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,opacity .25s,background 2.8s,color 2.8s}
+html.sh-shell.sh-is-night .ws-fn-tag::before,html.sh-shell.sh-is-night .ws-fn-fly::before{background:#6b5842}
+html.sh-shell.sh-is-night .ws-fn-slot{border-color:rgba(40,24,10,.4)}

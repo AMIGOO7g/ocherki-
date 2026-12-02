@@ -154,7 +154,8 @@ html.sh-shell.sh-is-night .bk-kite::before,html.sh-shell.sh-is-evening .bk-kite:
 .bk-strip>.browse{outline:2px solid rgba(200,150,80,.85);outline-offset:3px;border-radius:2px}
 /* v260: the boy, when not shown, is not drawn at all (he went on moving unseen, every frame) */
 .bk-kite:not(.on){visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
-.bk-kite:not(.on) img,.bk-kite:not(.on) span{animation:none!important}
+/* v277: going away the boy stays where he is (with his animation cut off he jumped a few pixels down as he faded) */
+.bk-kite:not(.on) img,.bk-kite:not(.on) span{animation-play-state:paused!important}
 /* v260: the running girl while the book is laid out anew (a format, the photographs' tone): dark by day, light at evening and night,
    a little soft, like a memory; no light spot under her */
 .bk-girl{position:fixed;left:50%;top:50%;z-index:2147483095;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s linear .45s}

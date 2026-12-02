@@ -931,9 +931,7 @@ body.is-framing-photo,body.is-framing-photo .book-preview-spread img[data-frame-
 .bd-design-editorial .back-cover-page .back-copy{z-index:2}
 .bd-design-editorial .back-cover-page .back-copy h2{font-family:'CormorantCy',Georgia,serif}
 .bd-design-editorial .back-cover-page .back-mark{z-index:2}
-.bd-design-editorial .back-cover-page::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(135deg,
-    rgba(244,239,230,.05) 0px,rgba(244,239,230,.05) 1px,
-    transparent 1px,transparent 34px)}
+/* v277: no diagonal stripes on the back cover (they read as a fault) */
 .bd-design-editorial .chapter-fullspread-left .fullspread-caption{font-family:'CormorantCy',Georgia,serif;font-style:italic;font-weight:500;font-size:18px}
 .book-rhythm-warning{position:absolute;left:50%;bottom:2px;z-index:28;display:flex;align-items:center;gap:10px;max-width:min(680px,calc(100% - 44px));padding:8px 12px;border:1px solid rgba(224,149,74,.45);border-radius:12px;background:rgba(25,17,12,.86);color:#f4dfc1;font:12px/1.25 Georgia,serif;opacity:0;transform:translate(-50%,8px);transition:opacity .35s ease,transform .35s ease}
 .book-rhythm-warning.is-visible{opacity:1;transform:translate(-50%,0)}

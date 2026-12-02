@@ -270,6 +270,8 @@
     if(s.id==='sources') return ['Какие документы, архивы и свидетельства использованы?', 'Есть ли источник, который стоит подписать особенно точно?'];
     if(s.id==='colophon') return ['Какие данные об издании вы хотите сохранить: автор, составитель, год, место?', 'Нужно ли указать фотографов, архивы или дизайн?'];
     if(s.id==='back-cover') return ['Какое последнее ощущение должна оставить книга?', 'Нужна ли на задней обложке короткая аннотация или только знак/год?'];
+    // v277: a document's sheet asks about the document, not about an episode
+    if(p.type==='document') return ['Что это за документ и откуда он у вас?', 'Кто его писал или выдал, и в каком году?', 'Что в нём важно для этой истории — строка, подпись, печать?'];
     if(s.type==='chapter'){
       // A chapter made from the start steps carries its own questions; any
       // other chapter (a new «Глава 2» too) gets questions for its stage.
@@ -365,7 +367,8 @@
       requestAnimationFrame(showPromptRestoreMark);
       return;
     }
-    const key=String(ctx.section.id||'section');
+    // v277: a document's sheet has its own questions (the chapter's are about an episode)
+    const key=String(ctx.section.id||'section')+(ctx.page?.type==='document'?':doc':'');
     // v186: the questions are the chapter's, not the page's — turning pages keeps the same list and the same question
     if(key!==promptKey||!promptQs)promptQs=questionsFor(ctx);
     const qs=promptQs;

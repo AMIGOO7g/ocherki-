@@ -959,7 +959,9 @@ function render(){
   episodeLabel.setAttribute('contenteditable',isChapter?'true':'false');
   episodeLabel.setAttribute('spellcheck','false');
   episodeLabel.title=isChapter?'Нажмите и измените название эпизода':'';
-  if(isChapter)episodeLabel.textContent=p.episode||'';
+  // v277: a document's sheet says it is a document (it showed the episode's name, as if a new episode began here)
+  const isDoc=p.type==='document'||p.bookRole==='document';
+  if(isChapter)episodeLabel.textContent=isDoc?(String(p.title||'').trim()||'Архивный документ'):(p.episode||'');
   // the first sheet's episode name is the chapter's subtitle in the book (printed under the chapter's name): when it is empty, the line
   // says so, to be written in
   {const sec=currentSection(),first=(sec?.pages||[]).find(q=>q&&q.type!=='document'&&q.bookRole!=='document');
@@ -1065,6 +1067,8 @@ function commitChapterHeading(){
 
 function commitEpisodeHeading(){
   const p=currentPage(), sec=currentSection(); if(!p||!sec||sec.type!=='chapter') return;
+  // v277: on a document's sheet the line is the document's name
+  if(p.type==='document'||p.bookRole==='document'){const t=(episodeLabel.textContent||'').replace(/\s+/g,' ').trim();p.title=t||'Архивный документ';render();return;}
   const old=String(p.episode||'');
   const raw=(episodeLabel.textContent||'').replace(/\s+/g,' ').trim();
   if(!raw){ render(); return; }
@@ -2640,6 +2644,9 @@ photoReplaceInput?.addEventListener('change',e=>{
   r.onload=()=>{
     const rec=target.photo;
     const oldSrc=String(rec.src||'');
+    // v277: the new picture takes the old one's place in the book (as the chapter's opening it gave the place to another photo
+    // when its proportions changed)
+    try{if(window.parent?.__ocherkiPhotoRole?.(rec.id)==='opening'){(sections.find(sec=>(sec.pages||[]).includes(target.page))?.pages||[]).forEach(pg=>(pg.photos||[]).forEach(x=>{if(x!==rec)delete x.openingPin;}));rec.openingPin=true;}}catch(_){}
     rec.revision=(Number(rec.revision)||0)+1;
     // A revision fragment also refreshes the preview when the replacement file
     // happens to have the same bytes/name as the previous selection.
@@ -3291,9 +3298,14 @@ window.addEventListener('message',e=>{
           userEdited: !!(page.userEdited===true||page._userEdited===true),
           photoCount: Array.isArray(page.photos) ? page.photos.length : 0,
           prompts: Array.isArray(page.prompts) ? page.prompts.filter(Boolean).map(String) : [],
-          photos: Array.isArray(page.photos) ? page.photos.slice(0,12).map(photo => ({
+          // v277: the explained words go to the book too (they stayed in the editor: the book had no footnotes and no «Примечания»)
+          footnotes: Array.isArray(page.footnotes) ? page.footnotes.filter(note=>note&&note.word&&String(note.text||'').trim()).map(note=>({id:String(note.id||''),word:String(note.word),occ:Number(note.occ)||0,text:String(note.text)})) : [],
+          // v277: every photo of the sheet goes to the book (only twelve did)
+          photos: Array.isArray(page.photos) ? page.photos.map(photo => ({
             id: String(photo?.id || ''),
             src: String(photo?.src || ''),
+            // v277: a photo replaced where it opened its chapter keeps that place
+            openingPin: photo?.openingPin === true,
             caption: String(photo?.caption || ''),
             year: String(photo?.year || ''),
             place: String(photo?.place || ''),

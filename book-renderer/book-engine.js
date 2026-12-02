@@ -1003,7 +1003,9 @@
       const firstPageOf=photo=>Number(photo?._sourcePageIndex||0)===Number(chapter.photos.find(item=>heroEligible(item))?._sourcePageIndex||0);
       const openingFits=(photo,maxAspect)=>heroEligible(photo)&&!isPortraitHero(photo)&&photoAspect(photo)<=maxAspect;
       const firstPageIndex=[1.05,1.6].map(maxAspect=>chapter.photos.findIndex(photo=>firstPageOf(photo)&&openingFits(photo,maxAspect))).find(index=>index>=0);
-      const heroIndex = firstPageIndex!=null ? firstPageIndex : chapter.photos.findIndex(photo=>openingFits(photo,1.05));
+      // v277: the photo the author put in place of the opening one opens the chapter, whatever its proportions
+      const pinned=chapter.photos.findIndex(photo=>photo?.openingPin===true&&heroEligible(photo));
+      const heroIndex = pinned>=0 ? pinned : firstPageIndex!=null ? firstPageIndex : chapter.photos.findIndex(photo=>openingFits(photo,1.05));
       const photoIndex = heroIndex >= 0 ? heroIndex : chapter.photos.findIndex(photo=>heroEligible(photo)&&!isPortraitHero(photo));
       const openingQuote = String(chapter.first.quote || chapter.first.pullQuote || chapter.title);
       const left = photoIndex >= 0
@@ -1964,7 +1966,8 @@
     {const small=new Map();
       for(const page of pages){const big=['large-photo','photo','chapter','p01-portrait','vignette','fade-photo','rail-photo'].includes(page.kind)||page.bgPhoto||page.panorama;if(!big||!page.source?.photos)continue;
         const index=page.bgPhoto?.photoIndex??page.photoIndex;const photo=page.source.photos[index];if(!photo||!photo.width)continue;
-        const needed=(page.panorama||page.bgPhoto?.span==='spread'?2:1)*1650;
+        // v277: about 127 dpi on a 28 cm page (a family photograph prints well so; 1650 named nearly every phone picture)
+        const needed=page.panorama||page.bgPhoto?.span==='spread'?2600:1400;
         if(Math.max(photo.width,photo.height)<needed&&!small.has(photo.id||photo.src))small.set(photo.id||photo.src,{code:'PHOTO_TOO_SMALL',sectionId:page.sectionId||page.source.sectionId,title:page.source.title,photoId:photo.id,caption:String(photo.caption||'').trim(),pageNo:page.pageNo,px:Math.max(photo.width,photo.height)});}
       report.push(...small.values());}
     const result={ready:true,pagination:'dom-exact-v2',designPack:'design-01-editorial',spreads,pages,meta:bookMeta,expectedManuscripts,directorPlan:[],report};

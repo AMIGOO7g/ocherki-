@@ -452,6 +452,8 @@
       // dated before 1990 are printed in black and white.
       const year=Number(String(photo?.year||'').match(/\d{4}/)?.[0]||0);
       const explicit=photo&&['color','colour','bw','black-white','monochrome'].includes(String(photo.photoMode||'').toLowerCase());
+      // v277: «the whole book black and white» wins over each photo's own colour (photos marked colour stayed in colour)
+      if(meta.bookPhotoMode==='bw')return 'dpk-photo-image-bw';
       if(!explicit&&meta.bookPhotoMode==='era'&&year&&year<1990)return 'dpk-photo-image-bw';
       const raw = photo && (
         photo.photoMode ?? photo.tone ??
@@ -1378,7 +1380,9 @@
     const height=(lineLimit>0?Math.min(fullLines,lineLimit):fullLines)*leading;
     // A full page ends exactly on the common bottom margin: the part of a
     // line left over goes above the text, not below it.
-    if(!(lineLimit>0&&lineLimit<fullLines)&&!page.flowReserveBottom){origin=pageHeight-94-height;area.style.setProperty('top',`${origin}px`,'important');}
+    // v277: the same on a page that ends earlier (a chapter's last, balanced page) or keeps room for photographs below: the part
+    // of a line left over goes above, so the first lines of a spread stand at one height (they stood a line's part apart)
+    if(mode!=='chapter'){const spare=available-fullLines*leading;if(spare>0.5){origin+=spare;area.style.setProperty('top',`${origin}px`,'important');}}
     flow.fullLines=fullLines;
     flow.geometry={origin,height,leading};
     const applyGeometry=()=>{

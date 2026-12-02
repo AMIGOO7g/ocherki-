@@ -123,12 +123,14 @@
     const keep=window.__ocherkiSheetForSpread?.(cur);
     // v260: the old book goes away altogether (a tenth of it stayed seen in the middle) and the running girl takes its place while
     // the book is laid out anew — in steps, so she keeps running and the page never stalls
+    // v277: the notes to the book go too (they stayed on the toile, in the old book's place, while the girl ran)
+    notes.hidden=true;notes.dataset.h='';
     const dim=[spreadEl,$('.bk-stripv')].map(el=>el.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out',fill:'forwards'}));girl.classList.add('on');spreadEl.style.pointerEvents='none';
     requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
       try{if(k==='format')B.setFormat(key,true);else if(k==='album'){window.OCHERKI_BOOK_META.albumMode=key;try{localStorage.setItem('ocherki_album_mode',key);}catch(_){}window.__ocherkiPeekSig='';}else B.setPhotoMode(key,true);}catch(err){console.warn('book relayout',err);}
       const done=()=>{try{n=B.ready();const pk=keep&&window.__ocherkiPeekPage?.(keep.pageUid,-1);cur=Math.max(0,Math.min(n-1,pk?pk.spread:cur));
         measure();buildStrip();show(cur);plates();}catch(err){console.warn('book relayout',err);}
-        busy=false;girl.classList.remove('on');spreadEl.style.pointerEvents='';dim.forEach(a=>{try{a.cancel();}catch(_){}});[spreadEl,$('.bk-stripv')].forEach(el=>el.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-out'}));};
+        busy=false;setTimeout(()=>{if(!busy&&!flipping)syncNotes();},700);girl.classList.remove('on');spreadEl.style.pointerEvents='';dim.forEach(a=>{try{a.cancel();}catch(_){}});[spreadEl,$('.bk-stripv')].forEach(el=>el.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-out'}));};
       if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(done));else done();},360)));}
   const girl=document.createElement('div');girl.className='bk-girl';girl.innerHTML='<img src="assets/book/girl-run.webp" alt="" draggable="false"><span>Собирается книга</span>';document.body.appendChild(girl);
   // v264: the running girl also while the PDF is being made (the constructor thinking about a file)
@@ -291,14 +293,15 @@
   const okKey='ocherki_report_ok';const okSet=()=>{try{return new Set(JSON.parse(localStorage.getItem(okKey)||'[]'));}catch(_){return new Set();}};
   const chapterName=t=>String(t||'').replace(/^Глава\s+\d+[.:]?\s*/i,'');
   function syncNotes(){const list=(BK()?.report?.()||[]).filter(r=>!(r.code==='PHOTO_TOO_SMALL'&&okSet().has(String(r.photoId||''))));
-    if(!isOpen||!list.length||!geo){notes.hidden=true;return;}
+    if(!isOpen||busy||!list.length||!geo){notes.hidden=true;notes.dataset.h='';return;}
     const small=list.filter(r=>r.code==='PHOTO_TOO_SMALL'),album=list.filter(r=>r.code==='PHOTOS_TO_ALBUM');
     const item=(r,k,text,acts)=>`<div class="bkn" data-k="${k}" data-s="${r.spread}"><p>${text}</p><div class="bkn-a">${acts}</div></div>`;
     let h='<div class="bkn-h">заметки к книге</div>';
     album.slice(0,2).forEach((r,k)=>{h+=item(r,'a'+k,`${r.count} ${plural(r.count,'фото не вошло','фото не вошли','фото не вошли')} в главу «${esc(chapterName(r.title))}» — они в «Фотоальбоме»`,'<button data-a="text">дописать главу</button><button data-a="see">открыть главу</button>');});
     small.slice(0,3).forEach((r,k)=>{h+=item(r,'s'+k,`Фото ${r.caption?`«${esc(r.caption)}»`:''} маловато для целой страницы${r.pageNo?` (с. ${r.pageNo})`:''}`,`<button data-a="see">посмотреть</button><button data-a="keep" data-p="${esc(r.photoId||'')}">оставить так</button><button data-a="text">заменить в главе</button>`);});
     if(small.length>3)h+=`<div class="bkn-more">и ещё ${small.length-3} ${plural(small.length-3,'фото','фото','фото')} маловаты</div>`;
-    if(notes.innerHTML!==h)notes.innerHTML=h;Object.assign(notes.style,{left:(geo.left+2*geo.w+40)+'px',top:(geo.top+250)+'px'});notes.hidden=false;}
+    // v277: laid anew only when the notes themselves change (each 1.5 s the open note was closed by it)
+    if(notes.dataset.h!==h){notes.dataset.h=h;notes.innerHTML=h;}Object.assign(notes.style,{left:(geo.left+2*geo.w+40)+'px',top:(geo.top+250)+'px'});notes.hidden=false;}
   notes.addEventListener('click',e=>{e.stopPropagation();const n=e.target.closest('.bkn');if(!n)return;const s=+n.dataset.s,b=e.target.closest('button');
     if(!b){notes.querySelectorAll('.bkn').forEach(x=>x.classList.toggle('open',x===n&&!x.classList.contains('open')));return;}
     if(b.dataset.a==='keep'){const set=okSet();set.add(b.dataset.p);try{localStorage.setItem(okKey,JSON.stringify([...set]));}catch(_){}syncNotes();return;}

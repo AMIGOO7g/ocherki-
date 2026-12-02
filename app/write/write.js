@@ -317,7 +317,8 @@
   // empty «Архивный документ» / «Новый эпизод» read as mistakes)
   const barName=d=>{const raw=(d?.querySelector('.topbar .chapter')?.textContent||'').trim();try{const W=F()?.contentWindow,pg=W?.currentPage?.();if(!pg)return raw;
       const ep=String(pg.episode||'').match(/^Эпизод\s*\d+/)?.[0]||'',t=String(pg.title||'').trim();
-      if(pg.type==='document')return t&&t!=='Архивный документ'?t:[ep,'документ'].filter(Boolean).join(' · ');
+      // v277: a document says where it lies — «Глава 2 · Эпизод 1 · документ»
+      if(pg.type==='document'){const ch=(raw.match(/^Глава\s*\d+/)?.[0])||String(W?.currentSection?.()?.title||'').match(/^Глава\s*\d+/)?.[0]||'';return [ch,ep,t&&t!=='Архивный документ'?t:'документ'].filter(Boolean).join(' · ');}
       if(t==='Новый эпизод')return ep||raw;}catch(_){}return raw;};
   // the bar follows day and night everywhere it stands (in «Рукопись» too); the rest only while writing
   const tick=()=>{wc.classList.toggle('night',shell.classList.contains('is-night'));if(!isWrite())return;wc.querySelector('[data-c="peek"]')?.classList.toggle('on',shell.classList.contains('wp-on'));const d=FD();
@@ -325,7 +326,7 @@
     // shows no number
     const ch=barName(d);let n='',all='';try{const W=F()?.contentWindow,sec=W?.currentSection?.(),pg=W?.currentPage?.();const L=(sec?.pages||[]).length;if(L>1){n=String((sec.pages||[]).indexOf(pg)+1||'');all=String(L);}}catch(_){}
     // v212: names in italic, the rest upright — «Глава 5 · Какой он был человек · лист 3 из 36»
-    const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));const cm=ch.match(/^(Глава\s+\d+)\.?\s*(.*)$/);
+    const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));const cm=/·/.test(ch)?null:ch.match(/^(Глава\s+\d+)\.?\s*(.*)$/);
     const ED='<button type="button" class="ed" aria-label="Изменить название" data-tip="изменить название"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button>';
     const nm=cm?`<span class="up">${esc(cm[1])}</span>${cm[2]?` · <i>${esc(cm[2])}</i>${ED}`:''}`:(/·/.test(ch)?`<span class="up">${esc(ch)}</span>`:(ch?`<i>${esc(ch)}</i>${ED}`:''));
     const t=[nm,n&&all?`<span class="up">лист ${n} из ${all}</span>`:''].filter(Boolean).join(' · ');const te=wc.querySelector('.t b');if(te._h!==t&&!te.querySelector('[contenteditable="true"]')){te._h=t;te.innerHTML=t;}

@@ -110,9 +110,10 @@
     removePowerCopy();
     if(!shell.classList.contains('ui-boot')) shell.classList.add('menus-ready');
     // v191: the constructor opens in the light the author chose last time; the clock decides only the very first time
-    let chosen='';try{chosen=localStorage.getItem('ocherkiLight')||'';}catch(_){}
+    // v277: at each start the light is the hour's (the author asked: in the evening the room is in the evening light, at night in
+    // the night's); the light chosen by hand holds until the constructor is closed
     const hour = new Date().getHours();
-    const autoMode = chosen==='day'||chosen==='night'||chosen==='evening'?chosen:((hour >= 19 || hour < 7) ? 'night' : 'day');
+    const autoMode = turnOn.lit ? (turnOn.was||currentMode) : (hour >= 21 || hour < 6) ? 'night' : hour >= 17 ? 'evening' : 'day';turnOn.lit=true;
     setMode(autoMode);
     requestAnimationFrame(()=>{
       try{ window.OCHERKI_positionMap?.(); }catch(_){}
@@ -126,7 +127,7 @@
     opened = false;
     shell.classList.remove('is-light-on','is-open');
     try{ stopClockPendulum?.(); }catch(_){}
-    setMode('night');
+    turnOn.was=currentMode;setMode('night');
   }
 
   const sendAudioCommand=(action,extra={})=>{
