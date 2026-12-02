@@ -223,12 +223,17 @@
     // Try zoom / pan views and keep the one whose labels sit most cleanly:
     // no stop in the fold, all inside the page, fewest collisions.
     let chosen = null;
-    for (const zoom of [1, .9, .8, .7, .6]) for (const pan of [0, 60, -60, 120, -120, 180, -180, 260, -260, 500, -500]) {
+    // v277: the route is looked for across the whole spread — the pan in fine steps (a stop must never lie in the fold, and with
+    // coarse steps the whole route went to the left page, the right one stayed empty); a bigger zoom is tried too
+    const pans=[0];for(let d=20;d<=520;d+=20)pans.push(d,-d);
+    for (const zoom of [1.25, 1.12, 1, .9, .8, .7, .6]) for (const pan of pans) {
       const view = { k: base * zoom, pan }, at = stopsFor(view);
       if (!at.every(([x, y]) => (x < gutter[0] - 20 || x > gutter[1] + 20) && x > 170 && x < 1830 && y > 280 && y < H - 150)) continue;
       const { samples } = routeSamples(at), boxes = [title, ...at.map(([x, y]) => ({ x: x - 12, y: y - 12, w: 24, h: 24 }))];
       const labels = placeLabels(at, boxes, scorer(boxes, samples));
-      const total = labels.reduce((sum, label) => sum + label.s, 0) + Math.abs(pan) / 20 + (1 - zoom) * 120;
+      // a route standing on one page only is the worst (the other page empty): the farther the middle of its stops from the fold, the more it costs
+      const mid = at.reduce((sum, [x]) => sum + x, 0) / Math.max(1, at.length), both = at.some(([x]) => x < gutter[0]) && at.some(([x]) => x > gutter[1]);
+      const total = labels.reduce((sum, label) => sum + label.s, 0) + Math.abs(mid - 1000) / 6 + (both ? 0 : 400) + Math.abs(1 - zoom) * 120 + (at.some(([, y]) => y < 280 || y > H - 150) ? 9999 : 0);
       if (!chosen || total < chosen.total) chosen = { total, view, at, labels, boxes, samples };
     }
     if (!chosen) {
@@ -581,7 +586,7 @@
       const t10=page.t10?t10Layer(page.t10):'';
       // Episode opening: title in one line in the heading colour, a long
       // horizontal handwritten line, air, then the shared text flow.
-      const episodeHead=page.episodeOpening?`<div class="dpk-episode-head"><h2${String(page.episodeOpening.title||'').length>30?' class="dpk-episode-long"':''}>${esc(page.episodeOpening.title||'')}</h2>${page.episodeOpening.line?`<p class="dpk-episode-line" style="font-size:${(()=>{const n=String(page.episodeOpening.line).length;return n<=40?28:n<=52?24:n<=64?21:18;})()}px">${esc(page.episodeOpening.line)}</p>`:''}</div>`:'';
+      const episodeHead=page.episodeOpening?`<div class="dpk-episode-head">${page.episodeOpening.no>1?`<div class="dpk-episode-kicker">Эпизод ${page.episodeOpening.no}</div>`:''}<h2${String(page.episodeOpening.title||'').length>30?' class="dpk-episode-long"':''}>${esc(page.episodeOpening.title||'')}</h2>${page.episodeOpening.line?`<p class="dpk-episode-line" style="font-size:${(()=>{const n=String(page.episodeOpening.line).length;return n<=40?28:n<=52?24:n<=64?21:18;})()}px">${esc(page.episodeOpening.line)}</p>`:''}</div>`:'';
       const photoCaption=page.topPhoto&&pageSide==='left'?captionLine([page.topPhoto.photoIndex]):pair?captionLine(page.topPair.photoIndices):page.spinePhoto?captionLine([page.spinePhoto.photoIndex]):page.railPhoto?captionLine([page.railPhoto.photoIndex]):page.bottomPhotos?captionLine(page.bottomPhotos.photoIndices):'';
       const endMark=page.chapterEndMark?'<div class="dpk-end-mark" aria-hidden="true"><i></i><span>✦</span><i></i></div>':'';
       return article(page.master,`${bg}${sidePhoto}${bottomPhotos}${smallHead}${topPhoto}${railPhoto}${spinePhoto}${t10}${episodeHead}${chapterHeader}${margin}<div class="dpk-measured-flow dpk-flow-mode-${mode}">${content}${endMark}</div>${photoCaption}${folio}`,`dpk-dom-paginated${page.topPhoto?' dpk-hspread':pair?' dpk-t06-text':spinePhoto?' dpk-t08-text':railPhoto?' dpk-x-rail-text':t10?' dpk-t10 dpk-t10-text':episodeHead?' dpk-episode-open':''}${page.darkFlow?' dpk-dark dpk-x-dark-flow':''}${xClass}`)
@@ -1296,20 +1301,22 @@
     const source=String(value??''),candidates=[];
     const zoneRatio=typeof targetZone==='number'?targetZone:({top:.18,middle:.5,bottom:.82}[targetZone]??.5);
     const semanticScore=text=>phraseScore(clean(text));
+    // v277: the hand writes whole sentences — from a sentence's first word to its full stop, question or exclamation (two short
+    // ones together now and then); a piece of three to five words cut out of a sentence («Что ж мне» in hand, «делать?» in
+    // print) read as a mistake
+    const sentences=[];
     for(const sentence of new Intl.Segmenter('ru',{granularity:'sentence'}).segment(source)){
       const words=[...new Intl.Segmenter('ru',{granularity:'word'}).segment(sentence.segment)].filter(item=>item.isWordLike);
-      if(words.length<3)continue;
-      const rankedWords=words.map((item,index)=>({item,index,score:semanticScore(item.segment)})).sort((a,b)=>b.score-a.score||a.index-b.index);
-      const anchor=rankedWords[0]?.index??Math.floor(words.length/2);
-      const sizes=words.length<=7?[Math.min(5,words.length),3]:[3,5];
-      for(const size of [...new Set(sizes)]){
-        const first=Math.max(0,Math.min(words.length-size,anchor-Math.floor(size/2)));
-        const last=words[first+size-1];
-        const start=sentence.index+words[first].index,end=sentence.index+last.index+last.segment.length;
-        const text=rangeText(source,start,end),mid=(start+end)/2/Math.max(1,source.length);
-        candidates.push({start,end,text,score:semanticScore(text),distance:Math.abs(mid-zoneRatio)});
-      }
+      if(!words.length)continue;
+      const body=sentence.segment.replace(/\s+$/u,''),start=sentence.index+words[0].index,end=sentence.index+body.length;
+      // a sentence cut by the page or the column (no closing mark) is not taken
+      if(!/[.!?…»"”)]$/u.test(body))continue;
+      sentences.push({start,end,words:words.length});
     }
+    const push=(start,end,count)=>{if(count<3||count>14||end<=start)return;const text=rangeText(source,start,end),mid=(start+end)/2/Math.max(1,source.length);
+      candidates.push({start,end,text,score:semanticScore(text),distance:Math.abs(mid-zoneRatio)});};
+    sentences.forEach((one,index)=>{push(one.start,one.end,one.words);const two=sentences[index+1];
+      if(two&&one.words+two.words<=14&&/^[ \t]+$/u.test(source.slice(one.end,two.start)))push(one.start,two.end,one.words+two.words);});
     const requested=String(manual||'').trim();
     if(requested){
       const requestedWords=[...new Intl.Segmenter('ru',{granularity:'word'}).segment(requested)].filter(item=>item.isWordLike);
@@ -1475,10 +1482,8 @@
         if(!selected.length&&automatic){
           for(let index=0;index<cells.length&&!selected.length;index++){
             const text=cells[index]||'',words=[...new Intl.Segmenter('ru',{granularity:'word'}).segment(text)].filter(item=>item.isWordLike);
-            if(words.length>=3){
-              const first=words[0],last=words[2];
-              selected.push({start:offsets[index]+first.index,end:offsets[index]+last.index+last.segment.length,editable:true,zone:targetZone});
-            }
+            // v277: no three-word stub as the last resort (a whole sentence or none)
+            void words;
           }
         }
         return selected.sort((a,b)=>a.start-b.start||a.end-b.end);

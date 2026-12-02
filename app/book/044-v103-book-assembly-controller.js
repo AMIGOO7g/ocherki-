@@ -2599,7 +2599,9 @@
     // spread that holds the photo now is given back
     compose(i,id){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return i;const {page,photo,photoIndex}=ref;
       // v276: the hero's portrait on a dark or a light page is the photo's own setting, not a composition
-      if(/^hero-/.test(id)){const want=id==='hero-light'?'A':'C',pid=String(photo.id||'');photo.heroVariant=want;
+      // v277: «вернуть как было» on the hero's spread gives the choice back to the book (the portrait's own page)
+      if(id==='auto'&&photo.heroVariant)id=photo.heroVariant==='A'?'hero-light':'hero-dark',photo.__heroBack=true;
+      if(/^hero-/.test(id)){const want=photo.__heroBack?'':id==='hero-light'?'A':'C',pid=String(photo.id||'');delete photo.__heroBack;photo.heroVariant=want;
         (structure?.sections||[]).forEach(x=>(x.pages||[]).forEach(pg=>(pg.photos||[]).forEach(ph=>{if(pid&&String(ph.id||'')===pid)ph.heroVariant=want;})));
         try{document.getElementById('v35SheetFrame')?.contentWindow?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'setPhotoProps',photoId:pid,props:{heroVariant:want}},'*');}catch(_){}
         window.__ocherkiPeekSig='';quietAssemble();return i;}
@@ -2624,7 +2626,7 @@
       const res={single:!!v.single||!v.left||!v.right,mini:{left:host(v.left,'left','mini'),right:host(v.right,'right','mini')},full:{left:host(v.left,'left','preview'),right:host(v.right,'right','preview')},changed,master:v.master};
       variantCache.set(key,res);return res;},
     // v276: the spread's photo back to the director's own choice
-    own(i){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);return ref?String(ref.photo.layoutPreference||'auto').toLowerCase():'auto';},
+    own(i){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return 'auto';const hv=String(ref.photo.heroVariant||'');if(hv==='A'||hv==='C')return hv==='A'?'hero-light':'hero-dark';return String(ref.photo.layoutPreference||'auto').toLowerCase();},
     // v276: the director's report for the author (photos sent to the album, photos too small for their place), each with the
     // spread to open
     report:()=>(window.__ocherkiDirectorReport||[]).map(r=>({...r,spread:bookSpreads.findIndex(sp=>[sp.left,sp.right].some(pg=>pg&&(r.pageNo?pg.pageNo===r.pageNo:pg.sectionId===r.sectionId)))})),
@@ -3115,10 +3117,17 @@
       bookSpreads.forEach(spread=>{if(spread.left)ordered.push({page:spread.left,side:'left'});if(spread.right)ordered.push({page:spread.right,side:'right'});});
       sheets=ordered.map(({page,side})=>`<section class="book-print-sheet">${renderBookPage(page,side)}</section>`).join('');
     }
+    // v277: at the end, the cover as the printer needs it — the back cover, the spine and the front cover on one sheet; the spine's
+    // width follows the number of pages (about 0.065 mm a page of 150 g paper, plus the binding's 2 mm), its title along it
+    let wrap='',spineMm=0;{const pages=bookSpreads.flatMap(sp=>[sp?.left,sp?.right]).filter(Boolean),front=pages.find(pg=>(pg.kind||pg.type)==='cover'),back=pages.find(pg=>(pg.kind||pg.type)==='back-cover');
+      if(front&&back){spineMm=Math.max(6,Math.round((pages.length*.065+2)*10)/10);const M=window.OCHERKI_BOOK_META||{};
+        const t=String(front.meta?.title||M.title||'').trim(),a=String(front.meta?.author||M.author||'').trim();
+        wrap=`<section class="book-print-sheet wrap-sheet"><div class="wrap-cell">${renderBookPage(back,'left')}</div><div class="wrap-spine"><span>${String(a?`${a} · `:'').replace(/[<&]/g,'')}<b>${t.replace(/[<&]/g,'')}</b></span></div><div class="wrap-cell">${renderBookPage(front,'right')}</div></section>`;}}
+    sheets+=wrap;
     const sheetWidth=spreadMode?size[0]*2:size[0];
     // Page mode keeps the canonical rule: @page{size:${size[0]}mm ${size[1]}mm;margin:0}
     const [,pageHeight]=currentPageSize();
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261107-v279"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261107-v280"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:#151513;color:#e9e0cf;display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
 .book-preview-spread.is-cover::after,.book-preview-spread.is-cover::before{display:none!important}
 .book-preview-spread>.book-preview-half.is-ghost{visibility:hidden!important;background:none!important;box-shadow:none!important;pointer-events:none}
 </style>

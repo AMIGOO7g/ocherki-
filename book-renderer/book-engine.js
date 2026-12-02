@@ -750,7 +750,11 @@
     const epigraphPage = P('epigraph',{epigraphText:epigraphText || 'Память соединяет поколения.',epigraphSource,meta:bookMeta});
     if (byId('dedication')) {
       spreads.push({id:'d01_dedication_epigraph',master:'D01-SPREAD-DEDICATION-EPIGRAPH',left:P('dedication',{dedicationText:dedicationText || 'Тем, кто хранит семейную память.',dedicationSign,meta:bookMeta}),right:byId('epigraph')?epigraphPage:P('blank',{meta:bookMeta})});
-      if (byId('contents')) spreads.push({id:'d01_contents',master:'D01-SPREAD-CONTENTS',left:P('blank',{meta:bookMeta}),right:contentsPage});
+      // v277: the contents face a photograph (it faced an empty page): the one the author laid on the contents' sheet, or the
+      // cover's, set quietly in its frame with its caption
+      const contentsPhoto=[...(byId('contents')?.pages||[]),...(byId('cover')?.pages||[])].flatMap(page=>page?.photos||[]).find(photo=>imageSource(photo));
+      const contentsLeft=contentsPhoto?P('photo',{layout:'full-photo',master:'D01-PHOTO',source:{photos:[contentsPhoto],title:''},photoIndex:0,pageFormat:meta.format||'square',meta:bookMeta}):P('blank',{meta:bookMeta});
+      if (byId('contents')) spreads.push({id:'d01_contents',master:'D01-SPREAD-CONTENTS',left:contentsLeft,right:contentsPage});
     } else if (byId('epigraph') || byId('contents')) spreads.push({id:'d01_epigraph_contents',master:'D01-SPREAD-EPIGRAPH-CONTENTS',left:byId('epigraph')?epigraphPage:P('blank',{meta:bookMeta}),right:byId('contents')?contentsPage:P('blank',{meta:bookMeta})});
     // Optional front/back matter is printed only when the author wrote it;
     // a heading over an empty page reads as a mistake in a finished book.
@@ -948,6 +952,9 @@
     const albumPhotos=[];
     // dark spreads: more than one a chapter is allowed, but never closer than three spreads to the last one
     let lastDarkAt=-99;const darkOk=()=>spreads.length-lastDarkAt>3;
+    // v277: the accents' cycle goes on from chapter to chapter (it began anew in each, and short chapters never reached the
+    // margin notes — one note in a book of thirty text pages); a dark page of text takes a margin note every other time
+    let bookCycleStep=0,darkNotes=0;
     chapters.forEach((chapter,index) => {
       // v275: the director's chance is seeded by the chapter itself (its id and its photos), not by the whole book's text: a word
       // changed anywhere no longer reshuffles the compositions of every chapter
@@ -1069,13 +1076,13 @@
         consume(fixedText,'left');
       }
       occurrences['inline-quote']=1;
-      let cycleStep=fixedText.rhythm===accentCycle[0]?1:0,quietGiven=false;
+      let cycleStep=bookCycleStep,quietGiven=false;
       const nextRhythm=()=>{
         // Safe layout: the second attempt after a failed build sets plain pages only.
         if(globalThis.OCHERKI_SAFE_LAYOUT)return 'plain';
         if(quietPageAfterCycle&&cycleStep>0&&cycleStep%accentCycle.length===0&&!quietGiven){quietGiven=true;return 'plain';}
         quietGiven=false;
-        return accentCycle[cycleStep++%accentCycle.length];
+        const r=accentCycle[cycleStep++%accentCycle.length];bookCycleStep=cycleStep;return r;
       };
       const nextTextPage=(side,extra={})=>{
         if(!rest||pendingEpisode())return null;
@@ -1083,7 +1090,8 @@
         const input=owner?.page||chapter.first;
         // A page inside a photo composition may ask for a quiet page; the
         // editorial cycle then waits for the next ordinary text page.
-        const rhythm=extra.forceRhythm||nextRhythm(), occurrence=occurrences[rhythm]||0, key=`${rhythm}:${occurrence}`;
+        const darkNote=extra.darkFlow&&extra.forceRhythm==='plain'&&!globalThis.OCHERKI_SAFE_LAYOUT&&!extra.bgPhoto&&(darkNotes++%2===0);
+        const rhythm=darkNote?'margin':extra.forceRhythm||nextRhythm(), occurrence=occurrences[rhythm]||0, key=`${rhythm}:${occurrence}`;
         const rhythmKind=rhythm;
         // An author's correction keeps at most one line break and no empty lines.
         const overrides=Object.fromEntries(Object.entries(input.editorialOverrides||{}).map(([name,value])=>[name,String(value??'').replace(/[ \t]*\n\s*/g,'\n').trim()]).filter(([,value])=>value));
@@ -1250,7 +1258,7 @@
             else photoPage=P('quote',{layout:'quote',master:'D01-QUOTE',sectionId:chapter.sectionId,source:chapter,quote:episode.quote||episode.line||episode.title,quoteTone:'light'});
           }
           lastOpeningQuote=photoPage.kind==='quote';
-          const opening=nextTextPage('right',{episodeOpening:{title:episode.title,line:episode.line},forceRhythm:'plain'});
+          const opening=nextTextPage('right',{episodeOpening:{title:episode.title,line:episode.line,no:episodes.indexOf(episode)+2},forceRhythm:'plain'});
           segmentSpreadStart=spreads.length;
           spreads.push({master:'D01-SPREAD-EPISODE-OPENING',sectionId:chapter.sectionId,left:photoPage,right:opening,fixedRhythm:true});
           textSpreadStreak=0;
@@ -1837,6 +1845,12 @@
       if(current.length)pages.push(current);
       if(pages.length%2)pages.push([]);
       const heading=String(interviewSource.title||'').trim()||'Вопросы и ответы';
+      // v277: an interview with a photograph opens with the one who speaks — the portrait on the left, one of their own sentences
+      // as a quote on the right (a striking line of an answer: eight to twenty-four words, from the longest answers first)
+      {const portrait=(byId('interview')?.pages||[]).flatMap(page=>page?.photos||[]).find(photo=>imageSource(photo));
+        if(portrait){const answers=blocks.filter(block=>block.kind==='a').sort((a,b)=>b.text.length-a.text.length);let said='';
+          for(const block of answers){const one=(block.text.match(/[^.!?…]+[.!?…]+[»"”)]*/gu)||[]).map(x=>x.trim()).find(x=>{const n=x.split(/\s+/u).length;return n>=8&&n<=24;});if(one){said=one;break;}}
+          if(said)spreads.push({master:'D01-SPREAD-INTERVIEW-OPENING',left:P('photo',{layout:'full-photo',master:'D01-PHOTO',source:{photos:[portrait],title:heading},photoIndex:0,pageFormat:meta.format||'square',meta:bookMeta}),right:P('quote',{layout:'quote',master:'D01-QUOTE',source:{title:heading,photos:[]},quote:said,quoteTone:'light',meta:bookMeta})});}}
       for(let i=0;i<pages.length&&i<12;i+=2)
         spreads.push({master:'D01-SPREAD-INTERVIEW',left:P('interview-page',{layout:'interview-page',master:'D01-INTERVIEW',meta:bookMeta,blocks:pages[i],heading:i===0?heading:''}),right:P('interview-page',{layout:'interview-page',master:'D01-INTERVIEW',meta:bookMeta,blocks:pages[i+1],heading:''})});
     }

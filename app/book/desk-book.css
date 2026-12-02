@@ -222,3 +222,21 @@ html.oc-kite-over .shell.wp-on .wp-pane .wp-page{opacity:.16!important;transitio
 .bk-board .bkn-a{display:grid!important;grid-template-rows:0fr;opacity:0;margin-top:0;transition:grid-template-rows .38s ease,opacity .32s ease,margin-top .38s ease}
 .bk-board .bkn-a>span{min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;gap:4px 12px}
 .bk-board .bkn:hover .bkn-a,.bk-board .bkn.open .bkn-a{grid-template-rows:1fr;opacity:1;margin-top:6px}
+/* v277 — the compositions' row over the book (between the bar and the spread), always there when the spread has others; the
+   arrows on the bar are gone (the row is the way to change a composition) */
+html.bk-on body .wc .bkc{display:none!important}
+.bk-board .bk-vars{align-items:flex-start;gap:12px;padding-top:0;--tw:112px}
+.bk-board .bkv-row{gap:16px}
+.bk-board .bk-vars .bkv{width:var(--tw);height:56px}
+.bk-board .bk-vars .bkv em{top:calc(100% + 4px);max-width:calc(var(--tw) + 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:italic 13px/1.2 'CormorantCy',Georgia,serif!important}
+.bk-board .bk-vars .bkv em b{font:600 10px Georgia,serif;letter-spacing:.14em}
+.bk-board .bk-vars .bkv.now{outline:1px solid rgba(138,90,42,.55);outline-offset:3px}
+.bk-board .bkv-arr{font:300 28px/56px Georgia,serif}
+.bk-board .bkv-arr[hidden]{display:none}
+.bk-board .bkv-side{min-width:170px;gap:3px;padding-top:2px}
+.bk-board .bkv-side .bkv-say{position:static;font:italic 14px/1.25 'CormorantCy',Georgia,serif;text-align:left;color:#3a2614}
+.bk-board .bkv-side .bkv-acts{display:flex;gap:14px;opacity:0;max-height:0;overflow:hidden;transition:opacity .3s ease,max-height .35s ease}
+.bk-board .bk-vars.picking .bkv-acts{opacity:1;max-height:30px}
+.bk-board .bkv-side .bkv-back{opacity:0;max-height:0;overflow:hidden;transition:opacity .3s ease,max-height .35s ease}
+.bk-board .bk-vars.own .bkv-back{opacity:1;max-height:30px}
+html.sh-shell.sh-is-night .bk-board .bkv-side .bkv-say{color:#ecd6b0}
