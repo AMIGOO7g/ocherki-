@@ -9,7 +9,8 @@ const index=read('index.html');
 assert(renderer.includes('if(words.length<3)continue'),'automatic handwriting still accepts fewer than three words');
 assert(!renderer.includes("[3,5,2,1]")&&!renderer.includes("Math.min(3,words.length),1"),'one-word handwriting candidate still exists');
 assert(renderer.includes('if(requestedWords.length<3)return []'),'manual handwriting minimum is missing');
-assert(renderer.includes('const first=words[0],last=words[2]'),'automatic fallback is not three words');
+// v277: whole sentences only (the three-word fallback is gone)
+assert(!renderer.includes('const first=words[0],last=words[2]'),'a three-word handwriting stub is back');
 assert(layout.includes("error.kind==='important'?3:1"),'important retry can shrink below three words');
 assert(/dpk-inline-handwritten[\s\S]*?color:#000!important/.test(css),'handwriting is not black');
 
