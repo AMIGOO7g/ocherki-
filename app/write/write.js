@@ -329,7 +329,10 @@
     const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));const cm=/·/.test(ch)?null:ch.match(/^(Глава\s+\d+)\.?\s*(.*)$/);
     const ED='<button type="button" class="ed" aria-label="Изменить название" data-tip="изменить название"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button>';
     const nm=cm?`<span class="up">${esc(cm[1])}</span>${cm[2]?` · <i>${esc(cm[2])}</i>${ED}`:''}`:(/·/.test(ch)?`<span class="up">${esc(ch)}</span>`:(ch?`<i>${esc(ch)}</i>${ED}`:''));
-    const t=[nm,n&&all?`<span class="up">лист ${n} из ${all}</span>`:''].filter(Boolean).join(' · ');const te=wc.querySelector('.t b');if(te._h!==t&&!te.querySelector('[contenteditable="true"]')){te._h=t;te.innerHTML=t;}
+    const t=[nm,n&&all?`<span class="up">лист ${n} из ${all}</span>`:''].filter(Boolean).join(' · ');const te=wc.querySelector('.t b');if(te._h!==t&&!te.querySelector('[contenteditable="true"]')){
+      // v277: the bar's words change through a short fade (they changed at a jump between «Писать», «Рукопись» and «Книга»)
+      const first=te._h==null;te._h=t;if(first||matchMedia('(prefers-reduced-motion: reduce)').matches){te.innerHTML=t;}
+      else{try{te._fa?.cancel();}catch(_){}const a=te.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-in'});te._fa=a;a.onfinish=()=>{if(te._h!==t)return;te.innerHTML=t;te._fa=te.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});};}}
     const tk=document.querySelector('.bd-rail-key[data-rail="tips"]');const m=(tk?.getAttribute('aria-label')||'').match(/(\d+)/);const em=wc.querySelector('[data-c="tips"] em');em.textContent=m?m[1]:'';wc.querySelector('[data-c="tips"]').classList.toggle('on',!!m);
     const ss=(d?.getElementById('saveState')?.textContent||'');const dot=wc.querySelector('.sv');dot.classList.toggle('busy',/Сохраня/i.test(ss));dot.title=ss||'Черновик сохранён';};
   setInterval(tick,500);
@@ -852,7 +855,7 @@
       slide=(el,from,delay,dur)=>{try{el.animate([{translate:from},{translate:'0px 0px'}],{duration:dur||1150,delay,easing:ease,fill:'backwards',composite:'add'});}catch(_){}};
     const T={keys:0,plates:700,sheets:1150,rest:1600};
     // a plate drops on its cords from above and settles with a little bounce, as the keys do
-    const drop=(el,delay)=>{try{el.animate([{translate:'0px -130px'},{offset:.5,translate:'0px 7px'},{offset:.7,translate:'0px -3px'},{offset:.86,translate:'0px 1px'},{translate:'0px 0px'}],{duration:1150,delay,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards',composite:'add'});}catch(_){}};
+    const drop=(el,delay)=>{try{el.animate([{translate:'0px -130px'},{offset:.5,translate:'2.5px 7px'},{offset:.66,translate:'-2px -3px'},{offset:.8,translate:'1.2px 1px'},{offset:.92,translate:'-.5px 0px'},{translate:'0px 0px'}],{duration:1700,delay,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards',composite:'add'});}catch(_){}};
     // a sheet slides down out from under its plate
     const under=(el,delay)=>{fade(el,+getComputedStyle(el).opacity||1,delay,520);slide(el,'0px -80px',delay,1150);};
     list.forEach(o=>{const el=o.e,to=o.to;if(!(to>0))return;const c=String(el.className||'');
@@ -865,7 +868,9 @@
       // the plates beside: they drop too
       if(/ws-ttl|mode-switch|project-key|book-design-shell/.test(c)){fade(el,to,T.plates+140,450);drop(el,T.plates+140);return;}
       // the stack: its plate drops with the others, its sheets slide out from under it
-      if(c.includes('ws-left')){fade(el,to,T.plates+80,300);el.querySelectorAll(':scope>.ws-tabs').forEach(x=>drop(x,T.plates+80));el.querySelectorAll(':scope>.ws-s').forEach((x,k)=>under(x,T.sheets+k*40));return;}
+      if(c.includes('ws-left')){fade(el,to,T.plates+80,300);el.querySelectorAll(':scope>.ws-tabs').forEach(x=>drop(x,T.plates+80));// v277: its sheets come out from behind the left edge of the screen and lie down under the plate (as «Так ляжет» comes in on
+        // the right) — they slid down from under it, fading, and seemed only to appear
+        {const r=el.getBoundingClientRect(),dx=-Math.round(r.right+40);el.querySelectorAll(':scope>.ws-s').forEach((x,k)=>{fade(x,+getComputedStyle(x).opacity||1,T.sheets+k*60,260);slide(x,dx+'px 0px',T.sheets+k*60,1250);});}return;}
       // «Так ляжет» slides out from under the book's name, the writing sheet from under the bar
       if(c.includes('wp-pane')){fade(el,to,T.sheets,300);el.querySelectorAll(':scope>.wp-page').forEach(x=>under(x,T.sheets+80));return;}
       if(c.includes('editor-stage')){fade(el,to,T.sheets,520);slide(el,'0px -80px',T.sheets,1150);return;}

@@ -187,6 +187,8 @@
   // from there), from anywhere else in the middle of the desk
   // the boy for any thinking of the constructor that is not the book's (another book being opened)
   window.__ocherkiKite=(v,text)=>{if(isOpen||open.wait)return;kite.querySelector('span').textContent=text||'Собирается книга';if(v)placeKite();kite.classList.toggle('on',!!v);};
+  // v277: over «Так ляжет» the page under the boy fades back while he is there (he stood over its words)
+  new MutationObserver(()=>document.documentElement.classList.toggle('oc-kite-over',kite.classList.contains('on')&&!!kite.style.left)).observe(kite,{attributes:true,attributeFilter:['class','style']});
   function placeKite(){const pn=document.querySelector('.shell.wp-on .wp-pane .wp-page'),r=!H.classList.contains('rk-on')&&pn?.getBoundingClientRect();
     if(r&&r.width>100){kite.style.left=Math.round(r.left+r.width/2)+'px';kite.style.top=Math.round(r.top+r.height/2)+'px';}else{kite.style.left='';kite.style.top='';}}
   function open(){if(isOpen||busy||open.wait)return;

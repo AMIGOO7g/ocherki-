@@ -11,7 +11,7 @@
   const mem=k=>{try{return localStorage.getItem(k);}catch(_){return null;}};
   const keep=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};
   if(!forced&&(navigator.webdriver||mem('ocherki_lock_open')==='1'))return;
-  const night=new Date().getHours()>=21||new Date().getHours()<6;// v277: the hour's light, as the room's
+  const night=(()=>{try{const l=JSON.parse(mem('ocherkiLightLeft')||'null');if(l&&Date.now()-Number(l.t||0)<30*60*1000)return l.m==='night';}catch(_){}return new Date().getHours()>=21||new Date().getHours()<6;})();// v277: the hour's light, as the room's (the light left, within half an hour)
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
   const el=document.createElement('div');el.id='ocLock';el.className='ol'+(night?' ol-night':'');el.setAttribute('role','dialog');el.setAttribute('aria-label','Вход в мастерскую');

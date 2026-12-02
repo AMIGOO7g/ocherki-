@@ -45,8 +45,10 @@ html.sh-shell.sh-is-night .rk-sh.past{--shd:0 calc(2px / var(--sc,1)) calc(3px /
 /* the photographs of the sheet lie at its left edge, as the editor's little pile does; in the same light as the sheet (by night
    dimmed under the lamp, on the pile and in the fan as dim as their sheet) */
 .rk-ph{position:absolute;left:-67px;top:22px;width:113px;height:74px;object-fit:cover;box-sizing:border-box;border:4px solid #fbf7ef;rotate:-4deg;z-index:8;pointer-events:none;
-  box-shadow:1px 2px 4px rgba(40,25,10,.3);filter:sepia(.55) saturate(.75) contrast(.96) brightness(var(--phb,.97));transition:filter 2.45s cubic-bezier(.37,0,.63,1)}
-html.sh-shell.sh-is-night .rk-ph{--phb:.6}
+  box-shadow:1px 2px 4px rgba(40,25,10,.3);filter:brightness(var(--phb,1));transition:filter 2.45s cubic-bezier(.37,0,.63,1)}
+html.sh-shell.sh-is-night .rk-ph{--phb:.82}
+/* v277: the print as in the editor — in its own colours (it was sepia and darker), black and white only when it is marked so */
+.rk-ph.bw{filter:grayscale(1) sepia(.08) contrast(1.04) brightness(calc(.98 * var(--phb,1)))}
 /* on the pile and in the fan the sheet's number shows large in its corner (the text is not to be read there, the sheet is known by
    its number, its photographs and its ribbon) */
 .rk-big{position:absolute;right:7%;bottom:4%;font:calc(var(--h,940px)*.05)/1 'CormorantCy',Georgia,serif;color:#6a4a2e;opacity:0;transition:opacity .45s ease;z-index:6;pointer-events:none}
@@ -289,3 +291,33 @@ html.sh-shell.sh-is-night .wc .t .rk-allk:hover{background:rgba(255,220,170,.12)
 .rk-st .rk-ribs{position:absolute;left:0;right:0;bottom:0;height:0;z-index:0;pointer-events:none}
 .rk-st .rk-ribs b{position:absolute;top:0;width:13px;height:calc(24px + var(--d,0px));background:url("../../assets/keeper/ribbon-red.webp") center bottom/100% auto no-repeat;
   filter:drop-shadow(1px 2px 1px rgba(40,15,5,.3))}
+/* v277: day and night pass slowly only on the sheet in the middle and its two neighbours; the far sheets (pale, under the others)
+   change at once. Each sheet's light is a picture of the whole room: crossfaded on every sheet together they took a gigabyte of the
+   graphics memory on a retina screen, and the whole constructor blinked */
+.rk-sh:not(.mid):not(.near) .rk-lt b{transition:none!important}
+.rk-sh:not(.mid):not(.near){transition:translate .25s ease,opacity .5s ease,filter .45s ease}
+/* v277: the sheets' words are smoothed one way always. On a Mac the browser smooths text in colour while a sheet lies still and in
+   grey while it or its light moves: a sheet coming to the middle went darker and lighter several times as its shadow, light and
+   dimming came to rest one after another */
+.rk-sh,.rk-sh *,.rk-all,.rk-all *,.ms-flyer,.ms-flyer *{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+/* v277: the plates' small words read plainly in every light (they were pale by day and the count stood past the plate's edge);
+   «+ глава» is seen in the evening too */
+.rk-tab b{font-weight:600;font-size:10.5px;letter-spacing:.07em;color:#4a311c}
+.rk-tab b span{letter-spacing:.02em}
+.rk-tab.cur b{color:#7a3e10}
+html.sh-shell.sh-is-night .rk-tab b{color:#dcc39b}
+.rk-tab.rk-tabnew{color:#3e2a17;border-color:rgba(62,42,23,.6);background:rgba(250,242,226,.42)}
+html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-tab.rk-tabnew{color:#2e1d0e;border-color:rgba(46,29,14,.6);background:rgba(250,240,222,.55)}
+html.sh-shell.sh-is-night .rk-tab.rk-tabnew{background:none}
+.rk-tab{padding-left:8px;padding-right:8px}
+.rk-tab b{letter-spacing:.035em}
+/* v277: one sheet in the middle casts the writing sheet's own shadow only — warm and soft by day and in the evening, as in the
+   editor (the two black falls of the pile under it made it much darker though the sheet lies alone) */
+html .rk-sh.mid,html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-sh.mid{--shd:1px 2px 3px rgba(60,40,20,.35),22px 18px 30px -6px rgba(60,40,20,.34),48px 36px 60px -20px rgba(60,40,20,.22),14px 8px 22px rgba(0,0,0,0),26px 12px 40px rgba(0,0,0,0)}
+html.sh-shell.sh-is-night .rk-sh.mid{--shd:0 2px 3px rgba(0,0,0,.6),0 34px 34px -6px rgba(0,0,0,.75),0 70px 70px -30px rgba(0,0,0,.55),14px 8px 22px rgba(0,0,0,0),26px 12px 40px rgba(0,0,0,0)}
+/* v277: the bar's keys that «Рукопись» and «Книга» do not use fade away and back (they went at a jump) */
+.wc [data-c="mic"],.wc [data-c="aa"],.wc [data-c="add"],.wc .t b .ed{transition:opacity .35s ease}
+html.rk-on .wc [data-c="mic"],html.rk-on .wc [data-c="aa"],html.rk-on .wc [data-c="add"],html.rk-on .wc .t b .ed,
+html.bk-on .wc [data-c="mic"],html.bk-on .wc .t b .ed{visibility:visible!important;opacity:0!important;pointer-events:none!important}
+html.bk-on .wc .bkc{animation:wcKeyIn .45s ease both}
+@keyframes wcKeyIn{from{opacity:0}}

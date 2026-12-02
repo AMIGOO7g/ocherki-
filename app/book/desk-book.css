@@ -216,3 +216,5 @@ html.sh-shell.sh-is-night .bk-board :is(.bkv-arr,.bkv-side,.bkv-side button,.bkv
 .bk-board .bkn-more{padding-left:13px;font:italic 14px 'CormorantCy',Georgia,serif;color:#7a5a3a}
 html.sh-shell.sh-is-night .bk-board :is(.bk-notes,.bkn-h,.bkn-more){color:#ecd6b0}
 html.sh-shell.sh-is-night .bk-board .bkn-a button{color:#f0c88e}
+/* v277: «Так ляжет» steps back under the boy while the book is made (opacity only — no blur, which costs every frame) */
+html.oc-kite-over .shell.wp-on .wp-pane .wp-page{opacity:.16!important;transition:opacity .4s ease!important}

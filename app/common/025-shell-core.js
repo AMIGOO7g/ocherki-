@@ -65,6 +65,7 @@
       return;
     }
     currentMode = mode;
+    if(lightOn){try{localStorage.setItem('ocherkiLightLeft',JSON.stringify({m:mode,t:Date.now()}));}catch(_){}}
     const night = mode === 'night';
 
     // One class drives the complete scene. Every visual layer has the same
@@ -77,6 +78,9 @@
     sendModeToSheet();
   }
   v35SheetFrame?.addEventListener('load',sendModeToSheet);
+  // v277: the light left is kept with the moment the constructor was left (back within half an hour, it is the same)
+  const keepLeft=()=>{if(!lightOn)return;try{localStorage.setItem('ocherkiLightLeft',JSON.stringify({m:currentMode,t:Date.now()}));}catch(_){}};
+  addEventListener('pagehide',keepLeft);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepLeft();});
 
   function removePowerCopy(){
     const copy=document.querySelector('.power-copy');
@@ -113,7 +117,10 @@
     // v277: at each start the light is the hour's (the author asked: in the evening the room is in the evening light, at night in
     // the night's); the light chosen by hand holds until the constructor is closed
     const hour = new Date().getHours();
-    const autoMode = turnOn.lit ? (turnOn.was||currentMode) : (hour >= 21 || hour < 6) ? 'night' : hour >= 17 ? 'evening' : 'day';turnOn.lit=true;
+    // (back within half an hour, the light is the one left — a manual choice too)
+    let left=null;try{left=JSON.parse(localStorage.getItem('ocherkiLightLeft')||'null');}catch(_){}
+    const recent=left&&['day','evening','night'].includes(left.m)&&Date.now()-Number(left.t||0)<30*60*1000;
+    const autoMode = turnOn.lit ? (turnOn.was||currentMode) : recent ? left.m : (hour >= 21 || hour < 6) ? 'night' : hour >= 17 ? 'evening' : 'day';turnOn.lit=true;
     setMode(autoMode);
     requestAnimationFrame(()=>{
       try{ window.OCHERKI_positionMap?.(); }catch(_){}
