@@ -138,8 +138,13 @@
   const tweens=new Map();let twRaf=0;
   const easeOut=t=>1-Math.pow(1-t,3),easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const lerp=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,r:a.r+(b.r-a.r)*k,s:a.s+(b.s-a.s)*k});
+  // v277: the room's light inside a sheet is drawn only over the sheet's own place on the screen (it was the whole screen's picture
+  // in every sheet: a dozen screen-sized layers changed together at a change of light, and the screen blinked white)
   function apply(el,q){el._pc=q;el.style.transform=tr(q);const room=el.querySelector('.rk-room');
-    if(room)room.style.transform=`translate(2px,2px) scale(${(1/q.s).toFixed(5)}) rotate(${-q.r}deg) translate(${(-q.x).toFixed(1)}px,${(-q.y).toFixed(1)}px)`;}
+    if(room){room.style.transform=`translate(2px,2px) scale(${(1/q.s).toFixed(5)}) rotate(${-q.r}deg) translate(${(-q.x).toFixed(1)}px,${(-q.y).toFixed(1)}px)`;
+      const W=(desk?.paper?.width||660)*q.s,Hh=(desk?.paper?.height||940)*q.s,a=Math.abs(q.r||0)*Math.PI/180,pad=Math.ceil(Math.max(W,Hh)*Math.sin(a))+8;
+      const L=Math.round(q.x-pad),T=Math.round(q.y-pad);
+      Object.assign(room.style,{left:L+'px',top:T+'px',width:Math.round(W+2*pad)+'px',height:Math.round(Hh+2*pad)+'px',transformOrigin:`${-L}px ${-T}px`});room.style.setProperty('--rbx',(-L)+'px');room.style.setProperty('--rby',(-T)+'px');}}
   // while a sheet moves, it and its light (the sheet's size) are layers of their own: the graphics side moves the drawn sheet (its
   // words drawn once — drawn anew at every step they shimmered) and only the light is drawn anew; at rest all is drawn sharp again
   const layer=(el,on)=>{const v=on?'transform':'';el.style.willChange=v;const lt=el.querySelector('.rk-lt');if(lt)lt.style.willChange=v;};
@@ -422,14 +427,16 @@
     // (or the sheet the book was open on, given just before)
     if(preset){activeUid=preset;preset='';}
     const g=gOf(activeUid);view=g?{key:g.key,focus:activeUid}:null;
-    tabsCascade=true;H.classList.add('rk-on');aside(true,950);
+    tabsCascade=true;H.classList.add('rk-on');aside(true,950);window.__ocStackUnder?.(true,620);
     // v277: on the stack's plate (it stays) the chapter's words come in softly as the stack's words go
     try{plate.animate([{opacity:0},{opacity:1}],{duration:520,delay:180,easing:'ease-out',fill:'backwards'});}catch(_){}
     if(view){chEl.classList.add('on');all.classList.remove('on');fanHold=true;renderFan(false,true,true);setTimeout(()=>{fanHold=false;if(isOpen&&G)layFan();},620);}else{chEl.classList.remove('on');all.classList.add('on');renderAll();}
     H.classList.add('rk-shown');
     // the desk's own sheet and stack are put away once the middle sheet and the pile lie over them
     setTimeout(()=>{H.classList.add('rk-hide');shell.classList.add('is-manuscript');busy=false;},380);}
-  function close(){window.__msFlying=false;if(!isOpen)return;isOpen=false;document.querySelectorAll('.rk-allk').forEach(k=>{try{const a=k.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});a.onfinish=()=>k.remove();}catch(_){k.remove();}});undoEl.classList.remove('on');
+  // v277: closed for the book (toBook), the desk's things stay away — the book takes them on (they came back for a moment and went
+  // again: the left plate lingered, the move jerked)
+  function close(toBook){window.__msFlying=false;if(!isOpen)return;isOpen=false;document.querySelectorAll('.rk-allk').forEach(k=>{try{const a=k.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});a.onfinish=()=>k.remove();}catch(_){k.remove();}});undoEl.classList.remove('on');
     if(!view&&all.classList.contains('on')){all.animate([{opacity:1,translate:'0px 0px',scale:1},{opacity:0,translate:'0px 40px',scale:.97}],{duration:520,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards'});
       setTimeout(()=>all.getAnimations().forEach(a=>a.cancel()),1100);}
     // the fan goes back under the middle sheet, the desk's sheet and stack come back under the middle sheet and the pile, then
@@ -441,7 +448,7 @@
       vis.forEach((t,i)=>{try{t.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -14px'}],{duration:260,delay:Math.min(i,12)*28,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});}catch(_){}});
       setTimeout(()=>tabs.querySelectorAll('.rk-tab').forEach(t=>t.getAnimations().forEach(a=>a.cancel())),1400);}
     try{plate.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>{setTimeout(()=>{try{plate.getAnimations().forEach(x=>x.cancel());}catch(_){}},1400);};}catch(_){}
-    setTimeout(()=>{H.classList.remove('rk-shown');aside(false,950);setTimeout(()=>{H.classList.remove('rk-on');live().forEach(el=>el.remove());view=null;G=null;},520);},420);}
+    setTimeout(()=>{H.classList.remove('rk-shown');if(toBook!==true){aside(false,950);window.__ocStackBack?.();window.__ocStackUnder?.(false,900);}setTimeout(()=>{if(toBook===true){anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];}H.classList.remove('rk-on');live().forEach(el=>el.remove());view=null;G=null;},520);},420);}
   setInterval(()=>{if(isOpen&&!busy)setBarTitle();},800);
   setInterval(()=>{if(isOpen&&!busy)readLook();},2000);
   // the desk's light for the other screens on it (the book): the lamp's beam over the whole desk, its edges as soft as on the writing

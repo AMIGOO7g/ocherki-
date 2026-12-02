@@ -1005,3 +1005,21 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   // the key «Мои книги» (top row and the editor's row) opens the shelf
   document.addEventListener('click',e=>{const k=e.target.closest?.('.oct .k[data-k="shelf"],.oct .k[data-a="shelf"]');if(!k)return;e.preventDefault();e.stopImmediatePropagation();box.classList.contains('on')?close():open();},true);
   window.OcherkiBookcase={open,close,isOpen:()=>box.classList.contains('on')};})();
+
+// v277 — the stack's small sheets slip under the writing sheet when the editor gives way (to «Рукопись», to «Книга») and come
+// out from under it when it comes back, as «Так ляжет» does on the right (they faded where they lay). The stack lies over the whole
+// desk, so «under» is drawn: each sheet is cut off frame by frame at the writing sheet's left edge as it passes it. With the book
+// the writing sheet itself goes off to the left (shift): the stack goes with it, already under it.
+(()=>{let run=[];
+  const bez=(x1,y1,x2,y2)=>t=>{let lo=0,hi=1,u=t;for(let k=0;k<24;k++){u=(lo+hi)/2;const x=3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u;if(x<t)lo=u;else hi=u;}return 3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u;};
+  const EASE=bez(.45,.05,.55,.95);
+  window.__ocStackUnder=(on,ms=760,shift=0)=>{run.forEach(a=>{try{a.cancel();}catch(_){}});run=[];
+    const paper=document.querySelector('#editorPaperWrap .editor-paper')?.getBoundingClientRect();if(!paper||!paper.width)return run;
+    document.querySelectorAll('.ws-left>:not(.ws-tabs)').forEach(el=>{const r=el.getBoundingClientRect();if(!r.width)return;
+      const dx=Math.round(paper.left-r.left+12),frames=[];
+      for(let k=0;k<=16;k++){const t=k/16,e=EASE(t),mv=dx*e+shift*e,edge=paper.left+shift*e,over=Math.max(0,Math.min(r.width,r.left+mv+r.width-edge));
+        frames.push({offset:t,translate:`${mv.toFixed(1)}px 0px`,clipPath:`inset(-40px ${(over/r.width*100).toFixed(2)}% -40px -40px)`});}
+      if(!on){frames.reverse();frames.forEach(f=>{f.offset=1-f.offset;});}
+      try{run.push(el.animate(frames,{duration:ms,easing:'linear',fill:on?'forwards':'backwards',composite:'add'}));}catch(_){}});
+    return run;};
+  window.__ocStackBack=()=>{run.forEach(a=>{try{a.cancel();}catch(_){}});run=[];};})();

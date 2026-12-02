@@ -1324,3 +1324,11 @@ html.sh-shell.sh-is-night .wc.wc-w::before,html.sh-shell.sh-is-night .wc.wc-w::a
 html.sh-shell.sh-is-night .ws-left .ws-tabs::before,html.sh-shell.sh-is-night .ws-left .ws-tabs::after,html.sh-shell.sh-is-night .rk-plate::before,html.sh-shell.sh-is-night .rk-plate::after{background:linear-gradient(to bottom,rgba(245,225,198,.1),rgba(245,225,198,.34))}
 .ws-ttl{overflow:visible}
 .ws-ttl>b,.ws-ttl>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* v277: the cords' colours pass from day to night slowly with the room (a gradient changed at once): two registered colours */
+@property --oc-th1{syntax:'<color>';inherits:false;initial-value:rgba(87,65,47,.22)}
+@property --oc-th2{syntax:'<color>';inherits:false;initial-value:rgba(87,65,47,.6)}
+.wc.wc-w::before,.wc.wc-w::after,.ws-ttl::before,.ws-ttl::after,.ws-left .ws-tabs::before,.ws-left .ws-tabs::after,.rk-plate::before,.rk-plate::after{
+  --oc-th1:rgba(87,65,47,.22);--oc-th2:rgba(87,65,47,.6);background:linear-gradient(to bottom,var(--oc-th1),var(--oc-th2))!important;
+  transition:--oc-th1 2.45s cubic-bezier(.37,0,.63,1),--oc-th2 2.45s cubic-bezier(.37,0,.63,1)!important}
+html.sh-shell.sh-is-night .wc.wc-w::before,html.sh-shell.sh-is-night .wc.wc-w::after,html.sh-shell.sh-is-night .ws-ttl::before,html.sh-shell.sh-is-night .ws-ttl::after,
+html.sh-shell.sh-is-night .ws-left .ws-tabs::before,html.sh-shell.sh-is-night .ws-left .ws-tabs::after,html.sh-shell.sh-is-night .rk-plate::before,html.sh-shell.sh-is-night .rk-plate::after{--oc-th1:rgba(245,225,198,.1);--oc-th2:rgba(245,225,198,.34)}

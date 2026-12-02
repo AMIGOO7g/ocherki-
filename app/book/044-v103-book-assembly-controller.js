@@ -511,9 +511,10 @@
     const host=field?.closest?.('.book-preview-half,.bd-page-mini');
     const sectionId=field?.dataset.editorialSourceSection||host?.dataset.section||'';
     const pageUid=field?.dataset.editorialSource||host?.dataset.source||'';
-    const section=(structure?.sections||[]).find(item=>String(item?.id||'')===String(sectionId));
+    // v277: on the book on the desk the page carries no section — it is the one that holds the sheet
+    const section=(structure?.sections||[]).find(item=>String(item?.id||'')===String(sectionId))||(pageUid?(structure?.sections||[]).find(item=>(item?.pages||[]).some(pg=>String(pg?.uid||pg?.id||'')===String(pageUid))):null);
     const page=(section?.pages||[]).find(item=>String(item?.uid||item?.id||'')===String(pageUid));
-    return {section,page,sectionId,pageUid};
+    return {section,page,sectionId:sectionId||section?.id||'',pageUid};
   }
 
   // At most one line break, no empty lines, no spaces at the ends.
@@ -585,12 +586,16 @@
     // or shorter quote/note gives space back to the surrounding text.
     directorContentFingerprint=contentFingerprint(structure);
     send({action:'setEditorialAccent',sectionId,pageUid,kind,overrideKey:key,text:value});
-    performBuild();
+    performBuild(()=>{try{window.dispatchEvent(new Event('ocherki-book-rebuilt'));}catch(_){}});
   }
 
-  function bindPreviewAccentEditors(){
-    if(!previewSpread)return;
-    previewSpread.querySelectorAll('[data-editorial-accent]').forEach(field=>{
+  // v277: the same correction of a quote or a margin note on the book on the desk (pressed, written, Enter) — it lived only in the
+  // old preview window
+  window.__ocherkiBindAccents=root=>bindPreviewAccentEditors(root);
+  function bindPreviewAccentEditors(root=previewSpread){
+    if(!root)return;
+    const desk=root!==previewSpread;
+    root.querySelectorAll('[data-editorial-accent]').forEach(field=>{
       // Handwritten lines inside the text are chosen by the book itself;
       // only quotes and margin notes are corrected here.
       if(field.dataset.editorialAccent==='important'){field.removeAttribute('contenteditable');return;}
@@ -623,7 +628,7 @@
         if(event.key==='Escape'){
           event.preventDefault();
           field.dataset.editorialCommitted='1';
-          previewRender();
+          if(desk){restorePreviewAccent(field);field.blur();}else previewRender();
         }
       });
       field.addEventListener('blur',()=>commitPreviewAccent(field));
@@ -3127,7 +3132,7 @@
     const sheetWidth=spreadMode?size[0]*2:size[0];
     // Page mode keeps the canonical rule: @page{size:${size[0]}mm ${size[1]}mm;margin:0}
     const [,pageHeight]=currentPageSize();
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261107-v280"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:#151513;color:#e9e0cf;display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261107-v281"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:#151513;color:#e9e0cf;display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
 .book-preview-spread.is-cover::after,.book-preview-spread.is-cover::before{display:none!important}
 .book-preview-spread>.book-preview-half.is-ghost{visibility:hidden!important;background:none!important;box-shadow:none!important;pointer-events:none}
 </style>

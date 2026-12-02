@@ -240,3 +240,17 @@ html.bk-on body .wc .bkc{display:none!important}
 .bk-board .bkv-side .bkv-back{opacity:0;max-height:0;overflow:hidden;transition:opacity .3s ease,max-height .35s ease}
 .bk-board .bk-vars.own .bkv-back{opacity:1;max-height:30px}
 html.sh-shell.sh-is-night .bk-board .bkv-side .bkv-say{color:#ecd6b0}
+/* v277: the compositions' row — no arrows (the wheel leafs it), the composition laid now framed as the open spread is in the strip
+   below, the words beside it readable on the toile */
+.bk-board .bk-vars .bkv-arr{display:none!important}
+.bk-board .bk-vars .bkv.cur{scale:1.08;outline:2px solid rgba(150,105,60,.9);outline-offset:4px;opacity:1}
+.bk-board .bk-vars .bkv:not(.cur){opacity:.6}
+.bk-board .bkv-side,.bk-board .bkv-side button,.bk-board .bkv-side .bkv-say,.bk-board .bk-vars .bkv em{color:#2e1d0e!important;text-shadow:0 0 3px #f4ecdc,0 0 8px #f4ecdc,0 0 14px rgba(244,236,220,.9)}
+html.sh-shell.sh-is-night .bk-board :is(.bkv-side,.bkv-side button,.bkv-side .bkv-say,.bk-vars .bkv em){color:#f2dfbd!important;text-shadow:0 0 3px #1a120b,0 0 8px #1a120b,0 0 14px rgba(26,18,11,.9)}
+/* v277: the old rail of the book's designs (before the book on the desk) never shows — on a narrower screen it stood as a dark bar
+   at the right, over «Так ляжет» */
+html body .book-design-shell{display:none!important}
+/* v277: the fold's shadow comes and goes softly with the turning leaf (from the back cover to the endpaper it stood up at once in
+   the middle when the leaf had come down) */
+.bk-spread .bk-gutter{transition:opacity .7s ease}
+.bk-spread.single .bk-gutter{display:block!important;opacity:0!important}

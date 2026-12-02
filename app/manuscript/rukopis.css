@@ -331,3 +331,18 @@ html.rk-on:not(.rk-ltx) .rk-sh.mid{transition:translate .25s ease,opacity .5s ea
 /* v277: «главы» and «все главы» beside the bar's name come in softly (they appeared at once) */
 .wc .t .ch-pick:not([hidden]),.wc .t .rk-allk{animation:wcKeyIn .45s ease both}
 .rk-tab.rk-tabnew{transition:color 2.45s cubic-bezier(.37,0,.63,1),border-color 2.45s cubic-bezier(.37,0,.63,1),background-color 2.45s cubic-bezier(.37,0,.63,1),transform .4s ease}
+/* v277: the room's light of a sheet is a window the sheet's size onto the room's picture (see apply in rukopis.js) */
+.rk-lt .rk-room{width:auto;height:auto}
+.rk-lt .rk-room b{background-position:var(--rbx,0px) var(--rby,0px)!important;background-size:100vw 100vh!important}
+/* v277: the writing sheet under «Рукопись» is not drawn while the middle sheet lies over it (its own light went on changing unseen) */
+html.rk-on.rk-hide #editorPaperWrap .editor-paper{visibility:hidden!important}
+/* v277: a sheet's print lies under the sheet (its edge out at the left), never over the sheet or its ribbon; at night it is in the
+   sheet's own dim light, not bright */
+.rk-ph{z-index:-1!important}
+html.sh-shell.sh-is-night .rk-ph{--phb:.56}
+html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-ph{--phb:.86}
+/* v277: one number on a sheet of the fan and of the pile — the large one at its foot (the small one at its top doubled it) */
+.rk-sh:not(.mid) .rk-pno{opacity:0!important}
+.rk-sh .rk-pno{transition:opacity .45s ease}
+/* v277: the stack's sheets fade only once they have slipped under the writing sheet (write.js __ocStackUnder) */
+html.rk-hide .ws-left>:not(.ws-tabs){transition:opacity .22s ease .4s!important}

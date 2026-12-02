@@ -368,8 +368,12 @@
       // past the sheet's foot)
       const letterFits=(page,side)=>{if(typeof session.host.querySelector!=='function')return true;session.host.innerHTML=session.render(page,side);
         const p=session.host.querySelector('.dpk-document-transcript>p');if(!p||!p.textContent.trim())return true;const r=document.createRange();r.selectNodeContents(p);
-        const bottom=r.getBoundingClientRect().bottom,pr=p.getBoundingClientRect(),src=session.host.querySelector('.dpk-document-source');
-        const limit=Math.min(pr.top+p.clientHeight,src?src.getBoundingClientRect().top-6:Infinity,session.host.getBoundingClientRect().bottom-60);return bottom<=limit+1;};
+        // by whole lines of the paragraph (a script's tails reach below its line: measured by the letters, a last line that fits
+        // was taken for one that does not)
+        const cs=getComputedStyle(p),lh=parseFloat(cs.lineHeight)||34,pr=p.getBoundingClientRect(),top=pr.top+parseFloat(cs.paddingTop||0);
+        const lines=new Set([...r.getClientRects()].filter(x=>x.width>0).map(x=>Math.round((x.top-top)/lh))).size;
+        const bottom=top+lines*lh,src=session.host.querySelector('.dpk-document-source');
+        const limit=Math.min(src?src.getBoundingClientRect().top-2:Infinity,session.host.getBoundingClientRect().bottom-60);return bottom<=limit+1;};
       const isLetter=page=>page&&page.kind==='document'&&page.layout==='document-letter'&&String(page.text||'').trim();
       const sameLetter=(a,b)=>!!a&&!!b&&(a.source===b.source||(!!a.source?.uid&&a.source?.uid===b.source?.uid)||(!!a.sourcePageUid&&a.sourcePageUid===b.sourcePageUid));
       for(let index=0;index<result.spreads.length;index++)for(const side of ['left','right']){

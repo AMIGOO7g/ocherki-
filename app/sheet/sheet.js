@@ -1893,6 +1893,8 @@ document.addEventListener('click',e=>{
 });
 document.querySelectorAll('.popover').forEach(x=>x.onclick=e=>e.stopPropagation());
 
+// v277: the editor's words go only into the sheet the editor shows (after a reorder the current place may hold another sheet)
+function writeEditorToPage(){const pg=currentPage();if(pg&&(!editor.dataset.pageUid||editor.dataset.pageUid===String(pg.uid||pg.id||'')))pg.text=textFromEditor();}
 function pageIdentity(page){
   if(!page) return null;
   const existing=page.uid||page.id;
@@ -1946,7 +1948,7 @@ function tidyOneSheetSections(){let changed=false;sections.forEach(sec=>{if(!ONE
   const keep=sec.pages.filter((pg,i)=>i===0||!sheetIsEmpty(pg));if(keep.length!==sec.pages.length){sec.pages=keep;sec.active=Math.min(sec.active||0,keep.length-1);changed=true;}});return changed;}
 function addPage(){
   if(ONE_SHEET_IDS.has(currentSection()?.id)){window.parent.postMessage({type:'OCHERKI_MANUSCRIPT_NOTE',text:'У этой страницы книги один лист'},'*');return;}
-  currentPage().text=textFromEditor();
+  writeEditorToPage();
   const sec=currentSection();
   const at=sec.active+1;
   sec.pages.splice(at,0,makeSiblingPage(currentPage(),true,{userCreated:true}));
@@ -1959,7 +1961,7 @@ document.getElementById('addPageBtn').onclick=addPage;
 document.getElementById('newPageBtn').onclick=addPage;
 
 document.getElementById('duplicateBtn').onclick=()=>{
-  currentPage().text=textFromEditor();
+  writeEditorToPage();
   const sec=currentSection();
   const at=sec.active+1;
   sec.pages.splice(at,0,makeSiblingPage(currentPage(),false,{userCreated:true}));
@@ -2563,7 +2565,7 @@ document.getElementById('addPhotoBtn').onclick=()=>{
   }
 };
 function addDocumentPage(opts){
-  if(currentPage()) currentPage().text=textFromEditor();
+  writeEditorToPage();
   const sec=currentSection();
   if(!sec || sec.type!=='chapter') return;
   const at=(sec.active||0)+1;
@@ -2575,7 +2577,7 @@ function addDocumentPage(opts){
   window.__OCHERKI_EMIT_STRUCTURE?.();
 }
 function addEpisode(opts){
-  if(currentPage()) currentPage().text=textFromEditor();
+  writeEditorToPage();
   // v126: «＋ Эпизод» from the manuscript names its chapter and always goes to its end.
   if(opts&&opts.sectionId){const i=sections.findIndex(s=>s.id===opts.sectionId);if(i>=0&&i!==activeSection){activeSection=i;}}
   const sec=currentSection();
@@ -2806,7 +2808,8 @@ function goSection(nextIndex,dir){
   if(sectionAnimating||nextIndex<0||nextIndex>=sections.length||nextIndex===activeSection)return;
   recoverEditorInteraction();
 
-  currentPage().text=textFromEditor();
+  // v277: only into the sheet the editor really shows
+  {const pg=currentPage();if(pg&&(!editor.dataset.pageUid||editor.dataset.pageUid===String(pg.uid||pg.id||'')))pg.text=textFromEditor();}
   closePhotoImmediate();
   sectionAnimating=true;
 
@@ -3507,9 +3510,11 @@ window.addEventListener('message',e=>{
     const rebuilt = sections.map(s => s.type==='chapter' ? allChapters[ci++] : s);
     sections.splice(0,sections.length,...rebuilt);
     renumberChapters();
-    const nextSection=Math.max(0,sections.findIndex(s=>s.id===currentId));
-    if(nextSection!==activeSection) goSection(nextSection,nextSection>activeSection?1:-1);
-    else render();
+    // v277: the editor stays on its own chapter, now at its new place — at once, without the turning of the sheet (going there with
+    // goSection wrote the editor's words into the sheet that now stood at the old place: the first sheet of another chapter took
+    // this one's text)
+    activeSection=Math.max(0,sections.findIndex(s=>s.id===currentId));
+    render();
     // v277: the new order goes to the book at once («Так ляжет», the book and the chapters' stacks kept the old numbers)
     persistSoon();emitStructure();
   }
@@ -3578,7 +3583,7 @@ window.addEventListener('message',e=>{
     const a = d.action;
     if(a === 'requestState') emitStructure();
     // v126: the words just typed go to the constructor at once (before «показать в книге» lays the page).
-    else if(a === 'flush'){ try{ if(currentPage()) currentPage().text=textFromEditor(); }catch(_){ } emitStructure(); }
+    else if(a === 'flush'){ try{ writeEditorToPage(); }catch(_){ } emitStructure(); }
     else if(a === 'select') selectNode(d.sectionId, d.pageUid);
     else if(a === 'addPage') addPageFromHost();
     else if(a === 'addChapter') createChapter();

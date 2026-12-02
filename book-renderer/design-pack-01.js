@@ -751,7 +751,9 @@
       // with its year large below and the caption under it.
       const data=page.pair||{},mine=data[page.side]||{},formatH=(data.pageFormat||meta.format)==='portrait'?1196:1000;
       const ratios=[0,1].map(index=>photoRatio(index)),maxW=700,maxH=formatH-420;
-      const height=Math.round(Math.min(maxH,...ratios.map(ratio=>maxW/ratio))),index=page.photoIndex||0,width=Math.round(height*ratios[index]);
+      // v277: on an upright page the pair stands tall (cut to the same frame), not a strip in the middle of white
+      const upright=formatH>1100;
+      const height=upright?Math.round(maxH*.92):Math.round(Math.min(maxH,...ratios.map(ratio=>maxW/ratio))),index=page.photoIndex||0,width=upright?Math.min(820,Math.round(height*.82)):Math.round(height*ratios[index]);
       // v271: each photo stands in the middle of its own page, so the pair mirrors itself across the fold
       const top=Math.round((formatH-height)/2-60),left=Math.round((1000-width)/2);
       return article('D01-THEN-NOW',`<div class="dpk-thennow-label" style="top:${top-44}px;left:${left}px">${esc(mine.label||'')}</div>`

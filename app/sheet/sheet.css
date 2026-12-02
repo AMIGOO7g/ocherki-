@@ -1268,3 +1268,6 @@ body.fn-picking #editor *{cursor:pointer}
 .fn-tip-a button{all:unset;cursor:pointer;font:italic 13px Georgia,serif;color:rgba(244,228,198,.72)}
 .fn-tip-a button[data-a=edit]{color:#ffd29a}
 .fn-tip-a button:hover{text-decoration:underline}
+/* v277: a closed window is not drawn at all (unseen, it was still a sheet-sized layer redrawn at every change of light) */
+.semantic-modal:not(.open){visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s}
+.semantic-modal.open{visibility:visible;transition:opacity .22s ease,visibility 0s}

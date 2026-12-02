@@ -3105,11 +3105,7 @@ body .dpk-page.dpk-document-comment .dpk-document-ruled .dpk-document-hand{
 /* v277 — a margin note on a dark page is written in light ink (multiplied, dark on dark, it was not seen) */
 body .dpk-page.dpk-dom-paginated:is(.dpk-dark,.dpk-x-dark-flow) .dpk-margin-note{mix-blend-mode:normal!important;opacity:.92!important}
 body .dpk-page.dpk-dom-paginated:is(.dpk-dark,.dpk-x-dark-flow) .dpk-margin-note span{color:#d8c29c!important}
-/* v277 — the hero's portrait on the light page dissolves into the white paper at its edges, as the dark one comes out of the dark
-   (it stood as a sharp square) */
-body .dpk-page.dpk-p01-a .dpk-p01-portrait::after{
-  content:''!important;position:absolute!important;inset:-1px!important;pointer-events:none!important;
-  background:linear-gradient(to right,#fff 0,rgba(255,255,255,0) 20%,rgba(255,255,255,0) 80%,#fff 100%),linear-gradient(to bottom,#fff 0,rgba(255,255,255,0) 15%,rgba(255,255,255,0) 82%,#fff 100%)!important}
+/* (v277: the light page's portrait stays a clean print — the white vignette was taken back at the author's word) */
 /* v277 — the hero's name is written by hand, as a signature (the years and the role stay in print) */
 body .dpk-page.dpk-p01 .dpk-p01-name{font:400 58px/1.15 'SignThatS','CormorantCy',Georgia,serif!important;letter-spacing:0!important;color:#3a3229!important}
 body .dpk-page.dpk-p01-dark .dpk-p01-name{color:#efe6d6!important}
@@ -3125,3 +3121,18 @@ body .dpk-page.dpk-episode-open .dpk-episode-head{top:128px!important}
 body .dpk-page.dpk-document-comment .dpk-document-transcript,body .dpk-page.dpk-document-comment .dpk-document-transcript.dpk-document-ruled{inset:36px 36px 82px!important}
 body .dpk-page.dpk-document-comment .dpk-document-ruled .dpk-document-source{bottom:22px!important}
 body .dpk-page.dpk-document-comment .dpk-document-ruled .dpk-document-note{bottom:50px!important}
+/* v277 — the rules are one continuous pattern down the whole paragraph (laid as tiles of one line each, the tiles were rounded to
+   whole pixels on a scaled page and the lower lines drifted off their rules by a few pixels) */
+body .dpk-page.dpk-document.dpk-document-text-page .dpk-document-transcript>p,body .dpk-page.dpk-document-comment .dpk-document-ruled .dpk-document-hand{background-size:100% 100%!important;background-repeat:no-repeat!important}
+/* v277 — a mosaic of two, three or four photographs fills the whole page in any format (they lay in the top row of a grid made
+   for twelve, and in the upright format half the page stood empty) */
+body .dpk-page.dpk-mosaic.dpk-mosaic-count-2 .dpk-mosaic-grid{grid-template-columns:1fr!important;grid-template-rows:repeat(2,1fr)!important}
+body .dpk-page.dpk-mosaic.dpk-mosaic-count-3 .dpk-mosaic-grid{grid-template-columns:2fr 1fr!important;grid-template-rows:repeat(2,1fr)!important}
+body .dpk-page.dpk-mosaic.dpk-mosaic-count-3 .dpk-mosaic-grid figure:nth-child(1){grid-column:1!important;grid-row:1 / span 2!important}
+body .dpk-page.dpk-mosaic.dpk-mosaic-count-3 .dpk-mosaic-grid figure:nth-child(2){grid-column:2!important;grid-row:1!important}
+body .dpk-page.dpk-mosaic.dpk-mosaic-count-3 .dpk-mosaic-grid figure:nth-child(3){grid-column:2!important;grid-row:2!important}
+body .dpk-page.dpk-mosaic.dpk-mosaic-count-4 .dpk-mosaic-grid{grid-template-columns:repeat(2,1fr)!important;grid-template-rows:repeat(2,1fr)!important}
+/* v277 — on an upright page a wide photo with its card fills the page (the photo stood at its square-page height and a third of
+   the page stayed white under the card): the photo taller, cut to the frame, the card lower, over its foot */
+body .dpk-page.dpk-ctx-detail-sq [data-ctx-tall][data-ctx-state="H"] .dpk-ctx-main{top:calc(49px*var(--ctx-k))!important;height:calc(var(--book-page-h,1196px) - 230px)!important}
+body .dpk-page.dpk-ctx-detail-sq [data-ctx-tall][data-ctx-state="H"] :is(.dpk-ctx-card,.dpk-ctx-handwritten-card){top:auto!important;bottom:70px!important}

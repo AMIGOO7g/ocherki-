@@ -1077,11 +1077,15 @@
       }
       occurrences['inline-quote']=1;
       let cycleStep=bookCycleStep,quietGiven=false;
-      const nextRhythm=()=>{
+      const nextRhythm=side=>{
         // Safe layout: the second attempt after a failed build sets plain pages only.
         if(globalThis.OCHERKI_SAFE_LAYOUT)return 'plain';
         if(quietPageAfterCycle&&cycleStep>0&&cycleStep%accentCycle.length===0&&!quietGiven){quietGiven=true;return 'plain';}
         quietGiven=false;
+        // v277: accents are given by the spread, in pairs (the author: never two pages of dry text with only notes at their edges) —
+        // one spread a quote on the left and a handwritten sentence with a margin note on the right, the next a handwritten sentence
+        // on the left and a margin note on the right
+        if(side==='left'||side==='right'){const k=bookCycleStep;if(side==='right'){bookCycleStep++;cycleStep=bookCycleStep;return k%2===0?'important-margin':'margin';}return k%2===0?'inline-quote':'important';}
         const r=accentCycle[cycleStep++%accentCycle.length];bookCycleStep=cycleStep;return r;
       };
       const nextTextPage=(side,extra={})=>{
@@ -1091,7 +1095,7 @@
         // A page inside a photo composition may ask for a quiet page; the
         // editorial cycle then waits for the next ordinary text page.
         const darkNote=extra.darkFlow&&extra.forceRhythm==='plain'&&!globalThis.OCHERKI_SAFE_LAYOUT&&!extra.bgPhoto&&(darkNotes++%2===0);
-        const rhythm=darkNote?'margin':extra.forceRhythm||nextRhythm(), occurrence=occurrences[rhythm]||0, key=`${rhythm}:${occurrence}`;
+        const rhythm=darkNote?'margin':extra.forceRhythm||nextRhythm(side), occurrence=occurrences[rhythm]||0, key=`${rhythm}:${occurrence}`;
         const rhythmKind=rhythm;
         // An author's correction keeps at most one line break and no empty lines.
         const overrides=Object.fromEntries(Object.entries(input.editorialOverrides||{}).map(([name,value])=>[name,String(value??'').replace(/[ \t]*\n\s*/g,'\n').trim()]).filter(([,value])=>value));
@@ -1330,7 +1334,7 @@
           const railPhoto=[...unused].filter(photoPosition=>photoAspect(chapter.photos[photoPosition])>=1.2).sort((a,b)=>byAuthor(a,b)||photoAspect(chapter.photos[b])-photoAspect(chapter.photos[a]))[0];
           const fadePhoto=ordinary[0];
           const extraFits={rail:railPhoto!=null&&rest.length>1500,fade:fadePhoto!=null&&rest.length>1500,darkside:fadePhoto!=null&&rest.length>1500&&darkOk(),
-            darkfade:fadePhoto!=null&&darkOk()&&rest.length>1500,overlay:fadePhoto!=null&&rest.length>1500&&darkOk(),darkgrad:fadePhoto!=null&&rest.length>2600&&darkOk(),
+            darkfade:fadePhoto!=null&&darkOk()&&rest.length>1500,overlay:fadePhoto!=null&&rest.length>1500&&darkOk(),darkgrad:fadePhoto!=null&&photoAspect(chapter.photos[fadePhoto])>=1.3&&!chapter.photos[fadePhoto]?.isDocument&&rest.length>2600&&darkOk(),/* v277: under a whole spread only a horizontal photograph (an upright one or a document was blown up across it) */
             darkpair:ordinary.length>=2&&rest.length>2600&&darkOk(),textphotos:ordinary.length>=1&&rest.length>1500,pair:ordinary.length>=2,mosaic:ordinary.length>=4&&rest.length>1200,quoteband:ordinary.length>=2&&rest.length>0};
           const eligible=Object.entries(photoBeatWeights).filter(([beat])=>beat!==lastPhotoBeat&&!(['t06','t07','t08','t10','t12',...Object.keys(extraFits)].includes(beat)&&recentPhotoBeats.includes(beat))&&(beat in extraFits?extraFits[beat]:beat==='t12'?t12Fits&&!chapterAccents.t12:beat==='t10'?t10Fits&&!chapterAccents.t10:beat==='t08'?t08Fits:beat==='t07'?t07Fits:beat==='t06'?t06Fits:beat==='hspread'?horizontal.length>0&&rest.length>2600:beat==='panorama'?wide.length>0:beat==='three'?ordinary.length>=3:beat==='two'?ordinary.length>=2:unused.length>0));
           // What else would fit here: the preview offers exactly these.
