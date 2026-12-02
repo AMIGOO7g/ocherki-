@@ -1055,7 +1055,9 @@
       const documentCaption = caption(page.photoIndex || 0);
       if (documentImage) return article('D01-DOCUMENT', `<figure class="dpk-document-scan">${image(page.photoIndex || 0)}</figure>${documentCaption ? `<div class="dpk-caption">${documentCaption}</div>` : ''}${folio}`, 'dpk-document-image');
       // v271: the letter's hand is sized by its length, by the same measure as the ruled sheet of a scanned document
-      const letter = own(page, 'text') ? page.text : source.text || '', letterSize = letter.length <= 250 ? [30, 46] : letter.length <= 550 ? [26, 40] : [22, 34];
+      const letter = own(page, 'text') ? page.text : source.text || '';
+      // v277: one size of hand for the whole letter (by its whole length) — a page that continues it was set larger by its own shortness
+      const letterAll = Math.max(letter.length, String(source.text || '').length), letterSize = Array.isArray(page.letterSize) ? page.letterSize : letterAll <= 250 ? [30, 46] : letterAll <= 550 ? [26, 40] : [22, 34];
       return article('D01-DOCUMENT', `<div class="dpk-document-transcript" style="--dpk-hand-size:${letterSize[0]}px;--dpk-rule:${letterSize[1]}px"><div class="dpk-document-transcript-head"><span>Документ</span><strong>${title || 'Архивный документ'}</strong></div><p>${paragraphsHtml(letter, esc, cleanText)}</p><div class="dpk-document-source">Из семейного архива${inferred.date ? ` · ${esc(inferred.date)}` : ''}</div></div>${folio}`, 'dpk-document-text-page');
     }
     if (role === 'document-comment') {

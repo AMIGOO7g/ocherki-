@@ -168,15 +168,18 @@
   addEventListener('resize',()=>{if(isOpen){measure();show(cur);}});
 
   // ——— coming and going
-  const away=['#editorPaperWrap .editor-paper','.ws-left','#writingPrompt','.wp-keys','.ws-ttl'];let anims=[];
+  // v277: the long plates (the book's name, the stack's «лист · эпизод…») rise up on their cords and come down again; the rest
+  // goes off to the left as before (the plates went off to the left with the desk)
+  const away=['#editorPaperWrap .editor-paper','.ws-left>:not(.ws-tabs)','#writingPrompt','.wp-keys','.ws-ttl','.ws-left>.ws-tabs'];let anims=[];
+  const UP=new Set(['.ws-ttl','.ws-left>.ws-tabs']);
   function aside(on,ms){anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];
     // the move is added to whatever the element's own place is; the fading replaces its own opacity
-    away.forEach(s=>document.querySelectorAll(s).forEach(el=>{const mv=[{translate:'0px 0px'},{translate:'-34vw 0px'}],op=[{opacity:1},{opacity:0}];if(!on){mv.reverse();op.reverse();}
+    away.forEach(s=>document.querySelectorAll(s).forEach(el=>{const mv=[{translate:'0px 0px'},{translate:UP.has(s)?'0px -190px':'-34vw 0px'}],op=[{opacity:1},{opacity:0}];if(!on){mv.reverse();op.reverse();}
       const o={duration:ms,easing:'cubic-bezier(.45,.05,.55,.95)',fill:on?'forwards':'none'};
       try{anims.push(el.animate(mv,Object.assign({composite:'add'},o)),el.animate(op,o));}catch(_){}}));}
   const pane=()=>document.querySelector('.wp-pane');let paneFade=null,paneT=0;
   function setTitle(){const t=bar()?.querySelector('.t b');if(!t)return;t._h='';const name=String(window.OCHERKI_BOOK_META?.title||'').trim();
-    const h=/^Глава/.test(capText)?capText:`<span class="up">Книга</span> · ${capText||(name?`<i>${esc(name)}</i>`:'')}`;if(t.innerHTML!==h)t.innerHTML=h;}
+    const h=/^Глава/.test(capText)?capText:`<span class="up">Книга</span> · ${capText||(name?`<i>${esc(name)}</i>`:'')}`;if(window.__ocFadeHtml)window.__ocFadeHtml(t,h);else if(t.innerHTML!==h)t.innerHTML=h;}
   // the open spread's sheet becomes the sheet being written (for the editor and «Рукопись»)
   function syncSheet(){const s=window.__ocherkiSheetForSpread?.(cur);if(s?.pageUid){send({action:'select',sectionId:s.sectionId,pageUid:s.pageUid});window.OCHERKI_MANUSCRIPT?.preset?.(s.pageUid);}}
   // v250: the book is laid out only now, when it is opened. When it is not up to date the boy with the kite comes first («Собирается
@@ -297,10 +300,10 @@
   function syncNotes(){const list=(BK()?.report?.()||[]).filter(r=>!(r.code==='PHOTO_TOO_SMALL'&&okSet().has(String(r.photoId||''))));
     if(!isOpen||busy||!list.length||!geo){notes.hidden=true;notes.dataset.h='';return;}
     const small=list.filter(r=>r.code==='PHOTO_TOO_SMALL'),album=list.filter(r=>r.code==='PHOTOS_TO_ALBUM');
-    const item=(r,k,text,acts)=>`<div class="bkn" data-k="${k}" data-s="${r.spread}"><p>${text}</p><div class="bkn-a">${acts}</div></div>`;
+    const item=(r,k,text,acts)=>`<div class="bkn" data-k="${k}" data-s="${r.spread}"><p>${text}</p><div class="bkn-a"><span>${acts}</span></div></div>`;
     let h='<div class="bkn-h">заметки к книге</div>';
     album.slice(0,2).forEach((r,k)=>{h+=item(r,'a'+k,`${r.count} ${plural(r.count,'фото не вошло','фото не вошли','фото не вошли')} в главу «${esc(chapterName(r.title))}» — они в «Фотоальбоме»`,'<button data-a="text">дописать главу</button><button data-a="see">открыть главу</button>');});
-    small.slice(0,3).forEach((r,k)=>{h+=item(r,'s'+k,`Фото ${r.caption?`«${esc(r.caption)}»`:''} маловато для целой страницы${r.pageNo?` (с. ${r.pageNo})`:''}`,`<button data-a="see">посмотреть</button><button data-a="keep" data-p="${esc(r.photoId||'')}">оставить так</button><button data-a="text">заменить в главе</button>`);});
+    small.slice(0,3).forEach((r,k)=>{h+=item(r,'s'+k,`Фото ${r.caption?`«${esc(r.caption)}»`:''} маловато для ${r.wide?'разворота':'целой страницы'}${r.pageNo?` (с. ${r.pageNo})`:''}${r.px?`: ${r.px} пикс., нужно от ${r.need||1400}`:''}`,`<button data-a="see">посмотреть</button><button data-a="keep" data-p="${esc(r.photoId||'')}">оставить так</button><button data-a="text">заменить в главе</button>`);});
     if(small.length>3)h+=`<div class="bkn-more">и ещё ${small.length-3} ${plural(small.length-3,'фото','фото','фото')} маловаты</div>`;
     // v277: laid anew only when the notes themselves change (each 1.5 s the open note was closed by it)
     if(notes.dataset.h!==h){notes.dataset.h=h;notes.innerHTML=h;}Object.assign(notes.style,{left:(geo.left+2*geo.w+40)+'px',top:(geo.top+250)+'px'});notes.hidden=false;}

@@ -315,6 +315,11 @@
   // what it says: where we are, «до книги», saved
   // v211: the name over the sheet — the name written for a document or an episode; without one, «Эпизод N · документ» (the
   // empty «Архивный документ» / «Новый эпизод» read as mistakes)
+  // v277: words on a plate change through a short fade — out, the new words, in (they changed at a jump)
+  window.__ocFadeHtml=(el,html)=>{if(!el)return;if(el._fxTo===html||(!el._fxTo&&el.innerHTML===html))return;el._fxTo=html;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches||!el.isConnected||!el.getClientRects().length){el.innerHTML=html;el._fxTo='';return;}
+    try{el._fx?.cancel();}catch(_){}const a=el.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'});el._fx=a;
+    a.onfinish=()=>{if(el._fxTo!==html)return;el.innerHTML=html;el._fxTo='';try{a.cancel();}catch(_){}el._fx=el.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'});};};
   const barName=d=>{const raw=(d?.querySelector('.topbar .chapter')?.textContent||'').trim();try{const W=F()?.contentWindow,pg=W?.currentPage?.();if(!pg)return raw;
       const ep=String(pg.episode||'').match(/^Эпизод\s*\d+/)?.[0]||'',t=String(pg.title||'').trim();
       // v277: a document says where it lies — «Глава 2 · Эпизод 1 · документ»
@@ -331,8 +336,7 @@
     const nm=cm?`<span class="up">${esc(cm[1])}</span>${cm[2]?` · <i>${esc(cm[2])}</i>${ED}`:''}`:(/·/.test(ch)?`<span class="up">${esc(ch)}</span>`:(ch?`<i>${esc(ch)}</i>${ED}`:''));
     const t=[nm,n&&all?`<span class="up">лист ${n} из ${all}</span>`:''].filter(Boolean).join(' · ');const te=wc.querySelector('.t b');if(te._h!==t&&!te.querySelector('[contenteditable="true"]')){
       // v277: the bar's words change through a short fade (they changed at a jump between «Писать», «Рукопись» and «Книга»)
-      const first=te._h==null;te._h=t;if(first||matchMedia('(prefers-reduced-motion: reduce)').matches){te.innerHTML=t;}
-      else{try{te._fa?.cancel();}catch(_){}const a=te.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-in'});te._fa=a;a.onfinish=()=>{if(te._h!==t)return;te.innerHTML=t;te._fa=te.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});};}}
+      const first=te._h==null;te._h=t;if(first)te.innerHTML=t;else window.__ocFadeHtml(te,t);}
     const tk=document.querySelector('.bd-rail-key[data-rail="tips"]');const m=(tk?.getAttribute('aria-label')||'').match(/(\d+)/);const em=wc.querySelector('[data-c="tips"] em');em.textContent=m?m[1]:'';wc.querySelector('[data-c="tips"]').classList.toggle('on',!!m);
     const ss=(d?.getElementById('saveState')?.textContent||'');const dot=wc.querySelector('.sv');dot.classList.toggle('busy',/Сохраня/i.test(ss));dot.title=ss||'Черновик сохранён';};
   setInterval(tick,500);

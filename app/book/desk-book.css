@@ -218,3 +218,7 @@ html.sh-shell.sh-is-night .bk-board :is(.bk-notes,.bkn-h,.bkn-more){color:#ecd6b
 html.sh-shell.sh-is-night .bk-board .bkn-a button{color:#f0c88e}
 /* v277: «Так ляжет» steps back under the boy while the book is made (opacity only — no blur, which costs every frame) */
 html.oc-kite-over .shell.wp-on .wp-pane .wp-page{opacity:.16!important;transition:opacity .4s ease!important}
+/* v277: a note opens under the hand (hover) and its actions unfold smoothly — no jump; it closes as smoothly when the hand leaves */
+.bk-board .bkn-a{display:grid!important;grid-template-rows:0fr;opacity:0;margin-top:0;transition:grid-template-rows .38s ease,opacity .32s ease,margin-top .38s ease}
+.bk-board .bkn-a>span{min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;gap:4px 12px}
+.bk-board .bkn:hover .bkn-a,.bk-board .bkn.open .bkn-a{grid-template-rows:1fr;opacity:1;margin-top:6px}

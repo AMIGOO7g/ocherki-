@@ -3510,6 +3510,8 @@ window.addEventListener('message',e=>{
     const nextSection=Math.max(0,sections.findIndex(s=>s.id===currentId));
     if(nextSection!==activeSection) goSection(nextSection,nextSection>activeSection?1:-1);
     else render();
+    // v277: the new order goes to the book at once («Так ляжет», the book and the chapters' stacks kept the old numbers)
+    persistSoon();emitStructure();
   }
 
   function reorderPages(sectionId, pageIds){

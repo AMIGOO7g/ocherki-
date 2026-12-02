@@ -363,6 +363,25 @@
         for(let n=1;n<chunks.length;n+=2)extra.push({master:'D01-SPREAD-DOCUMENT-CONTINUATION',sectionId:result.spreads[index].sectionId,left:sheet(chunks[n],n),right:chunks[n+1]?sheet(chunks[n+1],n+1):{kind:'blank',layout:'blank'}});
         result.spreads.splice(index+1,0,...extra);index+=extra.length;
       }
+      // v277: a letter written out in hand (a document without a scan) fills its sheet to the line over «Из семейного архива» and
+      // goes on to the next sheet of the same letter — measured, whole words (it was cut beforehand by a count of letters and ran
+      // past the sheet's foot)
+      const letterFits=(page,side)=>{if(typeof session.host.querySelector!=='function')return true;session.host.innerHTML=session.render(page,side);
+        const p=session.host.querySelector('.dpk-document-transcript>p');if(!p||!p.textContent.trim())return true;const r=document.createRange();r.selectNodeContents(p);
+        const bottom=r.getBoundingClientRect().bottom,pr=p.getBoundingClientRect(),src=session.host.querySelector('.dpk-document-source');
+        const limit=Math.min(pr.top+p.clientHeight,src?src.getBoundingClientRect().top-6:Infinity,session.host.getBoundingClientRect().bottom-60);return bottom<=limit+1;};
+      const isLetter=page=>page&&page.kind==='document'&&page.layout==='document-letter'&&String(page.text||'').trim();
+      const sameLetter=(a,b)=>!!a&&!!b&&(a.source===b.source||(!!a.source?.uid&&a.source?.uid===b.source?.uid)||(!!a.sourcePageUid&&a.sourcePageUid===b.sourcePageUid));
+      for(let index=0;index<result.spreads.length;index++)for(const side of ['left','right']){
+        const page=result.spreads[index][side];if(!isLetter(page)||letterFits(page,side))continue;
+        const tokens=String(page.text).split(/(\s+)/u);let low=1,high=tokens.length;
+        while(low<high){const middle=Math.ceil((low+high)/2);if(letterFits({...page,text:tokens.slice(0,middle).join('').trim()},side))low=middle;else high=middle-1;}
+        const keep=tokens.slice(0,low).join('').trim(),rest=tokens.slice(low).join('').trim();if(!rest)continue;page.text=keep;
+        let next=null;for(let j=index;j<result.spreads.length&&!next;j++)for(const s2 of ['left','right']){const q=result.spreads[j][s2];if(q!==page&&(j>index||s2==='right'&&side==='left')&&isLetter(q)&&sameLetter(q,page)){next=q;break;}}
+        if(next){next.text=rest+(/\n$/.test(rest)?'':' ')+next.text;continue;}
+        const base=String(page.title||'Архивный документ').replace(/ · продолжение$/,'');
+        result.spreads.splice(index+1,0,{master:'D01-SPREAD-DOCUMENT-CONTINUATION',sectionId:result.spreads[index].sectionId,left:{...page,id:`${page.id||'letter'}_more_${index}`,text:rest,title:`${base} · продолжение`,continuation:true},right:{kind:'blank',layout:'blank'}});
+      }
       result.spreads.forEach((spread,index)=>{if(!spread.id)spread.id=`d01_spread_${index+1}`;});result.pages=result.spreads.flatMap(s=>[s.left,s.right].filter(Boolean));result.pages.forEach((p,i)=>{p.pageNo=i+1;});
       const metrics=[];
       for(const spread of result.spreads)for(const side of ['left','right']){

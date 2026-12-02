@@ -1968,7 +1968,7 @@
         const index=page.bgPhoto?.photoIndex??page.photoIndex;const photo=page.source.photos[index];if(!photo||!photo.width)continue;
         // v277: about 127 dpi on a 28 cm page (a family photograph prints well so; 1650 named nearly every phone picture)
         const needed=page.panorama||page.bgPhoto?.span==='spread'?2600:1400;
-        if(Math.max(photo.width,photo.height)<needed&&!small.has(photo.id||photo.src))small.set(photo.id||photo.src,{code:'PHOTO_TOO_SMALL',sectionId:page.sectionId||page.source.sectionId,title:page.source.title,photoId:photo.id,caption:String(photo.caption||'').trim(),pageNo:page.pageNo,px:Math.max(photo.width,photo.height)});}
+        if(Math.max(photo.width,photo.height)<needed&&!small.has(photo.id||photo.src))small.set(photo.id||photo.src,{code:'PHOTO_TOO_SMALL',sectionId:page.sectionId||page.source.sectionId,title:page.source.title,photoId:photo.id,caption:String(photo.caption||'').trim(),pageNo:page.pageNo,px:Math.max(photo.width,photo.height),need:needed,wide:!!(page.panorama||page.bgPhoto?.span==='spread')});}
       report.push(...small.values());}
     const result={ready:true,pagination:'dom-exact-v2',designPack:'design-01-editorial',spreads,pages,meta:bookMeta,expectedManuscripts,directorPlan:[],report};
     const integrity=auditExactText(result);

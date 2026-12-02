@@ -3090,3 +3090,15 @@ body .dpk-page.dpk-voices-page.dpk-voices-dark .dpk-voices h2{color:#e6d6b4!impo
 body .dpk-page.dpk-voices-page.dpk-voices-dark .dpk-voice blockquote{color:#efe6d3!important}
 body .dpk-page.dpk-voices-page.dpk-voices-dark .dpk-voice figcaption{color:#bfa77c!important}
 body .dpk-page.dpk-voices-page.dpk-voices-dark .dpk-folio,body .dpk-page.dpk-voices-page.dpk-voices-dark .dpk-running{color:#9a8c74!important}
+/* v277: a document's scan follows «the whole book black and white» too (its own rule kept it in colour) */
+body .dpk-page.dpk-document .dpk-document-scan img.dpk-photo-image-bw,body .dpk-page .dpk-document-scan img.dpk-photo-image-bw,body .dpk-page.dpk-document img.dpk-photo-image-bw,body .dpk-page.dpk-document-comment img.dpk-photo-image-bw{filter:grayscale(1) contrast(1.05)!important}
+/* v277 — the letter in hand (a document without a scan) is ruled as the ruled transcript is: the rules belong to the paragraph,
+   at its own line pitch, a rule under every line of hand (the sheet's own ruling ran at another pitch, and the letters crossed it) */
+body .dpk-page.dpk-document.dpk-document-text-page .dpk-document-transcript{background-image:none!important}
+body .dpk-page.dpk-document.dpk-document-text-page .dpk-document-transcript>p{
+  margin:0 -58px!important;padding:0 66px 0 70px!important;box-sizing:border-box!important;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--dpk-rule,40px) * .55 + 6px),rgba(110,91,70,.2) calc(var(--dpk-rule,40px) * .55 + 6px),rgba(110,91,70,.2) calc(var(--dpk-rule,40px) * .55 + 7px),transparent calc(var(--dpk-rule,40px) * .55 + 7px),transparent var(--dpk-rule,40px))!important;
+  background-size:100% var(--dpk-rule,40px)!important;background-repeat:repeat-y!important;background-origin:content-box!important}
+/* v277 — the ruled transcript beside a scan: its rule under the letters too (it ran through their lower part) */
+body .dpk-page.dpk-document-comment .dpk-document-ruled .dpk-document-hand{
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--dpk-rule) * .55 + 6px),rgba(110,91,70,.22) calc(var(--dpk-rule) * .55 + 6px),rgba(110,91,70,.22) calc(var(--dpk-rule) * .55 + 7px),transparent calc(var(--dpk-rule) * .55 + 7px),transparent var(--dpk-rule))!important}

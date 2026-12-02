@@ -398,15 +398,16 @@
   // stack turns into the pile, «Так ляжет» and its keys go off to the right, the clock and the signature stay
   // v256: one long soft glide, fading as it goes (it went in steps: an animation «added» to the element's own place cannot run on
   // the graphics side, so every busy moment of the page stopped it); only the keys, which hold a place of their own, still add
-  const away=[['.wp-pane',1,false],['.wp-keys',1,true],['.ws-ttl',1,false]];let anims=[];
+  // v277: the book's name plate rises up on its cords (it went off to the right) and comes down again on the way back
+  const away=[['.wp-pane',1,false],['.wp-keys',1,true],['.ws-ttl','up',false]];let anims=[];
   function aside(on,ms){anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];
-    away.forEach(([s,dx,add])=>document.querySelectorAll(s).forEach(el=>{const to=`${dx*42}vw 0px`,o=Math.min(1,+getComputedStyle(el).opacity||0);const kf=on?[{translate:'0px 0px',opacity:o},{translate:to,opacity:0}]:[{translate:to,opacity:0},{translate:'0px 0px',opacity:o}];
+    away.forEach(([s,dx,add])=>document.querySelectorAll(s).forEach(el=>{const to=dx==='up'?'0px -190px':`${dx*42}vw 0px`,o=Math.min(1,+getComputedStyle(el).opacity||0);const kf=on?[{translate:'0px 0px',opacity:o},{translate:to,opacity:0}]:[{translate:to,opacity:0},{translate:'0px 0px',opacity:o}];
       try{anims.push(el.animate(kf,{duration:ms,easing:on?'cubic-bezier(.4,0,.6,1)':'cubic-bezier(.22,.7,.3,1)',fill:on?'forwards':'none',...(add?{composite:'add'}:{})}));}catch(_){}}));}
   function setBarTitle(){const t=bar()?.querySelector('.t b');if(!t)return;t._h='';
     // short, so it stands whole in the bar's middle (the plate over the pile says where we are in the chapter)
     // v266: in a chapter the bar also offers the way up to all the chapters, plainly (it was found only by «‹» or the plate): a key
     // of its own beside the name (inside the name it was cut off with it)
-    const h=view&&G?`<span class="up">Рукопись</span> · <i>${esc(G.kind==='chapter'?`${G.word} · ${G.name}`:G.word)}</i>`:`<span class="up">Рукопись</span> · <i>все главы</i>`;if(t.innerHTML!==h)t.innerHTML=h;
+    const h=view&&G?`<span class="up">Рукопись</span> · <i>${esc(G.kind==='chapter'?`${G.word} · ${G.name}`:G.word)}</i>`:`<span class="up">Рукопись</span> · <i>все главы</i>`;if(window.__ocFadeHtml)window.__ocFadeHtml(t,h);else if(t.innerHTML!==h)t.innerHTML=h;
     const box=t.parentElement;let k=box.querySelector(':scope>.rk-allk');
     if(view&&G){if(!k){k=document.createElement('button');k.type='button';k.className='rk-allk';k.title='Все главы рукописи стопками';
         k.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1"/><rect x="13.5" y="4" width="7" height="7" rx="1"/><rect x="3.5" y="14" width="7" height="7" rx="1"/><rect x="13.5" y="14" width="7" height="7" rx="1"/></svg>все главы';box.appendChild(k);
@@ -422,11 +423,13 @@
     if(preset){activeUid=preset;preset='';}
     const g=gOf(activeUid);view=g?{key:g.key,focus:activeUid}:null;
     tabsCascade=true;H.classList.add('rk-on');aside(true,950);
+    // v277: on the stack's plate (it stays) the chapter's words come in softly as the stack's words go
+    try{plate.animate([{opacity:0},{opacity:1}],{duration:520,delay:180,easing:'ease-out',fill:'backwards'});}catch(_){}
     if(view){chEl.classList.add('on');all.classList.remove('on');fanHold=true;renderFan(false,true,true);setTimeout(()=>{fanHold=false;if(isOpen&&G)layFan();},620);}else{chEl.classList.remove('on');all.classList.add('on');renderAll();}
     H.classList.add('rk-shown');
     // the desk's own sheet and stack are put away once the middle sheet and the pile lie over them
     setTimeout(()=>{H.classList.add('rk-hide');shell.classList.add('is-manuscript');busy=false;},380);}
-  function close(){window.__msFlying=false;if(!isOpen)return;isOpen=false;document.querySelectorAll('.rk-allk').forEach(k=>k.remove());undoEl.classList.remove('on');
+  function close(){window.__msFlying=false;if(!isOpen)return;isOpen=false;document.querySelectorAll('.rk-allk').forEach(k=>{try{const a=k.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});a.onfinish=()=>k.remove();}catch(_){k.remove();}});undoEl.classList.remove('on');
     if(!view&&all.classList.contains('on')){all.animate([{opacity:1,translate:'0px 0px',scale:1},{opacity:0,translate:'0px 40px',scale:.97}],{duration:520,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards'});
       setTimeout(()=>all.getAnimations().forEach(a=>a.cancel()),1100);}
     // the fan goes back under the middle sheet, the desk's sheet and stack come back under the middle sheet and the pile, then
@@ -437,6 +440,7 @@
     {const tb=tabs.getBoundingClientRect(),vis=[...tabs.querySelectorAll('.rk-tab')].filter(t=>{const r=t.getBoundingClientRect();return r.bottom>tb.top&&r.top<tb.bottom;}).reverse();
       vis.forEach((t,i)=>{try{t.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -14px'}],{duration:260,delay:Math.min(i,12)*28,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});}catch(_){}});
       setTimeout(()=>tabs.querySelectorAll('.rk-tab').forEach(t=>t.getAnimations().forEach(a=>a.cancel())),1400);}
+    try{plate.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>{setTimeout(()=>{try{plate.getAnimations().forEach(x=>x.cancel());}catch(_){}},1400);};}catch(_){}
     setTimeout(()=>{H.classList.remove('rk-shown');aside(false,950);setTimeout(()=>{H.classList.remove('rk-on');live().forEach(el=>el.remove());view=null;G=null;},520);},420);}
   setInterval(()=>{if(isOpen&&!busy)setBarTitle();},800);
   setInterval(()=>{if(isOpen&&!busy)readLook();},2000);

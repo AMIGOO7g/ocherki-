@@ -291,11 +291,6 @@ html.sh-shell.sh-is-night .wc .t .rk-allk:hover{background:rgba(255,220,170,.12)
 .rk-st .rk-ribs{position:absolute;left:0;right:0;bottom:0;height:0;z-index:0;pointer-events:none}
 .rk-st .rk-ribs b{position:absolute;top:0;width:13px;height:calc(24px + var(--d,0px));background:url("../../assets/keeper/ribbon-red.webp") center bottom/100% auto no-repeat;
   filter:drop-shadow(1px 2px 1px rgba(40,15,5,.3))}
-/* v277: day and night pass slowly only on the sheet in the middle and its two neighbours; the far sheets (pale, under the others)
-   change at once. Each sheet's light is a picture of the whole room: crossfaded on every sheet together they took a gigabyte of the
-   graphics memory on a retina screen, and the whole constructor blinked */
-.rk-sh:not(.mid):not(.near) .rk-lt b{transition:none!important}
-.rk-sh:not(.mid):not(.near){transition:translate .25s ease,opacity .5s ease,filter .45s ease}
 /* v277: the sheets' words are smoothed one way always. On a Mac the browser smooths text in colour while a sheet lies still and in
    grey while it or its light moves: a sheet coming to the middle went darker and lighter several times as its shadow, light and
    dimming came to rest one after another */
@@ -321,3 +316,18 @@ html.rk-on .wc [data-c="mic"],html.rk-on .wc [data-c="aa"],html.rk-on .wc [data-
 html.bk-on .wc [data-c="mic"],html.bk-on .wc .t b .ed{visibility:visible!important;opacity:0!important;pointer-events:none!important}
 html.bk-on .wc .bkc{animation:wcKeyIn .45s ease both}
 @keyframes wcKeyIn{from{opacity:0}}
+/* v277: every sheet of the fan takes the room's light at the room's own pace (the far ones changed at once, the lamp's tint on the
+   sheets came in half a second — they darkened first and the room caught up) */
+.rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)!important}
+.rk-sh .rk-lt{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+/* (while the light changes — html.rk-ltx, rukopis.js — the lamp's pool and beam too; between sheets they stay quick) */
+html.rk-ltx .rk-sh .rk-lt b{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)!important}
+/* v277: on the way into «Рукопись» the writing sheet and the middle sheet (the same sheet, the same shadow) change places in one
+   frame: the writing sheet's shadow fading while the middle one's came in made the shadow darken and lighten (a blink) */
+html.rk-on.rk-hide #editorPaperWrap .editor-paper{transition:none!important}
+html.rk-on:not(.rk-ltx) .rk-sh.mid{transition:translate .25s ease,opacity .5s ease,filter .45s ease!important}
+/* the small sheets of the stack keep one smoothing of their words too (see .rk-sh above) */
+.ws-left,.ws-left *{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+/* v277: «главы» and «все главы» beside the bar's name come in softly (they appeared at once) */
+.wc .t .ch-pick:not([hidden]),.wc .t .rk-allk{animation:wcKeyIn .45s ease both}
+.rk-tab.rk-tabnew{transition:color 2.45s cubic-bezier(.37,0,.63,1),border-color 2.45s cubic-bezier(.37,0,.63,1),background-color 2.45s cubic-bezier(.37,0,.63,1),transform .4s ease}
