@@ -1989,7 +1989,8 @@
       for(const spread of spreads){if(darkPage(spread.left)&&quiet(spread.right))spread.right.darkPaper=true;if(darkPage(spread.right)&&quiet(spread.left))spread.left.darkPaper=true;}}
     spreads.forEach((spread,index)=>{if(!spread.id)spread.id=`d01_spread_${index+1}`;});
     const pages=spreads.flatMap(spread=>[spread.left,spread.right].filter(Boolean));
-    pages.forEach((page,index)=>{page.pageNo=index+1;});
+    // v284: the count starts at the half-title, as in a printed book: covers and pasted endpapers carry no number
+    {let n=0;pages.forEach(page=>{page.pageNo=['cover','back-cover','paste'].includes(page.kind)?0:++n;});}
     for(const item of contentsPage.items)item.page=pages.find(page=>page.sectionId===item.sectionId&&page.layout==='chapter-intro')?.pageNo||'';
     // v275 — the report also names photos too small for the place they were given (about 150 dpi or less in print, where the
     // page or spread is about 28 cm wide): the author may keep them or replace them
@@ -3132,7 +3133,7 @@
         page.text = stripQuote(page.text, segment.quote);
       }
     });
-    pages.forEach((page, index) => { page.pageNo = index + 1; });
+    { let n = 0; pages.forEach(page => { page.pageNo = ['cover','back-cover','paste'].includes(page.kind) ? 0 : ++n; }); } // v284: from the half-title
     chapters.forEach(chapter => {
       const opening = pages.find(page => page.sectionId === chapter.sectionId && page.layout === 'chapter-intro');
       chapterFirstPages.set(chapter.sectionId, opening?.pageNo || '');
@@ -3188,12 +3189,14 @@
       const actual = pages.filter(page => page.sectionId === source.sectionId && (page.layout === 'chapter-intro' || page.measuredFlow)).map(page => page.text).join(' ');
       if (normalized(source.text) !== normalized(actual)) violations.push({ rule: 'chapter-source-mismatch', sectionId: source.sectionId });
     }
+    let folioN = 0;
     pages.forEach((page, index) => {
+      const folioWant = ['cover','back-cover','paste'].includes(page.kind) ? 0 : ++folioN;
       if (page.measuredFlow && (page.measuredFlow.sourceText !== page.text || page.sourceText !== page.text))
         violations.push({ rule: 'manuscript-loss-or-duplicate', page: page.pageNo });
       if (page.measuredFlow && ['important','important-margin'].includes(page.rhythm) && !page.importantLine)
         violations.push({ rule: 'important-line-missing', page: page.pageNo });
-      if (page.pageNo !== index + 1) violations.push({ rule: 'folio', page: index + 1 });
+      if (page.pageNo !== folioWant) violations.push({ rule: 'folio', page: index + 1 });
       // Editorial prose intentionally follows word-level pagination. A page
       // may therefore end in the middle of a sentence, just as in Word; the
       // next page must continue with the next word. Keep sentence-boundary

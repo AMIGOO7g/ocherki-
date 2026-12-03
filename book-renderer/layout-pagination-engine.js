@@ -386,7 +386,7 @@
         const base=String(page.title||'Архивный документ').replace(/ · продолжение$/,'');
         result.spreads.splice(index+1,0,{master:'D01-SPREAD-DOCUMENT-CONTINUATION',sectionId:result.spreads[index].sectionId,left:{...page,id:`${page.id||'letter'}_more_${index}`,text:rest,title:`${base} · продолжение`,continuation:true},right:{kind:'blank',layout:'blank'}});
       }
-      result.spreads.forEach((spread,index)=>{if(!spread.id)spread.id=`d01_spread_${index+1}`;});result.pages=result.spreads.flatMap(s=>[s.left,s.right].filter(Boolean));result.pages.forEach((p,i)=>{p.pageNo=i+1;});
+      result.spreads.forEach((spread,index)=>{if(!spread.id)spread.id=`d01_spread_${index+1}`;});result.pages=result.spreads.flatMap(s=>[s.left,s.right].filter(Boolean));{let n=0;result.pages.forEach(p=>{p.pageNo=['cover','back-cover','paste'].includes(p.kind)?0:++n;});}
       const metrics=[];
       for(const spread of result.spreads)for(const side of ['left','right']){
         const page=spread[side];if(!page)continue;session.host.innerHTML=session.render(page,side);

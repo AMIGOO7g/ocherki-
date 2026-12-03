@@ -65,8 +65,12 @@ if (!sectionStart || !sectionStart.showHeading || !sectionStart.dropCap || !sect
 if (result.pages.some(page => page.text && page.pullQuote && String(page.text).includes(String(page.pullQuote)))) fail('Manual quote was duplicated in body text');
 const continuationWithDecoration = result.pages.find(page => !page.sectionTitle && (page.showHeading === true || page.dropCap || page.pullQuote));
 if (continuationWithDecoration) fail('Continuation incorrectly has heading, drop cap or quote');
+// v284: numbering starts at the half-title (page 1, a right page); covers and pasted endpapers carry no number
+let folioN = 0;
 result.pages.forEach((page, index) => {
-  if (page.pageNo !== index + 1) fail(`Broken folio sequence on page ${index + 1}`);
+  const want = ['cover', 'back-cover', 'paste'].includes(page.kind) ? 0 : ++folioN;
+  if (page.pageNo !== want) fail(`Broken folio sequence on page ${index + 1}`);
+  if (page.kind === 'half-title' && page.pageNo !== 1) fail('Half-title is not page 1');
   if (page.text && !String(page.text).trim().split(/\s+/).length) fail(`Empty text chunk on page ${page.pageNo}`);
 });
 const narrativeOutput = result.pages.filter(page => page.sectionId === 'chapter-1')

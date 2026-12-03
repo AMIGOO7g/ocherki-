@@ -61,6 +61,8 @@
     {id:'quoteband',label:'Две фотографии под цитатой'}
   ]);
 
+  // v284: a spread's page numbers — pasted endpapers and covers carry none, so «–1» becomes «1»
+  const spreadNos=sp=>[sp?.left,sp?.right].map(pg=>+pg?.pageNo||0).filter(Boolean).join('–');
   function initPreviewDom(){
     previewModal=document.getElementById('bookPreviewModal');
     previewSpread=document.getElementById('bookPreviewSpread');
@@ -991,8 +993,10 @@
     const seenQuotesByChapter=new Map();
     const seenPhotos=new Map();
     const fullByChapter=new Map();
+    let folioN=0;
     pages.forEach((page,index)=>{
-      if(page.pageNo!==index+1)violations.push({rule:'folio',page:index+1,message:`Ожидался номер ${index+1}, получен ${page.pageNo}`});
+      const want=['cover','back-cover','paste','endpaper'].includes(page.kind)?0:++folioN;
+      if(page.pageNo!==want)violations.push({rule:'folio',page:index+1,message:`Ожидался номер ${want}, получен ${page.pageNo}`});
       const section=page.sectionId||'__book__';
       const quoteValues=[];
       if(page.layout==='quote'&&page.quote)quoteValues.push(page.quote);
@@ -1534,7 +1538,7 @@
     bookSpreads.push({master:'MD01_BACK_COVER',left:P('back-cover',{layout:'back-cover',meta}),right:null,single:'left'});
 
     bookPages=bookSpreads.flatMap(sp=>[sp.left,sp.right].filter(Boolean));
-    bookPages.forEach((page,index)=>{ page.pageNo=index+1; });
+    {let n=0;bookPages.forEach(page=>{ page.pageNo=['cover','back-cover','paste','endpaper'].includes(page.kind)?0:++n; });}
     applyPendingPreviewTarget();
     contentsItems.forEach((item,index)=>{
       const section=chapters[index];
@@ -2209,7 +2213,7 @@
     if(!coverText)tips.push('Впишите название книги на обложке.');
     const tree=(structure?.sections||[]).find(s=>s.id==='family-tree');
     if(tree&&tree.included!==false&&!String(tree.pages?.[0]?.text||'').trim())tips.push('Заполните семейное древо — хватит нескольких имён.');
-    if(bookSpreads.length&&bookSpreads.length*2<24)tips.push(`В книге ${bookSpreads.length*2} страниц — для печати нужно хотя бы 24.`);
+    {const nP=bookPages.filter(pg=>+pg.pageNo>0).length;if(bookSpreads.length&&nP<24)tips.push(`В книге ${nP} страниц — для печати нужно хотя бы 24.`);}
     const steps=tips.length;
     const word=n=>n%10===1&&n%100!==11?'шаг':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'шага':'шагов';
     const head=steps?`<div class="bd-ready-head">До хорошей книги ${steps===1?'остался':'осталось'} ${steps} ${word(steps)}</div>`:'<div class="bd-ready-head is-done">Книга готова — можно смотреть и заказывать</div>';
@@ -2234,7 +2238,7 @@
         const singlePage=sp.single==='right'?sp.right:sp.left;
         const singleSide=sp.single==='right'?'right':'left';
         const pagesHtml=isSingle?mini(singlePage,singleSide,true):`${mini(sp.left,'left')}${mini(sp.right,'right')}`;
-        const pageLabel=isSingle?(singlePage?.kind==='cover'?'Обложка':singlePage?.kind==='back-cover'?'Задняя обложка':String(singlePage?.pageNo||'')):`${sp.left?.pageNo||''}${sp.right?'–'+sp.right.pageNo:''}`;
+        const pageLabel=isSingle?(singlePage?.kind==='cover'?'Обложка':singlePage?.kind==='back-cover'?'Задняя обложка':String(singlePage?.pageNo||'')):spreadNos(sp);
         return `<div class="bd-spread-item">
           <button class="bd-spread-card bd-design-${activeDesign} ${isSingle?'is-single ':''}${i===activeSpread?'is-active':''}" type="button" data-spread="${i}" data-master="${sp.master||''}" data-format="${activeFormat}" style="aspect-ratio:${isSingle?`${pageW}/${pageH}`:spreadRatio}" aria-current="${i===activeSpread?'true':'false'}">
             ${pagesHtml}
@@ -2584,8 +2588,8 @@
       return {single:!!sp.single||!sp.left||!sp.right,left:host(sp.left,'left'),right:host(sp.right,'right'),leftNo:sp.left?.pageNo||'',rightNo:sp.right?.pageNo||'',title:sectionTitleOf(sp.right?.sectionId||sp.left?.sectionId)};},
     // a spread in little, as the old book's strip drew it (the same director's pages, the strip's size)
     thumb(i){const sp=bookSpreads[i];if(!sp)return null;const m=(pg,side)=>pg?pageCanvasHost(pg,side,'mini'):'';
-      return {single:!!sp.single||!sp.left||!sp.right,left:m(sp.left,'left'),right:m(sp.right,'right'),label:`${sp.left?.pageNo||''}${sp.left&&sp.right?'–':''}${sp.right?.pageNo||''}`,title:sectionTitleOf(sp.right?.sectionId||sp.left?.sectionId)};},
-    pages:()=>bookSpreads.reduce((a,sp)=>a+(sp.left?1:0)+(sp.right?1:0),0),
+      return {single:!!sp.single||!sp.left||!sp.right,left:m(sp.left,'left'),right:m(sp.right,'right'),label:spreadNos(sp),title:sectionTitleOf(sp.right?.sectionId||sp.left?.sectionId)};},
+    pages:()=>bookSpreads.reduce((a,sp)=>a+[sp.left,sp.right].filter(pg=>pg&&+pg.pageNo>0).length,0),
     format:()=>activeFormat,formats:()=>formats.map(([key,name,dims])=>({key,name,dims})),
     setFormat(key,lazy){if(key===activeFormat||!FORMAT_SIZES[key])return false;activeFormat=key;applyActiveFormat();try{window.dispatchEvent(new CustomEvent('oc-format',{detail:key}));}catch(_){}return lazy?true:quietAssemble();},
     photoMode:()=>window.OCHERKI_BOOK_META?.bookPhotoMode||'as-is',photoModes:()=>photoModes.map(([key,label])=>({key,label})),
@@ -2744,7 +2748,7 @@
       const photoPage=pages.find(pg=>pg?.source?.photos&&(Number.isInteger(pg.photoIndex)||Array.isArray(pg.photoIndices)));
       const index=photoPage?(Array.isArray(photoPage.photoIndices)?photoPage.photoIndices[0]:photoPage.photoIndex):null;
       const src=photoPage&&index!=null?imageSource(photoPage.source.photos[index]):'';
-      const label=sp.single?(sp.single==='right'?'Обложка':'Задняя обложка'):`${sp.left?.pageNo||''}${sp.right?'–'+sp.right.pageNo:''}`;
+      const label=sp.single?(sp.single==='right'?'Обложка':'Задняя обложка'):spreadNos(sp);
       parts.push(`<button type="button" class="ps-item${i===activeSpread?' is-current':''}" data-strip="${i}" title="Щелчок — открыть разворот, двойной щелчок — открыть страницу в редакторе">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:'<span class="ps-text"></span>'}<b>${esc(label)}</b></button>`);
     });
     return parts.join('');
@@ -2777,7 +2781,7 @@
       const chapter=section&&section!==prevSection&&/^Глава\s/i.test(title)?title.split('.')[0]:'';
       const item=PREVIEW_COMPOSITION_CATALOG.find(c=>c.id===String(sp.beat||''));
       const name=sp.single?(sp.single==='right'?'Обложка':'Задняя обложка'):(item?.label||(chapter?title:''));
-      const pagesLabel=sp.single?'':`страницы ${sp.left?.pageNo||''}${sp.right?'–'+sp.right.pageNo:''}`;
+      const pagesLabel=sp.single?'':(spreadNos(sp).includes('–')?'страницы ':'страница ')+spreadNos(sp);
       return {name,pages:pagesLabel,chapter};},
     go:i=>{if(previewPaging||i===activeSpread)return;previewGo(i-activeSpread);},paging:()=>previewPaging,
     edit:i=>{const sp=bookSpreads[i];const page=[sp?.left,sp?.right].find(pg=>pg?.sourcePageUid&&pg?.sectionId)||[sp?.left,sp?.right].find(pg=>pg?.sectionId);
@@ -2842,7 +2846,7 @@
     const composition=previewPhotoPage?` · ${previewCompositionLabel(sp)}`:'';
     previewInfo.textContent=isSingle
       ?`${sp.single==='right'?'Обложка':'Задняя обложка'} · ${activeSpread+1} из ${bookSpreads.length}${composition}`
-      :`Разворот ${activeSpread+1} из ${bookSpreads.length} · страницы ${sp.left?.pageNo||''}${sp.right?'–'+sp.right.pageNo:''}${composition}`;
+      :`Разворот ${activeSpread+1} из ${bookSpreads.length} · ${spreadNos(sp).includes('–')?'страницы':'страница'} ${spreadNos(sp)}${composition}`;
     if(previewLayout){
       // Only a spread the director composed can change its composition; the
       // chapter opening and the closing photo pages follow their own rule.
@@ -3134,7 +3138,7 @@
     const sheetWidth=spreadMode?size[0]*2:size[0];
     // Page mode keeps the canonical rule: @page{size:${size[0]}mm ${size[1]}mm;margin:0}
     const [,pageHeight]=currentPageSize();
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261107-v283"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:#151513;color:#e9e0cf;display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261107-v284"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:#151513;color:#e9e0cf;display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
 .book-preview-spread.is-cover::after,.book-preview-spread.is-cover::before{display:none!important}
 .book-preview-spread>.book-preview-half.is-ghost{visibility:hidden!important;background:none!important;box-shadow:none!important;pointer-events:none}
 </style>
