@@ -20,6 +20,8 @@ const source={sections:[{id:'chapter',type:'chapter',title:'Дом',pages}]};
 const paginate=(page,text)=>{
   const limit=Math.min(text.length,180),cut=limit<text.length?Math.max(1,text.lastIndexOf(' ',limit)):limit,head=text.slice(0,cut),tail=text.slice(cut);
   page.measuredFlow={mode:page.rhythm||'plain',quoteColumn:page.quoteColumn||'left',cells:[head,''],cellBreaks:[[],[]],inlineRanges:[[],[]],accentBreaks:{},promoted:{},accentOverflow:{},sequence:[{kind:'cell',cell:0,text:head}],geometry:{origin:86,height:810,leading:27},maximal:[true,true],sourceText:head};
+  // (the renderer picks the handwritten line from the page's own text when the author gave none)
+  if(['important','important-margin'].includes(page.rhythm)&&!page.importantLine)page.importantLine=head.split(/[.!?]/)[0].trim().slice(0,60);
   return {head,tail,measuredFlow:page.measuredFlow};
 };
 const book=ctx.window.OcherkiBookEngine.assemble(source,{textRhythmOnly:true,paginateText:paginate,layoutDefinition:{rhythm:['inline-quote','margin','important','important-margin'],textMasters:{'inline-quote':'D01-TEXT-INLINE-QUOTE',margin:'D01-TEXT-MARGIN',important:'D01-TEXT-IMPORTANT','important-margin':'D01-TEXT-IMPORTANT-MARGIN',plain:'D01-TEXT'}}});

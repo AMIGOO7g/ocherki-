@@ -34,10 +34,11 @@ const structure={sections:[{id:'c',type:'chapter',title:'Первые воспо
 const book=ctx.window.OcherkiLayoutPagination.build(structure,{format:'square'});
 const body=book.pages.filter(page=>page.rhythm);
 assert.equal(body[0].rhythm,'inline-quote');
-assert(['important','margin','important-margin'].every(rhythm=>body.some(page=>page.rhythm===rhythm)),'handwritten accents missing from the seeded rhythm');
+// v282: a spread is one whole — handwriting with a note on both pages, or a quote facing handwriting (no page of notes alone)
+assert(['important','important-margin'].every(rhythm=>body.some(page=>page.rhythm===rhythm)),'handwritten accents missing from the seeded rhythm');
 assert(body.every(page=>page.measuredFlow),'all rhythm pages must remain measured');
 assert(body.find(page=>page.rhythm==='important').importantLine,'important accent disappeared');
-assert(body.find(page=>page.rhythm==='margin').marginNote,'margin note disappeared');
+assert(body.find(page=>page.rhythm==='important-margin').marginNote,'margin note disappeared');
 assert(body.find(page=>page.rhythm==='important-margin').importantLine,'combined handwriting disappeared');
 assert(body.find(page=>page.rhythm==='important-margin').marginNote,'combined margin note disappeared');
 const fixed=book.spreads.find(spread=>spread.master==='D01-SPREAD-POST-OPENING-TEXT');
