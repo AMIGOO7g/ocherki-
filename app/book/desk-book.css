@@ -273,3 +273,47 @@ html body .book-design-shell{display:none!important}
 .bk-board .bk-vars.picking .bkv-side,.bk-board .bk-vars.own .bkv-side{display:flex!important}
 html.sh-shell.sh-is-night .bk-board :is(.bkv-side,.bkv-side *,.bk-vars .bkv em){color:#2e1d0e!important;text-shadow:none!important}
 html.sh-shell.sh-is-night .bk-board .bk-vars .bkv em b,html.sh-shell.sh-is-night .bk-board .bkv-side .bkv-ok{color:#7a3e10!important}
+/* v285 — the plates as one set (variant Б): the spread's compositions on one brass plate over the book, «композиции разворота» on it,
+   the little spreads in its middle, arrows when there are more; the plates at each side are one brass plate each, their parts parted
+   by a hair; the notes lie on brass too. At night each takes its dark face as a layer over the day's (with the letters, in the
+   desk's own time) — nothing changes at once */
+.bk-board .bk-vars,.bk-board .bk-kl,.bk-board .bk-kr,.bk-board .bk-notes{isolation:isolate;border:3px solid transparent!important;
+  background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box!important;
+  box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 3px 7px rgba(70,45,25,.4),0 5px 10px rgba(60,40,20,.26)!important}
+.bk-board .bk-vars::before,.bk-board .bk-kl::before,.bk-board .bk-kr::before,.bk-board .bk-notes::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 3px 7px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+html.sh-shell.sh-is-night .bk-board :is(.bk-vars,.bk-kl,.bk-kr,.bk-notes)::before{opacity:1}
+/* the side plates: one plate, its parts without their own brass */
+.bk-board .bk-kl,.bk-board .bk-kr{border-radius:18px;padding:4px 6px!important;gap:0!important;row-gap:0!important}
+.bk-board :is(.bk-kl,.bk-kr) .bk-k{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:9px 18px!important;isolation:auto}
+.bk-board :is(.bk-kl,.bk-kr) .bk-k::before{display:none}
+.bk-board :is(.bk-kl,.bk-kr) .bk-k+.bk-k{border-top:1px solid rgba(90,60,30,.35)!important;transition:border-color 2.45s cubic-bezier(.37,0,.63,1)}
+html.sh-shell.sh-is-night .bk-board :is(.bk-kl,.bk-kr) .bk-k+.bk-k{border-top-color:rgba(232,210,174,.22)!important}
+.bk-board :is(.bk-kl,.bk-kr) button.bk-k:hover{translate:none;background:rgba(255,240,210,.28)!important}
+html.sh-shell.sh-is-night .bk-board :is(.bk-kl,.bk-kr) button.bk-k:hover{background:rgba(255,220,170,.07)!important}
+/* the notes */
+.bk-board .bk-notes{border-radius:16px;padding:12px 16px!important;box-sizing:border-box;width:240px!important}
+.bk-board .bk-notes,.bk-board .bk-notes :is(.bkn-h,.bkn-more,p){color:#2e1d0e!important;text-shadow:none!important;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+.bk-board .bk-notes .bkn{border-left-color:rgba(90,60,30,.4);transition:border-color 2.45s cubic-bezier(.37,0,.63,1)}
+.bk-board .bk-notes .bkn-a button{color:#7a3e10!important;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+html.sh-shell.sh-is-night .bk-board .bk-notes,html.sh-shell.sh-is-night .bk-board .bk-notes :is(.bkn-h,.bkn-more,p){color:#e8d2ae!important}
+html.sh-shell.sh-is-night .bk-board .bk-notes .bkn{border-left-color:rgba(232,210,174,.3)}
+html.sh-shell.sh-is-night .bk-board .bk-notes .bkn-a button{color:#f0c88e!important}
+/* the compositions' plate: centred over the book, its name at the top, the little spreads in the middle */
+.bk-board .bk-vars{border-radius:18px;padding:26px 22px 34px!important;gap:14px!important;width:max-content!important;max-width:calc(100vw - 40px);translate:-50% 0;align-items:flex-start!important}
+.bk-board .bk-vars .bkv-kick{position:absolute;left:0;right:0;top:7px;text-align:center;font:500 10px 'CormorantCy',serif;letter-spacing:.18em;text-transform:uppercase;color:#6a4a2e;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+.bk-board .bk-vars .bkv em{background:none!important;border:none!important;box-shadow:none!important;padding:0!important;color:#2e1d0e!important;text-shadow:none!important;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+.bk-board .bk-vars .bkv em b{color:#7a3e10!important;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+.bk-board .bk-vars .bkv-side{background:none!important;border:none!important;box-shadow:none!important;padding:2px 0 0!important}
+.bk-board .bk-vars .bkv-side,.bk-board .bk-vars .bkv-side *{transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+.bk-board .bk-vars .bkv-arr:not([hidden]){display:block!important;color:#5b3a1c;font:300 28px/58px Georgia,serif;transition:color 2.45s cubic-bezier(.37,0,.63,1),opacity .2s}
+html.sh-shell.sh-is-night .bk-board .bk-vars :is(.bkv em,.bkv-side,.bkv-side *,.bkv-arr){color:#e8d2ae!important}
+html.sh-shell.sh-is-night .bk-board .bk-vars :is(.bkv em b,.bkv-side .bkv-ok){color:#f0c88e!important}
+html.sh-shell.sh-is-night .bk-board .bk-vars .bkv-kick{color:#c9b08a}
+.bk-board .bk-vars .bkv.cur{outline-color:rgba(122,62,16,.85)}
+html.sh-shell.sh-is-night .bk-board .bk-vars .bkv.cur{outline-color:rgba(240,200,142,.8)}
+/* the words of the plate (how many, «сохранить · не сохранять», «вернуть как было») at its right, and as much room left empty at
+   its left: the little spreads stand in the plate's middle */
+.bk-board .bk-vars{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);column-gap:14px!important;align-items:start!important}
+.bk-board .bk-vars>.bkv-arr[data-d="-1"]{grid-column:2}.bk-board .bk-vars>.bkv-row{grid-column:3}.bk-board .bk-vars>.bkv-arr[data-d="1"]{grid-column:4}
+.bk-board .bk-vars>.bkv-side{grid-column:5;grid-row:1;min-width:150px!important;margin:0!important}

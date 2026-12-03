@@ -32,7 +32,7 @@
     // «Рукопись»): under the bar a band for the compositions' row, under the book the pages' strip
     // v282: a band of 124 px over the book for the compositions' row and 176 px under it for the pages' strip, on any screen; the
     // book never higher than 60 % of the screen (on a big screen it grew over both)
-    void pr;const band=Hh<1000?116:124,foot=Hh<1000?184:206;let top=(b?b.bottom:110)+band,h=Math.max(240,Math.min(Hh-top-foot,Hh*.6,(W-2*280-80)/2*ph/pw));
+    void pr;const band=Hh<1000?150:164,foot=Hh<1000?184:206;let top=(b?b.bottom:110)+band,h=Math.max(240,Math.min(Hh-top-foot,Hh*.6,(W-2*280-80)/2*ph/pw));
     // whole pixels: the pieces of a turning leaf meet without a hair of light between them
     top=Math.round(top);h=Math.round(h);const w=Math.round(h*pw/ph),left=Math.round((W-2*w)/2);geo={left,top,w,h};
     Object.assign(spreadEl.style,{left:left+'px',top:top+'px',width:2*w+'px',height:h+'px'});
@@ -293,12 +293,12 @@
   // strip, and opened from a line or from arrows on the bar.)
   const vtab={hidden:true};
   const vars=document.createElement('div');vars.className='bk-vars';vars.hidden=true;
-  vars.innerHTML='<button type="button" class="bkv-arr" data-d="-1" aria-label="Предыдущие">‹</button><div class="bkv-row"></div><button type="button" class="bkv-arr" data-d="1" aria-label="Следующие">›</button>'
+  vars.innerHTML='<span class="bkv-kick">композиции разворота</span><button type="button" class="bkv-arr" data-d="-1" aria-label="Предыдущие">‹</button><div class="bkv-row"></div><button type="button" class="bkv-arr" data-d="1" aria-label="Следующие">›</button>'
     +'<div class="bkv-side"><span class="bkv-cnt"></span><span class="bkv-say"></span><span class="bkv-acts"><button type="button" class="bkv-ok">сохранить</button><button type="button" class="bkv-no">не сохранять</button></span><button type="button" class="bkv-back">вернуть как было</button></div>';
   board.appendChild(vars);
   const vrow=vars.querySelector('.bkv-row'),vcnt=vars.querySelector('.bkv-cnt'),vsay=vars.querySelector('.bkv-say'),vok=vars.querySelector('.bkv-ok');
   let vlist=[],vpage=0,vpick=null,vnow='',vT=0;const PER=5;
-  function vplace(){if(!geo)return;const [pw,ph]=BK()?.size?.()||[1,1];vars.style.setProperty('--tw',Math.round(2*58*pw/ph)+'px');Object.assign(vars.style,{left:Math.max(20,geo.left-60)+'px',top:Math.max(8,geo.top-112)+'px',width:Math.min(innerWidth-40,2*geo.w+120)+'px'});}
+  function vplace(){if(!geo)return;const [pw,ph]=BK()?.size?.()||[1,1];vars.style.setProperty('--tw',Math.round(2*58*pw/ph)+'px');Object.assign(vars.style,{left:(geo.left+geo.w)+'px',top:'',bottom:(innerHeight-geo.top+14)+'px',width:''});}
   function vstate(){const own=BK()?.own?.(cur)||'auto',picking=!!vpick&&vpick!==vnow;vars.classList.toggle('picking',picking);vars.classList.toggle('own',own!=='auto'&&!picking);
     if(!picking)vsay.textContent='';}
   function vdraw(){const from=vpage*PER,part=vlist.slice(from,from+PER);
@@ -312,10 +312,10 @@
       if(!el){vrow.classList.remove('loading');try{vrow.animate([{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'});}catch(_){}vT=setTimeout(ahead,600);return;}
       const v=BK()?.variant?.(cur,el.dataset.id);
       // v277: each little spread is scaled by itself (scaling every page of the desk for each one made the whole book blink)
-      if(v){el.children[0].innerHTML=v.mini.left;el.children[1].innerHTML=v.mini.right;el.classList.toggle('single',v.single);scaleIn(el);}else el.classList.add('none');vT=setTimeout(one,30);};
+      if(v){el.children[0].innerHTML=v.mini.left;el.children[1].innerHTML=v.mini.right;el.classList.toggle('single',v.single);scaleIn(el);}else el.classList.add('none');vT=setTimeout(one,0);};
     const ahead=()=>{if(at!==cur||flipping||busy)return;const c=BK()?.compositions?.(cur+1);if(!c)return;const ids=c.list.map(x=>x.id);let k=0;
       const step=()=>{if(at!==cur||flipping||busy||k>=ids.length)return;try{BK()?.variant?.(cur+1,ids[k++]);}catch(_){}vT=setTimeout(step,120);};vT=setTimeout(step,200);};
-    vT=setTimeout(one,60);vstate();}
+    vT=setTimeout(one,0);vstate();}
   function scaleIn(el){const [pw,ph]=BK()?.size?.()||[1000,1000];el.querySelectorAll('.page-canvas-host').forEach(h=>{const c=h.querySelector(':scope>.page-canvas');if(!c)return;const w=h.clientWidth,hh=h.clientHeight;if(!(w>1&&hh>1))return;
     const k=Math.min(w/pw,hh/ph);Object.assign(c.style,{width:pw+'px',height:ph+'px',transform:`scale(${k})`,left:Math.round((w-pw*k)/2)+'px',top:Math.round((hh-ph*k)/2)+'px'});});}
   // the row follows the open spread (laid anew only when the spread or its compositions change)
@@ -325,7 +325,7 @@
     // v277: laid out only when the leafing has stopped a moment (turning page after page, each spread's variants were laid out)
     clearTimeout(syncVars.t);syncVars.t=setTimeout(()=>{if(!isOpen||flipping||busy||cur!==Number(key.split('|')[0]))return;
       vars.dataset.key=key;vnow=c.now;vlist=[...c.list].sort((a,b)=>(b.id===vnow)-(a.id===vnow));vpage=0;vpick=null;
-      const was=vars.hidden;vars.hidden=false;vplace();vdraw();if(was)try{vars.animate([{opacity:0,translate:'0 -10px'},{opacity:1,translate:'0 0'}],{duration:420,easing:'ease-out'});}catch(_){}},420);}
+      const was=vars.hidden;vars.hidden=false;vplace();vdraw();if(was)try{vars.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});}catch(_){}},220);}
   function syncVTab(){syncVars();}
   function vopen(){syncVars();}
   // «не сохранять»: the spread as it lies (the row stays)

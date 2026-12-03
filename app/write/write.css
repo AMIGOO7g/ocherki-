@@ -1392,3 +1392,6 @@ html.sh-shell.sh-is-night body .wk-hint{color:#f0dcb8!important;text-shadow:none
 /* v285: while the book is open the desk's stack (gone aside under the book's left plates) takes no clicks — the «формат» plate
    answered only at its left edge */
 html.bk-on .ws-left,html.bk-on .ws-left *{pointer-events:none!important}
+/* v285: in «Так ляжет» the paragraph just changed is lit for a few seconds (a warm wash and a thin bar at its left), then fades */
+.wp-host .page-canvas .wp-chg{animation:wp-chg 4.8s cubic-bezier(.37,0,.63,1) both;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@keyframes wp-chg{0%{background-color:rgba(255,206,110,0)}12%,55%{background-color:rgba(255,206,110,.5)}100%{background-color:rgba(255,206,110,0)}}

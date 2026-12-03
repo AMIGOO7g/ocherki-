@@ -373,11 +373,18 @@
         const cs=getComputedStyle(p),lh=parseFloat(cs.lineHeight)||34,pr=p.getBoundingClientRect(),top=pr.top+parseFloat(cs.paddingTop||0);
         const lines=new Set([...r.getClientRects()].filter(x=>x.width>0).map(x=>Math.round((x.top-top)/lh))).size;
         const bottom=top+lines*lh,src=session.host.querySelector('.dpk-document-source');
-        const limit=Math.min(src?src.getBoundingClientRect().top-2:Infinity,session.host.getBoundingClientRect().bottom-60);return bottom<=limit+1;};
+        const limit=src?src.getBoundingClientRect().top-2:session.host.getBoundingClientRect().bottom-60;return bottom<=limit+1;};
       const isLetter=page=>page&&page.kind==='document'&&page.layout==='document-letter'&&String(page.text||'').trim();
       const sameLetter=(a,b)=>!!a&&!!b&&(a.source===b.source||(!!a.source?.uid&&a.source?.uid===b.source?.uid)||(!!a.sourcePageUid&&a.sourcePageUid===b.sourcePageUid));
       for(let index=0;index<result.spreads.length;index++)for(const side of ['left','right']){
-        const page=result.spreads[index][side];if(!isLetter(page)||letterFits(page,side))continue;
+        const page=result.spreads[index][side];if(!isLetter(page))continue;
+        // v285: a letter's page that has a ruled line left below its words takes the words of its continuation up to it (the last
+        // line stood empty while the letter went on overleaf)
+        if(letterFits(page,side)){let next=null,nside='';for(let j=index;j<result.spreads.length&&!next;j++)for(const s2 of ['left','right']){const q=result.spreads[j][s2];if(q!==page&&(j>index||s2==='right'&&side==='left')&&isLetter(q)&&sameLetter(q,page)){next=q;nside=s2;break;}}
+          if(next){const tokens=String(next.text).split(/(\s+)/u),glue=/\n$/.test(page.text)?'':' ';let low=0,high=tokens.length;
+            while(low<high){const middle=Math.ceil((low+high)/2);if(letterFits({...page,text:page.text+glue+tokens.slice(0,middle).join('').trim()},side))low=middle;else high=middle-1;}
+            const take=tokens.slice(0,low).join('').trim();if(take){page.text=page.text+glue+take;next.text=tokens.slice(low).join('').trim();if(!next.text)Object.assign(next,{kind:'blank',layout:'blank',master:'D01-ENDPAPER'});}}
+          continue;}
         const tokens=String(page.text).split(/(\s+)/u);let low=1,high=tokens.length;
         while(low<high){const middle=Math.ceil((low+high)/2);if(letterFits({...page,text:tokens.slice(0,middle).join('').trim()},side))low=middle;else high=middle-1;}
         const keep=tokens.slice(0,low).join('').trim(),rest=tokens.slice(low).join('').trim();if(!rest)continue;page.text=keep;

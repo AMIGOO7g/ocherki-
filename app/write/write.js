@@ -126,6 +126,11 @@
     pane.querySelectorAll('.wp-host.wp-next').forEach(n=>n.remove());
     if(!host.firstElementChild||host.querySelector('.wp-none')&&(!/<img/.test(html)||/wp-wait/.test(html))){if(host.innerHTML!==html)host.innerHTML=html;kid(false);return;}
     const nx=host.cloneNode(false);nx.classList.add('wp-next');nx.innerHTML=html;host.after(nx);window.__ocherkiScalePages?.();
+    // v285: the same page laid again after a change of the words: the paragraph that changed is lit softly for a few seconds
+    // (a column of the book is one <p>: its paragraphs are its own text pieces between the separators — each is compared)
+    if(swapHost.mark){const txt=e=>e.textContent.replace(/\s+/g,' ').trim(),bits=root=>[...root.querySelectorAll('.page-canvas p')].flatMap(p=>[...p.childNodes].filter(n=>n.nodeType===3&&txt(n).length>2));
+      const old=new Set(bits(host).map(txt)),now=bits(nx),chg=now.filter(n=>!old.has(txt(n)));
+      if(old.size&&chg.length&&chg.length<=2&&chg.length<now.length)chg.forEach(n=>{const w=document.createElement('span');w.className='wp-chg';n.replaceWith(w);w.append(n);});}
     const ims=[...nx.querySelectorAll('img')].map(i=>i.complete?(i.decode?i.decode().catch(()=>{}):null):new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});}));
     Promise.race([Promise.all(ims),new Promise(r=>setTimeout(r,900))]).then(()=>{if(!nx.isConnected)return;requestAnimationFrame(()=>{nx.classList.add('in');kid(false);
       setTimeout(()=>{if(!nx.isConnected)return;host.remove();nx.style.transition='none';nx.classList.remove('wp-next','in');void nx.offsetWidth;nx.style.transition='';},1300);});});}
@@ -133,7 +138,7 @@
     const host=pane.querySelector('.wp-host');
     count=res?.n||1;pg.classList.toggle('on',count>1);if(res){pick=res.k;pg.querySelector('span').textContent=`${res.k+1} из ${count}`;pg.querySelector('[data-pg="-1"]').disabled=res.k<=0;pg.querySelector('[data-pg="1"]').disabled=res.k>=count-1;}
     if(!res)kid(false);
-    if(res){swapHost(res.html);shown=res.spread;pane.querySelector('.wp-cap').textContent=`так ляжет в книге${res.pageNo?' · страница '+res.pageNo:''}`;}
+    if(res){const key=uid+'|'+(res.pageNo||'')+'|'+res.k;swapHost.mark=key===paint.key;paint.key=key;swapHost(res.html);swapHost.mark=false;shown=res.spread;pane.querySelector('.wp-cap').textContent=`так ляжет в книге${res.pageNo?' · страница '+res.pageNo:''}`;}
     // v256: while the page is still being laid out (the book's structure has not come yet, or it is being put together) the boy
     // with the kite stands on the page; «появится в книге» only once the page has been asked for several times in vain
     else{const why=window.__ocherkiPeekWhy,hasPage=!!pane.querySelector('.wp-host:not(.wp-next) .page-canvas-host');
