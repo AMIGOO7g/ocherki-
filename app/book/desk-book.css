@@ -342,3 +342,63 @@ html.sh-shell.sh-is-night .bk-board .bk-wplate::before{opacity:1}
 html.sh-shell.sh-is-night .bk-board .bkw-kick{color:#c9b08a}html.sh-shell.sh-is-night .bk-board .bkw-line{color:#e8d2ae}html.sh-shell.sh-is-night .bk-board .bkw-acts button{color:#f0c88e}
 .bk-board .bk-vars[hidden]{display:none!important}
 .bk-board.bk-rest{content-visibility:hidden}
+/* v286: a paragraph changed since the book was last open, lit softly once (it waits for the book to come in) */
+.bk-board .bk-host .bk-chg{animation:bk-chg 6s cubic-bezier(.37,0,.63,1) both;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@keyframes bk-chg{0%,16%{background-color:rgba(255,206,110,0)}30%,62%{background-color:rgba(255,206,110,.5)}100%{background-color:rgba(255,206,110,0)}}
+/* v286 — the compositions in a column at the book's left (always there; «нет других композиций» when the spread has none), the
+   book's settings, the file and the notes in one column at its right; the plates lie under the book (they come out from under it) */
+.bk-board .bk-spread{z-index:4}
+.bk-board .bk-vars,.bk-board .bk-keys,.bk-board .bk-notes{z-index:2}
+.bk-board .bk-notes.unfold{z-index:7}
+html body .bk-board .bk-vars{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;translate:none;
+  box-sizing:border-box;padding:40px 0 16px!important;gap:6px!important;max-width:none;border-radius:18px}
+html body .bk-board .bk-vars>*{grid-column:auto!important;grid-row:auto!important}
+html body .bk-board .bk-vars .bkv-kick{top:11px;padding:0 10px;line-height:1.35;white-space:normal}
+html body .bk-board .bk-vars>.bkv-arr:not([hidden]){rotate:90deg;font:300 26px/22px Georgia,serif;height:24px;padding:0 2px}
+html body .bk-board .bk-vars .bkv-row{display:flex!important;flex-direction:column!important;align-items:center;gap:36px!important;padding:2px 0 26px}
+html body .bk-board .bk-vars .bkv{width:var(--tw)!important;height:var(--th)!important}
+html body .bk-board .bk-vars .bkv em{max-width:calc(var(--tw) + 16px)}
+html body .bk-board .bk-vars>.bkv-side{min-width:0!important;align-items:center!important;text-align:center;margin:auto 10px 0!important;max-width:calc(100% - 20px);box-sizing:border-box}
+html body .bk-board .bk-vars .bkv-side .bkv-say{text-align:center}
+html body .bk-board .bk-vars .bkv-side .bkv-acts{flex-direction:column;align-items:center;gap:4px}
+html body .bk-board .bk-vars.picking .bkv-acts{max-height:60px}
+.bk-board .bk-vars .bkv-none{display:none;margin:auto 14px;text-align:center;font:italic 15px/1.4 'CormorantCy',Georgia,serif;color:#4a3420;opacity:.82;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+html.sh-shell.sh-is-night .bk-board .bk-vars .bkv-none{color:#e8d2ae}
+.bk-board .bk-vars.empty:not(.wait) .bkv-none{display:block}
+html body .bk-board .bk-vars.empty .bkv-side,html body .bk-board .bk-vars.wait .bkv-side{display:none!important}
+/* the notes as wide as the plates over them; folded into one line where the screen is too low, opened over the plates */
+html body .bk-board .bk-notes{width:var(--colw,240px)!important}
+.bk-board .bk-notes .bkn-sum{all:unset;display:none;cursor:pointer;font:italic 15px/1.35 'CormorantCy',Georgia,serif;color:#2e1d0e;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+.bk-board .bk-notes .bkn-sum u{text-decoration:underline dotted;text-underline-offset:4px}
+html.sh-shell.sh-is-night .bk-board .bk-notes .bkn-sum{color:#e8d2ae}
+.bk-board .bk-notes.tight .bkn,.bk-board .bk-notes.tight .bkn-more{display:none}
+.bk-board .bk-notes.tight .bkn-sum{display:block}
+.bk-board .bk-notes.unfold{width:min(300px,calc(var(--colw,240px) + 80px))!important;translate:-40px 0;cursor:default}
+.bk-board .bk-notes.unfold .bkn-h{cursor:pointer}
+.bk-board .bk-keys{box-sizing:border-box}
+html.bk-on.bk-edge body .shell.shell .bottom-left.bottom-left .brand-wrap{opacity:0!important}
+
+/* v286: the spine's colour — four little swatches on the cover's plate */
+.bk-board .bkw-sp{display:flex;align-items:center;gap:7px;font:italic 14px 'CormorantCy',Georgia,serif;color:#6a4a2e;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+.bk-board .bkw-sp i{font-style:italic;margin-right:3px}
+.bk-board .bkw-sp button{all:unset;cursor:pointer;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(60,40,20,.35),0 1px 2px rgba(0,0,0,.25);transition:box-shadow .3s ease,scale .3s ease}
+.bk-board .bkw-sp button:hover{scale:1.15}
+.bk-board .bkw-sp button.on{box-shadow:0 0 0 2px #f6eedd,0 0 0 3.5px #9a6a2c}
+html.sh-shell.sh-is-night .bk-board .bkw-sp{color:#d9c09a}html.sh-shell.sh-is-night .bk-board .bkw-sp button.on{box-shadow:0 0 0 2px #24211d,0 0 0 3.5px #e0b070}
+
+/* v286: the cover's plate in the right column, as wide as the plates over it; the notes under it move down and back smoothly */
+html body .bk-board .bk-wplate{translate:none;box-sizing:border-box;padding:10px 10px 12px;gap:6px;text-align:center}
+html body .bk-board .bk-wplate .bkw-line{font-size:15px;line-height:1.2}
+html body .bk-board .bk-wplate .bkw-acts{flex-direction:column;gap:3px;align-items:center}
+html body .bk-board .bk-wplate .bkw-acts button{font-size:15px}
+html body .bk-board .bk-wplate .bkw-sp{flex-wrap:wrap;justify-content:center;font-size:13px}
+.bk-board .bk-notes{transition:top .5s cubic-bezier(.37,0,.63,1)}
+html body .bk-board .bk-wplate .bkw-sp i{flex-basis:100%;margin:0}
+/* v286: …at 1280 px and narrower too (book.css showed it there with a stronger rule: a dark bar at the right over the plates at night) */
+html body .shell .book-design-shell.book-design-shell{display:none!important}
+html body .bk-board .bk-wplate.tight .bkw-acts{display:none}
+html body .bk-board .bk-wplate.tight{gap:4px;padding:8px 8px 10px}
+/* v286: lower still — only «N заметок · открыть» */
+.bk-board .bk-notes.tiny .bkn-h{display:none}.bk-board .bk-notes.tiny{padding-top:8px!important;padding-bottom:8px!important}
+.bk-board .bk-notes.tiny{padding-left:8px!important;padding-right:8px!important}.bk-board .bk-notes.tiny .bkn-sum{white-space:nowrap;font-size:14px;text-align:center;width:100%}
+html.sh-shell.sh-is-night .bk-board .bkw-sp button:not(.on){box-shadow:inset 0 0 0 1px rgba(255,228,186,.38),0 1px 2px rgba(0,0,0,.4)}

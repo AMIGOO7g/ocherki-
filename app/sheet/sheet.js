@@ -4132,6 +4132,9 @@ window.OC_SHEET={
     // as that very print: the stack shows it under the card, and the card goes in one short moment — one landing, no blink
     const toPile=to===pileTo||(!to&&o.pile);
     setTimeout(()=>{o.card.classList.add('fly','home');o.card.classList.toggle('to-pile',toPile);poseAspect=null;o.card.style.transform=to?to(o.g):o.from;shapeTo(o.card,o.g,to?poseAspect:o.fromAsp);
+      // v286: on its way to the stack the picture is cut as the print there is cut (it was cut for the tall card, so at the very end
+      // the picture inside seemed to shrink as the print took its place)
+      {const asp=to?poseAspect:o.fromAsp;if(toPile&&asp)o.card.style.setProperty('--band',Math.round(Math.min(o.g.H,o.g.W*asp))+'px');}
       // v255: the print it goes back to lies under the bar's plate: once the card has come down to about half its size on the way,
       // it goes under the plate (it flew over the plate and then blinked under it)
       const w0=o.card.getBoundingClientRect().width,t0=performance.now();const under=()=>{if(!o.card.isConnected)return;const w=o.card.getBoundingClientRect().width;

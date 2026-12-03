@@ -241,6 +241,9 @@
   // the day turning to night (and back): the light crosses over slowly, as on the desk
   let wasNight=shell.classList.contains('is-night')+'|'+shell.classList.contains('is-evening'),ltxT=0;
   new MutationObserver(()=>{const nt=shell.classList.contains('is-night')+'|'+shell.classList.contains('is-evening');if(nt!==wasNight){wasNight=nt;H.classList.add('rk-ltx');clearTimeout(ltxT);ltxT=setTimeout(()=>H.classList.remove('rk-ltx'),2700);}if(isOpen&&G)layFan();}).observe(shell,{attributes:true,attributeFilter:['class']});
+  // v286: the page's own night mark may turn a moment before or after the shell's — either one starts the slow crossing (the middle
+  // sheet's shadow changed at once when the page's mark came first)
+  {let was=H.classList.contains('sh-is-night')+'|'+H.classList.contains('sh-is-evening');new MutationObserver(()=>{const nt=H.classList.contains('sh-is-night')+'|'+H.classList.contains('sh-is-evening');if(nt===was)return;was=nt;H.classList.add('rk-ltx');clearTimeout(ltxT);ltxT=setTimeout(()=>H.classList.remove('rk-ltx'),2700);}).observe(H,{attributes:true,attributeFilter:['class']});}
 
   setInterval(()=>H.classList.toggle('rk-all-on',isOpen&&!view),250);
   function render(){if(view?.key==='__newch'){const gs=groups().filter(g=>g.kind==='chapter');const g=gs[gs.length-1];view=g?{key:g.key}:null;}

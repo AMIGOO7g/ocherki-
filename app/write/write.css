@@ -1393,7 +1393,7 @@ html.sh-shell.sh-is-night body .wk-hint{color:#f0dcb8!important;text-shadow:none
    answered only at its left edge */
 html.bk-on .ws-left,html.bk-on .ws-left *{pointer-events:none!important}
 /* v285: in «Так ляжет» the paragraph just changed is lit for a few seconds (a warm wash and a thin bar at its left), then fades */
-.wp-host .page-canvas .wp-chg{animation:wp-chg 4.8s cubic-bezier(.37,0,.63,1) both;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.wp-host .page-canvas .wp-chg{animation:wp-chg 6s cubic-bezier(.37,0,.63,1) both;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @keyframes wp-chg{0%{background-color:rgba(255,206,110,0)}12%,55%{background-color:rgba(255,206,110,.5)}100%{background-color:rgba(255,206,110,0)}}
 /* v285: the chapters' ribbons are all gold (given by the author's own mark); a ribbon is pressed to open its chapter */
 .ws-left .ws-rib b{background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,250,220,.35) 34%,rgba(0,0,0,0) 58%,rgba(0,0,0,.18)),linear-gradient(#c9a243,#a8822c)!important;cursor:pointer!important}
@@ -1420,3 +1420,23 @@ html.sh-shell.sh-is-night body .wk-hint::before{opacity:1}
 .ws-left.ph-sheet .ws-s{background-color:#3a3128}
 /* v285: leaving for the book, the sheet, the page and the stack move as pictures (layers made before the move) */
 html body .shell.ws-prep :is(#editorPaperWrap,.editor-paper-wrap,.wp-pane),html body .shell.ws-prep~:is(.ws-left,.ws-ttl){will-change:transform;backface-visibility:hidden}
+/* v286: no empty paper under the prints — one photograph is one print, two are two */
+.ws-left.ph-sheet.ph-n1 :is(.ws-s2,.ws-s3),.ws-left.ph-sheet.ph-n2 .ws-s3{opacity:0!important;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
+.ws-left.ph-sheet :is(.ws-s2,.ws-s3){transition:opacity .3s ease}
+.ph.to-pile .ph-front{display:flex!important;align-items:center}
+.ph.to-pile .ph-front img{height:var(--band,100%)!important;flex:none;transition:height .9s cubic-bezier(.25,.6,.2,1)}
+
+/* v286: with the sheet's photos laid on the stack the ribbons are not hidden — they peek from under the prints at its two edges,
+   beside the «1 из 4» bar (at most four; the rest wait under the sheets) */
+.ws-left .ws-rib b{transition:opacity .45s ease,filter 2.45s cubic-bezier(.37,0,.63,1),translate .3s ease,left .7s cubic-bezier(.37,0,.63,1),height .7s cubic-bezier(.37,0,.63,1)}
+.ws-left.ph-sheet .ws-rib b{opacity:1;pointer-events:auto;left:var(--xp,2%);height:calc(38% + var(--len,34px) + 14px)}
+.ws-left.ph-sheet .ws-rib.ws-rib-x b{opacity:0;pointer-events:none}
+
+/* v286: «посмотреть» — the chapter's last page in little over the sheet; the lines that spilled onto it are lit */
+.oc-endpeek{position:fixed;z-index:9000;opacity:0;translate:0 8px;transition:opacity .45s ease,translate .5s cubic-bezier(.22,.68,.25,1);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+.oc-endpeek.on{opacity:1;translate:0 0}
+.oc-endpeek .oc-ep-page{position:relative;background:#fbf7ef;box-shadow:0 18px 40px rgba(40,25,10,.32),0 3px 8px rgba(40,25,10,.18);border-radius:2px;overflow:hidden}
+.oc-endpeek .oc-ep-page>.page-canvas-host{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.oc-endpeek .oc-ep-cap{font:italic 14px 'CormorantCy',Georgia,serif;color:#6a4a2e;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+html.sh-is-night .oc-endpeek .oc-ep-cap{color:#e4cfa9}
+.oc-endpeek.spill .dpk-flow-column p{background:linear-gradient(rgba(214,170,80,.34),rgba(214,170,80,.34));-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px}

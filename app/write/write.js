@@ -63,7 +63,7 @@
   const IR='<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>';
   const pane=document.createElement('div');pane.className='wp-pane';pane.innerHTML='<div class="wp-cap">так ляжет в книге</div><div class="wp-page"><div class="wp-host"></div><div class="wp-wait"><span>собираю страницу…</span></div><i class="wp-lamp"></i></div><button type="button" class="wp-day" aria-pressed="false">☀ дневной свет</button>';
   // the page of the next sheet on its way longer than a moment: the caption says so and the boy with the kite stands over the page
-  const kid=v=>{clearTimeout(kid.t);if(!v){if(pane.classList.contains('kid'))window.__ocherkiKite?.(false);pane.classList.remove('kid');return;}kid.t=setTimeout(()=>{pane.classList.add('kid');window.__ocherkiKite?.(true,'Собирается страница');kid.t=setTimeout(()=>kid(false),9000);},1000);}; // v285: the boy only after a second of waiting
+  const kid=v=>{clearTimeout(kid.t);if(v&&(!shell.classList.contains('wp-on')||document.documentElement.classList.contains('rk-on')||document.documentElement.classList.contains('bk-on')))v=false;/* v286: only over «Так ляжет» while it lies on the desk (in «Рукопись» he stood for seconds saying the book was being made) */if(!v){if(pane.classList.contains('kid'))window.__ocherkiKite?.(false);pane.classList.remove('kid');return;}kid.t=setTimeout(()=>{pane.classList.add('kid');window.__ocherkiKite?.(true,'Собирается страница');kid.t=setTimeout(()=>kid(false),9000);},1000);}; // v285: the boy only after a second of waiting
   // v187: at night the page lies under the lamp too; «дневной свет» shows the true print colours while it is pressed in
   pane.querySelector('.wp-day').addEventListener('click',e=>{e.stopPropagation();const on=pane.classList.toggle('show-day');e.currentTarget.setAttribute('aria-pressed',String(on));});
   const keys=document.createElement('div');keys.className='wp-keys k-closed';
@@ -124,13 +124,10 @@
   // blank in between (it blinked at every change of sheet: the cover's photo was loaded anew on an empty page)
   function swapHost(html){const host=pane.querySelector('.wp-host:not(.wp-next)');if(!host)return;
     pane.querySelectorAll('.wp-host.wp-next').forEach(n=>n.remove());
-    if(!host.firstElementChild||host.querySelector('.wp-none')&&(!/<img/.test(html)||/wp-wait/.test(html))){if(host.innerHTML!==html)host.innerHTML=html;kid(false);return;}
+    if(!host.firstElementChild||host.querySelector('.wp-none')&&(!/<img/.test(html)||/wp-wait/.test(html))){if(host.innerHTML!==html){host.innerHTML=html;try{const C=window.__ocChg?.('peek');if(C&&host.querySelector('.page-canvas')){C.shown(C.mark(host.querySelector('.page-canvas'),'wp-chg'));}}catch(_){}}kid(false);return;}
     const nx=host.cloneNode(false);nx.classList.add('wp-next');nx.innerHTML=html;host.after(nx);window.__ocherkiScalePages?.();
-    // v285: the same page laid again after a change of the words: the paragraph that changed is lit softly for a few seconds
-    // (a column of the book is one <p>: its paragraphs are its own text pieces between the separators — each is compared)
-    if(swapHost.mark){const txt=e=>e.textContent.replace(/\s+/g,' ').trim(),bits=root=>[...root.querySelectorAll('.page-canvas p')].flatMap(p=>[...p.childNodes].filter(n=>n.nodeType===3&&txt(n).length>2));
-      const old=new Set(bits(host).map(txt)),now=bits(nx),chg=now.filter(n=>!old.has(txt(n)));
-      if(old.size&&chg.length&&chg.length<=2&&chg.length<now.length)chg.forEach(n=>{const w=document.createElement('span');w.className='wp-chg';n.replaceWith(w);w.append(n);});}
+    // v286: the paragraphs changed since «Так ляжет» last showed them are lit softly for a few seconds wherever this page has them
+    try{const C=window.__ocChg?.('peek');if(C){C.shown(C.mark(nx.querySelector('.page-canvas')||nx,'wp-chg'));}}catch(_){}
     const ims=[...nx.querySelectorAll('img')].map(i=>i.complete?(i.decode?i.decode().catch(()=>{}):null):new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});}));
     Promise.race([Promise.all(ims),new Promise(r=>setTimeout(r,900))]).then(()=>{if(!nx.isConnected)return;requestAnimationFrame(()=>{nx.classList.add('in');kid(false);
       setTimeout(()=>{if(!nx.isConnected)return;host.remove();nx.style.transition='none';nx.classList.remove('wp-next','in');void nx.offsetWidth;nx.style.transition='';},1300);});});}
@@ -162,7 +159,11 @@
     setTimeout(()=>{paint(force);requestAnimationFrame(()=>window.__ocherkiScalePages?.());
       setTimeout(()=>{pane.classList.remove('is-busy');busy=false;},160);},60);}
   tog.querySelector('button').addEventListener('click',()=>{if(!on){try{localStorage.removeItem('ocherkiPeekOff');}catch(_){}}setOpen(!on);});keys2.querySelector('.back button').addEventListener('click',()=>{try{localStorage.setItem('ocherkiPeekOff','1');}catch(_){}setOpen(false);});
-  ref.querySelector('button').addEventListener('click',()=>{pick=null;refresh(false,true);});
+  // v286: «обновить» on a page from a book laid out before the latest changes: the boy comes first, then the page is laid (laying it
+  // held the page a second or more with nobody there)
+  ref.querySelector('button').addEventListener('click',()=>{pick=null;if(!stale||busy){refresh(false,true);return;}
+    window.__ocherkiKite?.(true,'Собирается страница');const t0=performance.now();
+    setTimeout(()=>{refresh(false,true);setTimeout(()=>window.__ocherkiKite?.(false),Math.max(250,900-(performance.now()-t0)));},450);});
   pg.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b||b.disabled)return;pick=Math.max(0,Math.min(count-1,(pick||0)+(+b.dataset.pg)));refresh(false);});
   addEventListener('message',e=>{const d=e.data||{};
     if(d.type==='OCHERKI_ACTIVE_STATE'&&d.payload?.pageUid){const u=d.payload.pageUid;if(u!==uid){uid=u;pick=null;if(on){kid(true);clearTimeout(tAuto);tAuto=setTimeout(quietRefresh,450);}}}
@@ -656,6 +657,8 @@
     const list=()=>OC()?.sheetPhotos?.()||[];
     const url=r=>`url('${String(r.src).replace(/'/g,'%27')}')`;
     const paint=()=>{const L=list(),n=L.length,on=kind==='photo'&&mode==='sheet'&&n>0;left.classList.toggle('ph-sheet',on);left.classList.toggle('ph-has',n>0);
+      // v286: as many prints in the stack as the sheet has photographs, three at most (the empty ones lay under them as grey paper)
+      left.classList.toggle('ph-n1',n===1);left.classList.toggle('ph-n2',n===2);
       if(!n){pks.forEach(x=>x.style.backgroundImage='');return;}idx=Math.max(0,Math.min(n-1,idx));
       pks.forEach((x,k)=>{const r=L[(idx+k)%n];const v=k&&n<=k?'':url(r);if(x.style.backgroundImage!==v)x.style.backgroundImage=v;});
       pn.innerHTML=`<b>${idx+1}</b> из ${n}`;pbar.classList.toggle('one',n<2);};
@@ -665,12 +668,18 @@
     // (back: the lowest comes out from under the stack, aside, and lies on top)
     const go=d=>{const L=list(),n=L.length;if(n<2||flying||cardOut)return;const to=(idx+d+n)%n;flying=true;paperFx(.3);
       const fl=document.createElement('div');fl.className='ws-s ws-pkfly2';fl.innerHTML='<i class="ws-pk"></i>';top.after(fl);
-      const TOP='rotate(-.5deg)',S2='translate(7px,4px) rotate(1.5deg)',S3='translate(-12px,9px) rotate(-2.2deg)',OUT='translate(-58%,-3%) rotate(-10deg)',E='cubic-bezier(.45,.05,.3,1)',T=720;
+      const TOP='rotate(-.5deg)',S2='translate(7px,4px) rotate(1.5deg)',S3='translate(-12px,9px) rotate(-2.2deg)',OUT='translate(-58%,-3%) rotate(-10deg)',E='cubic-bezier(.45,.05,.3,1)',T=500;// v286: quicker (it was 720)
       const end=()=>{fl.remove();flying=false;};
       if(d>0){fl.firstChild.style.backgroundImage=url(L[idx]);idx=to;paint();
         try{top.animate([{transform:S2},{transform:S2,offset:.25},{transform:TOP}],{duration:T*.8,easing:'cubic-bezier(.3,.7,.3,1)'});}catch(_){}
         fl.animate([{transform:TOP,zIndex:3},{transform:OUT,zIndex:3,offset:.48},{transform:OUT,zIndex:-1,offset:.48},{transform:S3,zIndex:-1,opacity:1,offset:.9},{transform:S3,zIndex:-1,opacity:0}],{duration:T,easing:E,fill:'forwards'}).finished.then(end,end);}
       else{fl.firstChild.style.backgroundImage=url(L[to]);
+        // v286: the lowest print is the one that comes out (it goes from its place as the card leaves); the rest go down one place each
+        // while it is on its way — the print under the top one no longer jumps from one side to the other when the card lies down
+        const s2=left.querySelector('.ws-s2'),s3=left.querySelector('.ws-s3'),low=n>=3?s3:s2;
+        try{low.animate([{opacity:1},{opacity:0,offset:.12},{opacity:0}],{duration:T,easing:'linear'});
+          top.animate([{transform:TOP},{transform:TOP,offset:.45},{transform:S2}],{duration:T,easing:E});
+          if(n>=3)s2.animate([{transform:S2},{transform:S2,offset:.45},{transform:S3}],{duration:T,easing:E});}catch(_){}
         fl.animate([{transform:S3,zIndex:-1,opacity:0},{transform:S3,zIndex:-1,opacity:1,offset:.1},{transform:OUT,zIndex:-1,offset:.52},{transform:OUT,zIndex:3,offset:.52},{transform:TOP,zIndex:3}],{duration:T,easing:E,fill:'forwards'}).finished.then(()=>{idx=to;paint();end();},()=>{idx=to;paint();end();});}};
     pbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
       if(b.dataset.g)go(+b.dataset.g);
@@ -703,7 +712,7 @@
   // open chapter has some 500 words and its last sentence is finished, a quiet line on the sheet's foot asks «Похоже, глава дописана.
   // отметить · ещё пишу»; «отметить» lays a gold ribbon for it under the stack (from under its own sheet — the lowest, the middle,
   // the top one in turn), «ещё пишу» puts the question off until 300 more words. A ribbon is pressed to open its chapter.
-  {const LAYERS=['.ws-s3','.ws-s2','.ws-top'],AT=[.16,.3,.44,.23,.37,.51,.2,.34,.48];
+  {const LAYERS=['.ws-s3','.ws-s2','.ws-top'],AT=[.16,.3,.44,.23,.37,.51,.2,.34,.48],XP=['.5%','93%','6%','87.5%'];
     const key=()=>'ocherki_ch_done:'+String(window.OCHERKI_BOOK_META?.title||'book');
     const load=()=>{try{return JSON.parse(localStorage.getItem(key())||'{}')||{};}catch(_){return {};}};
     const save=o=>{try{localStorage.setItem(key(),JSON.stringify(o));}catch(_){}};
@@ -716,26 +725,66 @@
         if(!r){r=document.createElement('i');r.className='ws-rib';r.dataset.id=c.id;r.innerHTML='<b></b>';
           const sheet=left.querySelector(LAYERS[k%3]);sheet.before(r);r.classList.add(LAYERS[k%3].slice(1)+'-r');
           if(shown>=0&&!had.has(c.id)){r.classList.add('ws-rib-new');setTimeout(()=>r.classList.remove('ws-rib-new'),1600);paperFx(.2);}}
-        r.style.setProperty('--x',(AT[k]*100).toFixed(0)+'%');r.style.setProperty('--len',(30+((k*7)%3)*7)+'px');
+        r.style.setProperty('--x',(AT[k]*100).toFixed(0)+'%');r.style.setProperty('--xp',XP[k]||'50%');r.classList.toggle('ws-rib-x',k>=XP.length);r.style.setProperty('--len',(30+((k*7)%3)*7)+'px');
         r.querySelector('b').title=`Глава ${c.no}${c.title?' «'+c.title+'»':''} — дописана · открыть`;});
       shown=done.length;};
     left.addEventListener('click',e=>{const b=e.target.closest('.ws-rib b');if(!b)return;e.stopPropagation();const id=b.parentElement.dataset.id;
       try{FW2()?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'select',sectionId:id},'*');}catch(_){}},true);
     // the quiet line on the sheet's foot (laid into the sheet's own page, beside its cloud)
+    // v286: the line reads how the chapter ends in the book (the chapter laid out alone, as «Так ляжет» shows it): a few lines spilled
+    // onto a new page — it says how many and how much to cut or to add; the last page's two columns unequal — how much to add for them
+    // to even out; «посмотреть» shows that page. «ещё пишу» puts the question off until the text changes. A chapter marked written whose
+    // end has moved since (a few lines spilled) gets a quieter line: «конец главы сдвинулся — посмотреть».
+    const endOf=(()=>{let box=null;const cache=new Map();
+      const lines=col=>{const tops=[],r=document.createRange(),w=document.createTreeWalker(col,NodeFilter.SHOW_TEXT);let n;
+        while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);for(const q of r.getClientRects()){if(q.width<2||q.height<1)continue;const t=q.top+q.height/2;if(!tops.some(x=>Math.abs(x-t)<q.height*.45))tops.push(t);}}return tops.length;};
+      const words=el=>(el.textContent||'').split(/\s+/).filter(x=>/[\p{L}\d]/u.test(x)).length;
+      const read=html=>{box.innerHTML=html;window.__ocherkiScalePages?.();const cols=[...box.querySelectorAll('.dpk-flow-column')];return {cols:cols.map(lines),words:cols.reduce((a,c)=>a+words(c),0)};};
+      const r5=x=>Math.max(5,Math.round(x/5)*5);
+      return id=>{let e=null;try{e=window.__ocherkiBook?.chapterEnd?.(id);}catch(_){e=null;}if(!e)return null;const k=e.last+'\u0001'+e.prev;if(cache.has(k))return cache.get(k);
+        if(!box){box=document.createElement('div');box.className='oc-endprobe';box.setAttribute('aria-hidden','true');document.body.appendChild(box);}
+        const [pw,ph]=window.__ocherkiBook?.size?.()||[1,1.4];box.style.cssText=`position:fixed;left:-5000px;top:0;width:560px;height:${Math.round(560*ph/pw)}px;visibility:hidden;pointer-events:none;contain:strict`;
+        let L,P;try{L=read(e.last);P=e.prev?read(e.prev):null;}catch(_){return null;}box.innerHTML='';
+        const nl=L.cols.reduce((a,b)=>a+b,0),wpl=nl?Math.max(3,L.words/nl):8,cap=P?Math.max(0,...P.cols):0;let o={kind:'good',page:e.pageNo,html:e.last,sig:e.pageNo+':'+L.cols.join('/')};
+        if(P&&cap>=8&&nl>=1&&nl<=4)Object.assign(o,{kind:'spill',n:nl,cut:r5(nl*wpl+2),add:r5((Math.max(cap*.5,cap-nl))*wpl)});
+        else if(L.cols.length>=2&&L.cols[1]>=1&&L.cols[0]-L.cols[1]>=3)Object.assign(o,{kind:'cols',add:r5((L.cols[0]-L.cols[1])*wpl)});
+        cache.clear();cache.set(k,o);return o;};})();
+    window.__ocEndOf=endOf;
+    const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c;};
+    // «посмотреть»: the chapter's last page in little over the sheet, the spilled lines lit
+    const look=(o,at)=>{document.querySelector('.oc-endpeek')?.remove();if(!o?.html)return;const [pw,ph]=window.__ocherkiBook?.size?.()||[1,1.4];
+      const card=document.createElement('div');card.className='oc-endpeek'+(o.kind==='spill'?' spill':'');const W=300,H=Math.round(W*ph/pw);
+      card.innerHTML=`<div class="oc-ep-page" style="width:${W}px;height:${H}px">${o.html}</div><div class="oc-ep-cap">последняя страница главы${o.page?' · '+o.page:''}</div>`;
+      document.body.appendChild(card);window.__ocherkiScalePages?.();
+      const x=Math.max(16,Math.min(innerWidth-W-16,at.left+at.width/2-W/2)),y=Math.max(16,at.top-H-46);card.style.left=x+'px';card.style.top=y+'px';
+      requestAnimationFrame(()=>card.classList.add('on'));
+      const off=ev=>{if(ev.type==='keydown'&&ev.key!=='Escape')return;document.removeEventListener('pointerdown',off,true);document.removeEventListener('keydown',off,true);card.classList.remove('on');setTimeout(()=>card.remove(),520);};
+      setTimeout(()=>{document.addEventListener('pointerdown',off,true);document.addEventListener('keydown',off,true);},0);};
+    const sigOf=c=>c.words+'|'+String(c.end||'').slice(-40);
     let lastWords=-1,still=0;
     const ask=()=>{const w=FW2(),d=w?.document,o=OC();if(!d||!o?.chapterStats)return;
-      if(!d.getElementById('ocDoneCss')){const st=d.createElement('style');st.id='ocDoneCss';st.textContent=`.oc-done{position:absolute;left:0;right:0;bottom:16px;z-index:5;display:flex;justify-content:center;align-items:baseline;gap:8px;white-space:nowrap;font:italic 15px 'CormorantCy',Georgia,serif;color:#6a4a2e;opacity:0;transition:opacity .6s ease,color 2.45s cubic-bezier(.37,0,.63,1);pointer-events:none}
-.oc-done.on{opacity:1;pointer-events:auto}.oc-done button{all:unset;cursor:pointer;color:#7a3e10;text-decoration:underline dotted;text-underline-offset:3px;transition:color 2.45s cubic-bezier(.37,0,.63,1)}.oc-done i{font-style:normal;opacity:.6}`;d.head.appendChild(st);}
+      if(!d.getElementById('ocDoneCss')){const st=d.createElement('style');st.id='ocDoneCss';st.textContent=`.oc-done{position:absolute;left:28px;right:52px;bottom:12px;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:8px;row-gap:0;text-align:center;line-height:1.25;font:italic 15px/1.25 'CormorantCy',Georgia,serif;color:#6a4a2e;opacity:0;transition:opacity .6s ease,color 2.45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+.oc-done.on{opacity:1;pointer-events:auto}.oc-done .t{flex:0 1 auto}.oc-done .bs{display:inline-flex;gap:8px;white-space:nowrap}.oc-done button{all:unset;cursor:pointer;color:#7a3e10;text-decoration:underline dotted;text-underline-offset:3px;transition:color 2.45s cubic-bezier(.37,0,.63,1)}.oc-done i{font-style:normal;opacity:.6}.oc-done.quiet{font-size:14px;opacity:0}.oc-done.quiet.on{opacity:.8}.oc-done [hidden]{display:none}`;d.head.appendChild(st);}
       const foot=d.querySelector('#activeSheet');if(!foot)return;let el=foot.querySelector('.oc-done');
-      if(!el){el=d.createElement('span');el.className='oc-done';el.innerHTML='Похоже, глава дописана. <button type="button" data-a="ok" title="пометить главу как готовую">отметить</button><i>·</i><button type="button" data-a="later">ещё пишу</button>';foot.appendChild(el);
+      if(!el){el=d.createElement('span');el.className='oc-done';el.innerHTML='<span class="t"></span><span class="bs"><button type="button" data-a="look" title="показать последнюю страницу главы">посмотреть</button><i data-s="look">·</i><button type="button" data-a="ok" title="пометить главу как готовую">отметить</button><i data-s="ok">·</i><button type="button" data-a="later">ещё пишу</button></span>';foot.appendChild(el);
         el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const c=el._c;if(!c)return;const s=load();
-          if(b.dataset.a==='ok'){(s.done=s.done||{})[c.id]=1;}else{(s.later=s.later||{})[c.id]=c.words;}save(s);el.classList.remove('on');left._ribSig='';paintRib();});}
+          if(b.dataset.a==='look'){const fr=document.getElementById('v35SheetFrame')||w.frameElement,fb=fr?.getBoundingClientRect(),r=el.getBoundingClientRect();look(el._e,{left:(fb?.left||0)+r.left,top:(fb?.top||0)+r.top,width:r.width});
+            if(el.classList.contains('quiet')){(s.end=s.end||{})[c.id]=el._e?.sig||'';save(s);setTimeout(()=>el.classList.remove('on'),900);}return;}
+          if(b.dataset.a==='ok'){(s.done=s.done||{})[c.id]=1;(s.end=s.end||{})[c.id]=el._e?.sig||'';}else{(s.later=s.later||{})[c.id]=sigOf(c);}save(s);el.classList.remove('on');left._ribSig='';paintRib();});}
       let st=[];try{st=o.chapterStats();}catch(_){return;}const c=st.find(x=>x.active),s=load();
       const night=document.documentElement.classList.contains('sh-is-night');el.style.color=night?'#d9c09a':'';el.querySelectorAll('button').forEach(b=>b.style.color=night?'#f0c88e':'');
       if(!c||!writing()){el.classList.remove('on');return;}
-      still=c.words===lastWords?still+1:0;lastWords=c.words;
-      const want=c.words>=500&&!(s.done||{})[c.id]&&!(c.words<((s.later||{})[c.id]||-1e9)+300)&&/[.!?…»"”)]/.test(c.end)&&still>=1;
-      el._c=c;el.classList.toggle('on',want);};
+      still=c.words===lastWords?still+1:0;lastWords=c.words;if(still<1)return;
+      const later=(s.later||{})[c.id],put=typeof later==='string'?later===sigOf(c):typeof later==='number'&&c.words<later+300,done=!!(s.done||{})[c.id];
+      const ready=c.words>=500&&/[.!?…»"”)]/.test(c.end);
+      const E=(ready&&!put)||done?endOf(c.id):null;el._c=c;el._e=E;
+      const set=(txt,look,ok,quiet)=>{el.querySelector('.t').textContent=txt;el.querySelector('[data-a="look"]').hidden=!look;el.querySelector('[data-s="look"]').hidden=!(look&&ok);el.querySelectorAll('[data-a="ok"],[data-s="ok"],[data-a="later"]').forEach(x=>x.hidden=!ok);el.classList.toggle('quiet',!!quiet);};
+      if(done){const was=(s.end||{})[c.id],moved=E&&E.kind==='spill'&&was!==undefined&&was!==E.sig;if(moved)set('Конец главы сдвинулся —',true,false,true);el.classList.toggle('on',!!moved);return;}
+      if(!ready||put){el.classList.remove('on');return;}
+      if(E?.kind==='spill')set(`${E.n===1?'Последняя строка главы ушла':'Последние '+E.n+' '+plural(E.n,'строка','строки','строк')+' главы ушли'} на новую страницу: сократите ~${E.cut} ${plural(E.cut,'слово','слова','слов')} или допишите ещё ~${E.add}.`,true,true);
+      else if(E?.kind==='cols')set(`Похоже, глава дописана. Допишите ещё ~${E.add} ${plural(E.add,'слово','слова','слов')} — и колонки на последней странице сравняются.`,true,true);
+      else set('Похоже, глава дописана.',false,true);
+      el.classList.add('on');};
     const writing=()=>shell.classList.contains('oc-ws')&&!shell.classList.contains('is-manuscript')&&!shell.classList.contains('is-book-preview')&&!document.documentElement.classList.contains('rk-on')&&!document.documentElement.classList.contains('bk-on');
     setInterval(()=>{paintRib();try{ask();}catch(_){}},2000);setTimeout(paintRib,1500);}
   // v271 — the footnote tag: pulled onto a word in the text (or pressed, and then the word clicked). The word under it lights up;
