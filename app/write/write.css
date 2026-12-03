@@ -1407,3 +1407,14 @@ html.bk-on .ws-left,html.bk-on .ws-left *{pointer-events:none!important}
 /* v285: the print that goes under the stack (or comes out from under it) as the photographs are leafed */
 .ws-left .ws-pkfly2{pointer-events:none;box-shadow:3px 8px 18px rgba(40,25,10,.4)}
 .ws-left .ws-pkfly2 .ws-pk{display:block}
+/* v285: the words on the photographs' plate under the stack and on the keeper's hint change with the light at the desk's pace
+   (they changed at once); the hint's dark face comes over its brass as a layer */
+.ws-left .ws-pbar{transition:opacity .45s ease,box-shadow 2.45s cubic-bezier(.37,0,.63,1),color 2.45s cubic-bezier(.37,0,.63,1)!important}
+.ws-left .ws-pbar button{transition:color 2.45s cubic-bezier(.37,0,.63,1)!important}
+html body .wk-hint{isolation:isolate;transition:opacity .6s ease,color 2.45s cubic-bezier(.37,0,.63,1)!important}
+html.sh-shell.sh-is-night body .wk-hint{background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box!important}
+html body .wk-hint::before{content:"";position:absolute;inset:0;border-radius:16px;z-index:-1;pointer-events:none;background:radial-gradient(circle,#2a2622,#211f1c 60%,#191714);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+html.sh-shell.sh-is-night body .wk-hint::before{opacity:1}
+/* v285: a print in the stack covers its sheet to the very edge (a hair of the light paper showed round it, white at night) */
+.ws-left.ph-sheet .ws-pk{inset:-1px}
+.ws-left.ph-sheet .ws-s{background-color:#3a3128}
