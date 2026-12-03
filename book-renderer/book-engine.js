@@ -744,8 +744,11 @@
     const bookMeta = { ...meta, title: coverTitle || meta.title || 'Семейная хроника', subtitle: coverSubtitle || meta.subtitle || '', author: coverAuthor || meta.author || '', coverFooter, coverKicker, year: coverYear || meta.year || '' };
     const titleMeta = { ...bookMeta, title: titleTitle || bookMeta.title, subtitle: titleSubtitle || bookMeta.subtitle, author: titleAuthor || bookMeta.author, titleKicker, titleCity, titleYear, halfKicker };
     if (byId('cover')) spreads.push({ id:'d01_cover', master:'D01-SPREAD-COVER', left:null, right:P('cover',{meta:bookMeta,source:coverSource}), single:'right' });
-    if (byId('endpaper')) spreads.push({id:'d01_endpaper_front',master:'D01-SPREAD-ENDPAPER',left:P('endpaper',{meta:bookMeta,endpaperPhoto:endpaperPhotoOf(byId('endpaper'))}),right:P('endpaper',{meta:bookMeta,endpaperPhoto:endpaperPhotoOf(byId('endpaper'))})});
-    if (byId('title')) spreads.push({id:'d01_titles',master:'D01-SPREAD-TITLES',left:P('half-title',{layout:'half-title',meta:titleMeta}),right:P('title',{layout:'title-page',meta:titleMeta})});
+    // v283: no printed endpapers (the binder pastes coloured paper there): the block starts on a right page — the half-title
+    // faces the pasted endpaper (a tinted stand-in on the screen, never printed), the title page faces the half-title's back
+    if (byId('title')) {spreads.push({id:'d01_half_title',master:'D01-SPREAD-HALF-TITLE',left:P('paste',{layout:'paste',meta:bookMeta}),right:P('half-title',{layout:'half-title',meta:titleMeta})});
+      spreads.push({id:'d01_titles',master:'D01-SPREAD-TITLES',left:P('blank',{meta:bookMeta}),right:P('title',{layout:'title-page',meta:titleMeta})});}
+    else spreads.push({id:'d01_half_title',master:'D01-SPREAD-HALF-TITLE',left:P('paste',{layout:'paste',meta:bookMeta}),right:P('half-title',{layout:'half-title',meta:titleMeta})});
     const contentsPage = P('contents-right',{meta:bookMeta,items:chapters.map(chapter=>({sectionId:chapter.sectionId,title:chapter.title,page:''}))});
     const epigraphPage = P('epigraph',{epigraphText:epigraphText || 'Память соединяет поколения.',epigraphSource,meta:bookMeta});
     if (byId('dedication')) {
@@ -1884,13 +1887,16 @@
       const byYear=new Map();for(const event of events)if(!byYear.has(event.year))byYear.set(event.year,event);
       const withPhotos=[...byYear.values()].filter(event=>event.photo).length>=4;
       const chosen=[...byYear.values()].sort((a,b)=>Number(a.year)-Number(b.year));
-      const limit=withPhotos?6:7,picked=chosen.length>limit?Array.from({length:limit},(_,i)=>chosen[Math.round(i*(chosen.length-1)/(limit-1))]):chosen;
-      if(picked.length>=3){
+      // v283: every event is kept — with many of them the axis goes on to the next spread (at most three spreads; the events of
+      // each spread are as many as the others' or one fewer), the first spread carries the heading, the next ones «продолжение»
+      const limit=withPhotos?6:8,all=chosen.slice(0,limit*3),parts=Math.max(1,Math.ceil(all.length/limit)),per=Math.ceil(all.length/parts);
+      if(all.length>=3){
         const timelinePage=byId('timeline').pages?.find(page=>page.included!==false)||{};
-        const custom=String(timelinePage.title||'').trim();
-        const i01={events:picked.map(event=>({year:event.year,place:placeLabel(event.place),text:event.text,photoSrc:withPhotos&&event.photo?imageSource(event.photo.source.photos[event.photo.photoIndex]):''})),
-          title:custom&&custom!=='Хронология'?custom:'Путь нашей семьи',subtitle:'Главные события и места',withPhotos,pageFormat:meta.format||'square'};
-        spreads.push({master:'D01-SPREAD-I01-TIMELINE',left:P('i01-timeline',{layout:'i01-timeline',master:'D01-I01',meta:bookMeta,i01}),right:P('i01-timeline',{layout:'i01-timeline',master:'D01-I01',meta:bookMeta,i01})});
+        const custom=String(timelinePage.title||'').trim(),title=custom&&custom!=='Хронология'?custom:'Путь нашей семьи';
+        for(let k=0;k<parts;k++){const chunk=all.slice(k*per,(k+1)*per);if(!chunk.length)break;
+          const i01={events:chunk.map(event=>({year:event.year,place:placeLabel(event.place),text:event.text,photoSrc:withPhotos&&event.photo?imageSource(event.photo.source.photos[event.photo.photoIndex]):''})),
+            title,subtitle:k?'':'Главные события и места',cont:k>0,more:(k+1)*per<all.length,withPhotos,pageFormat:meta.format||'square'};
+          spreads.push({master:'D01-SPREAD-I01-TIMELINE',left:P('i01-timeline',{layout:'i01-timeline',master:'D01-I01',meta:bookMeta,i01}),right:P('i01-timeline',{layout:'i01-timeline',master:'D01-I01',meta:bookMeta,i01})});}
       }
     }
     // The map goes after the middle chapter, so the three informational
@@ -1968,12 +1974,12 @@
     // where children and grandchildren write their own lines by hand. On by
     // default; meta.continuationPages === false leaves it out.
     if(meta.continuationPages!==false)spreads.push({master:'D01-SPREAD-CONTINUATION',left:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta,notesHeading:'Для тех, кто продолжит эту историю'}),right:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta})});
-    // v273: the printed block is sewn in sheets of four pages: when the inner pages come to a number that is not a multiple of four,
-    // two more ruled pages «for those who continue» make it up (covers and endpapers are not part of the block)
-    {const inner=spreads.flatMap(spread=>[spread.left,spread.right]).filter(page=>page&&!['cover','back-cover','endpaper'].includes(page.kind)).length;
-      if(inner%4===2)spreads.push({master:'D01-SPREAD-CONTINUATION',left:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta}),right:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta})});}
-    if(byId('back-endpaper'))spreads.push({master:'D01-SPREAD-ENDPAPER',left:P('endpaper',{meta:bookMeta,endpaperBack:true,endpaperPhoto:endpaperPhotoOf(byId('back-endpaper'))}),right:P('endpaper',{meta:bookMeta,endpaperBack:true,endpaperPhoto:endpaperPhotoOf(byId('back-endpaper'))})});
-    if(byId('inside-back-cover')&&!/ENDPAPER/.test(String(spreads[spreads.length-1]?.master||'')))spreads.push({master:'D01-SPREAD-INSIDE-BACK-COVER',left:P('blank',{meta:bookMeta}),right:P('inside-back-cover',{layout:'endpaper',meta:bookMeta,plainEndpaper:true})});
+    // v273/v283: the printed block is sewn in sheets of four pages. It starts on a right page and ends on a left one facing the
+    // pasted back endpaper (a tinted stand-in on the screen): one more ruled page closes it, and when the count is still not a
+    // multiple of four two more ruled pages «for those who continue» come before it (covers and the stand-ins are not in the block)
+    {const inner=spreads.flatMap(spread=>[spread.left,spread.right]).filter(page=>page&&!['cover','back-cover','paste'].includes(page.kind)).length;
+      if((inner+1)%4!==0)spreads.push({master:'D01-SPREAD-CONTINUATION',left:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta}),right:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta})});
+      spreads.push({master:'D01-SPREAD-LAST-PAGE',left:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta}),right:P('paste',{layout:'paste',meta:bookMeta,pasteBack:true})});}
     const [backCoverText,backCoverMark]=fieldValues(byId('back-cover'),2);
     if(byId('back-cover'))spreads.push({master:'D01-SPREAD-BACK-COVER',left:P('back-cover',{layout:'back-cover',source:backCoverSource,meta:{...bookMeta,backCoverText,backCoverMark},photoIndex:0}),right:null,single:'left'});
     // v273: a quiet page (a pause with a quote) facing a dark sheet turns dark as well — a white page beside a black one
@@ -2083,8 +2089,9 @@
     });
 
     if(byId('cover')) spreads.push({ id: 'd01_cover', master: 'D01-SPREAD-COVER', left: null, right: P('cover', { meta: bookMeta, source: coverSource }), single: 'right' });
-    if(byId('endpaper')) spreads.push({ id: 'd01_endpaper_front', master: 'D01-SPREAD-ENDPAPER', left: P('endpaper', { meta: bookMeta, endpaperPhoto: endpaperPhotoOf(byId('endpaper')) }), right: P('endpaper', { meta: bookMeta, endpaperPhoto: endpaperPhotoOf(byId('endpaper')) }) });
-    if(byId('title')) spreads.push({ id: 'd01_titles', master: 'D01-SPREAD-TITLES', left: P('half-title', { layout: 'half-title', meta: titleMeta }), right: P('title', { layout: 'title-page', meta: titleMeta }) });
+    // v283: the block starts on a right page facing the pasted endpaper (a tinted stand-in, never printed)
+    if(byId('title')){spreads.push({id:'d01_half_title',master:'D01-SPREAD-HALF-TITLE',left:P('paste',{layout:'paste',meta:bookMeta}),right:P('half-title',{layout:'half-title',meta:titleMeta})});spreads.push({id:'d01_titles',master:'D01-SPREAD-TITLES',left:P('blank',{meta:bookMeta}),right:P('title',{layout:'title-page',meta:titleMeta})});}
+    else spreads.push({id:'d01_half_title',master:'D01-SPREAD-HALF-TITLE',left:P('paste',{layout:'paste',meta:bookMeta}),right:P('half-title',{layout:'half-title',meta:titleMeta})});
 
     const contentsPage = P('contents-right', {
       meta: bookMeta,
@@ -3106,8 +3113,9 @@
     ] });
     if(byId('afterword')||byId('thanks')) spreads.push({ master: 'D01-SPREAD-AFTERWORD-THANKS', left: byId('afterword')?epilogue:P('blank',{meta:bookMeta}), right: byId('thanks')?thanks:P('blank',{meta:bookMeta}) });
     if(byId('sources')||byId('colophon')) spreads.push({ master: 'D01-SPREAD-SOURCES-COLOPHON', left: byId('sources')?sources:P('blank',{meta:bookMeta}), right: byId('colophon')?colophon:P('blank',{meta:bookMeta}) });
-    if(byId('back-endpaper')) spreads.push({ master: 'D01-SPREAD-ENDPAPER', left: P('endpaper', { meta: bookMeta, endpaperBack: true, endpaperPhoto: endpaperPhotoOf(byId('back-endpaper')) }), right: P('endpaper', { meta: bookMeta, endpaperBack: true, endpaperPhoto: endpaperPhotoOf(byId('back-endpaper')) }) });
-    if(byId('inside-back-cover')&&!/ENDPAPER/.test(String(spreads[spreads.length-1]?.master||''))) spreads.push({master:'D01-SPREAD-INSIDE-BACK-COVER',left:P('blank',{meta:bookMeta}),right:P('inside-back-cover',{layout:'endpaper',meta:bookMeta,plainEndpaper:true})});
+    {const inner=spreads.flatMap(spread=>[spread.left,spread.right]).filter(page=>page&&!['cover','back-cover','paste'].includes(page.kind)).length;
+      if((inner+1)%4!==0)spreads.push({master:'D01-SPREAD-CONTINUATION',left:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta}),right:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta})});
+      spreads.push({master:'D01-SPREAD-LAST-PAGE',left:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta}),right:P('paste',{layout:'paste',meta:bookMeta,pasteBack:true})});}
     if(byId('back-cover')) spreads.push({ master: 'D01-SPREAD-BACK-COVER', left: P('back-cover', { layout: 'back-cover', meta:Object.assign({},bookMeta,{backCoverText,backCoverMark}), source: backCoverSource, photoIndex: 0 }), right: null, single: 'left' });
 
     const pages = spreads.flatMap(spread => [spread.left, spread.right].filter(Boolean));

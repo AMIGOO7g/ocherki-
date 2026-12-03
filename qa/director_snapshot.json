@@ -1,5 +1,6 @@
 {
  "spreads": [
+  "D01-SPREAD-HALF-TITLE",
   "D01-SPREAD-CHAPTER",
   "D01-SPREAD-DUO",
   "D01-SPREAD-DOCUMENT",
@@ -13,9 +14,24 @@
   "D01-SPREAD-THREE-PHOTO",
   "D01-SPREAD-TEXT",
   "D01-SPREAD-TEXT-QUOTE",
-  "D01-SPREAD-TEXT"
+  "D01-SPREAD-TEXT",
+  "D01-SPREAD-LAST-PAGE"
  ],
  "pages": [
+  [
+   "paste",
+   "",
+   "",
+   0,
+   ""
+  ],
+  [
+   "half-title",
+   "",
+   "",
+   0,
+   ""
+  ],
   [
    "chapter-photo",
    "D01-CHAPTER-PHOTO",
@@ -196,6 +212,20 @@
    "D01-TEXT",
    "Война",
    489,
+   ""
+  ],
+  [
+   "notes-page",
+   "D01-NOTES",
+   "",
+   0,
+   ""
+  ],
+  [
+   "paste",
+   "",
+   "",
+   0,
    ""
   ]
  ]

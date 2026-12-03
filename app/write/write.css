@@ -1360,3 +1360,32 @@ html.sh-shell.sh-is-night .ws-left .ws-pbar .nf{opacity:1}
 html.sh-shell.sh-is-night .ws-left .ws-pbar{color:#e8d2ae}html.sh-shell.sh-is-night .ws-left .ws-pbar button:hover{color:#ffd29a}
 html.sh-shell:not(.sh-is-night) .ws-left .ws-pbar{text-shadow:none}
 .ws-left.ws-aside .ws-pbar{opacity:0;pointer-events:none}
+/* v283 — the ribbons «глава дописана»: each lies under its own sheet of the stack (the same box and tilt as that sheet), only its
+   notched tail shows below the sheet's lower edge; its shadow falls on the sheet under it and on the desk */
+.ws-left .ws-rib{position:absolute;inset:0;pointer-events:none;z-index:auto}
+.ws-left .ws-rib.ws-s3-r{transform:translate(-12px,9px) rotate(-2.2deg)}.ws-left .ws-rib.ws-s2-r{transform:translate(7px,4px) rotate(1.5deg)}.ws-left .ws-rib.ws-top-r{transform:rotate(-.5deg)}
+.ws-left .ws-rib b{position:absolute;left:var(--x,20%);top:62%;width:clamp(13px,calc(var(--ws-w,320px)*.05),18px);height:calc(38% + var(--len,34px));pointer-events:auto;cursor:default;
+  background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.12) 35%,rgba(0,0,0,0) 60%,rgba(0,0,0,.16)),var(--c,#8e2b2f);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%);filter:drop-shadow(1px 2px 1.5px rgba(40,25,10,.35));transition:filter 2.45s cubic-bezier(.37,0,.63,1),translate .3s ease}
+.ws-left .ws-rib b:hover{translate:0 3px}
+.ws-left .ws-rib.ws-rib-new b{animation:wsRib 1.4s cubic-bezier(.2,.75,.25,1) both}
+@keyframes wsRib{from{translate:0 calc(-1 * var(--len,34px) - 6px)}to{translate:0 0}}
+html.sh-shell.sh-is-night .ws-left .ws-rib b{filter:drop-shadow(1px 2px 1.5px rgba(0,0,0,.45)) brightness(.62) saturate(.8)}
+html.sh-shell.sh-is-evening:not(.sh-is-night) .ws-left .ws-rib b{filter:drop-shadow(1px 2px 1.5px rgba(40,25,10,.4)) brightness(.86)}
+/* with the sheet's photographs in the stack the ribbons step back (the plate under the stack takes their place) */
+.ws-left .ws-rib b{opacity:1;transition:opacity .45s ease,filter 2.45s cubic-bezier(.37,0,.63,1),translate .3s ease}
+.ws-left.ph-sheet .ws-rib b{opacity:0;pointer-events:none}
+.ws-left.ws-aside .ws-rib b{opacity:0}
+/* v283 — hints on a small brass plate, of the same make as the tabs over the stack (light brass by day, dark at night); the keeper's
+   hint too — its words were lost on a busy desk */
+html body .wc button[data-tip]::after,html body .bd-rail-tip{color:#3b2a1c!important;text-shadow:none!important;padding:6px 14px!important;border-radius:999px!important;border:2px solid transparent!important;
+  background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box!important;
+  box-shadow:0 0 0 1px rgba(62,42,29,.6),inset 0 2px 4px rgba(70,45,25,.35),0 4px 9px rgba(60,40,20,.25)!important;font:italic 15px/1.2 'CormorantCy',Georgia,serif!important}
+html.sh-shell.sh-is-night body .wc button[data-tip]::after,html.sh-shell.sh-is-night body .bd-rail-tip{color:#f0dcb8!important;
+  background:radial-gradient(circle,#2a2622,#211f1c 60%,#191714) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box!important;box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 3px 7px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important}
+html body .wk-hint{padding:12px 18px 10px!important;border-radius:18px!important;border:2px solid transparent!important;max-width:300px!important;
+  background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box!important;
+  box-shadow:0 0 0 1px rgba(62,42,29,.6),inset 0 2px 5px rgba(70,45,25,.35),0 6px 14px rgba(60,40,20,.28)!important;color:#3b2a1c!important;text-shadow:none!important;
+  font:italic 17px/1.4 'CormorantCy',Georgia,serif!important;opacity:0;transition:opacity .6s ease!important}
+html body .wk-hint.on{opacity:1}
+html.sh-shell.sh-is-night body .wk-hint{color:#f0dcb8!important;text-shadow:none!important;background:radial-gradient(circle,#2a2622,#211f1c 60%,#191714) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box!important}

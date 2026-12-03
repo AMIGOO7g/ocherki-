@@ -1253,7 +1253,7 @@
       buildMessage='';
       designAppliedFromConfig=true;
       const pageCountNode=document.getElementById('pageCount');
-      if(pageCountNode)pageCountNode.textContent=String(bookPages.length);
+      if(pageCountNode)pageCountNode.textContent=String(bookPages.filter(p=>(p.kind||p.type)!=='paste').length);
       if(countEl)countEl.textContent=`${bookSpreads.length} разв. · ${bookPages.length} стр.`;
       window.OCHERKI_DESIGN_KERNEL_QA=Object.assign({},window.OCHERKI_DESIGN_KERNEL_QA,{engine:window.OcherkiBookEngine.audit(external)});
       renderRightPanel();
@@ -1561,7 +1561,7 @@
       return total+indexes.filter(i=>imageSource(photos[i]) && ![photos[i].caption,photos[i].year,photos[i].place].some(Boolean)).length;
     },0);
     const pageCountNode=document.getElementById('pageCount');
-    if(pageCountNode)pageCountNode.textContent=String(bookPages.length);
+    if(pageCountNode)pageCountNode.textContent=String(bookPages.filter(p=>(p.kind||p.type)!=='paste').length);
     const inferredCount=chapters.reduce((total,section)=>{
       const u=mergeChapter(section,0);
       return total+(u.inferred?.dateSource==='text'?1:0)+(u.inferred?.placeSource==='text'?1:0);
@@ -3099,7 +3099,7 @@
     if(!built||!bookPages.length){pdfBtn?.setAttribute('aria-label','Сначала соберите книгу');buildBtn?.focus();return;}
     const el=pdfElements(),size=activePdfSize();
     if(el.format)el.format.textContent=pdfExportMode==='spreads'?`${size[0]*2} × ${size[1]} мм`:`${size[0]} × ${size[1]} мм`;
-    if(el.pages)el.pages.textContent=pdfExportMode==='spreads'?String(bookSpreads.length):String(bookPages.length);
+    if(el.pages)el.pages.textContent=pdfExportMode==='spreads'?String(bookSpreads.length):String(bookPages.filter(p=>(p.kind||p.type)!=='paste').length);
     el.mode?.querySelectorAll('button').forEach(button=>button.classList.toggle('is-active',button.dataset.pdfMode===pdfExportMode));
     if(el.error){el.error.hidden=true;el.error.textContent='';}
     el.progress?.classList.remove('show');
@@ -3116,15 +3116,17 @@
     let sheets='';
     if(spreadMode){
       // v277: the cover and the back cover are sheets of their own, one page wide (they lay beside an empty half)
-      sheets=bookSpreads.map(spread=>!!spread.left!==!!spread.right?`<section class="book-print-sheet single-sheet">${spread.left?renderBookPage(spread.left,'left'):renderBookPage(spread.right,'right')}</section>`:`<section class="book-print-sheet spread-sheet"><div class="spread-cell left-cell">${spread.left?renderBookPage(spread.left,'left'):''}</div><div class="spread-cell right-cell">${spread.right?renderBookPage(spread.right,'right'):''}</div></section>`).join('');
+      // v283: the pasted endpapers' stand-ins are not printed (the half-title and the last page are sheets of their own)
+      const real=pg=>pg&&(pg.kind||pg.type)!=='paste'?pg:null;
+      sheets=bookSpreads.map(sp=>({left:real(sp.left),right:real(sp.right)})).filter(sp=>sp.left||sp.right).map(spread=>!!spread.left!==!!spread.right?`<section class="book-print-sheet single-sheet">${spread.left?renderBookPage(spread.left,'left'):renderBookPage(spread.right,'right')}</section>`:`<section class="book-print-sheet spread-sheet"><div class="spread-cell left-cell">${spread.left?renderBookPage(spread.left,'left'):''}</div><div class="spread-cell right-cell">${spread.right?renderBookPage(spread.right,'right'):''}</div></section>`).join('');
     }else{
       const ordered=[];
-      bookSpreads.forEach(spread=>{if(spread.left)ordered.push({page:spread.left,side:'left'});if(spread.right)ordered.push({page:spread.right,side:'right'});});
+      bookSpreads.forEach(spread=>{const ok=pg=>pg&&(pg.kind||pg.type)!=='paste';if(ok(spread.left))ordered.push({page:spread.left,side:'left'});if(ok(spread.right))ordered.push({page:spread.right,side:'right'});});
       sheets=ordered.map(({page,side})=>`<section class="book-print-sheet">${renderBookPage(page,side)}</section>`).join('');
     }
     // v277: at the end, the cover as the printer needs it — the back cover, the spine and the front cover on one sheet; the spine's
     // width follows the number of pages (about 0.065 mm a page of 150 g paper, plus the binding's 2 mm), its title along it
-    let wrap='',spineMm=0;{const pages=bookSpreads.flatMap(sp=>[sp?.left,sp?.right]).filter(Boolean),front=pages.find(pg=>(pg.kind||pg.type)==='cover'),back=pages.find(pg=>(pg.kind||pg.type)==='back-cover');
+    let wrap='',spineMm=0;{const pages=bookSpreads.flatMap(sp=>[sp?.left,sp?.right]).filter(pg=>pg&&(pg.kind||pg.type)!=='paste'),front=pages.find(pg=>(pg.kind||pg.type)==='cover'),back=pages.find(pg=>(pg.kind||pg.type)==='back-cover');
       if(front&&back){spineMm=Math.max(6,Math.round((pages.length*.065+2)*10)/10);const M=window.OCHERKI_BOOK_META||{};
         const t=String(front.meta?.title||M.title||'').trim(),a=String(front.meta?.author||M.author||'').trim();
         wrap=`<section class="book-print-sheet wrap-sheet"><div class="wrap-cell">${renderBookPage(back,'left')}</div><div class="wrap-spine"><span>${String(a?`${a} · `:'').replace(/[<&]/g,'')}<b>${t.replace(/[<&]/g,'')}</b></span></div><div class="wrap-cell">${renderBookPage(front,'right')}</div></section>`;}}
@@ -3132,7 +3134,7 @@
     const sheetWidth=spreadMode?size[0]*2:size[0];
     // Page mode keeps the canonical rule: @page{size:${size[0]}mm ${size[1]}mm;margin:0}
     const [,pageHeight]=currentPageSize();
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261107-v282"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:#151513;color:#e9e0cf;display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261107-v283"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:#151513;color:#e9e0cf;display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
 .book-preview-spread.is-cover::after,.book-preview-spread.is-cover::before{display:none!important}
 .book-preview-spread>.book-preview-half.is-ghost{visibility:hidden!important;background:none!important;box-shadow:none!important;pointer-events:none}
 </style>
@@ -3326,7 +3328,7 @@
     if(pdfModeButton){
       e.preventDefault();pdfExportMode=pdfModeButton.dataset.pdfMode==='spreads'?'spreads':'pages';
       const el=pdfElements();el.mode?.querySelectorAll('button').forEach(button=>button.classList.toggle('is-active',button===pdfModeButton));
-      if(el.pages)el.pages.textContent=pdfExportMode==='spreads'?String(bookSpreads.length):String(bookPages.length);
+      if(el.pages)el.pages.textContent=pdfExportMode==='spreads'?String(bookSpreads.length):String(bookPages.filter(p=>(p.kind||p.type)!=='paste').length);
       if(el.format){const size=activePdfSize();el.format.textContent=pdfExportMode==='spreads'?`${size[0]*2} × ${size[1]} мм`:`${size[0]} × ${size[1]} мм`;}
       return;
     }

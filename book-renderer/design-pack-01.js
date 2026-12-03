@@ -8,6 +8,7 @@
     masters: Object.freeze([
       { id: 'D01-COVER', role: 'cover', capacity: { photos: 1, words: 18 } },
       { id: 'D01-ENDPAPER', role: 'endpaper', capacity: { photos: 0, words: 0 } },
+      { id: 'D01-PASTE', role: 'paste', capacity: { photos: 0, words: 0 } },
       { id: 'D01-HALF-TITLE', role: 'half-title', capacity: { photos: 0, words: 16 } },
       { id: 'D01-TITLE', role: 'title', capacity: { photos: 0, words: 32 } },
       { id: 'D01-EPIGRAPH', role: 'epigraph', capacity: { photos: 0, words: 42 } },
@@ -81,6 +82,7 @@
     const kind = clean(page && page.kind).toLowerCase();
     const layout = clean(page && page.layout).toLowerCase();
     if (kind === 'cover' || layout === 'cover') return 'cover';
+    if (kind === 'paste' || layout === 'paste') return 'paste';
     if (kind === 'endpaper' || layout === 'endpaper' || kind === 'blank') return kind === 'blank' ? 'blank' : 'endpaper';
     if (kind === 'half-title' || layout === 'half-title') return 'half-title';
     if (kind === 'title' || layout === 'title-page') return 'title';
@@ -310,8 +312,93 @@
   // reports whether it fits without shrinking type (otherwise the engine
   // splits the tree into branches).
   const I03_CACHE = new WeakMap();
+  // v283 — the tree as a fan: the founders at the foot of the spread on both sides of the fold (he on the left page, she on the
+  // right), each generation on an arc above the one before, every person given a sector as wide as the family that grows from
+  // them. A tree that does not fit (people overlapping on an arc, a name in the fold or off the page) reports so, and the book
+  // splits it into an overview and spreads of its branches, each a fan of its own.
+  function fanTreeLayout(data) {
+    const H = data.pageFormat === 'portrait' ? 1196 : 1000, root = (data.roots || [])[0];
+    const portraits = data.mode === 'portraits';
+    const measure = person => {
+      const words = String(person.name || 'Имя неизвестно').split(/\s+/u), dates = String(person.dates || ''), place = String(person.place || '');
+      const textW = Math.round(Math.min(190, Math.max(120, ...words.map(word => word.length * 11.4 + 14), dates.length * 8.8 + 10, place.length * 8.6 + 10)));
+      let lines = 1, run = 0;
+      for (const word of words) { const len = word.length * 11.4; if (run && run + 6 + len > textW - 8) { lines++; run = len; } else run += (run ? 6 : 0) + len; }
+      const photo = portraits && person.photo ? 1 : 0;
+      return { w: textW, textW, photo, h: lines * 25 + (dates ? 23 : 0) + (place ? 22 : 0) + (photo ? 112 : 0) };
+    };
+    const depth = person => 1 + Math.max(0, ...(person.unions || []).flatMap(union => union.children.map(depth)));
+    const gens = depth(root);
+    const units = person => [person, ...(person.unions || []).map(union => union.spouse).filter(Boolean)];
+    // a person's share of the fan: their own unit or all their descendants, whichever is wider
+    const weight = person => Math.max(units(person).length, (person.unions || []).reduce((sum, union) => sum + union.children.reduce((s, child) => s + weight(child), 0), 0));
+    const cx = 1000, cy = H - 96, maxR = Math.min(cy - 120, 880), r0 = gens > 1 ? Math.max(250, maxR / (gens - 1) * .92) : 0;
+    const R = g => g === 0 ? 0 : r0 + (gens > 2 ? (g - 1) * (maxR - r0) / (gens - 2) : 0);
+    const boxes = [], lines = [];
+    let fits = gens <= 4;
+    const pt = (r, a) => [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+    // the founders' unit: he on the left of the fold, she on the right (one founder alone: on the right page)
+    const g0 = units(root).map(measure), g0y = cy - Math.max(...g0.map(m => m.h)) + 10;
+    const foot = [];
+    if (g0.length >= 2) { foot.push({ x: 925 - 30 - g0[0].w, m: g0[0], who: units(root)[0] }, { x: 1075 + 30, m: g0[1], who: units(root)[1] }); }
+    else foot.push({ x: 1075 + 40, m: g0[0], who: root });
+    foot.forEach(f => boxes.push({ x: f.x, y: g0y, w: f.m.w, textW: f.m.textW, h: f.m.h, photo: f.m.photo, stack: true, person: f.who, gen: 0 }));
+    // the founders' link at the height of their portraits, the family rising from its middle above their heads
+    const linkY = g0y + (g0.some(m => m.photo) ? 52 : 14), anchor0 = foot.length >= 2 ? [1000, g0y - 34] : [foot[0].x + foot[0].m.w / 2, g0y - 8];
+    if (foot.length >= 2) lines.push(`M${(foot[0].x + foot[0].m.w + 10).toFixed(1)} ${linkY.toFixed(1)}H${(foot[1].x - 10).toFixed(1)}M1000 ${linkY.toFixed(1)}V${anchor0[1].toFixed(1)}`);
+    // the generations: the left half of the fan and the right half, the fold's wedge between them left free
+    const place = (person, g, a0, a1, from) => {
+      const r = R(g), unit = units(person), ms = unit.map(measure), unitW = ms.reduce((s, m) => s + m.w, 0) + 22 * (ms.length - 1);
+      let a = (a0 + a1) / 2;
+      const [px, py] = pt(r, a), uh = Math.max(...ms.map(m => m.h));
+      let x = px - unitW / 2;
+      const y = py - uh / 2;
+      // never in the fold
+      if (x < 1075 + 10 && x + unitW > 925 - 10) fits = false;
+      if (x < 70 || x + unitW > 1930 || y < 70 || y + uh > H - 70) fits = false;
+      const placed = [];
+      ms.forEach((m, i) => { const b = { x, y: y + (uh - m.h) / 2, w: m.w, textW: m.textW, h: m.h, photo: m.photo, stack: true, person: unit[i], gen: g, a }; boxes.push(b); placed.push(b); x += m.w + 22; });
+      const ly = y + (ms.some(m => m.photo) ? 52 : 14);
+      if (placed.length > 1) lines.push(`M${(placed[0].x + placed[0].w + 4).toFixed(1)} ${ly.toFixed(1)}H${(placed[1].x - 4).toFixed(1)}`);
+      const self = placed[0], top = [self.x + self.w / 2, self.y - 6], bottom = [self.x + self.w / 2, self.y + self.h + 6];
+      // a soft curve from the parents' unit to this person
+      const rf = R(g - 1), [c1x, c1y] = pt(rf + (r - rf) * .45, a), [c2x, c2y] = pt(r - (r - rf) * .35, a);
+      lines.push(`M${from[0].toFixed(1)} ${from[1].toFixed(1)}C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${bottom[0].toFixed(1)} ${bottom[1].toFixed(1)}`);
+      const kidsFrom = placed.length > 1 ? [(placed[0].x + placed[0].w + placed[1].x) / 2, y - 8] : top;
+      const kids = (person.unions || []).flatMap(union => union.children), total = kids.reduce((s, k) => s + weight(k), 0) || 1;
+      let at = a1;
+      // (from the larger angle down: the family reads left to right on the page)
+      for (const kid of kids) { const span = (a1 - a0) * weight(kid) / total; place(kid, g + 1, at - span, at, kidsFrom); at -= span; }
+    };
+    const kids = (root.unions || []).flatMap(union => union.children);
+    if (kids.length) {
+      // the children are shared between the halves so the two weigh about the same; the fan runs from the outer edge (12°) to the
+      // fold's wedge (as wide as the first arc needs to keep a name clear of the fold)
+      const ws = kids.map(weight), sum = ws.reduce((s, w) => s + w, 0);
+      let cut = 0, acc = 0, best = Infinity;
+      for (let i = 0; i <= kids.length; i++) { const d = Math.abs(sum / 2 - acc); if (d < best) { best = d; cut = i; } acc += ws[i] || 0; }
+      if (kids.length === 1) cut = 0;
+      const wedge = Math.asin(Math.min(.95, 200 / Math.max(1, R(1)))), lo = 12 * Math.PI / 180, hi = Math.PI / 2 - wedge;
+      const leftKids = kids.slice(0, cut), rightKids = kids.slice(cut);
+      const spread = (list, a0, a1) => { const t = list.reduce((s, k) => s + weight(k), 0) || 1; let at = a1; for (const k of list) { const span = (a1 - a0) * weight(k) / t; place(k, 1, at - span, at, anchor0); at -= span; } };
+      spread(leftKids, Math.PI - hi, Math.PI - lo);
+      spread(rightKids, lo, hi);
+    }
+    // people on one arc must not touch (nor touch the heading in the lower left corner)
+    const title = { x: 70, y: H - 250, w: 470, h: 180 };
+    const hit = (p, q, m = 14) => p.x < q.x + q.w + m && q.x < p.x + p.w + m && p.y < q.y + q.h + m && q.y < p.y + p.h + m;
+    for (let i = 0; i < boxes.length; i++) { if (hit(boxes[i], title, 0)) fits = false; for (let j = i + 1; j < boxes.length; j++) if (hit(boxes[i], boxes[j])) fits = false; }
+    // a small fan is drawn larger: scaled about the foot of the fold until it reaches the page's edges (or half as large again)
+    let scale = 1;
+    if (boxes.length) {
+      const dx = Math.max(...boxes.map(b => Math.max(Math.abs(b.x - 1000), Math.abs(b.x + b.w - 1000)))), up = cy - Math.min(...boxes.map(b => b.y));
+      scale = Math.max(1, Math.min(1.5, 860 / Math.max(1, dx), (cy - 80) / Math.max(1, up)));
+    }
+    return { H, fits, boxes, lines, labels: [], zoom: null, people: boxes.length, fan: { scale, ox: 1000, oy: cy } };
+  }
   function familyTreeLayout(data) {
     if (I03_CACHE.has(data)) return I03_CACHE.get(data);
+    if ((data.roots || []).length === 1 && data.fan !== false) { const fan = fanTreeLayout(data); I03_CACHE.set(data, fan); return fan; }
     const H = data.pageFormat === 'portrait' ? 1196 : 1000, X0 = 270, X1 = 1930, G0 = 925, G1 = 1075, top = 280, bottom = H - 110, gap = 34, link = 46;
     const portraits = data.mode === 'portraits';
     // Names wrap to at most two lines where possible; a key person's
@@ -541,6 +628,8 @@
       const mark=!page.plainEndpaper&&pageSide===(page.endpaperBack?'left':'right')?`<div class="dpk-monogram"><div class="dpk-monogram-ring"><span>${letter}</span></div><div class="dpk-monogram-name">${name}</div></div>`:'';
       return article('D01-ENDPAPER', `<div class="dpk-endpaper-grid-lines" aria-hidden="true"></div>${mark}`, 'dpk-endpaper-mono');
     }
+    // v283: the pasted endpaper's place — coloured paper the binder glues in; on the screen a tinted sheet, never printed
+    if (role === 'paste') return article('D01-PASTE', `<div class="dpk-paste-note">${page.pasteBack?'нахзац':'форзац'} · цветная бумага переплёта</div>`);
     if (role === 'blank') return article('D01-ENDPAPER', '');
     if (role === 'half-title') return article('D01-HALF-TITLE', `<div class="dpk-kicker">${esc(meta.halfKicker || 'Очерки жизни')}</div><h1>${esc(meta.title || 'Семейная хроника')}</h1><div class="dpk-half-meta">${esc(meta.subtitle || '')}</div>${folio}`);
     if (role === 'title') return article('D01-TITLE', `${meta.author?`<div class="dpk-title-author">${esc(meta.author)}</div>`:''}<div class="dpk-title-wrap"><div class="dpk-kicker">${esc(meta.titleKicker || 'Семейная история')}</div><h1>${esc(meta.title || '')}</h1><div class="dpk-short-rule"></div><p>${esc(meta.subtitle || '')}</p></div>${meta.titleCity||meta.titleYear?`<div class="dpk-title-imprint">${[meta.titleCity,meta.titleYear].filter(Boolean).map(esc).join(' · ')}</div>`:''}`);
@@ -810,11 +899,20 @@
     }
     if (role === 'i03-tree') {
       const data=page.i03||{roots:[]},tree=familyTreeLayout(data),offset=pageSide==='left'?0:1000;
+      // v283: the fan is drawn whole on both pages (each page shows its half), scaled about the foot of the fold
+      if(tree.fan){const F=tree.fan,ps=[`<div class="dpk-i03-stage" style="position:absolute;left:${-offset}px;top:0;width:2000px;height:${tree.H}px;transform-origin:${F.ox}px ${F.oy}px;transform:scale(${F.scale.toFixed(3)})"><svg class="dpk-i03-lines" viewBox="0 0 2000 ${tree.H}" preserveAspectRatio="none" aria-hidden="true" style="width:2000px!important"><path d="${tree.lines.join('')}"/></svg>`];
+        for(const box of tree.boxes){const who=box.person;
+          ps.push(`<div class="dpk-i03-person stack${box.photo?' with-photo':''}${box.gen===0?' founder':''}" style="left:${Math.round(box.x)}px;top:${Math.round(box.y)}px;width:${Math.round(box.w)}px">`
+            +(box.photo?`<span class="dpk-i03-photo"><img src="${esc(who.photo.src)}" alt="" loading="eager" decoding="async"></span>`:'')
+            +`<span class="dpk-i03-text" style="width:${Math.round(box.textW)}px"><strong>${esc(who.name||'Имя неизвестно')}</strong>${who.dates?`<b>${esc(who.dates)}</b>`:''}${who.place?`<em>${esc(who.place)}</em>`:''}</span></div>`);}
+        ps.push('</div>');
+        if(pageSide==='left')ps.push(`<div class="dpk-i03-head fan"><h1>${esc(data.title||'Семейное древо')}</h1>${data.subtitle?`<p>${esc(data.subtitle)}</p>`:''}</div>`);
+        return article('D01-I03',ps.join(''),'dpk-i03 dpk-i03-fan');}
       const parts=[`<svg class="dpk-i03-lines" viewBox="${offset} 0 1000 ${tree.H}" preserveAspectRatio="none" aria-hidden="true"><path d="${tree.lines.join('')}"/></svg>`];
       for(const box of tree.boxes){
         if(box.x+box.w<=offset||box.x>=offset+1000)continue;
         const who=box.person;
-        parts.push(`<div class="dpk-i03-person${box.photo?' with-photo':''}" style="left:${Math.round(box.x-offset)}px;top:${Math.round(box.y)}px;width:${Math.round(box.w)}px">`
+        parts.push(`<div class="dpk-i03-person${box.photo?' with-photo':''}${box.stack?' stack':''}${box.gen===0&&tree.fan?' founder':''}" style="left:${Math.round(box.x-offset)}px;top:${Math.round(box.y)}px;width:${Math.round(box.w)}px">`
           +(box.photo?`<span class="dpk-i03-photo"><img src="${esc(who.photo.src)}" alt="" loading="eager" decoding="async"></span>`:'')
           +`<span class="dpk-i03-text" style="width:${Math.round(box.textW)}px"><strong>${esc(who.name||'Имя неизвестно')}</strong>${who.dates?`<b>${esc(who.dates)}</b>`:''}${who.place?`<em>${esc(who.place)}</em>`:''}</span></div>`);
       }
@@ -824,7 +922,7 @@
         parts.push('</div>');
       }
       if(pageSide==='left'){
-        parts.push(`<div class="dpk-i03-head"><h1>${esc(data.title||'Семейное древо')}</h1>${data.subtitle?`<p>${esc(data.subtitle)}</p>`:''}</div>`);
+        parts.push(`<div class="dpk-i03-head${tree.fan?' fan':''}"><h1>${esc(data.title||'Семейное древо')}</h1>${data.subtitle?`<p>${esc(data.subtitle)}</p>`:''}</div>`);
         for(const label of tree.labels)parts.push(`<div class="dpk-i03-gen" style="top:${Math.round(label.y)}px"><span>${esc(label.numeral)}</span>поколение${label.range?`<i>${esc(label.range)}</i>`:''}</div>`);
       }
       return article('D01-I03',parts.join(''),'dpk-i03');
@@ -857,20 +955,21 @@
       // events read left to right, earlier to later, half on each page so
       // nothing sits on the fold.
       const data=page.i01||{events:[]},formatH=(data.pageFormat||meta.format)==='portrait'?1196:1000,offset=pageSide==='left'?0:1000;
-      const events=data.events||[],leftCount=Math.ceil(events.length/2),axisY=Math.round(formatH*(data.withPhotos?.6:.47));
+      const events=data.events||[],leftCount=Math.ceil(events.length/2),axisY=Math.round(formatH*(data.withPhotos?.66:.5));
       // Each page gets 820px of usable width; an event's column is its step
       // minus a gutter, so neighbouring captions never touch.
       const rightCount=events.length-leftCount,stepOf=n=>Math.round(820/Math.max(1,n));
       const xOf=i=>i<leftCount?110+i*stepOf(leftCount):1080+(i-leftCount)*stepOf(rightCount);
       const colOf=i=>Math.min(210,stepOf(i<leftCount?leftCount:rightCount)-34);
-      const parts=[`<div class="dpk-i01-axis" style="top:${axisY}px;left:${pageSide==='left'?70:0}px;right:${pageSide==='left'?0:70}px"></div>`];
-      if(pageSide==='left')parts.push(`<div class="dpk-i01-head"><h1>${esc(data.title||'')}</h1>${data.subtitle?`<p>${esc(data.subtitle)}</p>`:''}</div>`);
-      else parts.push(`<div class="dpk-i01-more" style="top:${axisY-12}px">· · · · ·</div>`);
+      const parts=[`<div class="dpk-i01-axis" style="top:${axisY}px;left:${pageSide==='left'&&!data.cont?70:0}px;right:${pageSide==='left'||data.more?0:70}px"></div>`];
+      // v283: a chronology of many events goes on over the next spreads — «продолжение» over its axis, an arrow where it goes on
+      if(pageSide==='left')parts.push(data.cont?`<div class="dpk-i01-head dpk-i01-cont"><p>${esc(data.title||'')} · продолжение</p></div>`:`<div class="dpk-i01-head"><h1>${esc(data.title||'')}</h1>${data.subtitle?`<p>${esc(data.subtitle)}</p>`:''}</div>`);
+      else if(data.more)parts.push(`<div class="dpk-i01-more" style="top:${axisY-12}px">дальше →</div>`);
       events.forEach((event,i)=>{
         const x=xOf(i)-offset;if(x<-40||x>1040)return;
-        const col=colOf(i),photo=data.withPhotos&&event.photoSrc?`<span class="dpk-i01-photo" style="top:${axisY-190}px;width:${col}px"><img src="${esc(event.photoSrc)}" alt="" loading="eager" decoding="async"></span>`:'';
+        const col=colOf(i),photo=data.withPhotos&&event.photoSrc?`<span class="dpk-i01-photo" style="top:${axisY-336}px;width:${col}px"><img src="${esc(event.photoSrc)}" alt="" loading="eager" decoding="async"></span>`:'';
         parts.push(`<div class="dpk-i01-event" style="left:${x}px">`
-          +`<b class="dpk-i01-year" style="top:${axisY-(data.withPhotos?262:78)}px">${esc(event.year)}</b>${photo}`
+          +`<b class="dpk-i01-year" style="top:${axisY-(data.withPhotos?392:84)}px">${esc(event.year)}</b>${photo}`
           +`<i class="dpk-i01-dot" style="top:${axisY-5}px"></i>`
           +`<span class="dpk-i01-text" style="top:${axisY+34}px;width:${col}px">${event.place?`<strong>${esc(event.place)}</strong>`:''}${event.text?`<em>${esc(event.text)}</em>`:''}</span></div>`);
       });

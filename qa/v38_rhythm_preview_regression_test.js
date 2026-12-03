@@ -45,7 +45,8 @@ const pages = Array.from({ length: 8 }, (_, index) => ({
 }));
 const result = engine.assemble({ sections: [{ id: 'chapter-1', type: 'chapter', title: 'Глава 1. Дом', included: true, pages }] }, { title: 'Ритм' });
 if (!result.ready) fail('Deterministic rhythm did not assemble');
-const opener = result.spreads[0];
+// v283: the half-title spread (facing the pasted endpaper) comes before the first chapter
+const opener = result.spreads.find(spread => spread.master !== 'D01-SPREAD-HALF-TITLE');
 if (opener.left?.layout !== 'chapter-photo' || opener.right?.layout !== 'chapter-intro') fail('Chapter opener is not photo/quote left and title/text right');
 if (!result.spreads.some(spread => spread.master === 'D01-SPREAD-DARK-GRADIENT-PHOTO')) fail('Planned dark gradient spread is still missing');
 if (result.spreads.some((spread, index) => index && spread.master === result.spreads[index - 1].master && /PHOTO|GRADIENT|MOSAIC|TRIPTYCH|DUO|RAIL/.test(spread.master))) fail('Automatic visual composition repeats without a pause');

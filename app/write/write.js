@@ -685,6 +685,23 @@
     // a kind chosen by hand is the author's: the stack does not take it back when the sheet changes
     left.querySelector('.ws-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;auto=false;if(b.dataset.t==='photo'&&kind!=='photo')mode=list().length?'sheet':'family';setTimeout(paint,0);},true);
     window.__ocPaintPile=paint;}
+  // v283 — praise for the author: a ribbon for every chapter written through (500 words or more) slips out from under the stack,
+  // each from under its own sheet — the lowest, the middle, the top one in turn — with that sheet's tilt and shadow, so the depth
+  // shows; a new one slides out as the chapter is written through. Under the hand: «Глава 2 — дописана».
+  {const COLORS=['#8e2b2f','#2f5d3a','#b08a2e','#2c4a6e','#6b3a5c','#7a5230'],LAYERS=['.ws-s3','.ws-s2','.ws-top'],AT=[.16,.3,.44,.23,.37,.51,.2,.34,.48];
+    let shown=-1;
+    const paintRib=()=>{const o=OC();if(!o?.chapterStats)return;let st=[];try{st=o.chapterStats();}catch(_){return;}
+      const done=st.filter(c=>c.words>=500).slice(0,9),sig=done.map(c=>c.id).join(',');if(left._ribSig===sig)return;left._ribSig=sig;
+      const had=new Set([...left.querySelectorAll('.ws-rib')].map(x=>x.dataset.id));
+      left.querySelectorAll('.ws-rib').forEach(x=>{if(!done.some(c=>c.id===x.dataset.id))x.remove();});
+      done.forEach((c,k)=>{let r=left.querySelector(`.ws-rib[data-id="${CSS.escape(c.id)}"]`);
+        if(!r){r=document.createElement('i');r.className='ws-rib';r.dataset.id=c.id;r.innerHTML='<b></b>';
+          const sheet=left.querySelector(LAYERS[k%3]);sheet.before(r);r.classList.add(LAYERS[k%3].slice(1)+'-r');
+          if(shown>=0&&!had.has(c.id)){r.classList.add('ws-rib-new');setTimeout(()=>r.classList.remove('ws-rib-new'),1600);paperFx(.2);}}
+        r.style.setProperty('--x',(AT[k]*100).toFixed(0)+'%');r.style.setProperty('--c',COLORS[(c.no-1)%COLORS.length]);r.style.setProperty('--len',(30+((k*7)%3)*7)+'px');
+        r.title=`Глава ${c.no}${c.title?' «'+c.title+'»':''} — дописана`;});
+      shown=done.length;};
+    setInterval(paintRib,2000);setTimeout(paintRib,1500);}
   // v271 — the footnote tag: pulled onto a word in the text (or pressed, and then the word clicked). The word under it lights up;
   // let go over a word, the tag flies to it and becomes its number, and the paper slip for the explanation opens on the sheet.
   {const slot=left.querySelector('.ws-fn-slot'),tag=left.querySelector('.ws-fn-tag'),num=tag.querySelector('span');

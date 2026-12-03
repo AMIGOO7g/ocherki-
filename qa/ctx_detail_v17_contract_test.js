@@ -14,14 +14,16 @@ const photo={id:'main',src:'main-source.jpg',width:1600,height:900};
 const secondary={id:'secondary',src:'secondary-source.jpg',width:1200,height:1200};
 const source={sections:[{id:'chapter',type:'chapter',title:'Дом',pages:[{uid:'page',type:'chapter',text:'Первая строка. Вторая строка.',photos:[openingPhoto,photo,secondary],userEdited:true}]}]};
 const result=ctx.window.OcherkiBookEngine.assemble(source,{textRhythmOnly:true,paginateText:Paginator,layoutDefinition:{rhythm:['inline-quote','margin','important','important-margin'],textMasters:{'inline-quote':'D01-TEXT-INLINE-QUOTE',margin:'D01-TEXT-MARGIN',important:'D01-TEXT-IMPORTANT','important-margin':'D01-TEXT-IMPORTANT-MARGIN',plain:'D01-TEXT'}}});
-assert.equal(result.spreads[1].master,'D01-SPREAD-POST-OPENING-CTX');
-assert.equal(result.spreads[1].left.measuredFlow.mode,'plain');
-assert.equal(result.spreads[1].right.master,'D01-CTX-DETAIL-SQ');
-assert.equal(result.spreads[1].right.ctxState,'H');
-assert.equal(result.spreads[1].right.photoIndex,1);
-assert.equal(result.spreads[1].right.secondaryPhotoIndex,2);
-assert.notEqual(result.spreads[1].right.mainPhotoAssetId,result.spreads[1].right.secondaryPhotoAssetId);
-assert.equal(result.spreads[1].right.reusedOpeningPhoto,false);
+// v283: the block opens with the half-title facing the pasted endpaper; the chapter comes after it
+const at=result.spreads.findIndex(spread=>spread.master==='D01-SPREAD-CHAPTER');
+assert.equal(result.spreads[at+1].master,'D01-SPREAD-POST-OPENING-CTX');
+assert.equal(result.spreads[at+1].left.measuredFlow.mode,'plain');
+assert.equal(result.spreads[at+1].right.master,'D01-CTX-DETAIL-SQ');
+assert.equal(result.spreads[at+1].right.ctxState,'H');
+assert.equal(result.spreads[at+1].right.photoIndex,1);
+assert.equal(result.spreads[at+1].right.secondaryPhotoIndex,2);
+assert.notEqual(result.spreads[at+1].right.mainPhotoAssetId,result.spreads[at+1].right.secondaryPhotoAssetId);
+assert.equal(result.spreads[at+1].right.reusedOpeningPhoto,false);
 assert.equal(result.pages.filter(page=>page.measuredFlow).map(page=>page.text).join(''),'Первая строка. Вторая строка.');
 for(const state of ['V','S','H']){
   const page={kind:'ctx-detail-sq',layout:'ctx-detail-sq',master:'D01-CTX-DETAIL-SQ',ctxState:state,photoIndex:0,secondaryPhotoIndex:1,mainPhotoAssetId:'main',secondaryPhotoAssetId:'secondary',ctxAccentType:'secondary-photo',source:{photos:[photo,secondary]}};

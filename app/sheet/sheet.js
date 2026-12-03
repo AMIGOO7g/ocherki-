@@ -250,6 +250,8 @@ const sections=[
   pages:[{type:'back-cover',title:'Задняя обложка',episode:'',sample:true,text:'',photos:[],photoOffset:0}]
  }
 ];
+// v283: the endpapers are coloured paper the binder pastes in — the book has no sheets for them (nor for the inside of the back cover)
+const NO_SHEET_IDS=['endpaper','back-endpaper','inside-back-cover'];NO_SHEET_IDS.forEach(id=>{const i=sections.findIndex(s=>s.id===id);if(i>=0)sections.splice(i,1);});
 
 const OPTIONAL_AUTO_IDS=new Set(['endpaper','title','dedication','epigraph','contents','intro','author','timeline','family-tree','voices','recipes','interview','final','afterword','thanks','sources','colophon','back-endpaper','inside-back-cover','back-cover']);
 sections.forEach(s=>{
@@ -840,6 +842,7 @@ function restoreProject(){
       if(Number(record.fontSize))fontSize=Number(record.fontSize);
       if(Number(record.lineHeight))lineHeight=Number(record.lineHeight);
       if(Array.isArray(record.album))albumPhotos=record.album.filter(r=>r&&r.src);
+      if(window.__ocLostPhotos?.length){const have=new Set(albumPhotos.map(r=>r.src));window.__ocLostPhotos.forEach(r=>{if(!have.has(r.src)){albumPhotos.push(r);have.add(r.src);}});window.__ocLostPhotos=[];}
       render();
       try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}
       showSaved(true);
@@ -1944,7 +1947,9 @@ function caretInNewSheet(){setTimeout(()=>{try{if(window.__ocPhotoCardOpen?.())r
 // or a sheet carried in) and stayed there empty, with no way to take it away
 const ONE_SHEET_IDS=new Set(['cover','title','back-cover','endpaper','back-endpaper','dedication','epigraph','colophon']);
 function sheetIsEmpty(pg){return !String(pg?.text||'').split(/\n{2,}/).some(x=>x.trim()&&x!==FIELD_SKIP&&x.trim()!==SAMPLE_PREFIX)&&!(pg?.photos||[]).length;}
-function tidyOneSheetSections(){let changed=false;sections.forEach(sec=>{if(!ONE_SHEET_IDS.has(sec.id)||!Array.isArray(sec.pages)||sec.pages.length<2)return;
+function tidyOneSheetSections(){let changed=false;
+  // v283: a saved book loses its endpaper sheets; photographs laid there go to the album (kept, not lost)
+  for(let i=sections.length-1;i>=0;i--){const sec=sections[i];if(!NO_SHEET_IDS.includes(sec?.id))continue;(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach(r=>{if(r&&r.src)(window.__ocLostPhotos=window.__ocLostPhotos||[]).push(r);}));sections.splice(i,1);changed=true;}sections.forEach(sec=>{if(!ONE_SHEET_IDS.has(sec.id)||!Array.isArray(sec.pages)||sec.pages.length<2)return;
   const keep=sec.pages.filter((pg,i)=>i===0||!sheetIsEmpty(pg));if(keep.length!==sec.pages.length){sec.pages=keep;sec.active=Math.min(sec.active||0,keep.length-1);changed=true;}});return changed;}
 function addPage(){
   if(ONE_SHEET_IDS.has(currentSection()?.id)){window.parent.postMessage({type:'OCHERKI_MANUSCRIPT_NOTE',text:'У этой страницы книги один лист'},'*');return;}
@@ -4077,6 +4082,8 @@ window.OC_SHEET={
   sheetPhotos(){try{const p=currentPage();return p&&canHavePhotos(p)?(currentPhotos()||[]).filter(r=>r&&r.src):[];}catch(_){return [];}},
   sheetKey(){try{const p=currentPage();return (currentSection()?.id||'')+'|'+currentPageIndex()+'|'+(p?.uid||'');}catch(_){return '';}},
   photoCardOpen(){return !!window.__ocPhotoCardOpen?.();},
+  // v283: the chapters and how much is written in each (the stack's ribbons «глава дописана»)
+  chapterStats(){const out=[];let n=0;sections.forEach(sec=>{if(sec.type!=='chapter')return;n++;const words=(sec.pages||[]).reduce((a,p)=>a+String(p.text||'').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length,0);out.push({id:sec.id,no:n,title:String(sec.title||'').replace(/^Глава\s+\d+[.:]?\s*/i,'').trim(),words});});return out;},
   addPhotoCopy(rec,opt){const p=currentPage();if(!p||!canHavePhotos(p)||!rec)return false;
     const n=Object.assign({},rec,{id:'photo_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),_newEntry:true});
     if(!Array.isArray(p.photos))p.photos=[];p.photos.push(n);try{window.LifeBookPageBlocks?.addPhoto(p,n);window.LifeBookCompositionEngine?.update(p);}catch(_){}
@@ -4137,7 +4144,7 @@ window.OC_SHEET={
       <div class="ph-two"><label><span>когда</span><input data-k="year" autocomplete="off"></label><label><span>где</span><input data-k="place" autocomplete="off"></label></div><i class="ph-tip">С годом фото может попасть в «Хронологию», с городом — на карту «География семьи».</i>
       <label class="tx"><span>история</span><textarea data-k="story" rows="2"></textarea></label><i class="ph-tip">Несколько предложений — и фото может получить разворот с рассказом рядом.</i>
       <label><span>подпись в книге</span><input data-k="caption" autocomplete="off" placeholder="коротко: кто, где, когда"></label><i class="ph-tip">Печатается мелко под фото.</i>${doc?'<label class="tx"><span>пояснение к документу</span><textarea data-x="explanation" rows="2"></textarea></label>':''}
-      <label><span>источник</span><input data-k="source" autocomplete="off" placeholder="семейный архив, альбом бабушки…"></label><i class="ph-tip">Откуда снимок — печатается в конце книги, в «Источниках».</i>
+      <!-- v283: «источник» is not printed in the book: the back of the card holds only what goes into it -->
       <label class="ph-line"><span>тон фото</span><select data-s="photoMode"><option value="auto">как есть</option><option value="color">цветная</option><option value="bw">чёрно-белая</option></select></label>
       <label class="ph-line ph-chk"><span>портрет героя книги</span><input type="checkbox" data-b="portraitHero"></label><i class="ph-tip">Один портрет героя на главу — новый заменит прежний.</i><div class="ph-sure ph-hsure" hidden><span>В этой главе уже есть портрет героя. Один герой — одна глава: сделать портретом это фото вместо прежнего?</span><button type="button" class="ph-yes ph-hyes">да, заменить</button><button type="button" class="ph-no ph-hno">оставить прежний</button></div>
       <div class="ph-hero" hidden><div class="ph-two"><label><span>годы жизни</span><input data-k="heroYears" autocomplete="off" placeholder="1901 – 1982"></label><label><span>кто для семьи</span><input data-k="heroRole" autocomplete="off" placeholder="хранительница дома"></label></div><div class="ph-hint"></div></div>
