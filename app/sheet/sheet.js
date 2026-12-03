@@ -4083,7 +4083,10 @@ window.OC_SHEET={
   sheetKey(){try{const p=currentPage();return (currentSection()?.id||'')+'|'+currentPageIndex()+'|'+(p?.uid||'');}catch(_){return '';}},
   photoCardOpen(){return !!window.__ocPhotoCardOpen?.();},
   // v283: the chapters and how much is written in each (the stack's ribbons «глава дописана»)
-  chapterStats(){const out=[];let n=0;sections.forEach(sec=>{if(sec.type!=='chapter')return;n++;const words=(sec.pages||[]).reduce((a,p)=>a+String(p.text||'').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length,0);out.push({id:sec.id,no:n,title:String(sec.title||'').replace(/^Глава\s+\d+[.:]?\s*/i,'').trim(),words});});return out;},
+  chapterStats(){const out=[];let n=0;sections.forEach((sec,i)=>{if(sec.type!=='chapter')return;n++;const words=(sec.pages||[]).reduce((a,p)=>a+(p.sample===true?0:String(p.text||'').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length),0);
+    // v285: which chapter is open, and how its words end (a finished sentence lets the desk ask whether the chapter is written)
+    const last=[...(sec.pages||[])].reverse().find(p=>p.sample!==true&&String(p.text||'').replace(/<[^>]+>/g,'').trim());const end=last?String(last.text).replace(/<[^>]+>/g,'').trim().slice(-1):'';
+    out.push({id:sec.id,no:n,title:String(sec.title||'').replace(/^Глава\s+\d+[.:]?\s*/i,'').trim(),words,active:i===activeSection,end});});return out;},
   addPhotoCopy(rec,opt){const p=currentPage();if(!p||!canHavePhotos(p)||!rec)return false;
     const n=Object.assign({},rec,{id:'photo_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),_newEntry:true});
     if(!Array.isArray(p.photos))p.photos=[];p.photos.push(n);try{window.LifeBookPageBlocks?.addPhoto(p,n);window.LifeBookCompositionEngine?.update(p);}catch(_){}

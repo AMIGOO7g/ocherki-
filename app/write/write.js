@@ -690,23 +690,45 @@
     // a kind chosen by hand is the author's: the stack does not take it back when the sheet changes
     left.querySelector('.ws-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;auto=false;if(b.dataset.t==='photo'&&kind!=='photo')mode=list().length?'sheet':'family';setTimeout(paint,0);},true);
     window.__ocPaintPile=paint;}
-  // v283 — praise for the author: a ribbon for every chapter written through (500 words or more) slips out from under the stack,
-  // each from under its own sheet — the lowest, the middle, the top one in turn — with that sheet's tilt and shadow, so the depth
-  // shows; a new one slides out as the chapter is written through. Under the hand: «Глава 2 — дописана».
-  {const COLORS=['#8e2b2f','#2f5d3a','#b08a2e','#2c4a6e','#6b3a5c','#7a5230'],LAYERS=['.ws-s3','.ws-s2','.ws-top'],AT=[.16,.3,.44,.23,.37,.51,.2,.34,.48];
+  // v285 — praise for the author, given by the author: a chapter is marked written through only by the author's own word. When the
+  // open chapter has some 500 words and its last sentence is finished, a quiet line on the sheet's foot asks «Похоже, глава дописана.
+  // отметить · ещё пишу»; «отметить» lays a gold ribbon for it under the stack (from under its own sheet — the lowest, the middle,
+  // the top one in turn), «ещё пишу» puts the question off until 300 more words. A ribbon is pressed to open its chapter.
+  {const LAYERS=['.ws-s3','.ws-s2','.ws-top'],AT=[.16,.3,.44,.23,.37,.51,.2,.34,.48];
+    const key=()=>'ocherki_ch_done:'+String(window.OCHERKI_BOOK_META?.title||'book');
+    const load=()=>{try{return JSON.parse(localStorage.getItem(key())||'{}')||{};}catch(_){return {};}};
+    const save=o=>{try{localStorage.setItem(key(),JSON.stringify(o));}catch(_){}};
     let shown=-1;
-    const paintRib=()=>{const o=OC();if(!o?.chapterStats)return;let st=[];try{st=o.chapterStats();}catch(_){return;}
-      const done=st.filter(c=>c.words>=500).slice(0,9),sig=done.map(c=>c.id).join(',');if(left._ribSig===sig)return;left._ribSig=sig;
+    const paintRib=()=>{const o=OC();if(!o?.chapterStats)return;let st=[];try{st=o.chapterStats();}catch(_){return;}const mk=load().done||{};
+      const done=st.filter(c=>mk[c.id]).slice(0,9),sig=done.map(c=>c.id+':'+c.no).join(',');if(left._ribSig===sig)return;left._ribSig=sig;
       const had=new Set([...left.querySelectorAll('.ws-rib')].map(x=>x.dataset.id));
       left.querySelectorAll('.ws-rib').forEach(x=>{if(!done.some(c=>c.id===x.dataset.id))x.remove();});
       done.forEach((c,k)=>{let r=left.querySelector(`.ws-rib[data-id="${CSS.escape(c.id)}"]`);
         if(!r){r=document.createElement('i');r.className='ws-rib';r.dataset.id=c.id;r.innerHTML='<b></b>';
           const sheet=left.querySelector(LAYERS[k%3]);sheet.before(r);r.classList.add(LAYERS[k%3].slice(1)+'-r');
           if(shown>=0&&!had.has(c.id)){r.classList.add('ws-rib-new');setTimeout(()=>r.classList.remove('ws-rib-new'),1600);paperFx(.2);}}
-        r.style.setProperty('--x',(AT[k]*100).toFixed(0)+'%');r.style.setProperty('--c',COLORS[(c.no-1)%COLORS.length]);r.style.setProperty('--len',(30+((k*7)%3)*7)+'px');
-        r.title=`Глава ${c.no}${c.title?' «'+c.title+'»':''} — дописана`;});
+        r.style.setProperty('--x',(AT[k]*100).toFixed(0)+'%');r.style.setProperty('--len',(30+((k*7)%3)*7)+'px');
+        r.querySelector('b').title=`Глава ${c.no}${c.title?' «'+c.title+'»':''} — дописана · открыть`;});
       shown=done.length;};
-    setInterval(paintRib,2000);setTimeout(paintRib,1500);}
+    left.addEventListener('click',e=>{const b=e.target.closest('.ws-rib b');if(!b)return;e.stopPropagation();const id=b.parentElement.dataset.id;
+      try{FW2()?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'select',sectionId:id},'*');}catch(_){}},true);
+    // the quiet line on the sheet's foot (laid into the sheet's own page, beside its cloud)
+    let lastWords=-1,still=0;
+    const ask=()=>{const w=FW2(),d=w?.document,o=OC();if(!d||!o?.chapterStats)return;
+      if(!d.getElementById('ocDoneCss')){const st=d.createElement('style');st.id='ocDoneCss';st.textContent=`.oc-done{position:absolute;left:0;right:0;bottom:16px;z-index:5;display:flex;justify-content:center;align-items:baseline;gap:8px;white-space:nowrap;font:italic 15px 'CormorantCy',Georgia,serif;color:#6a4a2e;opacity:0;transition:opacity .6s ease,color 2.45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+.oc-done.on{opacity:1;pointer-events:auto}.oc-done button{all:unset;cursor:pointer;color:#7a3e10;text-decoration:underline dotted;text-underline-offset:3px;transition:color 2.45s cubic-bezier(.37,0,.63,1)}.oc-done i{font-style:normal;opacity:.6}`;d.head.appendChild(st);}
+      const foot=d.querySelector('#activeSheet');if(!foot)return;let el=foot.querySelector('.oc-done');
+      if(!el){el=d.createElement('span');el.className='oc-done';el.innerHTML='Похоже, глава дописана. <button type="button" data-a="ok" title="пометить главу как готовую">отметить</button><i>·</i><button type="button" data-a="later">ещё пишу</button>';foot.appendChild(el);
+        el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const c=el._c;if(!c)return;const s=load();
+          if(b.dataset.a==='ok'){(s.done=s.done||{})[c.id]=1;}else{(s.later=s.later||{})[c.id]=c.words;}save(s);el.classList.remove('on');left._ribSig='';paintRib();});}
+      let st=[];try{st=o.chapterStats();}catch(_){return;}const c=st.find(x=>x.active),s=load();
+      const night=document.documentElement.classList.contains('sh-is-night');el.style.color=night?'#d9c09a':'';el.querySelectorAll('button').forEach(b=>b.style.color=night?'#f0c88e':'');
+      if(!c||!writing()){el.classList.remove('on');return;}
+      still=c.words===lastWords?still+1:0;lastWords=c.words;
+      const want=c.words>=500&&!(s.done||{})[c.id]&&!(c.words<((s.later||{})[c.id]||-1e9)+300)&&/[.!?…»"”)]/.test(c.end)&&still>=1;
+      el._c=c;el.classList.toggle('on',want);};
+    const writing=()=>shell.classList.contains('oc-ws')&&!shell.classList.contains('is-manuscript')&&!shell.classList.contains('is-book-preview')&&!document.documentElement.classList.contains('rk-on')&&!document.documentElement.classList.contains('bk-on');
+    setInterval(()=>{paintRib();try{ask();}catch(_){}},2000);setTimeout(paintRib,1500);}
   // v271 — the footnote tag: pulled onto a word in the text (or pressed, and then the word clicked). The word under it lights up;
   // let go over a word, the tag flies to it and becomes its number, and the paper slip for the explanation opens on the sheet.
   {const slot=left.querySelector('.ws-fn-slot'),tag=left.querySelector('.ws-fn-tag'),num=tag.querySelector('span');
