@@ -8,7 +8,7 @@ const port=process.argv[2]||'8849',base=`http://127.0.0.1:${port}`;
   const f=p.frame({url:/sheet_v35/});await f.addScriptTag({url:base+'/qa/sample-book/sample-structure.js'});
   await f.evaluate(()=>{const st=JSON.parse(JSON.stringify(window.OcherkiDemoBook.structure));st.sections.forEach(s=>(s.pages||[]).forEach(p=>(p.photos||[]).forEach(ph=>{ph.src='qa/'+ph.src;})));sections.splice(0,sections.length,...st.sections.map(s=>({...s,active:0})));activeSection=sections.findIndex(s=>s.id==='chapter-1');render();window.__OCHERKI_EMIT_STRUCTURE?.();});
   await p.waitForTimeout(2500);await p.evaluate(()=>document.querySelector('.oct .k[data-k="book"]')?.click());
-  await p.waitForFunction(()=>(window.__ocherkiSpreads||[]).length>20,null,{timeout:120000});await p.waitForTimeout(1500);
+  await p.waitForFunction(()=>{const S=window.__ocherkiSpreads||[],st=window.__ocherkiBook?.structure?.();if(S.length<20||!st)return false;const ids=new Set(S.flatMap(sp=>[sp.left,sp.right]).filter(Boolean).map(pg=>pg.sectionId));return st.sections.filter(s=>s.type==='chapter'&&s.included!==false).every(s=>ids.has(s.id));},null,{timeout:180000});await p.waitForTimeout(1500);
   const r=await p.evaluate(()=>{const S=window.__ocherkiSpreads,st=window.__ocherkiBook.structure();const FRONT=new Set(['cover','title','dedication','epigraph','contents']);
     const sig=(spreads,id)=>spreads.filter(sp=>[sp.left,sp.right].some(pg=>pg&&pg.sectionId===id)).map(sp=>[sp.master,sp.beat||'',...[sp.left,sp.right].map(pg=>pg?(pg.kind||'')+':'+(pg.rhythm||''):'-')].join('/'));
     const chs=st.sections.filter(s=>s.type==='chapter'&&s.included!==false);const out=[];
