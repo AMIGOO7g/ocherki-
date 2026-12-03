@@ -1397,3 +1397,13 @@ html.bk-on .ws-left,html.bk-on .ws-left *{pointer-events:none!important}
 @keyframes wp-chg{0%{background-color:rgba(255,206,110,0)}12%,55%{background-color:rgba(255,206,110,.5)}100%{background-color:rgba(255,206,110,0)}}
 /* v285: the chapters' ribbons are all gold (given by the author's own mark); a ribbon is pressed to open its chapter */
 .ws-left .ws-rib b{background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,250,220,.35) 34%,rgba(0,0,0,0) 58%,rgba(0,0,0,.18)),linear-gradient(#c9a243,#a8822c)!important;cursor:pointer!important}
+/* v285: an old print's cut edge (the teeth are drawn by the card itself); its shadow follows the teeth */
+.ph-front.ph-old{background:#f7f1e3;padding:17px}
+.ph:has(.ph-front.ph-old) .ph-in{filter:drop-shadow(0 2px 3px rgba(40,25,10,.3)) drop-shadow(0 16px 24px rgba(40,25,10,.24))}
+/* v285: the card going back to the stack loses its white frame and cut edge on the way: it lands as the print lying there */
+.ph.to-pile .ph-front{padding:0!important;clip-path:none!important;transition:padding .9s cubic-bezier(.25,.6,.2,1)}
+.ph.to-pile .ph-in{filter:none!important}
+.ph.to-pile.fade{transition:opacity .16s ease}
+/* v285: the print that goes under the stack (or comes out from under it) as the photographs are leafed */
+.ws-left .ws-pkfly2{pointer-events:none;box-shadow:3px 8px 18px rgba(40,25,10,.4)}
+.ws-left .ws-pkfly2 .ws-pk{display:block}

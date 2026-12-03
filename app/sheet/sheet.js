@@ -4128,12 +4128,15 @@ window.OC_SHEET={
   // photograph in the hand)
   const HOME_AT=430;
   const close=(to,after)=>{if(!open)return;const o=open;open=null;o.card.classList.remove('flip');o.bg.classList.remove('on');tellHost(false);
-    setTimeout(()=>{o.card.classList.add('fly','home');poseAspect=null;o.card.style.transform=to?to(o.g):o.from;shapeTo(o.card,o.g,to?poseAspect:o.fromAsp);
+    // v285: back to the stack the card becomes the print it lies as there (its white frame and cut edge go on the way), so it lands
+    // as that very print: the stack shows it under the card, and the card goes in one short moment — one landing, no blink
+    const toPile=to===pileTo||(!to&&o.pile);
+    setTimeout(()=>{o.card.classList.add('fly','home');o.card.classList.toggle('to-pile',toPile);poseAspect=null;o.card.style.transform=to?to(o.g):o.from;shapeTo(o.card,o.g,to?poseAspect:o.fromAsp);
       // v255: the print it goes back to lies under the bar's plate: once the card has come down to about half its size on the way,
       // it goes under the plate (it flew over the plate and then blinked under it)
       const w0=o.card.getBoundingClientRect().width,t0=performance.now();const under=()=>{if(!o.card.isConnected)return;const w=o.card.getBoundingClientRect().width;
         if(w<w0*.55||performance.now()-t0>700){o.card.style.zIndex='2147483149';return;}requestAnimationFrame(under);};requestAnimationFrame(under);},HOME_AT);
-    setTimeout(()=>{after&&after();o.card.classList.add('fade');},HOME_AT+900);
+    setTimeout(()=>{after&&after();if(toPile)requestAnimationFrame(()=>requestAnimationFrame(()=>o.card.classList.add('fade')));else o.card.classList.add('fade');},HOME_AT+900);
     setTimeout(()=>{o.card.remove();o.bg.remove();},HOME_AT+900+480);};
   const openCard=(p,from,opts)=>{if(!p||open)return;const g=place();
     // v257: the cover's photograph has no back to fill (nothing of it is printed on the cover): it is only looked at, a press puts it back
@@ -4157,7 +4160,13 @@ window.OC_SHEET={
       ${opts.album?'<div class="ph-act ph-act2"><button type="button" class="ph-del">удалить из альбома</button></div>':''}
       <div class="ph-sure" hidden><span>${opts.album?(inBook(p)?'Удалить это фото из альбома? Оно уйдёт и с листов книги.':'Удалить это фото из альбома?'):'Удалить это фото из главы?'}</span><button type="button" class="ph-yes">да, удалить</button><button type="button" class="ph-no">нет, оставить</button></div></div></div>`;
     card.querySelector('.ph-front img').src=p.src;
-    card.querySelectorAll('[data-k]').forEach(x=>{x.value=p[x.dataset.k]||'';x.addEventListener('input',()=>{p[x.dataset.k]=x.value.trim();persist();});});
+    card.querySelectorAll('[data-k]').forEach(x=>{x.value=p[x.dataset.k]||'';x.addEventListener('input',()=>{p[x.dataset.k]=x.value.trim();persist();if(x.dataset.k==='year')zig();});});
+    // v285: an old print (before 1970, or «начало века») has the cut edge of its time — small teeth all round; a newer one a plain edge
+    const zig=()=>{const fr=card.querySelector('.ph-front');if(!fr)return;const y=String(p.year||''),m=y.match(/1[89]\d\d/),old=m?+m[0]<1970:/век|нач|XIX|19[0-6]0-?е/i.test(y)&&!/XXI/i.test(y);
+      fr.classList.toggle('ph-old',old);if(!old){fr.style.clipPath='';return;}const w=fr.offsetWidth,h=fr.offsetHeight;if(!(w>20&&h>20))return;const st=6,d=2.2,pts=[];
+      const run=(x0,y0,x1,y1,nx,ny)=>{const n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/st));for(let i=0;i<n;i++){const t=i/n,k=i%2?d:0;pts.push(`${(x0+(x1-x0)*t+nx*k).toFixed(1)}px ${(y0+(y1-y0)*t+ny*k).toFixed(1)}px`);}};
+      run(0,0,w,0,0,1);run(w,0,w,h,-1,0);run(w,h,0,h,0,-1);run(0,h,0,0,1,0);fr.style.clipPath=`polygon(${pts.join(',')})`;};
+    requestAnimationFrame(zig);try{new ResizeObserver(zig).observe(card.querySelector('.ph-front'));}catch(_){}
     {const pg=currentPage(),x=card.querySelector('[data-x="explanation"]');if(x&&pg){x.value=pg.explanation||p.explanation||'';x.addEventListener('input',()=>{pg.explanation=x.value.trim();persist();});}}
     // v213 — all that the old card held: the source, the tone, the hero's portrait (years, who for the family), the photograph
     // replaced, the people marked, «было — стало», its state. The marker and the pair picker open over the sheet: the card steps
@@ -4184,7 +4193,7 @@ window.OC_SHEET={
     card.querySelector('.ph-mark').addEventListener('click',()=>aside(back=>markPeoplePhoto(p,back)));
     card.querySelector('.ph-pair')?.addEventListener('click',()=>aside(back=>pairPhoto(p,back)));
     card.querySelector('.ph-rep')?.addEventListener('click',()=>replacePhotoFile(pageOf,p,rec=>{card.querySelector('.ph-front img').src=rec.src;tools();}));
-    poseAspect=null;const fromPose=from(g),fromAsp=poseAspect;card.style.transform=fromPose;shapeTo(card,g,fromAsp);HD.body.appendChild(card);open={card,bg,p,g,from:fromPose,fromAsp,back:opts.back};tellHost(true);opts.taken?.();
+    poseAspect=null;const fromPose=from(g),fromAsp=poseAspect;card.style.transform=fromPose;shapeTo(card,g,fromAsp);HD.body.appendChild(card);open={card,bg,p,g,from:fromPose,fromAsp,back:opts.back,pile:!!opts.pile&&!!hostPile()};tellHost(true);opts.taken?.();
     requestAnimationFrame(()=>requestAnimationFrame(()=>{card.classList.add('fly');card.style.transform='none';shapeTo(card,g,null);bg.classList.add('on');setTimeout(()=>{if(open&&open.card===card&&!coverCard)card.classList.add('flip');},430);}));
     card.addEventListener('click',e=>e.stopPropagation());
     // the hint of the field being written in shows in one quiet line kept for it (nothing above it moves)
@@ -4281,7 +4290,7 @@ window.OC_SHEET={
   window.__ocSolitaire=solitaire;
   // v282 — a print of the stack on the left of the desk (its place given in the host's coordinates): its card opens and comes back there
   window.__ocSheetCard=(idx,done)=>{const p=currentPhotos()[idx];if(!p||open)return false;
-    openCard(p,g=>pileTo(g)||poseAt({left:0,top:0,width:10,height:10},0,10,g),{taken:()=>done&&done('taken'),back:()=>{try{updatePhotoStatus(p);}catch(_){}persist();done&&done('back');setTimeout(()=>window.__OCHERKI_EMIT_STRUCTURE?.(),460);}});return true;};
+    openCard(p,g=>pileTo(g)||poseAt({left:0,top:0,width:10,height:10},0,10,g),{pile:true,taken:()=>done&&done('taken'),back:()=>{try{updatePhotoStatus(p);}catch(_){}persist();done&&done('back');setTimeout(()=>window.__OCHERKI_EMIT_STRUCTURE?.(),460);}});return true;};
   // from the pile
   window.__ocTakePhoto=(c,idx)=>{c=c||stack.querySelector(`.photo-card[data-index="${idx}"]`)||stack.querySelector('.photo-card');if(!c)return;const p=currentPhotos()[idx];
     openCard(p,g=>printPose(c,g),{taken:()=>{c.style.visibility='hidden';},back:()=>{c.style.visibility='';try{updatePhotoStatus(p);}catch(_){}persist();setTimeout(()=>window.__OCHERKI_EMIT_STRUCTURE?.(),460);}});};

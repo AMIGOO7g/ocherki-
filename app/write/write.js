@@ -168,7 +168,10 @@
     if(d.type==='OCHERKI_ACTIVE_STATE'&&d.payload?.pageUid){const u=d.payload.pageUid;if(u!==uid){uid=u;pick=null;if(on){kid(true);clearTimeout(tAuto);tAuto=setTimeout(quietRefresh,450);}}}
     else if(d.type==='OCHERKI_STRUCTURE_STATE'){let a='';(d.payload?.sections||[]).forEach(s=>(s.pages||[]).forEach(p=>{if(p.active)a=p.uid||p.id||'';}));
       if(a&&a!==uid){uid=a;pick=null;if(on){kid(true);clearTimeout(tAuto);tAuto=setTimeout(quietRefresh,450);}}
-      else if(on&&!busy){stale=true;ref.classList.add('is-stale');}}});
+      // v285: only a real change of the words or the photographs lights «обновить» (a photo's card opened and closed unchanged sent
+      // the same structure again)
+      else{let sig='';try{sig=JSON.stringify((d.payload?.sections||[]).map(s=>[s.id,s.title,s.included,(s.pages||[]).map(p=>[p.uid||p.id,p.type,p.text,p.episode,(p.photos||[]).map(ph=>[ph.src,ph.caption,ph.year,ph.story,ph.layoutPreference,ph.heroVariant])])]));}catch(_){}
+        if(sig&&sig===paint.sig)return;const first=!paint.sig;paint.sig=sig;if(!first&&on&&!busy){stale=true;ref.classList.add('is-stale');}}}});
   const sync=()=>{const ok=usable();shell.classList.toggle('wp-ready',ok);
     // v202: leaving for the book the page, its keys, the book's name and the clock slide off to the left with the sheets
     if(!ok&&on&&!document.documentElement.classList.contains('rk-on')){on=false;const w=wrap();if(w){w.style.setProperty('transition','none','important');w.style.translate='';void w.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>w.style.removeProperty('transition')));}
@@ -657,12 +660,17 @@
       pn.innerHTML=`<b>${idx+1}</b> из ${n}`;pbar.classList.toggle('one',n<2);};
     // the place of the top print on the screen (the card flies from and back to it; the solitaire deals out of it)
     window.__ocPhotoPile=()=>{if(kind!=='photo'||!shell.classList.contains('oc-ws'))return null;const r=top.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height};};
+    // v285: the top print slides aside, the one under it rises into its place, and the print that was on top goes under the stack
+    // (back: the lowest comes out from under the stack, aside, and lies on top)
     const go=d=>{const L=list(),n=L.length;if(n<2||flying||cardOut)return;const to=(idx+d+n)%n;flying=true;paperFx(.3);
-      const fl=document.createElement('i');fl.className='ws-pk ws-pkfly';top.insertBefore(fl,top.querySelector('.ws-lt'));
-      const OUT='translate(-64%,-7%) rotate(-11deg)',E='cubic-bezier(.45,.05,.3,1)';
-      if(d>0){fl.style.backgroundImage=url(L[idx]);idx=to;paint();
-        fl.animate([{transform:'none',opacity:1},{transform:OUT,opacity:1,offset:.7},{transform:OUT+' translateX(-6%)',opacity:0}],{duration:560,easing:E,fill:'forwards'}).finished.then(()=>{fl.remove();flying=false;},()=>{fl.remove();flying=false;});}
-      else{fl.style.backgroundImage=url(L[to]);fl.animate([{transform:OUT+' translateX(-6%)',opacity:0},{transform:OUT,opacity:1,offset:.3},{transform:'none',opacity:1}],{duration:560,easing:E,fill:'forwards'}).finished.then(()=>{idx=to;paint();fl.remove();flying=false;},()=>{idx=to;paint();fl.remove();flying=false;});}};
+      const fl=document.createElement('div');fl.className='ws-s ws-pkfly2';fl.innerHTML='<i class="ws-pk"></i>';top.after(fl);
+      const TOP='rotate(-.5deg)',S2='translate(7px,4px) rotate(1.5deg)',S3='translate(-12px,9px) rotate(-2.2deg)',OUT='translate(-58%,-3%) rotate(-10deg)',E='cubic-bezier(.45,.05,.3,1)',T=720;
+      const end=()=>{fl.remove();flying=false;};
+      if(d>0){fl.firstChild.style.backgroundImage=url(L[idx]);idx=to;paint();
+        try{top.animate([{transform:S2},{transform:S2,offset:.25},{transform:TOP}],{duration:T*.8,easing:'cubic-bezier(.3,.7,.3,1)'});}catch(_){}
+        fl.animate([{transform:TOP,zIndex:3},{transform:OUT,zIndex:3,offset:.48},{transform:OUT,zIndex:-1,offset:.48},{transform:S3,zIndex:-1,opacity:1,offset:.9},{transform:S3,zIndex:-1,opacity:0}],{duration:T,easing:E,fill:'forwards'}).finished.then(end,end);}
+      else{fl.firstChild.style.backgroundImage=url(L[to]);
+        fl.animate([{transform:S3,zIndex:-1,opacity:0},{transform:S3,zIndex:-1,opacity:1,offset:.1},{transform:OUT,zIndex:-1,offset:.52},{transform:OUT,zIndex:3,offset:.52},{transform:TOP,zIndex:3}],{duration:T,easing:E,fill:'forwards'}).finished.then(()=>{idx=to;paint();end();},()=>{idx=to;paint();end();});}};
     pbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
       if(b.dataset.g)go(+b.dataset.g);
       else if(b.classList.contains('ws-sol')){if(!cardOut)FW2()?.__ocSolitaire?.();}
@@ -674,7 +682,7 @@
     top.addEventListener('pointerdown',e=>{if(!left.classList.contains('ph-sheet')||e.button!==0||e.target.closest('button'))return;e.preventDefault();e.stopPropagation();const x0=e.clientX,y0=e.clientY;
       const up=ev=>{removeEventListener('pointerup',up,true);if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>8||flying||cardOut)return;
         const W=FW2();if(!W?.__ocSheetCard)return;paperFx(.3);const shown=idx;
-        cardOut=W.__ocSheetCard(shown,how=>{if(how==='taken'){const L=list();if(L.length>1)pks[0].style.backgroundImage=url(L[(shown+1)%L.length]);else pks[0].style.visibility='hidden';return;}setTimeout(()=>{pks[0].style.visibility='';cardOut=false;paint();},40);});};
+        cardOut=W.__ocSheetCard(shown,how=>{if(how==='taken'){const L=list();if(L.length>1)pks[0].style.backgroundImage=url(L[(shown+1)%L.length]);else pks[0].style.visibility='hidden';return;}pks[0].style.visibility='';cardOut=false;paint();});};
       addEventListener('pointerup',up,true);},true);
     // the sheet's photographs are looked at as the sheet changes: a sheet with photographs opens the stack on them, a sheet
     // without them gives the stack back to the kind it showed before
