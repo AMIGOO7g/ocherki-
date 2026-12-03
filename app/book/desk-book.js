@@ -53,7 +53,7 @@
     if(h&&(el===L||el===R))try{window.__ocherkiBindAccents?.(h);}catch(_){}};
   // the cover and the back cover lie alone: no page beside them, no fold
   const shadows=()=>{shL.classList.toggle('on',!L.classList.contains('blank'));shR.classList.toggle('on',!R.classList.contains('blank'));};
-  function show(i){const sp=BK()?.spread(i);if(!sp)return;cur=i;if(!flipping){L.classList.remove('hold');R.classList.remove('hold');}fill(L,sp.left);fill(R,sp.right);shadows();spreadEl.classList.toggle('single',!!sp.single);BK()?.scale?.();caption(sp);paintStrip();syncComp();if(!flipping)syncVars();}
+  function show(i){const sp=BK()?.spread(i);if(!sp)return;cur=i;if(!flipping){L.classList.remove('hold');R.classList.remove('hold');}fill(L,sp.left);fill(R,sp.right);shadows();spreadEl.classList.toggle('single',!!sp.single);BK()?.scale?.();caption(sp);paintStrip();syncComp();if(!flipping)syncVars();try{syncWrap();}catch(_){}}
   function caption(sp){sp=sp||BK()?.spread(cur);const m=String(sp?.title||'').match(/^(Глава\s*\d+)\.?\s*(.*)$/i);
     capText=m?`${m[1]}${m[2]?' · <i>'+esc(m[2])+'</i>':''} · ${cur+1}/${n}`:`${cur+1} из ${n}`;setTitle();}
   let capText='';
@@ -157,7 +157,7 @@
     // the side the leaf comes down on keeps what lay there until the leaf is down (a cover's empty half stays empty)
     const landing=fwd?L:R,wasBlank=landing.classList.contains('blank'),wasSingle=spreadEl.classList.contains('single');
     // v264: an empty half (the cover's left) is not drawn as a white page on the turning leaf
-    const oldL=L.classList.contains('blank')?null:clone(L,0),oldR=R.classList.contains('blank')?null:clone(R,1),hadL=shL.classList.contains('on'),hadR=shR.classList.contains('on');flipping=true;rustle();show(to);
+    wrapOff();const oldL=L.classList.contains('blank')?null:clone(L,0),oldR=R.classList.contains('blank')?null:clone(R,1),hadL=shL.classList.contains('on'),hadR=shR.classList.contains('on');flipping=true;rustle();show(to);
     const wantL=!L.classList.contains('blank'),wantR=!R.classList.contains('blank'),newL=wantL?clone(L,0):null,newR=wantR?clone(R,1):null;
     // the half the leaf comes down on is held empty until the leaf is down (a cover's empty half stays empty) — a mark of its own,
     // never the page's «blank» (a page left marked blank lay transparent on the desk, its words on the wallpaper)
@@ -166,7 +166,7 @@
     const lift=fwd?shR:shL,land=fwd?shL:shR,liftOn=fwd?wantR:wantL,landOn=fwd?wantL:wantR;
     shL.classList.toggle('on',hadL);shR.classList.toggle('on',hadR);
     const sT=[setTimeout(()=>lift.classList.toggle('on',liftOn),180),setTimeout(()=>{land.style.transition='opacity .32s ease-out,box-shadow 2.45s cubic-bezier(.37,0,.63,1)';land.classList.toggle('on',landOn);setTimeout(()=>land.style.removeProperty('transition'),400);},930)];
-    const done=()=>{sT.forEach(clearTimeout);flipping=false;setTimeout(()=>{try{if(!flipping)syncVars();}catch(_){}},60);spreadEl.classList.remove('curling');L.classList.remove('hold');R.classList.remove('hold');const sp=BK()?.spread(cur);if(sp){L.classList.toggle('blank',!sp.left);R.classList.toggle('blank',!sp.right);spreadEl.classList.toggle('single',!!sp.single);}shadows();};
+    const done=()=>{sT.forEach(clearTimeout);flipping=false;setTimeout(()=>{try{if(!flipping)syncVars();}catch(_){}},60);spreadEl.classList.remove('curling');L.classList.remove('hold');R.classList.remove('hold');const sp=BK()?.spread(cur);if(sp){L.classList.toggle('blank',!sp.left);R.classList.toggle('blank',!sp.right);spreadEl.classList.toggle('single',!!sp.single);}shadows();try{syncWrap();}catch(_){}};
     let ok=false;try{ok=!!window.OCHERKI_CURL?.({forward:fwd,oldL,oldR,newL,newR,X0:geo.left,Y0:geo.top,S:geo.w,H:geo.h,lift:.15,soft:true,flatGutter:fwd?!BK()?.spread(to)?.single:!wasSingle,flap,back:()=>show(from),done});}catch(_){ok=false;}
     if(ok){const c=[...document.querySelectorAll('.bq-curl')].pop();if(c){c.style.zIndex='2147483085';c.classList.add('bk-curl');c.style.setProperty('--rk-beam',board.style.getPropertyValue('--rk-beam'));}}
     else done();}
@@ -265,7 +265,7 @@
     setTimeout(()=>{busy=false;},1300);}
   // to: 'write' — the page goes back into «Так ляжет», the desk comes back from the left; 'manuscript' — the book goes off to the
   // right whole and «Рукопись» opens on the open spread's sheet under it
-  function close(to,after,tries=0){if(!isOpen){after?.();return;}window.__ocherkiHideFrameTools?.();if((busy||flipping)&&tries<15){setTimeout(()=>close(to,after,tries+1),200);return;}busy=true;syncSheet();pmenu.hidden=true;cmenu.hidden=true;try{vars.hidden=true;vtab.hidden=true;notes.hidden=true;board.classList.remove('vars-on');}catch(_){}const ft=document.querySelector('.photo-frame-tools');if(ft)ft.hidden=true;
+  function close(to,after,tries=0){if(!isOpen){after?.();return;}window.__ocherkiHideFrameTools?.();if((busy||flipping)&&tries<15){setTimeout(()=>close(to,after,tries+1),200);return;}busy=true;syncSheet();pmenu.hidden=true;cmenu.hidden=true;try{wrapOff();vars.hidden=true;vtab.hidden=true;notes.hidden=true;board.classList.remove('vars-on');}catch(_){}const ft=document.querySelector('.photo-frame-tools');if(ft)ft.hidden=true;
     const p=pane(),end=ms=>setTimeout(()=>{H.classList.remove('bk-on');board.classList.remove('on');isOpen=false;busy=false;fill(L,'');fill(R,'');board.getAnimations().forEach(a=>a.cancel());},ms);
     if(to==='manuscript'){board.animate([{translate:'0px 0px'},{translate:'100vw 0px'}],{duration:700,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards'});
       // the desk is put back in its place under the book at once (where «Рукопись» measures the writing sheet), and «Рукопись» opens
@@ -346,6 +346,39 @@
   // v276 — the director's notes for the author, in the margin to the right of the book, under its plates: a few quiet lines (photos
   // that went to the album, photos too small for their place). A note pressed opens its spread and offers what can be done; a
   // small photo can be kept as it is (it is not named again).
+  // v285 — the cover as it will be bound: on the book's first spread (the first little spread of the strip) the back cover and the
+  // spine come beside the front cover — the spine as wide as the book's pages make it, in the cover's own colour, its title along
+  // it in a colour that reads on it; a brass plate over the book tells the spine's width and leads to the cover's words and photo
+  // and to the file for the printer. The front cover never moves: the back and the spine come in at its left
+  const wrapEl=document.createElement('div');wrapEl.className='bk-wrap';wrapEl.innerHTML=`<div class="bk-pg bk-wb"><div class="bk-in"></div>${LT}</div><div class="bk-ws"><span></span></div>`;spreadEl.appendChild(wrapEl);
+  const wplate=document.createElement('div');wplate.className='bk-wplate';wplate.hidden=true;board.appendChild(wplate);
+  wplate.innerHTML='<span class="bkw-kick">обложка книги</span><span class="bkw-line"></span><span class="bkw-acts"><button type="button" data-a="text">надпись и фото обложки</button><button type="button" data-a="pdf">файл для печати</button></span>';
+  wplate.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='text')close('write');else if(b.dataset.a==='pdf')BK()?.pdf?.();});
+  let wrapKey='';
+  const isCover=sp=>!!sp&&sp.single&&/dpk-cover\b/.test(sp.right||sp.left||'');
+  function backHtml(){for(let k=n-1;k>=Math.max(1,n-3);k--){const sp=BK()?.spread(k),h=sp&&(sp.left||sp.right)||'';if(/data-master="D01-BACK-COVER"|dpk-back-cover/.test(h))return h;}return '';}
+  function wrapOff(){wrapEl.classList.remove('on');wplate.classList.remove('on');clearTimeout(wrapOff.t);wrapOff.t=setTimeout(()=>{if(!wrapEl.classList.contains('on'))wplate.hidden=true;},450);}
+  function syncWrap(){const sp=isOpen&&!flipping&&cur===0?BK()?.spread(0):null;if(!isCover(sp)||!geo){wrapOff();return;}
+    const back=backHtml();if(!back){wrapOff();return;}
+    const pages=BK()?.pages?.()||0,mm=Math.max(6,Math.round((pages*.065+2)*10)/10),fmm=(String(BK()?.formats?.().find(f=>f.key===BK()?.format?.())?.dims||'').match(/\d+/)||[280])[0];
+    const sw=Math.max(8,Math.round(geo.w*mm/fmm));
+    const key=back.length+'|'+mm+'|'+geo.w+'|'+(sp.right||'').length;
+    if(key!==wrapKey){wrapKey=key;const bin=wrapEl.querySelector('.bk-wb .bk-in');bin.innerHTML=`<div class="bk-host">${back}</div>`;
+      const pc=bin.querySelector('.bk-host')?.firstElementChild;wrapEl.querySelector('.bk-wb').style.backgroundColor=pc?paperOf(pc)||'':'';
+      // the spine takes the cover's colour at its edge (its paper; a photo cover — the dark of its binding)
+      const rc=R.querySelector('.bk-host')?.firstElementChild;let col=rc?paperOf(rc):'';const img=R.querySelector('article img');
+      if(img&&img.complete&&img.naturalWidth){try{const c=document.createElement('canvas');c.width=8;c.height=16;const x=c.getContext('2d');x.drawImage(img,0,0,8,16);const d=x.getImageData(0,0,1,16).data;let r=0,g=0,bl=0;for(let k=0;k<d.length;k+=4){r+=d[k];g+=d[k+1];bl+=d[k+2];}
+        col=`rgb(${Math.round(r/16*.8)},${Math.round(g/16*.8)},${Math.round(bl/16*.8)})`;}catch(_){col='#2a231c';}}
+      else if(img)col='#2a231c';
+      if(!col||/rgba?\(0, 0, 0, 0\)/.test(col))col='#2a231c';
+      const m=String(col).match(/\d+(\.\d+)?/g)||[42,35,28],lum=(.2126*m[0]+.7152*m[1]+.0722*m[2])/255;
+      const M=window.OCHERKI_BOOK_META||{},tx=q=>String(R.querySelector(q)?.textContent||'').replace(/\s+/g,' ').trim(),a=tx('article .dpk-cover-by')||String(M.author||'').trim(),t=(tx('article h1').replace(a,'').trim())||String(M.title||'').trim();
+      const ws=wrapEl.querySelector('.bk-ws');ws.style.backgroundColor=col;ws.style.color=lum>.55?'#2e1d0e':'#f1e2c6';ws.querySelector('span').innerHTML=(a?esc(a)+' · ':'')+'<b>'+esc(t)+'</b>';
+      wplate.querySelector('.bkw-line').textContent=`корешок ${String(mm).replace('.',',')} мм · ${pages} ${plural(pages,'страница','страницы','страниц')}`;}
+    Object.assign(wrapEl.style,{left:(-sw)+'px',width:(geo.w+sw)+'px'});wrapEl.style.setProperty('--sw',sw+'px');
+    wrapEl.querySelector('.bk-wb .bk-lt').style.backgroundPosition=`${2-(geo.left-sw)}px ${2-geo.top}px`;
+    Object.assign(wplate.style,{left:(geo.left+geo.w)+'px',bottom:(innerHeight-geo.top+14)+'px'});
+    BK()?.scale?.();wplate.hidden=false;requestAnimationFrame(()=>{if(cur===0&&isOpen&&!flipping){wrapEl.classList.add('on');wplate.classList.add('on');}});}
   const notes=document.createElement('div');notes.className='bk-notes';notes.hidden=true;board.appendChild(notes);
   const okKey='ocherki_report_ok';const okSet=()=>{try{return new Set(JSON.parse(localStorage.getItem(okKey)||'[]'));}catch(_){return new Set();}};
   const chapterName=t=>String(t||'').replace(/^Глава\s+\d+[.:]?\s*/i,'');
