@@ -63,7 +63,7 @@
   const IR='<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>';
   const pane=document.createElement('div');pane.className='wp-pane';pane.innerHTML='<div class="wp-cap">так ляжет в книге</div><div class="wp-page"><div class="wp-host"></div><div class="wp-wait"><span>собираю страницу…</span></div><i class="wp-lamp"></i></div><button type="button" class="wp-day" aria-pressed="false">☀ дневной свет</button>';
   // the page of the next sheet on its way longer than a moment: the caption says so and the boy with the kite stands over the page
-  const kid=v=>{clearTimeout(kid.t);if(!v){if(pane.classList.contains('kid'))window.__ocherkiKite?.(false);pane.classList.remove('kid');return;}kid.t=setTimeout(()=>{pane.classList.add('kid');window.__ocherkiKite?.(true,'Собирается страница');kid.t=setTimeout(()=>kid(false),9000);},700);};
+  const kid=v=>{clearTimeout(kid.t);if(!v){if(pane.classList.contains('kid'))window.__ocherkiKite?.(false);pane.classList.remove('kid');return;}kid.t=setTimeout(()=>{pane.classList.add('kid');window.__ocherkiKite?.(true,'Собирается страница');kid.t=setTimeout(()=>kid(false),9000);},1000);}; // v285: the boy only after a second of waiting
   // v187: at night the page lies under the lamp too; «дневной свет» shows the true print colours while it is pressed in
   pane.querySelector('.wp-day').addEventListener('click',e=>{e.stopPropagation();const on=pane.classList.toggle('show-day');e.currentTarget.setAttribute('aria-pressed',String(on));});
   const keys=document.createElement('div');keys.className='wp-keys k-closed';

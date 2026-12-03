@@ -1389,3 +1389,6 @@ html body .wk-hint{padding:12px 18px 10px!important;border-radius:18px!important
   font:italic 17px/1.4 'CormorantCy',Georgia,serif!important;opacity:0;transition:opacity .6s ease!important}
 html body .wk-hint.on{opacity:1}
 html.sh-shell.sh-is-night body .wk-hint{color:#f0dcb8!important;text-shadow:none!important;background:radial-gradient(circle,#2a2622,#211f1c 60%,#191714) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box!important}
+/* v285: while the book is open the desk's stack (gone aside under the book's left plates) takes no clicks — the «формат» plate
+   answered only at its left edge */
+html.bk-on .ws-left,html.bk-on .ws-left *{pointer-events:none!important}

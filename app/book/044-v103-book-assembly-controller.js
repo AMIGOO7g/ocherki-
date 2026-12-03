@@ -2505,7 +2505,8 @@
     const hit=localPeek.get(key);if(hit)return hit;
     const longWord=/[^\s\u200b]{24,}/gu,breakLong=t=>typeof t==='string'&&/[^\s\u200b]{24,}/u.test(t)?t.replace(longWord,w=>w.replace(/([^\s]{7})(?=[^\s])/gu,'$1\u200b')):t;
     const sb=JSON.parse(JSON.stringify(st));(sb.sections||[]).forEach(x=>(x.pages||[]).forEach(pg=>{pg.text=breakLong(pg.text);if(pg.semanticHtml&&/[^\s<>\u200b]{24,}/.test(pg.semanticHtml))delete pg.semanticHtml;}));
-    const meta=Object.assign({},window.OCHERKI_BOOK_META||{},{format:activeFormat});let ex=null;
+    // v285: the chapter laid out alone keeps its place in the book — its accents and compositions are those of the whole book
+    const meta=Object.assign({},window.OCHERKI_BOOK_META||{},{format:activeFormat},sec.type==='chapter'?{chapterNoBase:chapterNoOf(sec)-1}:{});let ex=null;
     try{ex=window.OcherkiLayoutPagination.build(sb,meta);}catch(_){window.OCHERKI_SAFE_LAYOUT=true;try{ex=window.OcherkiLayoutPagination.build(sb,meta);}catch(__){ex=null;}finally{window.OCHERKI_SAFE_LAYOUT=false;}}
     const spreads=ex&&ex.ready?ex.spreads.filter(sp=>!(sp?.left?.sectionId==='__oc_probe'||sp?.right?.sectionId==='__oc_probe')):null;
     // the part's page numbers as in the whole book (when the whole book has been laid out once): its first page there
@@ -2589,6 +2590,8 @@
     // a spread in little, as the old book's strip drew it (the same director's pages, the strip's size)
     thumb(i){const sp=bookSpreads[i];if(!sp)return null;const m=(pg,side)=>pg?pageCanvasHost(pg,side,'mini'):'';
       return {single:!!sp.single||!sp.left||!sp.right,left:m(sp.left,'left'),right:m(sp.right,'right'),label:spreadNos(sp),title:sectionTitleOf(sp.right?.sectionId||sp.left?.sectionId)};},
+    // v285: for the check that «Так ляжет» (one chapter laid out alone) equals the same chapter in the whole book
+    structure:()=>structure,
     pages:()=>bookSpreads.reduce((a,sp)=>a+[sp.left,sp.right].filter(pg=>pg&&+pg.pageNo>0).length,0),
     format:()=>activeFormat,formats:()=>formats.map(([key,name,dims])=>({key,name,dims})),
     setFormat(key,lazy){if(key===activeFormat||!FORMAT_SIZES[key])return false;activeFormat=key;applyActiveFormat();try{window.dispatchEvent(new CustomEvent('oc-format',{detail:key}));}catch(_){}return lazy?true:quietAssemble();},

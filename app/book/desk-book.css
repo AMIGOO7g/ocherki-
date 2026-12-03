@@ -138,7 +138,8 @@ html.sh-shell.sh-is-night .bk-board .bk-th.cur{outline-color:rgba(214,170,110,.9
    move, so he keeps moving even while the page is busy) */
 .bk-kite{position:fixed;left:50%;top:50%;z-index:2147483095;translate:-50% -46%;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .4s ease}
 .bk-kite.on{opacity:1}
-.bk-kite img{width:min(320px,34vw);height:auto;transform-origin:22% 96%;animation:bkKite 3.4s ease-in-out infinite;will-change:transform}
+/* v285: the boy stands still (he floated up and down) */
+.bk-kite img{width:min(320px,34vw);height:auto}
 @keyframes bkKite{0%,100%{transform:none}50%{transform:translateY(-5px) rotate(-1.4deg)}}
 .bk-kite span{font:italic 24px/1.2 'CormorantCy',Georgia,serif;color:#ecd3a4;letter-spacing:.03em;animation:bkKiteT 1.8s ease-in-out infinite;will-change:opacity}
 @keyframes bkKiteT{0%,100%{opacity:.5}50%{opacity:1}}
@@ -176,7 +177,8 @@ html.sh-shell.sh-is-night .bk-kite img{filter:sepia(.3) brightness(1.08) blur(.6
 
 .bk-girl.pdf{z-index:2147483600}
 /* from «Рукопись» to the book: the manuscript's sheets go first, then the book comes */
-html.rk-leaving .rk-board{opacity:0!important;transition:opacity .35s ease!important}
+/* v285: the sheets gather and go down as they fade (they only went out, like a light) */
+html.rk-leaving .rk-board{opacity:0!important;transform:translateY(34px) scale(.97)!important;transition:opacity .38s ease,transform .38s cubic-bezier(.4,0,.6,1)!important}
 .pdf-export-modal.is-making{opacity:0!important;pointer-events:none!important;transition:opacity .3s ease!important}
 
 /* v276 — the spread's other compositions: a quiet line over the book and the variants in little in place of the strip */

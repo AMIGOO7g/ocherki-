@@ -629,7 +629,8 @@
       return article('D01-ENDPAPER', `<div class="dpk-endpaper-grid-lines" aria-hidden="true"></div>${mark}`, 'dpk-endpaper-mono');
     }
     // v283: the pasted endpaper's place — coloured paper the binder glues in; on the screen a tinted sheet, never printed
-    if (role === 'paste') return article('D01-PASTE', `<div class="dpk-paste-note">${page.pasteBack?'нахзац':'форзац'} · цветная бумага переплёта</div>`);
+    // v285: the pasted endpaper is only its coloured paper — no words on it
+    if (role === 'paste') return article('D01-PASTE', '');
     if (role === 'blank') return article('D01-ENDPAPER', '');
     if (role === 'half-title') return article('D01-HALF-TITLE', `<div class="dpk-kicker">${esc(meta.halfKicker || 'Очерки жизни')}</div><h1>${esc(meta.title || 'Семейная хроника')}</h1><div class="dpk-half-meta">${esc(meta.subtitle || '')}</div>${folio}`);
     if (role === 'title') return article('D01-TITLE', `${meta.author?`<div class="dpk-title-author">${esc(meta.author)}</div>`:''}<div class="dpk-title-wrap"><div class="dpk-kicker">${esc(meta.titleKicker || 'Семейная история')}</div><h1>${esc(meta.title || '')}</h1><div class="dpk-short-rule"></div><p>${esc(meta.subtitle || '')}</p></div>${meta.titleCity||meta.titleYear?`<div class="dpk-title-imprint">${[meta.titleCity,meta.titleYear].filter(Boolean).map(esc).join(' · ')}</div>`:''}`);

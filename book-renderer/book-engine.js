@@ -680,7 +680,8 @@
     const P = pageFactory();
     const sections = (structure?.sections || []).filter(section => section && section.included !== false);
     // a chapter is numbered as in the constructor (its place among all the chapters), even when an empty chapter before it stays out of the book
-    const chapterNoOf = id => sections.filter(section => section.type === 'chapter').findIndex(section => section.id === id) + 1;
+    // v285: «Так ляжет» lays out one chapter alone and passes its place in the whole book (meta.chapterNoBase)
+    const chapterNoOf = id => sections.filter(section => section.type === 'chapter').findIndex(section => section.id === id) + 1 + (Number(meta.chapterNoBase) || 0);
     const byId = id => sections.find(section => section.id === id);
     const rawChapters = sections.filter(section => section.type === 'chapter');
     const chapters = rawChapters.map((section, chapterIndex) => {
@@ -958,7 +959,12 @@
     // v277: the accents' cycle goes on from chapter to chapter (it began anew in each, and short chapters never reached the
     // margin notes — one note in a book of thirty text pages); a dark page of text takes a margin note every other time
     let bookCycleStep=0,darkNotes=0;
+    let soloStep=0,openStep=0,lastAccentAt=-9;
     chapters.forEach((chapter,index) => {
+      // v285: every alternation starts anew in each chapter from the chapter's number — the same chapter laid out alone («Так
+      // ляжет») and in the whole book gets the same accents and compositions (they ran on from the chapters before and differed)
+      {const base=Math.max(0,chapterNoOf(chapter.sectionId)-1);bookCycleStep=base;darkNotes=base;accentBeat=base;soloStep=base;openStep=base;lastAccentAt=-9;
+        lastDarkAt=-99;lastPhotoBeat='';recentPhotoBeats=[];portraitCount=base;t10Count=base;t12Count=base;lastOpeningQuote=false;}
       // v275: the director's chance is seeded by the chapter itself (its id and its photos), not by the whole book's text: a word
       // changed anywhere no longer reshuffles the compositions of every chapter
       photoBeatSeed=textSeed(String(chapter.sectionId)+'|'+chapter.photos.map(photo=>photo.id||'').join(','))||1;
@@ -1090,6 +1096,10 @@
         // on the left and a margin note on the right
         // v282: the spread is one whole — A: handwritten sentences on both pages, each with a margin note; B: a quote on the left,
         // handwritten sentences on the right
+        // v285: a page of text facing photographs is no longer always quiet: every other one gets a handwritten sentence or a
+        // margin note (never two accented spreads running); an episode's opening page a margin note every other time
+        if(side==='solo'){if(spreads.length-lastAccentAt<2)return 'plain';return ['important','important','margin'][soloStep++%3];}
+        if(side==='opening'){if(spreads.length-lastAccentAt<2)return 'plain';return ['margin','plain'][openStep++%2];}
         if(side==='left'||side==='right'){const k=bookCycleStep;if(side==='right'){bookCycleStep++;cycleStep=bookCycleStep;return k%2===0?'important-margin':'important';}return k%2===0?'important-margin':'inline-quote';}
         const r=accentCycle[cycleStep++%accentCycle.length];bookCycleStep=cycleStep;return r;
       };
@@ -1100,7 +1110,7 @@
         // A page inside a photo composition may ask for a quiet page; the
         // editorial cycle then waits for the next ordinary text page.
         const darkNote=extra.darkFlow&&extra.forceRhythm==='plain'&&!globalThis.OCHERKI_SAFE_LAYOUT&&!extra.bgPhoto&&(darkNotes++%2===0);
-        const rhythm=darkNote?'margin':extra.forceRhythm||nextRhythm(side), occurrence=occurrences[rhythm]||0, key=`${rhythm}:${occurrence}`;
+        const rhythm=darkNote?'margin':extra.forceRhythm||nextRhythm(extra.rhythmSide||side), occurrence=occurrences[rhythm]||0, key=`${rhythm}:${occurrence}`;
         const rhythmKind=rhythm;
         // An author's correction keeps at most one line break and no empty lines.
         const overrides=Object.fromEntries(Object.entries(input.editorialOverrides||{}).map(([name,value])=>[name,String(value??'').replace(/[ \t]*\n\s*/g,'\n').trim()]).filter(([,value])=>value));
@@ -1128,7 +1138,7 @@
           accentBeat++;
         }
         page.autoImportant=!page.importantLine;page.autoInlineQuote=!page.inlineQuote;page.autoMarginNote=!page.marginNote;
-        Object.assign(page,extra);delete page.forceRhythm;page.rhythmKind=rhythmKind;
+        Object.assign(page,extra);delete page.forceRhythm;delete page.rhythmSide;page.rhythmKind=rhythmKind;if(pageRhythm!=='plain')lastAccentAt=spreads.length;
         occurrences[rhythm]=occurrence+1;
         return consume(page,side);
       };
@@ -1267,7 +1277,7 @@
             else photoPage=P('quote',{layout:'quote',master:'D01-QUOTE',sectionId:chapter.sectionId,source:chapter,quote:episode.quote||episode.line||episode.title,quoteTone:'light'});
           }
           lastOpeningQuote=photoPage.kind==='quote';
-          const opening=nextTextPage('right',{episodeOpening:{title:episode.title,line:episode.line,no:episodes.indexOf(episode)+2},forceRhythm:'plain'});
+          const opening=nextTextPage('right',{episodeOpening:{title:episode.title,line:episode.line,no:episodes.indexOf(episode)+2},rhythmSide:'opening'});
           segmentSpreadStart=spreads.length;
           spreads.push({master:'D01-SPREAD-EPISODE-OPENING',sectionId:chapter.sectionId,left:photoPage,right:opening,fixedRhythm:true});
           textSpreadStreak=0;
@@ -1434,7 +1444,7 @@
           if(beat==='t07'){
             const before=spreads[spreads.length-1],photosLeft=Boolean(before?.right&&!before.right.measuredFlow);
             const indices=t07.indices.map(take);
-            const textPage=nextTextPage(photosLeft?'right':'left',{forceRhythm:'plain'});
+            const textPage=nextTextPage(photosLeft?'right':'left',{rhythmSide:'solo'});
             const photoPage=P('t07-photos',{layout:'t07-photos',master:'D01-T07-PHOTOS',sectionId:chapter.sectionId,source:chapter,photoIndices:indices,t07Variant:t07.variant,title:chapter.title,pageFormat:meta.format||'square'});
             spreads.push({master:'D01-SPREAD-T07',sectionId:chapter.sectionId,left:photosLeft?photoPage:textPage,right:photosLeft?textPage:photoPage,t07Variant:t07.variant,fixedRhythm:true,beat,beatOptions,beatOptionsByPhoto});
             textSpreadStreak=0;
@@ -1561,7 +1571,7 @@
             textSpreadStreak=0;
             continue;
           }
-          const textPage=nextTextPage('left');
+          const textPage=nextTextPage('left',{rhythmSide:'solo'});
           const photoPage=beat==='mosaic'
             ?P('mosaic',{layout:'mosaic',master:'D01-MOSAIC',sectionId:chapter.sectionId,source:chapter,photoIndices:ordinary.slice(0,Math.min(5,ordinary.length)).map(take),title:chapter.title})
             :beat==='three'

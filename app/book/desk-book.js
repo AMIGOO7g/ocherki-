@@ -205,8 +205,14 @@
   window.__ocherkiKite=(v,text)=>{if(isOpen||open.wait)return;kite.querySelector('span').textContent=text||'Собирается книга';if(v)placeKite();kite.classList.toggle('on',!!v);};
   // v277: over «Так ляжет» the page under the boy fades back while he is there (he stood over its words)
   new MutationObserver(()=>document.documentElement.classList.toggle('oc-kite-over',kite.classList.contains('on')&&!!kite.style.left)).observe(kite,{attributes:true,attributeFilter:['class','style']});
-  function placeKite(){const pn=document.querySelector('.shell.wp-on .wp-pane .wp-page'),r=!H.classList.contains('rk-on')&&pn?.getBoundingClientRect();
-    if(r&&r.width>100){kite.style.left=Math.round(r.left+r.width/2)+'px';kite.style.top=Math.round(r.top+r.height/2)+'px';}else{kite.style.left='';kite.style.top='';}}
+  // v285: always over «Так ляжет» — where it lies now, or where it lay last (from «Рукопись» it is not on the desk: he stood in the
+  // middle of the screen)
+  let kiteRect=null;
+  function placeKite(){const pn=document.querySelector('.shell.wp-on .wp-pane .wp-page'),r0=!H.classList.contains('rk-on')&&pn?.getBoundingClientRect();
+    if(r0&&r0.width>100)kiteRect={x:r0.left+r0.width/2,y:r0.top+r0.height/2,vw:innerWidth,vh:innerHeight};
+    const r=kiteRect&&kiteRect.vw===innerWidth&&kiteRect.vh===innerHeight?kiteRect:null;
+    if(r){kite.style.left=Math.round(r.x)+'px';kite.style.top=Math.round(r.y)+'px';}else{kite.style.left='';kite.style.top='';}}
+  setTimeout(placeKite,4000);window.addEventListener('resize',()=>{kiteRect=null;});
   function open(){if(isOpen||busy||open.wait)return;
     // from «Рукопись» its sheets go away first (the book came in over them while they were still there)
     if(H.classList.contains('rk-on')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-leaving');open.wait=true;setTimeout(()=>{open.wait=false;open();setTimeout(()=>H.classList.remove('rk-leaving'),1200);},380);return;}
@@ -218,10 +224,12 @@
     placeKite();
     open.wait=true;{const k=window.__ocKid?.()||'kite',im=kite.querySelector('img');im.src=`assets/book/${k==='kite'?'kite':k==='umbrella'?'girl-umbrella':'pier-jump'}.webp`;kite.dataset.kid=k;}
     // v282: the boy comes only when the laying out takes a while, and then stays at least a second (no blink)
-    let kiteAt=0;const kiteT=setTimeout(()=>{kiteAt=performance.now();kite.classList.add('on');},350);
+    let kiteAt=0;const kiteT=setTimeout(()=>{kiteAt=performance.now();kite.classList.add('on');},1000);
     // v258: the book is laid out in steps behind the boy (it held the page for a long time, up to «страница не отвечает»)
-    setTimeout(()=>{const go=()=>{clearTimeout(kiteT);const wait=kiteAt?Math.max(0,1000-(performance.now()-kiteAt)):0;setTimeout(()=>{open.wait=false;open1();kite.classList.remove("on");},wait);};if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));else go();},700);}
+    setTimeout(()=>{const go=()=>{clearTimeout(kiteT);const wait=kiteAt?Math.max(0,1000-(performance.now()-kiteAt)):0;// v285: the boy goes first (his fading done), then the book comes — not both at once
+      setTimeout(()=>{kite.classList.remove("on");setTimeout(()=>{open.wait=false;open1();},kiteAt?420:0);},wait);};if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));else go();},700);}
   function open1(){try{open0();}catch(err){console.warn('book open',err);H.classList.remove('bk-on');board.classList.remove('on');isOpen=false;busy=false;}}
+  let fromMs0=false,fromAr0=false;
   function open0(){
     const B=BK();n=B?.ready?.()||0;if(!n){window.OCHERKI_SAY?.('В книге пока нечего показать — напишите хотя бы несколько строк');return;}
     const fromMs=H.classList.contains('rk-on');busy=true;isOpen=true;
@@ -230,7 +238,11 @@
     let side='right';cur=0;try{const pk=window.__ocherkiPeekPage?.(uid,fromMs?-1:(window.__ocherkiEditorRatio?.()??-1));if(pk){cur=Math.max(0,Math.min(n-1,pk.spread));side=pk.side;}}catch(_){}
     const from=fromMs?null:paneRect();
     H.classList.add('bk-on');measure();buildStrip();show(cur);plates();setTitle();try{BK().framing?.(spreadEl);}catch(_){}
-    board.classList.add('on','bk-now');requestAnimationFrame(()=>requestAnimationFrame(()=>board.classList.remove('bk-now')));
+    board.classList.add('on','bk-now');
+    // v285: the heavy part (strip, plates, the spread) is done first with the book unseen; it moves only two frames later, in one
+    // smooth movement (started in the same frame, the first part of its way was lost — the book came in with a jerk)
+    fromMs0=fromMs;fromAr0=fromAr;board.style.visibility='hidden';requestAnimationFrame(()=>requestAnimationFrame(()=>{board.style.visibility='';board.classList.remove('bk-now');come0();}));}
+  function come0(){const fromMs=fromMs0,fromAr=fromAr0;
     [cap,kl,kr].forEach(el=>el.animate([{opacity:0},{opacity:1}],{duration:600,delay:fromMs?300:520,easing:'ease-out',fill:'backwards'}));
     {const v=$('.bk-stripv'),t0=performance.now();v.style.opacity='0';
       const ims=[...strip.querySelectorAll('img')].map(i=>i.complete?(i.decode?i.decode().catch(()=>{}):null):new Promise(r=>{i.onload=i.onerror=r;}));
