@@ -341,3 +341,4 @@ html.sh-shell.sh-is-night .bk-board .bk-wplate::before{opacity:1}
 .bk-board .bk-wplate :is(.bkw-kick,.bkw-line,.bkw-acts button){transition:color 2.45s cubic-bezier(.37,0,.63,1)}
 html.sh-shell.sh-is-night .bk-board .bkw-kick{color:#c9b08a}html.sh-shell.sh-is-night .bk-board .bkw-line{color:#e8d2ae}html.sh-shell.sh-is-night .bk-board .bkw-acts button{color:#f0c88e}
 .bk-board .bk-vars[hidden]{display:none!important}
+.bk-board.bk-rest{content-visibility:hidden}

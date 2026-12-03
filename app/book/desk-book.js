@@ -16,7 +16,7 @@
   const send=cmd=>{try{frame()?.contentWindow?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',...cmd},'*');}catch(_){}};
   let isOpen=false,busy=false,cur=0,n=0,geo=null,flipping=false;
 
-  const board=document.createElement('div');board.className='bk-board';
+  const board=document.createElement('div');board.className='bk-board bk-rest';
   const LT='<i class="bk-lt"><b class="bk-sun"></b><b class="bk-eve"></b><b class="bk-beam"></b></i>';
   board.innerHTML=`<div class="bk-cap"></div><div class="bk-spread"><div class="bk-pg bk-l"><div class="bk-in"></div>${LT}</div><div class="bk-pg bk-r"><div class="bk-in"></div>${LT}</div><i class="bk-gutter"></i><i class="bk-shd l"></i><i class="bk-shd r"></i></div>`+
     '<div class="bk-stripv"><div class="bk-strip"></div></div><div class="bk-keys bk-kl"></div><div class="bk-keys bk-kr"></div>';
@@ -230,7 +230,7 @@
       setTimeout(()=>{kite.classList.remove("on");setTimeout(()=>{open.wait=false;open1();},kiteAt?420:0);},wait);};if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));else go();},700);}
   function open1(){try{open0();}catch(err){console.warn('book open',err);H.classList.remove('bk-on');board.classList.remove('on');isOpen=false;busy=false;}}
   let fromMs0=false,fromAr0=false;
-  function open0(){
+  function open0(){board.classList.remove('bk-rest');
     const B=BK();n=B?.ready?.()||0;if(!n){window.OCHERKI_SAY?.('В книге пока нечего показать — напишите хотя бы несколько строк');return;}
     const fromMs=H.classList.contains('rk-on');busy=true;isOpen=true;
     // the spread of the sheet being written — or of the one in the middle of «Рукопись» (and on which side its page lies)
@@ -266,7 +266,9 @@
   // to: 'write' — the page goes back into «Так ляжет», the desk comes back from the left; 'manuscript' — the book goes off to the
   // right whole and «Рукопись» opens on the open spread's sheet under it
   function close(to,after,tries=0){if(!isOpen){after?.();return;}window.__ocherkiHideFrameTools?.();if((busy||flipping)&&tries<15){setTimeout(()=>close(to,after,tries+1),200);return;}busy=true;syncSheet();pmenu.hidden=true;cmenu.hidden=true;try{wrapOff();vars.hidden=true;vtab.hidden=true;notes.hidden=true;board.classList.remove('vars-on');}catch(_){}const ft=document.querySelector('.photo-frame-tools');if(ft)ft.hidden=true;
-    const p=pane(),end=ms=>setTimeout(()=>{H.classList.remove('bk-on');board.classList.remove('on');isOpen=false;busy=false;fill(L,'');fill(R,'');board.getAnimations().forEach(a=>a.cancel());},ms);
+    const p=pane(),end=ms=>setTimeout(()=>{H.classList.remove('bk-on');board.classList.remove('on');isOpen=false;busy=false;fill(L,'');fill(R,'');board.getAnimations().forEach(a=>a.cancel());
+      // v285: the closed book takes no part in the page's layout (its pages and little spreads made every measure of the editor slow)
+      setTimeout(()=>{if(!isOpen&&!board.classList.contains('on'))board.classList.add('bk-rest');},500);},ms);
     if(to==='manuscript'){board.animate([{translate:'0px 0px'},{translate:'100vw 0px'}],{duration:700,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards'});
       // the desk is put back in its place under the book at once (where «Рукопись» measures the writing sheet), and «Рукопись» opens
       // over it in the same moment — its middle sheet lies on the writing sheet, the book goes off over both

@@ -1418,3 +1418,5 @@ html.sh-shell.sh-is-night body .wk-hint::before{opacity:1}
 /* v285: a print in the stack covers its sheet to the very edge (a hair of the light paper showed round it, white at night) */
 .ws-left.ph-sheet .ws-pk{inset:-1px}
 .ws-left.ph-sheet .ws-s{background-color:#3a3128}
+/* v285: leaving for the book, the sheet, the page and the stack move as pictures (layers made before the move) */
+html body .shell.ws-prep :is(#editorPaperWrap,.editor-paper-wrap,.wp-pane),html body .shell.ws-prep~:is(.ws-left,.ws-ttl){will-change:transform;backface-visibility:hidden}

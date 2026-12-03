@@ -189,9 +189,10 @@
   document.addEventListener('click',e=>{const k=e.target.closest?.('.oct .k[data-k="book"]');if(!k||k.__go||leaving||!shell.classList.contains('oc-ws'))return;
     e.stopImmediatePropagation();e.preventDefault();leaving=true;
     {const l=document.querySelector('.ws-left');if(l){l.style.animation='none';void l.offsetWidth;}}// its entrance holds no transform any more: the move starts from where it lies
-    shell.classList.add('ws-leaving','ws-off');
-    setTimeout(()=>{k.__go=true;k.click();k.__go=false;},1000);
-    setTimeout(()=>{shell.classList.remove('ws-leaving','ws-off');leaving=false;const l=document.querySelector('.ws-left');if(l)l.style.animation='';},2600);},true);
+    // v285: what goes off is first made a picture of its own (a layer), then moved — its small words no longer tremble on the way
+    shell.classList.add('ws-prep');requestAnimationFrame(()=>requestAnimationFrame(()=>shell.classList.add('ws-leaving','ws-off')));
+    setTimeout(()=>{k.__go=true;k.click();k.__go=false;},1040);
+    setTimeout(()=>{shell.classList.remove('ws-leaving','ws-off','ws-prep');leaving=false;const l=document.querySelector('.ws-left');if(l)l.style.animation='';},2600);},true);
   // v195: the desk of three sheets reaches the page from outside
   // v260: a new format reshapes «Так ляжет» at once (it stayed square a second or two after the book went vertical)
   addEventListener('oc-format',()=>{pane._css='';place();if(on){pick=null;setTimeout(()=>refresh(false),60);}});
