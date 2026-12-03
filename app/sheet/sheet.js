@@ -4073,6 +4073,10 @@ window.OC_SHEET={
       const probe=new Image();probe.onload=probe.onerror=()=>{rec.width=probe.naturalWidth||0;rec.height=probe.naturalHeight||0;rec.orientation=rec.width>rec.height?'landscape':rec.height>rec.width?'portrait':'square';
         albumPhotos.push(rec);persistSoon();try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}};probe.src=rec.src;};r.readAsDataURL(f);});},
   canPhoto(){const p=currentPage();return !!p&&canHavePhotos(p);},
+  // v282: the open sheet's own photographs (the stack on the left shows them) and which sheet is open
+  sheetPhotos(){try{const p=currentPage();return p&&canHavePhotos(p)?(currentPhotos()||[]).filter(r=>r&&r.src):[];}catch(_){return [];}},
+  sheetKey(){try{const p=currentPage();return (currentSection()?.id||'')+'|'+currentPageIndex()+'|'+(p?.uid||'');}catch(_){return '';}},
+  photoCardOpen(){return !!window.__ocPhotoCardOpen?.();},
   addPhotoCopy(rec,opt){const p=currentPage();if(!p||!canHavePhotos(p)||!rec)return false;
     const n=Object.assign({},rec,{id:'photo_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),_newEntry:true});
     if(!Array.isArray(p.photos))p.photos=[];p.photos.push(n);try{window.LifeBookPageBlocks?.addPhoto(p,n);window.LifeBookCompositionEngine?.update(p);}catch(_){}
@@ -4100,6 +4104,10 @@ window.OC_SHEET={
   // v256: the print's own shape (height to width) goes with its pose: the card grows from it into its upright shape and narrows back
   // into it, all in one move (it flew as an upright card and became square at the very end — a jump)
   let poseAspect=null;
+  // v282 — the sheet's photographs lie in the stack on the left of the desk (as sheet-shaped prints): when the host gives that
+  // place, the card flies from and back to it, the solitaire deals out of it and gathers back into it
+  const hostPile=()=>{try{const f=HD.defaultView.__ocPhotoPile;const r=f?f():null;return r&&r.width>20?r:null;}catch(_){return null;}};
+  const pileTo=g=>{const h=hostPile();if(!h)return null;const o=off();poseAspect=h.height/h.width;return poseAt({left:h.left-o.x,top:h.top-o.y,width:h.width,height:h.height},-.5,h.width,g);};
   const printPose=(c,g)=>{const r=c.getBoundingClientRect(),t=getComputedStyle(c).transform,m=new DOMMatrix(t==='none'?undefined:t);const pose=poseAt(r,Math.atan2(m.b,m.a)*180/Math.PI,c.offsetWidth||r.width,g);poseAspect=c.offsetWidth&&c.offsetHeight?c.offsetHeight/c.offsetWidth:null;return pose;};
   // v257: the shape changes by trimming the card's top and bottom (its size stays: changing the height every frame made it tremble)
   const shapeTo=(card,g,asp)=>{const h=asp?Math.min(g.H,g.W*asp):g.H,d=Math.max(0,(g.H-h)/2);card.style.clipPath=d>0.5?`inset(${d.toFixed(1)}px -80px ${d.toFixed(1)}px -80px)`:'inset(-80px -80px -80px -80px)';};
@@ -4176,7 +4184,7 @@ window.OC_SHEET={
     if(opts.album){card.querySelector('.ph-lay').addEventListener('click',()=>{if(!OC_SHEET.canPhoto())return close(null,opts.back);
         // laid on the sheet: it goes on top of the pile (made there first, unseen), and the card comes down onto it
         const rec=OC_SHEET.addPhotoCopy(p,{quiet:true});const top=stack.querySelector('.photo-card.p1');if(top)top.style.visibility='hidden';
-        close(top?gg=>printPose(top,gg):null,()=>{if(top)top.style.visibility='';opts.laid?.();});});}
+        close(hostPile()?pileTo:top?gg=>printPose(top,gg):null,()=>{if(top)top.style.visibility='';opts.laid?.();});});}
     // «удалить»: from the pile — off this sheet; from the album — out of the album and off every sheet that holds it
     {const sure=card.querySelector('.ph-sure');card.querySelector('.ph-del').addEventListener('click',()=>{sure.hidden=false;});card.querySelector('.ph-no').addEventListener('click',()=>{sure.hidden=true;});
       card.querySelector('.ph-yes').addEventListener('click',()=>{const o=open;if(!o)return;open=null;
@@ -4206,7 +4214,7 @@ window.OC_SHEET={
           persist();renderPhotos();try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}flip(()=>pr.remove());setTimeout(draw,360);showUndo();},300);},true);}
     HD.body.append(veil,box);draw();sol={veil,box,draw};
     // v258: the prints are dealt out of the pile one after another, each gliding to its place (they all appeared at once)
-    requestAnimationFrame(()=>{const st=stack.getBoundingClientRect(),o=off(),px=o.x+st.left+st.width/2,py=o.y+st.top+40;
+    requestAnimationFrame(()=>{const st=stack.getBoundingClientRect(),o=off(),hp=hostPile(),px=hp?hp.left+hp.width/2:o.x+st.left+st.width/2,py=hp?hp.top+hp.height/2:o.y+st.top+40;
       [...box.querySelectorAll('.sol-pr')].forEach((el,k)=>{const r=el.getBoundingClientRect(),dx=px-(r.left+r.width/2),dy=py-(r.top+r.height/2),opt={duration:620,delay:120+Math.min(k,18)*45,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'};
         try{el.animate([{translate:`${dx.toFixed(0)}px ${dy.toFixed(0)}px`,scale:.55},{translate:'0px 0px',scale:1}],Object.assign({},opt,{composite:'add'}));el.animate([{opacity:0},{opacity:1}],Object.assign({},opt,{duration:380}));}catch(_){}});});tellHost(true);requestAnimationFrame(()=>{veil.classList.add('on');box.classList.add('on');});
     // «собрать в стопку»: the prints come together into a heap in the middle of the solitaire, and the heap goes up under the bar,
@@ -4218,7 +4226,7 @@ window.OC_SHEET={
       // into a heap in the middle, then one after another each goes down onto the pile, exactly where it lies, and sinks into it
       const g=S.box.querySelector('.sol-grid').getBoundingClientRect(),cx=g.left+g.width/2,cy=Math.min(g.top+g.height/2,g.top+260);
       const o=off(),top=stack.querySelector('.photo-card.p1')||stack.querySelector('.photo-card'),tr=(top||stack).getBoundingClientRect();
-      const tcx=o.x+tr.left+tr.width/2,tcy=o.y+tr.top+tr.height/2,tw=tr.width||124;
+      const hp=hostPile(),tcx=hp?hp.left+hp.width/2:o.x+tr.left+tr.width/2,tcy=hp?hp.top+hp.height/2:o.y+tr.top+tr.height/2,tw=hp?hp.width:tr.width||124;
       const fls=prs.map((x,k)=>{const r=x.getBoundingClientRect(),fl=x.cloneNode(true),t=getComputedStyle(x).transform;
         Object.assign(fl.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:x.offsetWidth+'px',height:x.offsetHeight+'px',margin:'0',zIndex:String(2147483295-k),transform:t,willChange:'transform,opacity',pointerEvents:'none'});
         HD.body.appendChild(fl);x.style.visibility='hidden';return {fl,mx:r.left+r.width/2,my:r.top+r.height/2,w:x.offsetWidth||r.width,t};});
@@ -4261,6 +4269,9 @@ window.OC_SHEET={
   const fromSolitaire=(c,i)=>{const p=currentPhotos()[i];if(!p)return;
     openCard(p,g=>hostPose(c,g),{noVeil:true,taken:()=>{c.style.visibility='hidden';},back:()=>{c.style.visibility='';try{updatePhotoStatus(p);}catch(_){}persist();sol?.draw();setTimeout(()=>window.__OCHERKI_EMIT_STRUCTURE?.(),460);}});};
   window.__ocSolitaire=solitaire;
+  // v282 — a print of the stack on the left of the desk (its place given in the host's coordinates): its card opens and comes back there
+  window.__ocSheetCard=(idx,done)=>{const p=currentPhotos()[idx];if(!p||open)return false;
+    openCard(p,g=>pileTo(g)||poseAt({left:0,top:0,width:10,height:10},0,10,g),{taken:()=>done&&done('taken'),back:()=>{try{updatePhotoStatus(p);}catch(_){}persist();done&&done('back');setTimeout(()=>window.__OCHERKI_EMIT_STRUCTURE?.(),460);}});return true;};
   // from the pile
   window.__ocTakePhoto=(c,idx)=>{c=c||stack.querySelector(`.photo-card[data-index="${idx}"]`)||stack.querySelector('.photo-card');if(!c)return;const p=currentPhotos()[idx];
     openCard(p,g=>printPose(c,g),{taken:()=>{c.style.visibility='hidden';},back:()=>{c.style.visibility='';try{updatePhotoStatus(p);}catch(_){}persist();setTimeout(()=>window.__OCHERKI_EMIT_STRUCTURE?.(),460);}});};

@@ -1332,3 +1332,31 @@ html.sh-shell.sh-is-night .ws-left .ws-tabs::before,html.sh-shell.sh-is-night .w
   transition:--oc-th1 2.45s cubic-bezier(.37,0,.63,1),--oc-th2 2.45s cubic-bezier(.37,0,.63,1)!important}
 html.sh-shell.sh-is-night .wc.wc-w::before,html.sh-shell.sh-is-night .wc.wc-w::after,html.sh-shell.sh-is-night .ws-ttl::before,html.sh-shell.sh-is-night .ws-ttl::after,
 html.sh-shell.sh-is-night .ws-left .ws-tabs::before,html.sh-shell.sh-is-night .ws-left .ws-tabs::after,html.sh-shell.sh-is-night .rk-plate::before,html.sh-shell.sh-is-night .rk-plate::after{--oc-th1:rgba(245,225,198,.1);--oc-th2:rgba(245,225,198,.34)}
+/* v282 — the open sheet's photographs in the stack: sheet-shaped prints, the picture to the edges (no white margins); the sheet's
+   light (sun, evening, the lamp at night) lies over them as over the clean sheets */
+.ws-pk{display:none;position:absolute;inset:0;border-radius:inherit;background:#cdbfa8 center/cover no-repeat;z-index:1;pointer-events:none}
+.ws-left.ph-sheet .ws-pk{display:block}
+.ws-left.ph-sheet .ws-s2 .ws-pk{filter:brightness(.93)}.ws-left.ph-sheet .ws-s3 .ws-pk{filter:brightness(.86)}
+.ws-left.ph-sheet .ws-f-photo{display:none!important}
+.ws-left.ph-sheet .ws-top{cursor:pointer}
+.ws-left .ws-pkfly{display:block;z-index:2;box-shadow:3px 8px 18px rgba(40,25,10,.4)}
+.ws-left .ws-mine{display:none}.ws-left.ph-has .ws-mine{display:inline}
+/* under the stack: a small brass plate — ‹ N из M › · разложить все · фото семьи */
+.ws-left .ws-pbar{position:absolute;left:50%;top:calc(100% + 16px);translate:-50% 0;display:flex;align-items:center;gap:clamp(6px,calc(var(--ws-w,320px)*.03),12px);white-space:nowrap;
+  height:clamp(28px,calc(var(--ws-w,320px)*.11),36px);padding:0 clamp(10px,calc(var(--ws-w,320px)*.045),16px);border-radius:999px;border:2px solid transparent;box-sizing:border-box;
+  background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box;
+  box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 2px 5px rgba(70,45,25,.4),0 4px 9px rgba(60,40,20,.25);
+  opacity:0;pointer-events:none;transition:opacity .45s ease,box-shadow 2.45s cubic-bezier(.37,0,.63,1);
+  font:clamp(11px,calc(var(--ws-w,320px)*.045),15px) 'CormorantCy',Georgia,serif;color:#5b4633}
+.ws-left.ph-sheet .ws-pbar{opacity:1;pointer-events:auto}
+.ws-left .ws-pbar .nf{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle,#25221e,#211f1c 43%,#1d1b18 72%,#191714);box-shadow:inset 0 3px 7px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+html.sh-shell.sh-is-night .ws-left .ws-pbar .nf{opacity:1}
+.ws-left .ws-pbar>:not(.nf){position:relative;z-index:1}
+.ws-left .ws-pbar button{all:unset;cursor:pointer;color:inherit;transition:color .3s}
+.ws-left .ws-pbar button[data-g]{font-size:1.35em;line-height:1;padding:0 2px}
+.ws-left .ws-pbar :is(.ws-sol,.ws-fam){font-style:italic;border-bottom:1px dotted currentColor}
+.ws-left .ws-pbar button:hover{color:#8a4a16}
+.ws-left .ws-pbar.one :is([data-g],.ws-pn){display:none}
+html.sh-shell.sh-is-night .ws-left .ws-pbar{color:#e8d2ae}html.sh-shell.sh-is-night .ws-left .ws-pbar button:hover{color:#ffd29a}
+html.sh-shell:not(.sh-is-night) .ws-left .ws-pbar{text-shadow:none}
+.ws-left.ws-aside .ws-pbar{opacity:0;pointer-events:none}

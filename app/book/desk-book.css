@@ -115,7 +115,10 @@ html.sh-shell.sh-is-night .bk-board .bk-th em{color:#e0c8a2}
 /* the print window over the book */
 #pdfExportModal{z-index:2147483099!important}
 /* while the book lies open «Так ляжет» is not on the desk (whatever else redraws it) */
-html.bk-on.bk-paneoff .wp-pane{visibility:hidden!important}
+/* v282: hidden by opacity, not by visibility — the book's handwritten lines are always «visible» by their own rule, and under a
+   hidden «Так ляжет» they stayed on the toile at its right (after a change of format too) */
+html.bk-on.bk-paneoff .wp-pane{opacity:0!important;pointer-events:none!important;transition:none!important}
+html.bk-on.bk-paneoff .wp-pane :is(.dpk-inline-handwritten,.dpk-important-line,.dpk-margin-note,.dpk-margin-note *){visibility:hidden!important}
 /* the plate while the book is laid out anew: «собирается», its letters breathing */
 .bk-board .bk-k.bk-busy{pointer-events:none}
 .bk-board .bk-k.bk-busy::after{content:"собирается…";position:absolute;inset:0;display:grid;place-items:center;border-radius:13px;font:15px 'CormorantCy',serif;color:#3a2614;
@@ -254,3 +257,17 @@ html body .book-design-shell{display:none!important}
    the middle when the leaf had come down) */
 .bk-spread .bk-gutter{transition:opacity .7s ease}
 .bk-spread.single .bk-gutter{display:block!important;opacity:0!important}
+/* v282: the compositions' row — each little spread whole as in the pages' strip below (no gap at the fold), the row shown when all
+   are laid out; the names under them and the words beside them on small brass plates, readable on any paper and in any light */
+.bk-board .bk-vars .bkv{height:58px}
+.bk-board .bkv-row.loading{opacity:0}
+.bk-board .bk-vars .bkv em{top:calc(100% + 5px);left:50%;right:auto;translate:-50% 0;width:max-content;max-width:calc(var(--tw) + 30px);padding:1px 9px;border-radius:8px;
+  background:linear-gradient(#efe3cb,#d9bf98);border:1px solid rgba(110,74,34,.55);box-shadow:0 1px 2px rgba(60,40,20,.25);text-shadow:none!important;color:#2e1d0e!important;font:italic 12.5px/1.35 'CormorantCy',Georgia,serif!important}
+.bk-board .bk-vars .bkv em b{color:#7a3e10!important}
+.bk-board .bkv-side{background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98);border:2px solid #a57a4e;border-radius:12px;padding:6px 12px 7px;box-shadow:0 0 0 1px rgba(62,42,29,.6),inset 0 2px 5px rgba(70,45,25,.3),0 4px 8px rgba(60,40,20,.22)}
+.bk-board .bkv-side,.bk-board .bkv-side *{text-shadow:none!important;color:#2e1d0e!important}
+.bk-board .bkv-side .bkv-ok{color:#7a3e10!important}
+.bk-board .bkv-side:not(:has(.bkv-say:not(:empty))):not(:has(.bkv-cnt:not(:empty))){display:none}
+.bk-board .bk-vars.picking .bkv-side,.bk-board .bk-vars.own .bkv-side{display:flex!important}
+html.sh-shell.sh-is-night .bk-board :is(.bkv-side,.bkv-side *,.bk-vars .bkv em){color:#2e1d0e!important;text-shadow:none!important}
+html.sh-shell.sh-is-night .bk-board .bk-vars .bkv em b,html.sh-shell.sh-is-night .bk-board .bkv-side .bkv-ok{color:#7a3e10!important}

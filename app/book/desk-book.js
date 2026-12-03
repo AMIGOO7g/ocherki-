@@ -30,11 +30,13 @@
   function measure(){const b=bar()?.getBoundingClientRect(),[pw,ph]=BK()?.size?.()||[280,280],W=innerWidth,Hh=innerHeight,pr=paneRect();
     // v277: one place for the book whatever room it comes from (it took «Так ляжет»'s place from the editor and another from
     // «Рукопись»): under the bar a band for the compositions' row, under the book the pages' strip
-    void pr;const band=96;let top=(b?b.bottom:110)+band,h=Math.max(240,Math.min(Hh-top-124,(W-2*260-80)/2*ph/pw));
+    // v282: a band of 124 px over the book for the compositions' row and 176 px under it for the pages' strip, on any screen; the
+    // book never higher than 60 % of the screen (on a big screen it grew over both)
+    void pr;const band=Hh<1000?116:124,foot=Hh<1000?184:206;let top=(b?b.bottom:110)+band,h=Math.max(240,Math.min(Hh-top-foot,Hh*.6,(W-2*280-80)/2*ph/pw));
     // whole pixels: the pieces of a turning leaf meet without a hair of light between them
     top=Math.round(top);h=Math.round(h);const w=Math.round(h*pw/ph),left=Math.round((W-2*w)/2);geo={left,top,w,h};
     Object.assign(spreadEl.style,{left:left+'px',top:top+'px',width:2*w+'px',height:h+'px'});
-    cap.style.top=(top-32)+'px';Object.assign($('.bk-stripv').style,{left:Math.max(20,left-60)+'px',top:(top+h+26)+'px',width:Math.min(W-40,2*w+120)+'px'});
+    cap.style.top=(top-32)+'px';Object.assign($('.bk-stripv').style,{left:Math.max(20,left-60)+'px',top:(top+h+18)+'px',width:Math.min(W-40,2*w+120)+'px'});
     strip.style.setProperty('--tw',Math.round(2*TH*pw/ph)+'px');
     try{if(!vars.hidden)vplace();}catch(_){}
     Object.assign(kl.style,{left:Math.max(16,left-40-180)+'px',top:top+'px'});Object.assign(kr.style,{left:(left+2*w+40)+'px',top:top+'px'});
@@ -210,12 +212,15 @@
     if(H.classList.contains('rk-on')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-leaving');open.wait=true;setTimeout(()=>{open.wait=false;open();setTimeout(()=>H.classList.remove('rk-leaving'),1200);},380);return;}
     let fresh=0;try{fresh=BK()?.fresh?.()||0;}catch(_){}
     // v262: the boy comes even when the book is ready (laying its spreads on the desk takes a few seconds too, with nothing seen)
-    if(fresh){open.wait=true;placeKite();kite.classList.add('on');setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{open.wait=false;open1();kite.classList.remove('on');})),450);return;}
+    // v282: a book that is ready comes without the boy (shown for a moment he only blinked in the middle)
+    if(fresh){open.wait=true;setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{open.wait=false;open1();})),60);return;}
     // v260: the boy stands where the page is being made — over «Так ляжет» when it lies on the desk — not over the writing sheet
     placeKite();
-    open.wait=true;{const k=window.__ocKid?.()||'kite',im=kite.querySelector('img');im.src=`assets/book/${k==='kite'?'kite':k==='umbrella'?'girl-umbrella':'pier-jump'}.webp`;kite.dataset.kid=k;}kite.classList.add('on');
+    open.wait=true;{const k=window.__ocKid?.()||'kite',im=kite.querySelector('img');im.src=`assets/book/${k==='kite'?'kite':k==='umbrella'?'girl-umbrella':'pier-jump'}.webp`;kite.dataset.kid=k;}
+    // v282: the boy comes only when the laying out takes a while, and then stays at least a second (no blink)
+    let kiteAt=0;const kiteT=setTimeout(()=>{kiteAt=performance.now();kite.classList.add('on');},350);
     // v258: the book is laid out in steps behind the boy (it held the page for a long time, up to «страница не отвечает»)
-    setTimeout(()=>{const go=()=>{open.wait=false;open1();kite.classList.remove("on");};if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));else go();},700);}
+    setTimeout(()=>{const go=()=>{clearTimeout(kiteT);const wait=kiteAt?Math.max(0,1000-(performance.now()-kiteAt)):0;setTimeout(()=>{open.wait=false;open1();kite.classList.remove("on");},wait);};if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));else go();},700);}
   function open1(){try{open0();}catch(err){console.warn('book open',err);H.classList.remove('bk-on');board.classList.remove('on');isOpen=false;busy=false;}}
   function open0(){
     const B=BK();n=B?.ready?.()||0;if(!n){window.OCHERKI_SAY?.('В книге пока нечего показать — напишите хотя бы несколько строк');return;}
@@ -281,17 +286,24 @@
   board.appendChild(vars);
   const vrow=vars.querySelector('.bkv-row'),vcnt=vars.querySelector('.bkv-cnt'),vsay=vars.querySelector('.bkv-say'),vok=vars.querySelector('.bkv-ok');
   let vlist=[],vpage=0,vpick=null,vnow='',vT=0;const PER=5;
-  function vplace(){if(!geo)return;Object.assign(vars.style,{left:Math.max(20,geo.left-60)+'px',top:Math.max(8,geo.top-86)+'px',width:Math.min(innerWidth-40,2*geo.w+120)+'px'});}
+  function vplace(){if(!geo)return;const [pw,ph]=BK()?.size?.()||[1,1];vars.style.setProperty('--tw',Math.round(2*58*pw/ph)+'px');Object.assign(vars.style,{left:Math.max(20,geo.left-60)+'px',top:Math.max(8,geo.top-112)+'px',width:Math.min(innerWidth-40,2*geo.w+120)+'px'});}
   function vstate(){const own=BK()?.own?.(cur)||'auto',picking=!!vpick&&vpick!==vnow;vars.classList.toggle('picking',picking);vars.classList.toggle('own',own!=='auto'&&!picking);
     if(!picking)vsay.textContent='';}
   function vdraw(){const from=vpage*PER,part=vlist.slice(from,from+PER);
     vrow.innerHTML=part.map(x=>`<button type="button" class="bk-th bkv${x.id===vnow?' now':''}${(vpick?vpick===x.id:x.id===vnow)?' cur':''}" data-id="${esc(x.id)}" title="${esc(x.label)}"><i class="bk-tl"></i><i class="bk-tr"></i><em>${x.id===vnow?'<b>сейчас</b>':esc(x.label)}</em></button>`).join('');
     vcnt.textContent=vlist.length>PER?`${from+1}–${from+part.length} из ${vlist.length}`:'';
     vars.querySelectorAll('.bkv-arr').forEach(b=>{b.classList.toggle('off',+b.dataset.d<0?vpage===0:from+PER>=vlist.length);b.hidden=vlist.length<=PER;});
-    // the little spreads are laid out one by one, between the hand's moves
-    clearTimeout(vT);const at=cur,todo=[...vrow.children];const one=()=>{const el=todo.shift();if(!el||vars.hidden||at!==cur)return;const v=BK()?.variant?.(cur,el.dataset.id);
+    // the little spreads are laid out one by one, between the hand's moves, unseen; v282: the row shows when all are ready, at once
+    // (they appeared one after another); then the next spread's variants are laid out ahead, quietly
+    clearTimeout(vT);const at=cur,todo=[...vrow.children];vrow.classList.add('loading');
+    const one=()=>{const el=todo.shift();if(vars.hidden||at!==cur)return;
+      if(!el){vrow.classList.remove('loading');try{vrow.animate([{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'});}catch(_){}vT=setTimeout(ahead,600);return;}
+      const v=BK()?.variant?.(cur,el.dataset.id);
       // v277: each little spread is scaled by itself (scaling every page of the desk for each one made the whole book blink)
-      if(v){el.children[0].innerHTML=v.mini.left;el.children[1].innerHTML=v.mini.right;el.classList.toggle('single',v.single);scaleIn(el);}else el.classList.add('none');vT=setTimeout(one,60);};vT=setTimeout(one,120);vstate();}
+      if(v){el.children[0].innerHTML=v.mini.left;el.children[1].innerHTML=v.mini.right;el.classList.toggle('single',v.single);scaleIn(el);}else el.classList.add('none');vT=setTimeout(one,30);};
+    const ahead=()=>{if(at!==cur||flipping||busy)return;const c=BK()?.compositions?.(cur+1);if(!c)return;const ids=c.list.map(x=>x.id);let k=0;
+      const step=()=>{if(at!==cur||flipping||busy||k>=ids.length)return;try{BK()?.variant?.(cur+1,ids[k++]);}catch(_){}vT=setTimeout(step,120);};vT=setTimeout(step,200);};
+    vT=setTimeout(one,60);vstate();}
   function scaleIn(el){const [pw,ph]=BK()?.size?.()||[1000,1000];el.querySelectorAll('.page-canvas-host').forEach(h=>{const c=h.querySelector(':scope>.page-canvas');if(!c)return;const w=h.clientWidth,hh=h.clientHeight;if(!(w>1&&hh>1))return;
     const k=Math.min(w/pw,hh/ph);Object.assign(c.style,{width:pw+'px',height:ph+'px',transform:`scale(${k})`,left:Math.round((w-pw*k)/2)+'px',top:Math.round((hh-ph*k)/2)+'px'});});}
   // the row follows the open spread (laid anew only when the spread or its compositions change)

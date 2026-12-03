@@ -33,7 +33,8 @@ html.sh-shell.sh-is-night .rk-sh{--shd:0 2px 3px rgba(0,0,0,.6),0 34px 34px -6px
 html.sh-shell.sh-is-night .rk-sh.past{--shd:0 calc(2px / var(--sc,1)) calc(3px / var(--sc,1)) rgba(0,0,0,.6),0 calc(30px / var(--sc,1)) calc(30px / var(--sc,1)) calc(-8px / var(--sc,1)) rgba(0,0,0,.55),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent}
 /* the sheet itself is the writing sheet: its paper, its episode line, its text, its little number — all as the editor has them
    (measured on the editor's own sheet when «Рукопись» opens, rukopis.js, #rkLook); what is drawn here is only the fallback */
-.rk-in{position:absolute;inset:0;overflow:hidden;background:linear-gradient(100deg,#f7f0e3,#efe4d0)}
+/* v282: the writing sheet's own paper as the base (the night started from another gradient and swapped it a second later) */
+.rk-in{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 18% 6%,rgba(255,255,255,.68),rgba(0,0,0,0) 44%),linear-gradient(100deg,#f7efe2 0%,#f8efe2 68%,#efe0ca 100%)}
 .rk-paper{position:absolute;inset:1px;pointer-events:none}
 .rk-pno{position:absolute;right:2.6%;top:1%;font:12px Georgia,serif;color:#6a4a2e}
 .rk-epr{position:absolute;left:8.85%;top:6.7%;width:82.3%;display:flex;align-items:center;justify-content:center;gap:18px;font:14px Georgia,serif;color:#2f2118}
@@ -183,7 +184,11 @@ html.oc-to-room .ms-flyer{display:none!important}
 html.rk-on .ws-left{z-index:2147483070!important}
 
 /* (measured against the writing sheet: the desk's light alone gives its colour by day; at night a touch warmer and lighter) */
-html.sh-shell.sh-is-night .rk-board .rk-in{background:#e9e2d8 url("../../assets/keeper/sheet-paper.jpg") center/cover!important}
+/* v282: the night's paper is a layer of its own that comes in slowly with the room (the sheets' backgrounds were swapped at once: the
+   fan changed its colour at a jump from evening to night) */
+.rk-board .rk-in::before{content:"";position:absolute;inset:0;pointer-events:none;background:#e9e2d8 url("../../assets/keeper/sheet-paper.jpg") center/cover;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+html.sh-shell.sh-is-night .rk-board .rk-sh:not(.mid) .rk-in::before{opacity:1}
+html.rk-ltx .rk-board .rk-in::before{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 /* all the chapters: the stack's own plate goes too */
 html.rk-all-on .ws-left .ws-tabs{opacity:0!important;transition:opacity .3s ease}
 /* the stacks' sheets: at night their shadow is the lamp's dark, not brown */
@@ -268,8 +273,9 @@ html.sh-shell.sh-is-night .rk-plate .rk-del{color:#e8c39a}
 html.sh-shell.sh-is-night .rk-sh.mid .rk-lt b.rk-pool{opacity:1}
 html.sh-shell.sh-is-night .rk-sh.mid .rk-lt b.rk-beam{opacity:0}
 /* at night a sheet coming to the middle or leaving it changes from the beam to the pool in step with its move (the beam came back over two seconds and a half: the sheet on the pile faded slowly) */
-html.sh-shell.sh-is-night .rk-sh .rk-lt b.rk-beam,html.sh-shell.sh-is-night .rk-sh .rk-lt b.rk-pool{transition:opacity .55s ease}
-html.sh-shell.sh-is-night .rk-sh.mid .rk-in{background:radial-gradient(120% 90% at 18% 6%,rgba(255,255,255,.68),rgba(0,0,0,0) 44%),linear-gradient(100deg,#f7efe2 0%,#f8efe2 68%,#efe0ca 100%)!important}
+/* v282: the light's layers change at the room's pace always; quickly only while a sheet moves into the middle (html.rk-mv) */
+html.rk-mv .rk-sh .rk-lt b,html.rk-mv .rk-board .rk-in::before,html.rk-mv .rk-sh .rk-in::after{transition:opacity .55s ease!important}
+/* (v282: the middle sheet keeps the writing sheet's own paper by night too — its background swapped at once made it blink) */
 html.sh-shell.sh-is-night .rk-sh.mid .rk-in::after{opacity:0}
 html.sh-shell.sh-is-night .rk-sh.mid .rk-lt{opacity:1}
 
@@ -321,7 +327,7 @@ html.bk-on .wc .bkc{animation:wcKeyIn .45s ease both}
 .rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)!important}
 .rk-sh .rk-lt{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 /* (while the light changes — html.rk-ltx, rukopis.js — the lamp's pool and beam too; between sheets they stay quick) */
-html.rk-ltx .rk-sh .rk-lt b{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)!important}
+/* (v282: replaced below by the crossing curves) */
 /* v277: on the way into «Рукопись» the writing sheet and the middle sheet (the same sheet, the same shadow) change places in one
    frame: the writing sheet's shadow fading while the middle one's came in made the shadow darken and lighten (a blink) */
 html.rk-on.rk-hide #editorPaperWrap .editor-paper{transition:none!important}
@@ -346,3 +352,13 @@ html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-ph{--phb:.86}
 .rk-sh .rk-pno{transition:opacity .45s ease}
 /* v277: the stack's sheets fade only once they have slipped under the writing sheet (write.js __ocStackUnder) */
 html.rk-hide .ws-left>:not(.ws-tabs){transition:opacity .22s ease .4s!important}
+
+/* v282: while the light changes, the middle sheet's shadow changes at the room's pace (in .3 s it darkened and lightened first: a blink) */
+html.rk-ltx .rk-sh.mid{transition:translate .25s ease,opacity .5s ease,filter .45s ease,box-shadow 2.45s cubic-bezier(.37,0,.63,1)!important}
+/* v282: day and night light layers cross so that the sheet never gets lighter in between (both half-faded, it shone for a moment:
+   the middle sheet «blinked» light): the layer that comes starts quickly, the one that goes starts slowly */
+.rk-lt b.rk-sun,.rk-lt b.rk-eve{transition:opacity 2.45s cubic-bezier(.2,.6,.35,1)}
+.rk-lt b.rk-pool,.rk-lt b.rk-beam,.rk-board .rk-in::before,.rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.65,0,.8,.4)!important}
+html.sh-shell.sh-is-night .rk-lt b.rk-sun,html.sh-shell.sh-is-night .rk-lt b.rk-eve{transition:opacity 2.45s cubic-bezier(.65,0,.8,.4)}
+html.sh-shell.sh-is-night .rk-lt b.rk-pool,html.sh-shell.sh-is-night .rk-lt b.rk-beam,html.sh-shell.sh-is-night .rk-board .rk-in::before,html.sh-shell.sh-is-night .rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.2,.6,.35,1)!important}
+html.rk-mv .rk-sh .rk-lt b,html.rk-mv .rk-board .rk-in::before,html.rk-mv .rk-sh .rk-in::after{transition:opacity .55s ease!important}

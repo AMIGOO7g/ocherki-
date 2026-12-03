@@ -1085,7 +1085,9 @@
         // v277: accents are given by the spread, in pairs (the author: never two pages of dry text with only notes at their edges) —
         // one spread a quote on the left and a handwritten sentence with a margin note on the right, the next a handwritten sentence
         // on the left and a margin note on the right
-        if(side==='left'||side==='right'){const k=bookCycleStep;if(side==='right'){bookCycleStep++;cycleStep=bookCycleStep;return k%2===0?'important-margin':'margin';}return k%2===0?'inline-quote':'important';}
+        // v282: the spread is one whole — A: handwritten sentences on both pages, each with a margin note; B: a quote on the left,
+        // handwritten sentences on the right
+        if(side==='left'||side==='right'){const k=bookCycleStep;if(side==='right'){bookCycleStep++;cycleStep=bookCycleStep;return k%2===0?'important-margin':'important';}return k%2===0?'important-margin':'inline-quote';}
         const r=accentCycle[cycleStep++%accentCycle.length];bookCycleStep=cycleStep;return r;
       };
       const nextTextPage=(side,extra={})=>{
@@ -1392,7 +1394,9 @@
             // Geometry in spread coordinates (left page 0–1000, right 1000–2000).
             const pageH=meta.format==='portrait'?1196:1000,pad=70,mainRatio=photoAspect(chapter.photos[t10Main]),cardRatio=photoAspect(chapter.photos[t10Card]);
             const main=mainRatio>=1.2
-              ?(()=>{const w=1250,h=Math.min(pageH-2*pad-60,Math.round(w/mainRatio));return {x:1930-w,y:pad,w,h};})()
+              // v282: on an upright page a wide main photo grows to the page's height (up to the text column's free edge): it
+              // stood at the square page's size with a third of the page empty under it
+              ?(()=>{const w=meta.format==='portrait'?Math.min(1400,Math.max(1250,Math.round((pageH-2*pad-60)*mainRatio))):1250,h=Math.min(pageH-2*pad-60,Math.round(w/mainRatio));return {x:1930-w,y:pad,w,h};})()
               // A vertical main photo stands in the middle of the right page, a
               // little towards its outer edge, never across the fold.
               :(()=>{const h=pageH-2*pad,w=Math.min(760,Math.round(h*mainRatio));return {x:Math.min(1930-w,1000+Math.round((1000-w)/2)+60),y:pad,w,h};})();

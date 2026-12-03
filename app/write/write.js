@@ -97,7 +97,10 @@
       // v205: on the desk the page keeps clear of the chapter's sheets fanned out behind the open one (room for all three of them,
       // so it never moves when a sheet is added) and stands under the book's plate, level with the stack's tabs
       const G2=ws?84+24:G;const r2=innerWidth-(base.left+base.width)-G2-(ws?20:40);
-      const tb=ws?document.querySelector('.ws-tabs')?.getBoundingClientRect():null,top0=tb&&tb.height?tb.bottom+16:0,bot0=innerHeight-150;
+      // v282: the tabs' place as laid out, not as seen this moment (while they rose or came down on their cords «Так ляжет» was
+      // placed high and stayed under the book's plate)
+      const tE=ws?document.querySelector('.ws-left .ws-tabs'):null,lE=tE?.parentElement,tb=tE&&tE.offsetHeight?{bottom:(parseFloat(lE.style.top)||lE.getBoundingClientRect().top)+tE.offsetTop+tE.offsetHeight,height:tE.offsetHeight}:null;
+      const top0=tb&&tb.height?tb.bottom+16:0,bot0=innerHeight-150;
       const hMax=ws&&top0?Math.min(base.height*.8,bot0-top0):base.height*.8;H=hMax;W=H*pw/ph;if(W>r2){W=Math.max(0,r2);H=W*ph/pw;}d=0;
       if(ws)return {base,W,H,G:G2,d,extra:0,top0,ok:W>=200};}
     return {base,W,H,G,d,extra,ok:W>=260};}
@@ -563,8 +566,8 @@
   const TI={page:'<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4"/>',episode:'<path d="M7 3h10v18l-5-4-5 4z"/>',document:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/>',photo:'<rect x="3" y="6" width="18" height="13" rx="1.5"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>',fn:'<path d="M7 4.5h10v15.5l-5 1.5-5-1.5z"/><circle cx="12" cy="8" r="1.3"/><path d="M11 13.2l1.6-1.2v6"/>'};
   // v197: the kinds of a clean sheet are chosen on a small brass bar over the stack, the same make as the big one
   const tabs=`<div class="ws-tabs" role="tablist"><i class="nf"></i>${[['page','лист'],['episode','эпизод'],['document','документ'],['photo','фото'],['fn','пояснение']].map(([k,l],i)=>`<button type="button" role="tab" data-t="${k}" class="${i?'':'on'}"><svg viewBox="0 0 24 24">${TI[k]}</svg><span>${l}</span></button>`).join('')}</div>`;
-  left.innerHTML=tabs+`<i class="ws-s ws-s3"><i class="ws-lt"><b class="ws-e"></b></i></i><i class="ws-s ws-s2"><i class="ws-lt"><b class="ws-e"></b></i></i>
-    <div class="ws-s ws-top" title="Потяните лист на стол"><i class="ws-lt"><b class="ws-e"></b></i>
+  left.innerHTML=tabs+`<i class="ws-s ws-s3"><i class="ws-pk"></i><i class="ws-lt"><b class="ws-e"></b></i></i><i class="ws-s ws-s2"><i class="ws-pk"></i><i class="ws-lt"><b class="ws-e"></b></i></i>
+    <div class="ws-s ws-top" title="Потяните лист на стол"><i class="ws-pk"></i><i class="ws-lt"><b class="ws-e"></b></i>
       <div class="ws-nav"><span class="ws-cnt"></span><button type="button" data-q="-1">‹ назад</button><button type="button" data-q="1">дальше ›</button></div>
       <div class="ws-q"></div>
       <div class="ws-hint">потяните лист на стол</div>
@@ -575,7 +578,7 @@
         <button type="button" class="ws-scan"><b>положите сюда скан или фото документа</b><small>с компьютера</small></button>
         <label><span>что это</span><input data-f="dtitle" autocomplete="off" placeholder="например, письмо отца"></label><label class="tx"><span>расшифровка</span><textarea data-f="dtext" rows="2" placeholder="что написано в документе"></textarea></label>
         <div class="ws-fh">потяните на стол — в главе появится страница документа</div></div>
-      <div class="ws-face ws-f-photo"><div class="ws-pnav"><span class="ws-pc"></span><button type="button" data-p="-1">‹ назад</button><button type="button" data-p="1">дальше ›</button></div>
+      <div class="ws-face ws-f-photo"><div class="ws-pnav"><button type="button" class="ws-mine">‹ этот лист</button><span class="ws-pc"></span><button type="button" data-p="-1">‹ назад</button><button type="button" data-p="1">дальше ›</button></div>
         <div class="ws-grid"></div><div class="ws-fh">потяните фото на лист</div></div>
       <div class="ws-face ws-f-fn"><div class="ws-ft">Пояснение к&nbsp;слову</div><div class="ws-fs">для слов, которых внуки<br>могут не знать</div>
         <div class="ws-fn-slot"><button type="button" class="ws-fn-tag" aria-label="Потяните цифру на слово в тексте"><span>1</span></button></div>
@@ -608,7 +611,7 @@
     pc.textContent=`фото семьи · ${pgN+1} из ${pages}`;left.querySelector('.ws-pnav').classList.toggle('one',pages<2);grid._all=all;grid._pages=pages;};
   // v213: a new clean sheet slides onto the stack and settles (as the open sheets in the middle do); the contact sheet's pages the same
   const KINDS=['page','episode','document','photo','fn'];let turning=false;
-  const setKind=k=>{kind=k;left.querySelectorAll('.ws-tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===k));left.dataset.kind=k;if(k==='photo'){lastSig='';fillGrid();}};
+  const setKind=k=>{kind=k;left.querySelectorAll('.ws-tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===k));left.dataset.kind=k;if(k==='photo'){lastSig='';fillGrid();}window.__ocPaintPile?.();};
   const turnTo=(k,after)=>{if(turning)return;turning=true;(after||setKind)(k);top.classList.remove('ws-settle');void top.offsetWidth;top.classList.add('ws-settle');
     setTimeout(()=>{top.classList.remove('ws-settle');turning=false;},560);};
   const turnGrid=d=>{const pages=grid._pages||1,n=Math.max(0,Math.min(pages-1,pgN+d));if(n===pgN||turning)return;turnTo(kind,()=>{pgN=n;lastSig='';fillGrid();});};
@@ -632,6 +635,56 @@
       if(over&&OC()?.addPhotoCopy(rec)){pr.classList.add('laid');paperFx(.25);setTimeout(()=>pr.remove(),420);}
       else{pr.classList.add('back');pr.style.transform='none';setTimeout(()=>pr.remove(),380);}};
     try{c.setPointerCapture(e.pointerId);}catch(_){}c.addEventListener('pointermove',mv);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);});
+  // v282 — the open sheet's own photographs lie in the stack (the pile over the sheet is gone): sheet-shaped prints, the picture
+  // to the edges, the next two showing their edges under the top one. ‹ › and the wheel go through them (the top print slides
+  // away with a tilt, with the paper's sound); a press opens its card (it turns over: its back to be written); «разложить все»
+  // lays them all out over the desk and «собрать в стопку» brings them back here. On a sheet with photographs the stack opens
+  // on them by itself; «фото семьи» shows the family's album as before.
+  {const pbar=document.createElement('div');pbar.className='ws-pbar';pbar.innerHTML='<i class="nf"></i><button type="button" data-g="-1" aria-label="Предыдущее фото">‹</button><span class="ws-pn"></span><button type="button" data-g="1" aria-label="Следующее фото">›</button><button type="button" class="ws-sol">разложить все</button><button type="button" class="ws-fam">фото семьи</button>';
+    left.appendChild(pbar);const pn=pbar.querySelector('.ws-pn'),mine=left.querySelector('.ws-mine');
+    const pks=[top,left.querySelector('.ws-s2'),left.querySelector('.ws-s3')].map(x=>x.querySelector('.ws-pk'));
+    let mode='sheet',idx=0,auto=false,prevKind='page',lastKey='',lastN=-1,flying=false,cardOut=false;
+    const list=()=>OC()?.sheetPhotos?.()||[];
+    const url=r=>`url('${String(r.src).replace(/'/g,'%27')}')`;
+    const paint=()=>{const L=list(),n=L.length,on=kind==='photo'&&mode==='sheet'&&n>0;left.classList.toggle('ph-sheet',on);left.classList.toggle('ph-has',n>0);
+      if(!n){pks.forEach(x=>x.style.backgroundImage='');return;}idx=Math.max(0,Math.min(n-1,idx));
+      pks.forEach((x,k)=>{const r=L[(idx+k)%n];const v=k&&n<=k?'':url(r);if(x.style.backgroundImage!==v)x.style.backgroundImage=v;});
+      pn.innerHTML=`<b>${idx+1}</b> из ${n}`;pbar.classList.toggle('one',n<2);};
+    // the place of the top print on the screen (the card flies from and back to it; the solitaire deals out of it)
+    window.__ocPhotoPile=()=>{if(kind!=='photo'||!shell.classList.contains('oc-ws'))return null;const r=top.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height};};
+    const go=d=>{const L=list(),n=L.length;if(n<2||flying||cardOut)return;const to=(idx+d+n)%n;flying=true;paperFx(.3);
+      const fl=document.createElement('i');fl.className='ws-pk ws-pkfly';top.insertBefore(fl,top.querySelector('.ws-lt'));
+      const OUT='translate(-64%,-7%) rotate(-11deg)',E='cubic-bezier(.45,.05,.3,1)';
+      if(d>0){fl.style.backgroundImage=url(L[idx]);idx=to;paint();
+        fl.animate([{transform:'none',opacity:1},{transform:OUT,opacity:1,offset:.7},{transform:OUT+' translateX(-6%)',opacity:0}],{duration:560,easing:E,fill:'forwards'}).finished.then(()=>{fl.remove();flying=false;},()=>{fl.remove();flying=false;});}
+      else{fl.style.backgroundImage=url(L[to]);fl.animate([{transform:OUT+' translateX(-6%)',opacity:0},{transform:OUT,opacity:1,offset:.3},{transform:'none',opacity:1}],{duration:560,easing:E,fill:'forwards'}).finished.then(()=>{idx=to;paint();fl.remove();flying=false;},()=>{idx=to;paint();fl.remove();flying=false;});}};
+    pbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+      if(b.dataset.g)go(+b.dataset.g);
+      else if(b.classList.contains('ws-sol')){if(!cardOut)FW2()?.__ocSolitaire?.();}
+      else if(b.classList.contains('ws-fam'))turnTo('photo',k=>{mode='family';setKind(k);paint();});});
+    mine.addEventListener('click',e=>{e.stopPropagation();if(!list().length)return;turnTo('photo',k=>{mode='sheet';setKind(k);paint();});});
+    {let acc=0,idleT=0,last=0;left.addEventListener('wheel',e=>{if(!left.classList.contains('ph-sheet'))return;e.preventDefault();e.stopPropagation();
+      acc+=e.deltaMode===1?e.deltaY*33:e.deltaY;clearTimeout(idleT);idleT=setTimeout(()=>{acc=0;},220);const now=performance.now();if(Math.abs(acc)<36||flying||now-last<460)return;last=now;const d=acc>0?1:-1;acc=0;go(d);},{passive:false});}
+    // a press on the top print: its card comes up from the stack and turns over
+    top.addEventListener('pointerdown',e=>{if(!left.classList.contains('ph-sheet')||e.button!==0||e.target.closest('button'))return;e.preventDefault();e.stopPropagation();const x0=e.clientX,y0=e.clientY;
+      const up=ev=>{removeEventListener('pointerup',up,true);if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>8||flying||cardOut)return;
+        const W=FW2();if(!W?.__ocSheetCard)return;paperFx(.3);const shown=idx;
+        cardOut=W.__ocSheetCard(shown,how=>{if(how==='taken'){const L=list();if(L.length>1)pks[0].style.backgroundImage=url(L[(shown+1)%L.length]);else pks[0].style.visibility='hidden';return;}setTimeout(()=>{pks[0].style.visibility='';cardOut=false;paint();},40);});};
+      addEventListener('pointerup',up,true);},true);
+    // the sheet's photographs are looked at as the sheet changes: a sheet with photographs opens the stack on them, a sheet
+    // without them gives the stack back to the kind it showed before
+    setInterval(()=>{const o=OC();if(!o?.sheetKey)return;const key=o.sheetKey(),n=list().length;
+      try{FW2().document.documentElement.classList.toggle('oc-pile-out',shell.classList.contains('oc-ws'));}catch(_){}
+      if(key!==lastKey){const first=!lastKey;lastKey=key;lastN=n;idx=0;
+        if(n&&kind!=='photo'&&!turning){prevKind=kind;auto=true;mode='sheet';if(first)setKind('photo');else turnTo('photo');}
+        else if(n&&kind==='photo')mode='sheet';
+        else if(!n&&kind==='photo'&&auto){auto=false;mode='sheet';turnTo(prevKind||'page');}
+        else if(!n){mode='sheet';}
+        paint();return;}
+      if(n!==lastN){if(n>lastN&&lastN>=0)idx=n-1;lastN=n;paint();}},400);
+    // a kind chosen by hand is the author's: the stack does not take it back when the sheet changes
+    left.querySelector('.ws-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;auto=false;if(b.dataset.t==='photo'&&kind!=='photo')mode=list().length?'sheet':'family';setTimeout(paint,0);},true);
+    window.__ocPaintPile=paint;}
   // v271 — the footnote tag: pulled onto a word in the text (or pressed, and then the word clicked). The word under it lights up;
   // let go over a word, the tag flies to it and becomes its number, and the paper slip for the explanation opens on the sheet.
   {const slot=left.querySelector('.ws-fn-slot'),tag=left.querySelector('.ws-fn-tag'),num=tag.querySelector('span');
@@ -1018,7 +1071,8 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
     document.querySelectorAll('.ws-left>:not(.ws-tabs)').forEach(el=>{const r=el.getBoundingClientRect();if(!r.width)return;
       const dx=Math.round(paper.left-r.left+12),frames=[];
       for(let k=0;k<=16;k++){const t=k/16,e=EASE(t),mv=dx*e+shift*e,edge=paper.left+shift*e,over=Math.max(0,Math.min(r.width,r.left+mv+r.width-edge));
-        frames.push({offset:t,translate:`${mv.toFixed(1)}px 0px`,clipPath:`inset(-40px ${(over/r.width*100).toFixed(2)}% -40px -40px)`});}
+        // v282: the shadow stays whole while nothing passes under the writing sheet (cut at the end, it came back in a blink)
+        frames.push({offset:t,translate:`${mv.toFixed(1)}px 0px`,clipPath:`inset(-70px ${over>0.5?over.toFixed(1)+'px':'-70px'} -70px -70px)`});}
       if(!on){frames.reverse();frames.forEach(f=>{f.offset=1-f.offset;});}
       try{run.push(el.animate(frames,{duration:ms,easing:'linear',fill:on?'forwards':'backwards',composite:'add'}));}catch(_){}});
     return run;};

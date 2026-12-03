@@ -1271,3 +1271,11 @@ body.fn-picking #editor *{cursor:pointer}
 /* v277: a closed window is not drawn at all (unseen, it was still a sheet-sized layer redrawn at every change of light) */
 .semantic-modal:not(.open){visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s}
 .semantic-modal.open{visibility:visible;transition:opacity .22s ease,visibility 0s}
+/* v282 — the open sheet's photographs lie in the stack on the left of the desk: the pile over the sheet is not shown there */
+html.oc-pile-out .photo-stack,html.oc-pile-out .photo-stack *{visibility:hidden!important;pointer-events:none!important}
+/* v282 — the episode's subtitle is a line of its own under the episode's name (inside the row, between the two rules, it was
+   squeezed into a narrow column many lines tall and lay over the text of the sheet) */
+.episode-row{flex-wrap:wrap;row-gap:0}
+.episode-row::after{order:2}
+.episode-row .episode-sub{order:3;flex:0 0 100%;margin:2px 0 0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.episode-row::before,.episode-row::after{flex:1 1 30px!important;max-width:160px;min-width:24px}

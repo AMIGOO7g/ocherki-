@@ -81,6 +81,7 @@
     const rel=e=>{const r=e?.getBoundingClientRect();return r&&r.width?{l:r.left-R.left,t:r.top-R.top,w:r.width,h:r.height}:null;};
     const font=c=>`font-family:${c.fontFamily};font-size:${c.fontSize};line-height:${c.lineHeight};font-weight:${c.fontWeight};color:${c.color};letter-spacing:${c.letterSpacing};word-spacing:${c.wordSpacing};text-align:${c.textAlign};text-indent:${c.textIndent};hyphens:${c.hyphens}`;
     const S=cs(a),pa=a.querySelector('.paper'),ed=a.querySelector('.editor'),ep=a.querySelector('.episode-row'),en=a.querySelector('.episode'),pn=a.querySelector('.page-no');let css='';
+    // v282: the sheets' paper is the writing sheet's by day and night alike (it is the same; read only by day, kept at night)
     if(!document.querySelector('.shell')?.classList.contains('is-night'))css+=`.rk-board .rk-in{background-image:${S.backgroundImage};background-color:${S.backgroundColor}}`;
     else{const k=lookEl.textContent.match(/\.rk-board \.rk-in\{[^}]*\}/);if(k)css+=k[0];}
     if(pa){const c=cs(pa),r=rel(pa);if(r)css+=`.rk-board .rk-paper{left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px;inset:auto;background-image:${c.backgroundImage};background-color:${c.backgroundColor};border:${c.border};box-shadow:${c.boxShadow}}`;}
@@ -185,7 +186,7 @@
     const p=slot(Math.max(1,ids.length-c)),on=G?.kind==='chapter'&&!drag&&p.o;
     blank.style.transform=tr(p);blank.style.zIndex=p.z;blank.style.opacity=on?1:0;blank.style.pointerEvents=on?'':'none';blank.style.setProperty('--sc',p.s);
     renderPlate();}
-  function go(to){if(!G)return;to=Math.max(0,Math.min(order.length-1,to));if(to===center)return;center=to;rustle();layFan();}
+  function go(to){if(!G)return;to=Math.max(0,Math.min(order.length-1,to));if(to===center)return;center=to;H.classList.add('rk-mv');clearTimeout(go.t);go.t=setTimeout(()=>H.classList.remove('rk-mv'),900);rustle();layFan();}
   // the plate over the pile: the chapter, where we are in it; a press shows all the chapters
   function renderPlate(){if(!G)return;const pl=desk.plate;Object.assign(plate.style,{left:pl.left+'px',top:pl.top+'px',width:pl.width+'px',height:pl.height+'px'});
     const h=`<b>${esc(G.word)}</b>${G.name?`<i>${esc(G.name)}</i>`:''}<span class="rk-mv">${order.length>1?`<button type="button" data-mv="-1" title="Переложить этот лист на место раньше"${center<=0?' disabled':''}>‹</button>`:''}${center+1} из ${order.length}${order.length>1?`<button type="button" data-mv="1" title="Переложить этот лист на место позже"${center>=order.length-1?' disabled':''}>›</button>`:''}</span><button type="button" class="rk-del" data-del title="Убрать этот лист (его можно вернуть)">×</button>`;if(plate._h!==h){plate._h=h;plate.innerHTML=h;}}

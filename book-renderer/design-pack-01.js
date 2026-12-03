@@ -612,7 +612,13 @@
       const photo=source?.photos?.[index]||{},trueRatio=Number(photo.width)>0&&Number(photo.height)>0?Number(photo.width)/Number(photo.height):1;
       const pageH=(page.pageFormat||meta.format)==='portrait'?1196:1000,areaW=928,areaH=pageH-36-(role==='large-photo'?82:58);
       let figureStyle='';
-      if(trueRatio<areaW/areaH-.12){const w=Math.round(areaH*trueRatio);figureStyle=` style="inset:36px auto auto ${Math.round((1000-w)/2)}px!important;width:${w}px!important;height:${areaH}px!important"`;}
+      // v282: by the page's own height (on a tall page an upright photo stood at the square page's height)
+      if(trueRatio<928/882-.12){const bot=role==='large-photo'?118:94;figureStyle=` style="inset:36px auto auto calc((1000px - (var(--book-page-h,1000px) - ${bot}px) * ${trueRatio.toFixed(4)}) / 2)!important;width:min(928px,calc((var(--book-page-h,1000px) - ${bot}px) * ${trueRatio.toFixed(4)}))!important;height:calc(var(--book-page-h,1000px) - ${bot}px)!important"`;}
+      // v282: a wide photograph on a tall page stands whole in the middle of the page's height (it hung at the top with the page's
+      // lower third empty)
+      // (the page's own height from the page itself: the format is not always passed to the renderer) — on a square page as before;
+      // on a tall one the square page's frame, in the middle of the height (whole page height would cut a wide photo to a strip)
+      else if(trueRatio>1.2&&role==='large-photo'){figureStyle=` style="inset:calc((var(--book-page-h,1000px) - 118px - min(var(--book-page-h,1000px) - 118px, 882px)) / 2 + 36px) 36px auto 36px!important;height:min(calc(var(--book-page-h,1000px) - 118px), 882px)!important"`;}
       return article(master, `<figure${figureStyle}>${image(index)}</figure>${caption(index) ? `<div class="dpk-caption">${caption(index)}</div>` : ''}${folio}`, role === 'large-photo' ? 'dpk-edge-photo' : '');
     }
     if (role === 'ctx-detail-sq') {
@@ -1082,7 +1088,7 @@
         return article('D01-DOCUMENT-COMMENT', `<div class="dpk-document-aside">${documentDate?`<div class="dpk-document-date">${documentDate}</div>`:''}<div class="dpk-kicker">Из семейного архива</div><p>${esc(clean(page.text||''))}</p></div>${folio}`, 'dpk-document-aside-page');
       }
       const size=Array.isArray(page.handSize)?page.handSize:hand.length<=250?[30,46]:hand.length<=550?[26,40]:[22,34];
-      return article('D01-DOCUMENT-COMMENT', `<div class="dpk-document-transcript dpk-document-ruled" style="--dpk-hand-size:${size[0]}px;--dpk-rule:${size[1]}px">${documentDate&&!page.handContinuation?`<div class="dpk-document-date">${documentDate}</div>`:''}${hand?`<p class="dpk-document-hand">${paragraphsHtml(hand,esc)}</p>`:''}${note?`<div class="dpk-document-note">${esc(note)}</div>`:''}${documentSource&&!page.handContinuation?`<div class="dpk-document-source">— ${documentSource}</div>`:''}</div>${folio}`);
+      return article('D01-DOCUMENT-COMMENT', `<div class="dpk-document-transcript dpk-document-ruled${page.handContinuation?' dpk-hand-more':''}" style="--dpk-hand-size:${size[0]}px;--dpk-rule:${size[1]}px">${documentDate&&!page.handContinuation?`<div class="dpk-document-date">${documentDate}</div>`:''}${hand?`<p class="dpk-document-hand">${paragraphsHtml(hand,esc)}</p>`:''}${note?`<div class="dpk-document-note">${esc(note)}</div>`:''}${documentSource&&!page.handContinuation?`<div class="dpk-document-source">— ${documentSource}</div>`:''}</div>${folio}`);
     }
     if (role === 'timeline') {
       const items = (page.items || []).map(item => `<div class="dpk-timeline-row"><b>${esc(item.year || '')}</b><i></i><span>${esc(item.text || '')}</span></div>`).join('');
