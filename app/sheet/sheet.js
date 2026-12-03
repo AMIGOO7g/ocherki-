@@ -4250,13 +4250,15 @@ window.OC_SHEET={
         Object.assign(fl.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:x.offsetWidth+'px',height:x.offsetHeight+'px',margin:'0',zIndex:String(2147483295-k),transform:t,willChange:'transform,opacity',pointerEvents:'none'});
         HD.body.appendChild(fl);x.style.visibility='hidden';return {fl,mx:r.left+r.width/2,my:r.top+r.height/2,w:x.offsetWidth||r.width,t};});
       S.box.classList.remove('on');
-      // (the first seven go one by one; the rest of a big heap go down together under them — quick however many there are)
-      const H1=460,STEP=120,FLY=560,E='cubic-bezier(.45,.05,.3,1)';
-      fls.forEach(({fl,mx,my,w,t},k)=>{const rot=((k*37)%13-6)*.9,heap=`translate(${cx-mx}px,${cy-my}px) rotate(${rot}deg) scale(.86)`,sc=tw/w;
-        fl.animate([{transform:t},{transform:heap}],{duration:H1,delay:k*14,easing:E,fill:'forwards'}).finished.then(()=>{
-          const a=fl.animate([{transform:heap,opacity:1},{transform:`translate(${tcx-mx}px,${tcy-my}px) rotate(-3deg) scale(${sc})`,opacity:1,offset:.86},{transform:`translate(${tcx-mx}px,${tcy-my+4}px) rotate(-3deg) scale(${sc*.98})`,opacity:0}],
-            {duration:FLY,delay:Math.min(k,6)*STEP,easing:E,fill:'forwards'});a.finished.then(()=>fl.remove(),()=>fl.remove());},()=>fl.remove());});
-      setTimeout(()=>{S.veil.remove();S.box.remove();},H1+Math.min(fls.length,7)*(STEP+14)+FLY+200);};
+      // v285: each print flies back by itself, one after another, along an arc (up and over) straight onto the stack, and lies down
+      // there in the stack's own tilt (they came together into a heap first, then went down)
+      const n=fls.length,STEP=Math.max(45,Math.min(110,1100/Math.max(1,n))),FLY=640,E='cubic-bezier(.4,.1,.3,1)';
+      fls.forEach(({fl,mx,my,w,t},k)=>{const sc=tw/w,dx=tcx-mx,dy=tcy-my,L=Math.hypot(dx,dy)||1,lift=Math.min(160,L*.28),
+        ax=dx/2+(dy/L)*lift*.35,ay=dy/2-lift,rot=((k*37)%13-6)*1.1;
+        const a=fl.animate([{transform:t,opacity:1},{transform:`translate(${ax.toFixed(0)}px,${ay.toFixed(0)}px) rotate(${rot}deg) scale(${(1+sc)/2*.9})`,opacity:1,offset:.5},
+          {transform:`translate(${dx}px,${dy}px) rotate(-.5deg) scale(${sc})`,opacity:1,offset:.9},{transform:`translate(${dx}px,${dy}px) rotate(-.5deg) scale(${sc})`,opacity:k===0?1:0}],
+          {duration:FLY,delay:(n-1-k)*STEP,easing:E,fill:'forwards'});a.finished.then(()=>fl.remove(),()=>fl.remove());});
+      setTimeout(()=>{S.veil.remove();S.box.remove();},n*STEP+FLY+200);};
     veil.addEventListener('click',shut);box.querySelector('.sol-close').addEventListener('click',shut);
     box.querySelector('.sol-add').addEventListener('click',()=>{shut();document.getElementById('addPhotoBtn')?.click();});
     // dragging a print: the others make way for it while it is carried (each glides to where it will stand), and it settles
