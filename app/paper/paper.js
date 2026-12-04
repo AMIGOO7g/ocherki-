@@ -239,7 +239,7 @@ function letterUi(){if(lt.ic)return;const ic=lt.ic=document.createElement('div')
   const open=e=>{e.stopPropagation();if(!ic.classList.contains('on'))return;paintL();card.classList.toggle('on');};ic.addEventListener('click',open);ic.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open(e);});
   card.addEventListener('click',e=>e.stopPropagation());
   card.querySelector('button').addEventListener('click',()=>{lt.unread=0;lt.items.forEach(m=>m.new=0);ic.classList.remove('unread');paintL();setTimeout(()=>card.classList.remove('on'),450);});
-  addEventListener('click',()=>card.classList.remove('on'));lt.unread=0;lt.items=[];lt.mi=0;}
+  addEventListener('click',()=>card.classList.remove('on'));addEventListener('blur',()=>card.classList.remove('on'));/* (a press on the sheet goes into its frame: the window loses focus) */lt.unread=0;lt.items=[];lt.mi=0;}
 const MSG=[['Голос','Тётя Галя: «Как мы ехали в Крым, 1974»'],['Письмо','Сергей прислал фото дома в Кузьмичах'],['Правка','Мама: «год свадьбы — 1952, а не 1953»'],['Вопрос недели','Лена ответила: «Что пекла бабушка по воскресеньям?»'],['Голос','Дядя Миша: про часы прадеда'],['Письмо','Оля: письмо деда с фронта, 1943']];
 const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function paintL(){lt.card.querySelector('ul').innerHTML=lt.items.slice(0,6).map(m=>`<li class="${m.new?'new':''}"><small>${escH(m.k)}</small>${escH(m.t)}</li>`).join('')||'<li>Пока ничего нового</li>';}
