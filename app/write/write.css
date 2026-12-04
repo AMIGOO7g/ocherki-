@@ -1475,3 +1475,8 @@ html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}
   background:linear-gradient(to bottom,var(--oc-th1) 100vh,var(--oc-th2) calc(100vh + 230px))!important}
 /* v289: under the boy (or the book coming) «Так ляжет» is already in the dusk — the old page is not dimmed a second time (two dusks) */
 html:is(.oc-kite-keep,.oc-kite-over) .shell .wp-pane .wp-host.wp-old-dim{opacity:1!important}
+/* v289: the old print's shadow (it follows the teeth) is on the card itself, outside the turning — on the turning layer it flattened
+   the two sides into one as the card turned back (its face showed at once over the back, then the card turned: two turns) */
+.ph:has(.ph-front.ph-old) .ph-in,.ph.flip:has(.ph-front.ph-old) .ph-in{filter:none!important;transition:transform .78s cubic-bezier(.45,.05,.25,1)!important}
+.ph:has(.ph-front.ph-old){filter:drop-shadow(0 2px 3px rgba(40,25,10,.3)) drop-shadow(0 16px 24px rgba(40,25,10,.24))}
+.ph:has(.ph-front.ph-old) .ph-back{box-shadow:none}

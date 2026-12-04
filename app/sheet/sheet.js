@@ -4150,7 +4150,7 @@ window.OC_SHEET={
     setTimeout(()=>{o.card.remove();o.bg.remove();},HOME_AT+900+480);};
   const openCard=(p,from,opts)=>{if(!p||open)return;const g=place();
     // v257: the cover's photograph has no back to fill (nothing of it is printed on the cover): it is only looked at, a press puts it back
-    const coverCard=!opts.album&&currentSection()?.id==='cover';
+    const coverCard=!opts.album&&['cover','back-cover'].includes(currentSection()?.id);/* v289: the back cover's photo too: «заменить фото» on its face, no turning */
     const bg=HD.createElement('div');bg.className='ph-bg'+(opts.noVeil?' ph-bg-clear':'');HD.body.appendChild(bg);
     const card=HD.createElement('div');card.className='ph';Object.assign(card.style,{left:g.L+'px',top:g.T+'px',width:g.W+'px',height:g.H+'px'});
     card.style.setProperty('--phx',(-g.L)+'px');card.style.setProperty('--phy',(-g.T)+'px');

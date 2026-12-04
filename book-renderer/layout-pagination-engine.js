@@ -344,7 +344,7 @@
       for(const page of session.deferredPages())result.spreads.splice(at++,0,{master:'D01-SPREAD-EDITORIAL-FALLBACK',left:page,right:{kind:'blank',layout:'blank'}});
       // A handwritten document transcript fills its ruled sheet; when it is
       // longer, it continues on further ruled sheets (measured, whole words).
-      const handFits=(page,side)=>{if(typeof session.host.querySelector!=='function')return true;session.host.innerHTML=session.render(page,side);const hand=session.host.querySelector('.dpk-document-hand');return !hand||hand.scrollHeight<=hand.clientHeight+1;};
+      const handFits=(page,side)=>{if(typeof session.host.querySelector!=='function')return true;session.host.innerHTML=session.render(page,side);const hand=session.host.querySelector('.dpk-document-hand');if(!hand)return true;/* v289: the script's tall letters stand a little out of their lines — a line whose letters only overhang the last rule fits (its last rule stayed empty) */const lh=parseFloat(getComputedStyle(hand).lineHeight)||0,slack=page.handContinuation&&lh>0?Math.round(lh*.4):1;return hand.scrollHeight<=hand.clientHeight+slack;};
       for(let index=0;index<result.spreads.length;index++){
         const page=result.spreads[index].right;
         if(!page||page.kind!=='document-comment'||handFits(page,'right'))continue;
@@ -358,7 +358,11 @@
           chunks.push(tokens.slice(start,low).join('').trim());start=low;
         }
         Object.assign(page,{handChunk:chunks[0],handSize:size});
-        const sheet=(chunk,n)=>({...page,id:`${page.id}_sheet_${n}`,handChunk:chunk,handContinuation:true});
+        // v289: a full sheet of the continuation spreads its lines to the sheet's foot — the rule a little wider (up to 8%), so the paper
+        // under its last line is not a line's height left empty (whole lines only fit; what was left lay bare under the last one)
+        const spread=(pg,side)=>{if(typeof session.host.querySelector!=='function')return pg;session.host.innerHTML=session.render(pg,side);const h=session.host.querySelector('.dpk-document-hand');
+          if(!h)return pg;const lh=parseFloat(getComputedStyle(h).lineHeight)||size[1],top=h.getBoundingClientRect().top+(parseFloat(getComputedStyle(h).paddingTop)||0),r=document.createRange();r.selectNodeContents(h);const rows=new Set([...r.getClientRects()].filter(x=>x.height>0).map(x=>Math.floor((x.top+x.height/2-top)/lh)));if(!rows.size)return pg;const k=(h.clientHeight-(parseFloat(getComputedStyle(h).paddingTop)||0)-(parseFloat(getComputedStyle(h).paddingBottom)||0))/(rows.size*lh);return k>1.005?{...pg,handSize:[size[0],+(size[1]*Math.min(1.08,k*.996)).toFixed(2)]}:pg;};
+        const sheet=(chunk,n)=>{const pg={...page,id:`${page.id}_sheet_${n}`,handChunk:chunk,handContinuation:true};return n<chunks.length-1?spread(pg,n%2===0?'right':'left'):pg;};
         const extra=[];
         for(let n=1;n<chunks.length;n+=2)extra.push({master:'D01-SPREAD-DOCUMENT-CONTINUATION',sectionId:result.spreads[index].sectionId,left:sheet(chunks[n],n),right:chunks[n+1]?sheet(chunks[n+1],n+1):{kind:'blank',layout:'blank'}});
         result.spreads.splice(index+1,0,...extra);index+=extra.length;
