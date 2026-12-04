@@ -1215,7 +1215,7 @@ body.oc-photos-in .photo-stack{opacity:1;transition:opacity .9s ease}
 
 /* v271 — footnotes on the sheet (app/sheet/footnotes.js) */
 #editor .fn-mark{position:relative;text-decoration:underline dotted rgba(138,90,42,.75);text-decoration-thickness:1.6px;text-underline-offset:5px;border-radius:4px;transition:background .25s,box-shadow .25s;cursor:help}
-#editor .fn-mark::after{content:attr(data-n);position:absolute;left:100%;top:-.12em;margin-left:1px;font:700 .8em/1 'CormorantCy',Georgia,serif;color:#9a5a1c;pointer-events:none;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+#editor .fn-mark::after{content:attr(data-n);position:absolute;left:100%;top:-.38em;margin-left:1px;font:700 .8em/1 'CormorantCy',Georgia,serif;color:#9a5a1c;pointer-events:none;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
 #editor .fn-mark.fn-hover,#editor .fn-mark.fn-active{background:rgba(226,170,92,.32);box-shadow:0 0 0 3px rgba(226,170,92,.32)}
 #editor .fn-mark.fn-pop::after{animation:fnPop .8s cubic-bezier(.34,1.56,.64,1)}
 @keyframes fnPop{0%{transform:scale(0) translateY(6px);opacity:0}55%{transform:scale(1.7);opacity:1}100%{transform:none}}

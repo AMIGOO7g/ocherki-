@@ -388,6 +388,9 @@ document.addEventListener('click',e=>{
       if(fold.length>2){xA.save();path(xA,fold);xA.clip();const sw=Math.max(6,Math.min(W*.35,dl*.6)*(.35+.65*lift)),g=xA.createLinearGradient(F[0],F[1],F[0]+n[0]*sw,F[1]+n[1]*sw);
         g.addColorStop(0,`rgba(0,0,0,${(o.soft?.42*lift:.12+.3*lift).toFixed(3)})`);g.addColorStop(1,'rgba(0,0,0,0)');xA.fillStyle=g;xA.fillRect(S-W,Y,2*W,H);xA.restore();}
       spine(xA);
+      // v289: from the cover (no left page under the leaf) the fold's shade on the opening right page comes as the cover goes over —
+      // it was not there at all, and the real one stood there at once when the leaf lay (a jerk by the spine)
+      if(!leftEl&&o.flatGutter&&fold.length>2){const k=Math.max(0,Math.min(1,(S+W-M[0])/(2*W)));xA.save();path(xA,fold);xA.clip();xA.globalAlpha=k*k*(3-2*k);spineRaw(xA);xA.restore();}
       const refl=p=>{const k=2*dot(sub(p,F),n);return[p[0]-k*n[0],p[1]-k*n[1]];},flap=fold.map(refl);
       if(flap.length>2){xA.save();xA.shadowColor=`rgba(0,0,0,${(o.soft?.42*lift:.1+.32*lift).toFixed(3)})`;xA.shadowBlur=4+30*lift;xA.shadowOffsetX=(-n[0]*14*lift)*dpr;xA.shadowOffsetY=(-n[1]*14*lift+3*lift)*dpr;path(xA,flap);xA.fillStyle=leafPaper;xA.fill();xA.restore();}
       // the leaf: its back page, mirrored across the fold (u,v of the back → the leaf at (S+W-u, v) → across the fold)

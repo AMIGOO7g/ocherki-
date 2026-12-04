@@ -112,7 +112,7 @@
   const sheetHtml=(x,k)=>{const p=x.p,doc=p.type==='document'||p.bookRole==='document',ph=(p.photos||[]).find(q=>q&&q.src);
     // over the text: the episode's name in a chapter; elsewhere the sheet's own name (Обложка, От автора…), so each is known
     const ep=x.s.type==='chapter'?String(p.episode||'').trim():String(p.title||x.s.title||'').trim();
-    return `${p.isEpisodeStart||doc?'<i class="rk-rib"></i>':''}<div class="rk-in"><i class="rk-paper"></i><div class="rk-pno">${k+1}</div>${ep?`<div class="rk-epr"><span>${esc(ep)}</span></div>`:''}`+
+    return `${p.isEpisodeStart||doc?'<i class="rk-rib"></i>':''}<div class="rk-in"><i class="rk-paper"></i><i class="rk-nshade"></i><div class="rk-pno">${k+1}</div>${ep?`<div class="rk-epr"><span>${esc(ep)}</span></div>`:''}`+
       `<div class="rk-txt">${textHtml(p)}</div><i class="rk-lt"><i class="rk-room"><b class="rk-sun"></b><b class="rk-eve"></b><b class="rk-beam"></b></i><b class="rk-pool"></b></i><b class="rk-big">${k+1}</b></div>${ph?`<img class="rk-ph${ph.photoMode==='bw'||ph.photoMode==='grayscale'?' bw':''}" src="${esc(ph.src)}" alt="">`:''}`;};
   // the sheet's text as the editor sets it: its own marked-up text when it has one, else paragraph by paragraph (an empty line
   // between them), the editor's space after each
@@ -151,7 +151,7 @@
   const layer=(el,on)=>{const v=on?'transform':'';el.style.willChange=v;const lt=el.querySelector('.rk-lt');if(lt)lt.style.willChange=v;};
   function twStep(now){twRaf=0;tweens.forEach((t,el)=>{if(!el.isConnected){tweens.delete(el);return;}const k=Math.max(0,Math.min(1,(now-t.t0)/t.dur));
       if(now<t.t0)return;apply(el,k>=1?t.to:lerp(t.from,t.to,t.ease(k)));if(k>=1){tweens.delete(el);layer(el,false);}});if(tweens.size)twRaf=requestAnimationFrame(twStep);}
-  function place(el,p,o={}){el.style.setProperty('--sc',p.s);el.style.setProperty('--dim',p.depth?Math.max(.8,1-.05*p.depth).toFixed(3):1);
+  function place(el,p,o={}){el.style.setProperty('--sc',p.s);el.style.setProperty('--dim',p.depth?Math.max(.8,1-.05*p.depth).toFixed(3):1);el.style.setProperty('--dep',String(p.depth||0));
     if(o.now||!el._pc||matchMedia('(prefers-reduced-motion: reduce)').matches){tweens.delete(el);apply(el,p);return;}
     const cur=tweens.get(el),from=el._pc;if(cur&&cur.to.x===p.x&&cur.to.y===p.y&&cur.to.s===p.s&&cur.to.r===p.r)return;
     if(!cur&&from.x===p.x&&from.y===p.y&&from.s===p.s&&from.r===p.r)return;

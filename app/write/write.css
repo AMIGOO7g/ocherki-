@@ -1460,7 +1460,7 @@ html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}
    back bright under the new one) */
 .shell .wp-pane .wp-host.wp-old-dim{opacity:.16!important;transition:opacity .4s ease!important}
 /* v288 — the boy's dusk over the pane lifts as slowly as it came (the page sprang back to full light at once) */
-.shell.wp-on .wp-pane>.wp-page{transition:opacity .5s ease}
+.shell.wp-on .wp-pane>.wp-page{transition:opacity .5s ease,box-shadow 2.45s cubic-bezier(.37,0,.63,1)}
 /* v288 — «заменить фото» on the cover's photograph is seen at once, a key of its own (it came only under the hand, pale on the photo) */
 .ph.fly.home .ph-front .ph-rep-front{opacity:0}
 .ph:not(.fly) .ph-front .ph-rep-front,.ph.fly:not(.home) .ph-front .ph-rep-front{opacity:1;z-index:2;padding:9px 20px;background:rgba(58,36,18,.88);color:#fbf3e4;font:600 14px/1.2 Georgia,serif;letter-spacing:.03em;
@@ -1473,3 +1473,5 @@ html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}
 .wc.wc-w::after,.ws-ttl::after,.ws-left .ws-tabs::after,.rk-plate::after{right:calc(28px - var(--oc-thr,0px))}
 .wc.wc-w::before,.wc.wc-w::after,.ws-ttl::before,.ws-ttl::after,.ws-left .ws-tabs::before,.ws-left .ws-tabs::after,.rk-plate::before,.rk-plate::after{width:var(--oc-thw,1px);height:calc(100vh + var(--oc-thh,100vh));
   background:linear-gradient(to bottom,var(--oc-th1) 100vh,var(--oc-th2) calc(100vh + 230px))!important}
+/* v289: under the boy (or the book coming) «Так ляжет» is already in the dusk — the old page is not dimmed a second time (two dusks) */
+html:is(.oc-kite-keep,.oc-kite-over) .shell .wp-pane .wp-host.wp-old-dim{opacity:1!important}

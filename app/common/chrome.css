@@ -515,3 +515,9 @@ html body .rc2 .rc2-th{right:auto;left:calc(50% + 420px);top:calc(41% - 100px)}
 .ct-veil.on{visibility:visible}
 /* the Keeper's canvases (blended over the whole screen) are not drawn while he is set aside */
 html.oc-nokeeper .wk,html.oc-nokeeper .okh,html.oc-nokeeper .okp{display:none!important}
+/* v289 — the change of light: the room fades from the old picture to the new one at the light's pace; the picture lets the hand through;
+   the pendulum stays live */
+html.oc-vt-light::view-transition{pointer-events:none}
+html.oc-vt-light::view-transition-old(root),html.oc-vt-light::view-transition-new(root){animation-duration:1.9s;animation-timing-function:cubic-bezier(.37,0,.63,1)}
+html.oc-vt-light::view-transition-old(*.oc-live){display:none}
+html.oc-vt-light::view-transition-new(*.oc-live),html.oc-vt-light::view-transition-group(*.oc-live){animation:none}

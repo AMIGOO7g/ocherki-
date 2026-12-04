@@ -358,14 +358,17 @@ html.rk-ltx .rk-sh.mid{transition:translate .25s ease,opacity .5s ease,filter .4
 /* v282: day and night light layers cross so that the sheet never gets lighter in between (both half-faded, it shone for a moment:
    the middle sheet «blinked» light): the layer that comes starts quickly, the one that goes starts slowly */
 .rk-lt b.rk-sun,.rk-lt b.rk-eve{transition:opacity 2.45s cubic-bezier(.2,.6,.35,1)}
-.rk-lt b.rk-pool,.rk-lt b.rk-beam,.rk-board .rk-in::before,.rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.65,0,.8,.4),background-color 2.45s cubic-bezier(.37,0,.63,1)!important}
+.rk-lt b.rk-pool,.rk-lt b.rk-beam,.rk-board .rk-in::before,.rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.65,0,.8,.4)!important}
 html.sh-shell.sh-is-night .rk-lt b.rk-sun,html.sh-shell.sh-is-night .rk-lt b.rk-eve{transition:opacity 2.45s cubic-bezier(.65,0,.8,.4)}
-html.sh-shell.sh-is-night .rk-lt b.rk-pool,html.sh-shell.sh-is-night .rk-lt b.rk-beam,html.sh-shell.sh-is-night .rk-board .rk-in::before,html.sh-shell.sh-is-night .rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.2,.6,.35,1),background-color 2.45s cubic-bezier(.37,0,.63,1)!important}
-html.rk-mv .rk-sh .rk-lt b,html.rk-mv .rk-board .rk-in::before,html.rk-mv .rk-sh .rk-in::after{transition:opacity .55s ease,background-color .55s ease!important}
+html.sh-shell.sh-is-night .rk-lt b.rk-pool,html.sh-shell.sh-is-night .rk-lt b.rk-beam,html.sh-shell.sh-is-night .rk-board .rk-in::before,html.sh-shell.sh-is-night .rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.2,.6,.35,1)!important}
+html.rk-mv .rk-sh .rk-lt b,html.rk-mv .rk-board .rk-in::before,html.rk-mv .rk-sh .rk-in::after{transition:opacity .55s ease!important}
 /* v288 — the middle sheet carries the same long shadow the editor's sheet carries when its sheets lie folded under it (lighter by
    day, whole at night): at the change of room the shadow under the middle sheet stays one and the same (it lost its long part) */
 html .rk-sh.mid,html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-sh.mid{--shd:1px 2px 3px rgba(60,40,20,.35),22px 18px 30px -6px rgba(60,40,20,.34),48px 36px 60px -20px rgba(60,40,20,.22),14px 8px 22px rgba(0,0,0,.19),26px 12px 40px rgba(0,0,0,.1)}
 html.sh-shell.sh-is-night .rk-sh.mid{--shd:0 2px 3px rgba(0,0,0,.6),0 34px 34px -6px rgba(0,0,0,.75),0 70px 70px -30px rgba(0,0,0,.55),14px 8px 22px rgba(0,0,0,.42),26px 12px 40px rgba(0,0,0,.22)}
-/* v288 — at night the fan lies out of the lamp's pool, in its shadow: the sheets beside the middle one are darker than it (they were
-   brighter than the editor's desk there); the shade comes and goes with the room and with a sheet's move to or from the middle */
-html.sh-shell.sh-is-night .rk-sh:not(.mid) .rk-in::after{background-color:rgb(178,156,134)}
+/* v289 — at night the fan goes into the shade little by little, each sheet a step deeper than the one before it (v288 laid one
+   dark veil on all of them: three sheets went near black, the lamp's edge no longer reached the next sheet, the left sheet went dark);
+   the lamp's own light on the sheets is kept as in v287. The step comes and goes with the room and with a sheet's move */
+html.sh-shell.sh-is-night .rk-board .rk-sh:not(.mid) .rk-in>.rk-nshade{opacity:min(.62,calc(var(--dep,1) * .11))}
+.rk-board .rk-sh .rk-in>.rk-nshade{position:absolute;inset:0;z-index:8;pointer-events:none;background:#000;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+html.rk-mv .rk-board .rk-sh .rk-in>.rk-nshade{transition:opacity .55s ease}

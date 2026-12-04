@@ -71,6 +71,7 @@
     if(lightOn){try{localStorage.setItem('ocherkiLightLeft',JSON.stringify({m:mode,t:Date.now()}));}catch(_){}}
     const night = mode === 'night';
 
+    const apply=()=>{
     // One class drives the complete scene. Every visual layer has the same
     // 2.8s dimmer curve, so day and night crossfade continuously.
     shell.classList.toggle('is-night', night);
@@ -78,7 +79,17 @@
     shell.classList.toggle('is-evening', mode === 'evening');
     nightBtn.classList.toggle('is-active', night);
     dayBtn.classList.toggle('is-active', !night);
-    sendModeToSheet();
+    sendModeToSheet();};
+    // v289 — the whole room passes from one light to the other as one picture fading into the next: whatever has no slow change of its
+    // own (the keys' ink, the plates' words, the panels, the sheets' rims — two hundred-odd of them) fades too, instead of jumping; what
+    // moves by itself (the pendulum) stays live. The hand is not stopped meanwhile (the picture lets the presses through)
+    const H=document.documentElement;
+    if(document.startViewTransition&&shell.classList.contains('is-open')&&!document.hidden&&!H.classList.contains('oc-vt-light')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      try{const live=[...document.querySelectorAll('#pendulum,.power-swing,.oc-years')].filter(e=>e.getClientRects().length);live.forEach((e,k)=>{e.style.viewTransitionName='oc-live-'+k;e.style.viewTransitionClass='oc-live';});
+        H.classList.add('oc-vt-light');const t=document.startViewTransition(()=>{apply();return new Promise(r=>setTimeout(r,120));});
+        const done=()=>{H.classList.remove('oc-vt-light');live.forEach(e=>{e.style.viewTransitionName='';e.style.viewTransitionClass='';});};t.finished.then(done,done);return;}
+      catch(_){H.classList.remove('oc-vt-light');}}
+    apply();
   }
   v35SheetFrame?.addEventListener('load',sendModeToSheet);
   // v277: the light left is kept with the moment the constructor was left (back within half an hour, it is the same)

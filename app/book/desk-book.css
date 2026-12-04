@@ -431,8 +431,6 @@ html.bk-to-rk :is(.ws-ttl,.wp-keys,.ws-left>:not(.ws-tabs)){opacity:0!important;
 /* v288: a changed line — a soft band across the column under its words */
 .bk-board .bk-host .bk-chg.chg-band{position:absolute;display:block;pointer-events:none;mix-blend-mode:multiply;border-radius:3px;z-index:1}
 
-/* v288 — the fold's shade comes while the cover turns over (the book's first opening) */
-.bk-spread.curling.gut-in .bk-gutter{display:block!important;opacity:1!important;transition:opacity .6s cubic-bezier(.37,0,.63,1)!important}
 /* v288 — the compositions' plate: the first little spread a little lower (it came close under the plate's name); the captions, the
    count, «изменится только этот разворот» and «вернуть как было» in the name's own letter and colour (not the cursive); «сохранить»
    and «не сохранять» as two plain keys that are seen; a ✓ for a second once a composition is kept */
