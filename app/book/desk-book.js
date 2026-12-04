@@ -401,7 +401,7 @@
   const vtab={hidden:true};
   const vars=document.createElement('div');vars.className='bk-vars';vars.hidden=true;
   vars.innerHTML='<span class="bkv-kick">композиции разворота</span><button type="button" class="bkv-arr" data-d="-1" aria-label="Предыдущие">‹</button><div class="bkv-row"></div><span class="bkv-load">подбираю варианты…</span><span class="bkv-none">Для этого разворота<br>других композиций нет</span><button type="button" class="bkv-arr" data-d="1" aria-label="Следующие">›</button>'
-    +'<div class="bkv-side"><span class="bkv-cnt"></span><span class="bkv-say"></span><span class="bkv-acts"><button type="button" class="bkv-ok">сохранить</button><button type="button" class="bkv-no">не сохранять</button></span><button type="button" class="bkv-back">вернуть как было</button></div>';
+    +'<div class="bkv-side"><span class="bkv-cnt"></span><span class="bkv-say"></span><span class="bkv-acts"><button type="button" class="bkv-ok">сохранить</button><button type="button" class="bkv-no">не сохранять</button></span><button type="button" class="bkv-back">вернуть как было</button></div><span class="bkv-done" aria-live="polite">✓ сохранено</span>';
   board.appendChild(vars);
   const vrow=vars.querySelector('.bkv-row'),vcnt=vars.querySelector('.bkv-cnt'),vsay=vars.querySelector('.bkv-say'),vok=vars.querySelector('.bkv-ok');
   let vlist=[],vpage=0,vpick=null,vnow='',vT=0,PER=5;
@@ -467,7 +467,7 @@
     vrow.querySelectorAll('.bkv').forEach(b=>b.classList.toggle('cur',b.dataset.id===id));vstate();}
   vars.addEventListener('click',e=>{e.stopPropagation();const a=e.target.closest('.bkv-arr');if(a&&!a.classList.contains('off')){vpage+=+a.dataset.d;vdraw();return;}
     const t=e.target.closest('.bkv');if(t&&!t.classList.contains('none')){vshow(t.dataset.id);return;}
-    if(e.target.closest('.bkv-ok')&&vpick&&vpick!==vnow){const id=vpick;vpick=null;compose(id);return;}
+    if(e.target.closest('.bkv-ok')&&vpick&&vpick!==vnow){const id=vpick;vpick=null;compose(id);/* v288: a quiet ✓ tells it was kept */const d=vars.querySelector('.bkv-done');d.classList.remove('on');void d.offsetWidth;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),1300);return;}
     if(e.target.closest('.bkv-no')){vclose(true);return;}
     if(e.target.closest('.bkv-back')){compose('auto');return;}});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&vpick)vclose(true);});

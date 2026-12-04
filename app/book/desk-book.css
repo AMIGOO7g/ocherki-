@@ -433,3 +433,30 @@ html.bk-to-rk :is(.ws-ttl,.wp-keys,.ws-left>:not(.ws-tabs)){opacity:0!important;
 
 /* v288 — the fold's shade comes while the cover turns over (the book's first opening) */
 .bk-spread.curling.gut-in .bk-gutter{display:block!important;opacity:1!important;transition:opacity .6s cubic-bezier(.37,0,.63,1)!important}
+/* v288 — the compositions' plate: the first little spread a little lower (it came close under the plate's name); the captions, the
+   count, «изменится только этот разворот» and «вернуть как было» in the name's own letter and colour (not the cursive); «сохранить»
+   and «не сохранять» as two plain keys that are seen; a ✓ for a second once a composition is kept */
+html body .bk-board .bk-vars{padding-top:54px!important}
+html body .bk-board .bk-vars :is(.bkv em,.bkv-side .bkv-say,.bkv-side .bkv-cnt,.bkv-side .bkv-back,.bkv-load){font:500 13px/1.3 'CormorantCy',Georgia,serif!important;font-style:normal!important;letter-spacing:.06em;color:#6a4a2e!important;text-shadow:none!important}
+html body .bk-board .bk-vars .bkv-side .bkv-say b{font-weight:700;color:#6a4a2e}
+html body .bk-board .bk-vars .bkv-side .bkv-back{text-decoration:underline dotted;text-underline-offset:4px}
+html body .bk-board .bk-vars .bkv em{color:#2e1d0e!important}
+html body .bk-board .bk-vars .bkv.cur em{color:#3a2614!important;font-weight:600!important}
+html body .bk-board .bk-vars .bkv-side{transition:opacity .25s ease}
+html body .bk-board .bk-vars:has(.bkv-done.on) .bkv-side{opacity:0}
+html body .bk-board .bk-vars .bkv-side .bkv-acts{gap:7px;padding:4px 0 2px}
+html body .bk-board .bk-vars.picking .bkv-acts{max-height:90px}
+html body .bk-board .bk-vars .bkv-side .bkv-acts button{all:unset;box-sizing:border-box;cursor:pointer;min-width:128px;text-align:center;padding:6px 16px;border-radius:999px;
+  font:600 13px/1.2 Georgia,serif!important;font-style:normal!important;letter-spacing:.02em;text-decoration:none;text-shadow:none!important;transition:background-color .2s ease,color .2s ease,box-shadow .2s ease}
+html body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-ok{background:#6b3c14;color:#fbf3e4!important;box-shadow:0 1px 3px rgba(60,35,15,.35)}
+html body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-ok:hover{background:#7d4818}
+html body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-no{background:rgba(255,250,240,.45);color:#4a2e16!important;box-shadow:inset 0 0 0 1.5px #8a5a2e}
+html body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-no:hover{background:rgba(255,250,240,.75)}
+html.sh-shell.sh-is-night body .bk-board .bk-vars :is(.bkv em,.bkv-side .bkv-say,.bkv-side .bkv-say b,.bkv-side .bkv-cnt,.bkv-side .bkv-back,.bkv-load){color:#c9b08a!important}
+html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv.cur em{color:#ecd6b0!important}
+html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-ok{background:#c99a5e;color:#1e130a!important}
+html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-no{background:rgba(30,20,12,.35);color:#ecd6b0!important;box-shadow:inset 0 0 0 1.5px #b08a5a}
+.bk-board .bk-vars .bkv-done{position:absolute;left:50%;bottom:22px;translate:-50% 6px;white-space:nowrap;padding:6px 14px;border-radius:999px;background:#6b3c14;color:#fbf3e4;
+  font:600 13px/1.2 Georgia,serif;letter-spacing:.03em;box-shadow:0 2px 6px rgba(60,35,15,.35);opacity:0;pointer-events:none;z-index:3;transition:opacity .4s ease,translate .4s ease}
+.bk-board .bk-vars .bkv-done.on{opacity:1;translate:-50% 0;transition:opacity .25s ease,translate .25s ease}
+html.sh-shell.sh-is-night .bk-board .bk-vars .bkv-done{background:#c99a5e;color:#1e130a}
