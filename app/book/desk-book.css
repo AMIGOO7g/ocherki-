@@ -250,6 +250,7 @@ html.sh-shell.sh-is-night .bk-board .bkv-side .bkv-say{color:#ecd6b0}
 /* v277: the compositions' row — no arrows (the wheel leafs it), the composition laid now framed as the open spread is in the strip
    below, the words beside it readable on the toile */
 .bk-board .bk-vars .bkv-arr{display:none!important}
+.bk-board .bk-vars .bkv:not(.wait):not(.none):not(.cur):hover{scale:1.05;opacity:1}
 .bk-board .bk-vars .bkv.cur{scale:1.08;outline:2px solid rgba(150,105,60,.9);outline-offset:4px;opacity:1}
 .bk-board .bk-vars .bkv:not(.cur){opacity:.6}
 .bk-board .bkv-side,.bk-board .bkv-side button,.bk-board .bkv-side .bkv-say,.bk-board .bk-vars .bkv em{color:#2e1d0e!important;text-shadow:0 0 3px #f4ecdc,0 0 8px #f4ecdc,0 0 14px rgba(244,236,220,.9)}
@@ -426,3 +427,6 @@ html.sh-shell.sh-is-night .bk-board .bk-vars .bkv-load{color:#d9c09a}
 /* v287: from the book to «Рукопись» the editor's stack and the book's name stay hidden (the desk is put back under the book at once:
    the stack's photograph showed at the left and went under the sheet) */
 html.bk-to-rk :is(.ws-ttl,.wp-keys,.ws-left>:not(.ws-tabs)){opacity:0!important;transition:none!important}
+
+/* v288: a changed line — a soft band across the column under its words */
+.bk-board .bk-host .bk-chg.chg-band{position:absolute;display:block;pointer-events:none;mix-blend-mode:multiply;border-radius:3px;z-index:1}

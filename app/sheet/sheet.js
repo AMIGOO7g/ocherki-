@@ -807,7 +807,7 @@ function bookSummary(){
 }
 // v221: the book's album — photographs brought in with «+ добавить фото» on the desk's album, not yet laid on any sheet
 let albumPhotos=[];
-function projectSnapshot(){return {version:1,activeSection,fontSize,lineHeight,sections,album:albumPhotos,book:bookSummary()};}
+function projectSnapshot(){return {version:1,activeSection,activeSectionId:sections[activeSection]?.id||'',fontSize,lineHeight,sections,album:albumPhotos,book:bookSummary()};}
 const samePhoto=(a,b)=>a===b||(!!a&&!!b&&a.src===b.src);
 function inBook(p){return sections.some(s=>(s.pages||[]).some(pg=>(pg.photos||[]).some(r=>samePhoto(r,p))));}
 function dropEverywhere(p){albumPhotos=albumPhotos.filter(r=>!samePhoto(r,p));
@@ -839,6 +839,8 @@ function restoreProject(){
       });
       sections.splice(0,sections.length,...saved);tidyOneSheetSections();
       activeSection=Math.max(0,Math.min(sections.length-1,Number(record.activeSection)||0));
+      // v288: the open section by its id (sections put back since the save moved the number: the book opened on the next section)
+      if(record.activeSectionId){const at=sections.findIndex(x=>x.id===record.activeSectionId);if(at>=0)activeSection=at;}
       if(Number(record.fontSize))fontSize=Number(record.fontSize);
       if(Number(record.lineHeight))lineHeight=Number(record.lineHeight);
       if(Array.isArray(record.album))albumPhotos=record.album.filter(r=>r&&r.src);

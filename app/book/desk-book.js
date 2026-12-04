@@ -18,8 +18,19 @@
   // words that come many paragraphs at once (the book loaded, a sample put in) are not a change of the hand: only a few new
   // paragraphs at a time are
   const bulk=new Set();
+  // v288: a paragraph changed a little (half of its words or more kept) lights only the lines its changed words lie on; one rewritten
+  // more than half, or new, lights whole; many paragraphs at once (a page pasted) light nothing
+  const part=new Map(),words=t=>t.split(' ');
+  const lcsKeep=(a,b)=>{const n=a.length,m=b.length;if(n*m>250000)return null;let row=new Uint16Array(m+1);const rows=[row];
+    for(let i=1;i<=n;i++){const r=new Uint16Array(m+1);for(let j=1;j<=m;j++)r[j]=a[i-1]===b[j-1]?rows[i-1][j-1]+1:Math.max(rows[i-1][j],r[j-1]);rows.push(r);}
+    const keep=new Set();for(let i=n,j=m;i>0&&j>0;){if(a[i-1]===b[j-1]){keep.add(j-1);i--;j--;}else if(rows[i-1][j]>=rows[i][j-1])i--;else j--;}return {keep,len:rows[n][m]};};
   addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OCHERKI_STRUCTURE_STATE'||!Array.isArray(d.payload?.sections))return;
-    const prev=new Set(cur),next=paras(d.payload.sections),added=next.filter(t=>!prev.has(t));if(!prev.size||added.length>3)added.forEach(t=>bulk.add(t));cur=next;});
+    const prev=new Set(cur),next=paras(d.payload.sections),added=next.filter(t=>!prev.has(t));if(!prev.size||added.length>3)added.forEach(t=>bulk.add(t));
+    else if(added.length){const nx=new Set(next),gone=cur.filter(t=>!nx.has(t)).slice(0,12);
+      added.forEach(t=>{const w=words(t);let best=null;
+        gone.forEach(o=>{const r=lcsKeep(words(o),w);if(r&&(!best||r.len>best.len))best=r;});
+        if(best&&best.len>=Math.max(words(t).length,1)*.5){const ch=new Set();w.forEach((x,k)=>{if(!best.keep.has(k))ch.add(k);});if(ch.size)part.set(t,ch);}});}
+    cur=next;});
   const places={};
   window.__ocChg=name=>places[name]||(places[name]={seen:new Set(),t0:new Map(),
     // the paragraphs changed by hand and not yet shown here
@@ -28,10 +39,23 @@
     // lights in root the pieces of text that belong to a changed paragraph; tells which paragraphs were found there
     mark(root,cls){const ch=this.fresh();if(!ch.length||!root)return [];const hit=new Set(),nodes=[];
       const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){if(n.parentElement?.closest('.'+cls+',script,style'))continue;nodes.push(n);}
+      const bands=[];
       nodes.forEach(n=>{const t=norm(n.textContent);if(t.length<4)return;const k=ch.find(c=>t.length>=12?c.includes(t):c.startsWith(t)||c.endsWith(t));
-        if(!k)return;hit.add(k);const w=document.createElement('span');w.className=cls;
+        if(!k)return;hit.add(k);
         // a page laid again while its light still glows carries on the same glow (it began anew: a second blink)
-        const now=performance.now();if(!this.t0.has(k))this.t0.set(k,now);w.style.animationDelay=(-(now-this.t0.get(k))/1000).toFixed(2)+'s';n.replaceWith(w);w.append(n);});
+        const now=performance.now();if(!this.t0.has(k))this.t0.set(k,now);const delay=(-(now-this.t0.get(k))/1000).toFixed(2)+'s';
+        const pc=part.get(k);
+        if(pc){// only the lines the changed words lie on
+          const toks=words(k),nt=words(t),raw=[...n.textContent.matchAll(/\S+/g)];if(raw.length!==nt.length)return;let off=-1;
+          const same=(a,b,j)=>j>0&&j<nt.length-1?a===b:(a===b||a.endsWith(b)||a.startsWith(b));
+          for(let i=0;i+nt.length<=toks.length&&off<0;i++){let ok=true;for(let j=0;j<nt.length;j++)if(!same(toks[i+j],nt[j],j)){ok=false;break;}if(ok)off=i;}
+          if(off<0)return;raw.forEach((m,j)=>{if(!pc.has(off+j))return;const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);bands.push([n,r,delay]);});return;}
+        const w=document.createElement('span');w.className=cls;w.style.animationDelay=delay;n.replaceWith(w);w.append(n);});
+      // the lines: one soft band across the column at each line that holds a changed word
+      const seen=new Map();bands.forEach(([n,r,delay])=>{const cv=n.parentElement?.closest('.page-canvas')||root,blk=n.parentElement?.closest('p,li,blockquote,[data-source-stream]')||n.parentElement;if(!cv||!blk)return;
+        const cr=cv.getBoundingClientRect(),k=cr.width/(cv.offsetWidth||cr.width)||1,br=blk.getBoundingClientRect();
+        [...r.getClientRects()].forEach(q=>{if(!q.width)return;const top=Math.round((q.top-cr.top)/k),key=Math.round(top/4);if(!seen.has(cv))seen.set(cv,new Set());const sv=seen.get(cv);if(sv.has(key))return;sv.add(key);
+          const b=document.createElement('i');b.className=cls+' chg-band';b.style.cssText=`left:${((br.left-cr.left)/k-3).toFixed(1)}px;width:${(br.width/k+6).toFixed(1)}px;top:${top-1}px;height:${Math.round(q.height/k)+2}px;animation-delay:${delay}`;cv.appendChild(b);});});
       return [...hit];},
     // a lit paragraph is known here once its glow is over
     shown(list){(list||[]).forEach(k=>setTimeout(()=>{this.seen.add(k);this.t0.delete(k);},Math.max(0,6500-(performance.now()-(this.t0.get(k)||performance.now())))));}});
@@ -99,7 +123,7 @@
 
   // ——— the strip: every spread in little, as it lies in the book (the director's own pages, as on the old book's strip); the open
   // one stands in the middle; a press turns the book to it. They are drawn nearest first, the rest while the hands rest
-  let filled=new Set(),fillT=0;
+  let filled=new Set(),fillT=0,stripCalm=0;
   const idle=(f,t)=>(window.requestIdleCallback||(g=>setTimeout(()=>g({timeRemaining:()=>10}),60)))(f,{timeout:t});
   // v243: the little spreads are made beforehand, while the hand writes (when the page is idle), for the book as it is now; the book
   // opens with its strip whole. A little spread made anew only when the book was laid out anew
@@ -121,8 +145,11 @@
   function buildStrip(){filled=new Set();let h='';
     for(let k=0;k<n;k++)h+=`<button type="button" class="bk-th" data-k="${k}"><i class="bk-tl"></i><i class="bk-tr"></i><em></em></button>`;
     strip.innerHTML=h;const at=window.__ocherkiBuiltAt||0;if(pre.at===at)pre.list.forEach((t,k)=>{const el=strip.children[k];if(t&&el)putThumb(el,k,t);});paintStrip();}
-  function fillSome(at){const c0=Number.isInteger(at)?at:cur;if(window.cancelIdleCallback)cancelIdleCallback(fillT);const order=[...Array(n).keys()].filter(k=>!filled.has(k)).sort((a,b)=>Math.abs(a-c0)-Math.abs(b-c0));if(!order.length)return;
-    const step=dl=>{let done=0;while(order.length&&(done<2||dl.timeRemaining()>8)){const k=order.shift(),t=thumbOf(k),el=strip.children[k];if(!t||!el)continue;
+  function fillSome(at){const c0=Number.isInteger(at)?at:cur;if(window.cancelIdleCallback)cancelIdleCallback(fillT);clearTimeout(fillSome.w);const order=[...Array(n).keys()].filter(k=>!filled.has(k)).sort((a,b)=>Math.abs(a-c0)-Math.abs(b-c0));if(!order.length)return;
+    // v288: never while a leaf turns or the book comes in (two little spreads were drawn and every page measured mid-turn: the leaf
+    // stumbled at the end of the first opening); they wait for the book to rest
+    const step=dl=>{if(!isOpen)return;if(flipping||busy||performance.now()<stripCalm){clearTimeout(fillSome.w);fillSome.w=setTimeout(()=>{fillT=idle(step,400);},260);return;}
+      let done=0;while(order.length&&(done<1||dl.timeRemaining()>8)){const k=order.shift(),t=thumbOf(k),el=strip.children[k];if(!t||!el)continue;
         // under it: where a chapter begins, «Глава N» and its name; then its pages
         putThumb(el,k,t);done++;}
       BK()?.scale?.();if(order.length&&isOpen)fillT=idle(step,400);};
@@ -179,7 +206,9 @@
       const done=()=>{try{n=B.ready();const pk=keep&&window.__ocherkiPeekPage?.(keep.pageUid,-1);cur=Math.max(0,Math.min(n-1,pk?pk.spread:cur));
         var side=[vars,kl,kr,notes].filter(el=>!el.hidden).map(el=>[el,el.getBoundingClientRect()]);
         measure();buildStrip();show(cur);plates();}catch(err){console.warn('book relayout',err);}
-        busy=false;try{syncNotes();vplace();(side||[]).forEach(([el,r])=>{const q=el.getBoundingClientRect(),dx=r.left-q.left,dy=r.top-q.top;if(!el.hidden&&Math.abs(dx)+Math.abs(dy)>.5)el.animate([{translate:`${dx}px ${dy}px`},{translate:'0px 0px'}],{duration:620,easing:'cubic-bezier(.3,.7,.25,1)',composite:'add'});});}catch(_){}setTimeout(()=>{if(!busy&&!flipping){syncNotes();syncVars();}},700);girl.classList.remove('on');spreadEl.style.pointerEvents='';dim.forEach(a=>{try{a.cancel();}catch(_){}});[spreadEl,$('.bk-stripv')].forEach(el=>el.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-out'}));};
+        // v288: the plates move on the compositor (transform), and the little spreads wait until they have come to rest (they were drawn
+        // under the moving plates: they moved with a brake)
+        stripCalm=performance.now()+900;busy=false;try{syncNotes();vplace();(side||[]).forEach(([el,r])=>{const q=el.getBoundingClientRect(),dx=r.left-q.left,dy=r.top-q.top;if(!el.hidden&&Math.abs(dx)+Math.abs(dy)>.5)el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0px,0px)'}],{duration:620,easing:'cubic-bezier(.3,.7,.25,1)'});});}catch(_){}setTimeout(()=>{if(!busy&&!flipping){syncNotes();syncVars();}},760);girl.classList.remove('on');spreadEl.style.pointerEvents='';dim.forEach(a=>{try{a.cancel();}catch(_){}});[spreadEl,$('.bk-stripv')].forEach(el=>el.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-out'}));};
       if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(done));else done();},360)));}
   // v277: a corrected quote lays the book out anew — the open spread is shown from it
   addEventListener('ocherki-book-rebuilt',()=>{if(!isOpen||busy||flipping)return;try{n=BK().ready();buildStrip();show(Math.min(cur,n-1));plates();}catch(_){}});
@@ -297,7 +326,7 @@
     // v285: the heavy part (strip, plates, the spread) is done first with the book unseen; it moves only two frames later, in one
     // smooth movement (started in the same frame, the first part of its way was lost — the book came in with a jerk)
     fromMs0=fromMs;fromAr0=fromAr;board.style.visibility='hidden';board.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{board.style.visibility='';board.style.opacity='';board.classList.remove('bk-now');come0();}));}
-  function come0(){const fromMs=fromMs0,fromAr=fromAr0;
+  function come0(){const fromMs=fromMs0,fromAr=fromAr0;stripCalm=performance.now()+(fromMs||fromAr?1100:2600);
     // v286: the plates come out from under the book as it comes to rest — the compositions' column to the left (its little spreads
     // come once the spread is open), the settings, the file and the notes to the right, one after another
     {const d=fromMs||fromAr?560:1060;untuck();vars.hidden=false;vars.dataset.key='';vplace();try{syncVars(fromMs||fromAr?cur:(want0>=0?want0:cur));}catch(_){}// v287: the frames of the spread it opens on, at once
@@ -389,19 +418,23 @@
     vcnt.textContent=vlist.length>PER?`${from+1}–${from+part.length} из ${vlist.length}`:'';
     vars.querySelectorAll('.bkv-arr').forEach(b=>{b.classList.toggle('off',+b.dataset.d<0?vpage===0:from+PER>=vlist.length);b.hidden=vlist.length<=PER;});
     // «сейчас» is the spread as it lies: its little picture is at hand at once
-    const at=+vars.dataset.at,nowEl=vrow.querySelector('.bkv.now');if(nowEl&&at===cur){try{const t=BK()?.thumb?.(at);if(t){nowEl.children[0].innerHTML=t.left;nowEl.children[1].innerHTML=t.right;nowEl.classList.toggle('single',t.single);scaleIn(nowEl);nowEl.classList.remove('wait');}}catch(_){}}
+    const at=+vars.dataset.at,nowEl=vrow.querySelector('.bkv.now');if(nowEl&&(at===cur||flipping)){try{const t=thumbOf(at);if(t){nowEl.children[0].innerHTML=t.left;nowEl.children[1].innerHTML=t.right;nowEl.classList.toggle('single',t.single);scaleIn(nowEl);nowEl.classList.remove('wait');}}catch(_){}}
     vfill();vstate();}
+  // v288: a variant is a chapter laid out anew (a tenth of a second to most of one): one is laid out only while the hand rests a
+  // moment, with a breath after it — they came one after another without a pause, and for seconds the page did not answer the hand
+  // (the little spreads did not lift under it)
+  const handNear=()=>performance.now()-lastHand<650;
   function vfill(){clearTimeout(vT);const key=vars.dataset.key,at=+vars.dataset.at;
     const pend=()=>[...vrow.querySelectorAll('.bkv.wait')];vars.classList.toggle('vbusy',pend().length>0);
-    const one=()=>{if(vars.hidden||vars.dataset.key!==key)return;if(at!==cur||busy||flipping){vT=setTimeout(one,250);return;}
+    const one=()=>{if(!isOpen||vars.hidden||vars.dataset.key!==key)return;if(at!==cur||busy||flipping||handNear()){vT=setTimeout(one,250);return;}
       const el=pend()[0];if(!el){vars.classList.remove('vbusy');vT=setTimeout(ahead,600);return;}
       let v=null;try{v=BK()?.variant?.(cur,el.dataset.id);}catch(_){v=null;}
       // v277: each little spread is scaled by itself (scaling every page of the desk for each one made the whole book blink)
       if(v){el.children[0].innerHTML=v.mini.left;el.children[1].innerHTML=v.mini.right;el.classList.toggle('single',v.single);scaleIn(el);}else el.classList.add('none');
       el.classList.remove('wait');el.classList.add('dev');setTimeout(()=>el.classList.remove('dev'),900);
-      vT=setTimeout(one,60);};
+      vT=setTimeout(one,320);};
     const ahead=()=>{if(at!==cur||flipping||busy)return;const c=BK()?.compositions?.(cur+1);if(!c)return;const ids=c.list.map(x=>x.id);let k=0;
-      const step=()=>{if(at!==cur||flipping||busy||k>=ids.length)return;try{BK()?.variant?.(cur+1,ids[k++]);}catch(_){}vT=setTimeout(step,120);};vT=setTimeout(step,200);};
+      const step=()=>{if(!isOpen||at!==cur||flipping||busy||k>=ids.length)return;if(performance.now()-lastHand<3000){vT=setTimeout(step,500);return;}try{BK()?.variant?.(cur+1,ids[k++]);}catch(_){}vT=setTimeout(step,400);};vT=setTimeout(step,1200);};
     vT=setTimeout(one,0);}
   function scaleIn(el){const [pw,ph]=BK()?.size?.()||[1000,1000];el.querySelectorAll('.page-canvas-host').forEach(h=>{const c=h.querySelector(':scope>.page-canvas');if(!c)return;const w=h.clientWidth,hh=h.clientHeight;if(!(w>1&&hh>1))return;
     const k=Math.min(w/pw,hh/ph);Object.assign(c.style,{width:pw+'px',height:ph+'px',transform:`scale(${k})`,left:Math.round((w-pw*k)/2)+'px',top:Math.round((hh-ph*k)/2)+'px'});});}

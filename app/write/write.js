@@ -171,8 +171,12 @@
       if(a&&a!==uid){uid=a;pick=null;if(on){kid(true);clearTimeout(tAuto);tAuto=setTimeout(quietRefresh,450);}}
       // v285: only a real change of the words or the photographs lights «обновить» (a photo's card opened and closed unchanged sent
       // the same structure again)
-      else{let sig='';try{sig=JSON.stringify((d.payload?.sections||[]).map(s=>[s.id,s.title,s.included,(s.pages||[]).map(p=>[p.uid||p.id,p.type,p.text,p.episode,(p.photos||[]).map(ph=>[ph.src,ph.caption,ph.year,ph.story,ph.layoutPreference,ph.heroVariant])])]));}catch(_){}
-        if(sig&&sig===paint.sig)return;const first=!paint.sig;paint.sig=sig;if(!first&&on&&!busy){stale=true;ref.classList.add('is-stale');}}}});
+      else{let sig='';try{sig=JSON.stringify((d.payload?.sections||[]).map(s=>[s.id,s.title,s.included,(s.pages||[]).map(p=>[p.uid||p.id,p.type,p.text,p.episode,(p.footnotes||[]).map(f=>[f.word,f.occ,f.text]),(p.photos||[]).map(ph=>[ph.src,ph.caption,ph.year,ph.story,ph.layoutPreference,ph.heroVariant])])]));}catch(_){}
+        if(sig&&sig===paint.sig)return;const first=!paint.sig;paint.sig=sig;if(!first&&on&&!busy){stale=true;ref.classList.add('is-stale');
+          // v288: the page is laid anew by itself once the hand has rested two seconds — what was changed lights there at once (it lit
+          // only after «обновить» was pressed)
+          clearTimeout(tAuto);tAuto=setTimeout(function rest(){const q=performance.now()-lastHand;if(q<1900){tAuto=setTimeout(rest,1950-q);return;}if(!on)return;if(busy){tAuto=setTimeout(rest,500);return;}
+            (window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>{if(performance.now()-lastHand>=1900)refresh(false);},{timeout:900});},1950);}}}});
   const sync=()=>{const ok=usable();shell.classList.toggle('wp-ready',ok);
     // v202: leaving for the book the page, its keys, the book's name and the clock slide off to the left with the sheets
     if(!ok&&on&&!document.documentElement.classList.contains('rk-on')){on=false;const w=wrap();if(w){w.style.setProperty('transition','none','important');w.style.translate='';void w.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>w.style.removeProperty('transition')));}
@@ -218,39 +222,22 @@
     +`<span class="grow"></span><span class="t"><b></b><span class="sv"></span></span>`
     +bt('mic','mic','Говорить вместо печати')+bt('aa','aa','Шрифт и размер')+bt('add','plus','Добавить')+bt('cprev','back','Предыдущая композиция','bkc')+bt('comp','layout','Композиция разворота','bkc')+bt('cnext','back','Следующая композиция','bkc bkn')+bt('wrap','wrap','Обложка с корешком — как книга будет переплетена (толщину корешка уточнит типография)','bkw')+bt('music','play','Музыка: играть / пауза')+bt('tips','bulb','До книги — что улучшить');
   document.body.appendChild(wc);
-  // v287 — the bar changes like a drum: what it says (its name, its keys) never changes piece by piece — the words that were roll
-  // down and away, the new ones come whole from above. A still copy of the bar as it last stood is kept; when what the bar says
-  // changes, the copy stands over it while the live bar is gathered unseen (its parts come a moment apart), then the copy rolls
-  // down and out as the live bar rolls in from above
-  {let still=null,sig0='',drum=0,quiet=0,cap0=0,rolling=0;const DUR=420,EASE='cubic-bezier(.3,.6,.25,1)';
-    const sigOf=()=>{const vis=[...wc.children].filter(c=>c.tagName==='BUTTON'&&!c.hidden&&getComputedStyle(c).display!=='none').map(c=>c.dataset.c).join(',');
-      const t=wc.querySelector('.t'),b=t?.querySelector('b'),pick=t?.querySelector('.ch-pick');return (b?._fxTo||b?.textContent||'')+'|'+(pick&&!pick.hidden?pick.textContent:'')+'|'+vis;};
-    const shown=()=>wc.classList.contains('on')&&getComputedStyle(wc).opacity>.5&&wc.getClientRects().length&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // the copy keeps the look its parts have now, whatever the room's rules say later (the keys «Рукопись» hides went at once)
-    const keep=()=>{const c=wc.cloneNode(true);c.removeAttribute('id');const src=[wc,...wc.querySelectorAll('*')],dst=[c,...c.querySelectorAll('*')];
-      src.forEach((e,i)=>{if(!i||!dst[i])return;const cs=getComputedStyle(e);['display','visibility','opacity','color','fill','stroke'].forEach(k=>dst[i].style.setProperty(k,cs.getPropertyValue(k),'important'));});
-      still=c;sig0=sigOf();};
-    const roll=()=>{clearTimeout(quiet);const g=wc._ghost;wc._ghost=null;wc.classList.remove('drum-in');drum=0;rolling=1;
-      [...wc.children].filter(k=>!k.classList.contains('nf')).forEach(k=>{try{k.animate([{translate:'0 -9px',opacity:0,filter:'blur(1.5px)'},{translate:'0 0',opacity:1,filter:'blur(0)'}],{duration:DUR,delay:70,easing:EASE,fill:'backwards'});}catch(_){}});
-      if(g){[...g.children].filter(k=>!k.classList.contains('nf')).forEach(k=>{try{k.animate([{translate:'0 0',opacity:1,filter:'blur(0)'},{translate:'0 9px',opacity:0,filter:'blur(1.5px)'}],{duration:DUR-80,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'});}catch(_){}});setTimeout(()=>g.remove(),DUR-60);}
-      setTimeout(()=>{rolling=0;keep();},DUR+120);};
-    const start=()=>{if(drum||rolling)return;if(!still||!shown()){keep();return;}drum=1;cap0=performance.now();const g=still;still=null;g.classList.add('drum-ghost');
-      ['left','top','width'].forEach(k=>g.style[k]=wc.style[k]);g.setAttribute('aria-hidden','true');g.inert=true;wc.after(g);wc._ghost=g;wc.classList.add('drum-in');};
-    const ROOM=/^(rk-on|bk-on|is-manuscript|is-book-preview|oc-ws|oc-w)$/;
-    const mo=new MutationObserver(recs=>{if(rolling)return;
-      let room=false;if(recs.every(r=>r.target!==wc&&!wc.contains(r.target))){room=recs.some(r=>{const a=new Set(String(r.oldValue||'').split(/\s+/)),b=new Set(String(r.target.className||'').split(/\s+/));return [...a,...b].some(t=>ROOM.test(t)&&a.has(t)!==b.has(t));});if(!room)return;}
-      // a room changing always rolls the bar (its keys go by fading, which no count of them sees); it waits for the bar's new name
-      const s2=sigOf(),title=s2.split('|')[0];if(!drum&&!room&&s2===sig0)return;
-      if(!drum){start();if(!drum)return;wc._t0=title;wc._named=!room;}
-      // the bar's parts come a moment apart, and «Рукопись» lets go of the page only once its sheets have gone: the bar rolls in
-      // once its name has changed and the room has settled, and it has stood still a little (at most 1,3 s)
-      const pending=document.documentElement.classList.contains('rk-on')!==shell.classList.contains('is-manuscript');
-      const ready=(wc._named||title!==wc._t0)&&!pending,left=1300-(performance.now()-cap0);
-      clearTimeout(quiet);quiet=setTimeout(roll,Math.max(0,ready?Math.min(160,left):left));});
-    mo.observe(wc,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class']});
-    // the room changing (the book, «Рукопись») shows and hides keys by the page's own classes — caught before the frame is drawn
-    mo.observe(document.documentElement,{attributes:true,attributeOldValue:true,attributeFilter:['class']});try{mo.observe(shell,{attributes:true,attributeOldValue:true,attributeFilter:['class']});}catch(_){}
-    window.__ocDrumBar=()=>{if(!drum)start();};
+  // v288 — the bar's name changes like a drum: only the words move — the old name rolls down past the plate's lower edge as the new
+  // one comes in from above its upper edge; the plate, its arrows and its keys stand still. (v287 copied the whole bar and rolled
+  // every key: the plate jerked, and the copy was kept by reading every key's look every three seconds.)
+  {const DUR=460,EASE='cubic-bezier(.45,.05,.3,1)';
+    window.__ocDrumBar=()=>{};
+    window.__ocRollWords=(el,html)=>{const t=el.parentElement;const calm=wc.classList.contains('on')&&wc.getClientRects().length&&getComputedStyle(wc).opacity>.5&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(!calm||!t||el.innerHTML===''){el.innerHTML=html;return;}
+      try{el._roll?.forEach(a=>a.finish());}catch(_){}el._ghost?.remove();
+      const r=el.getBoundingClientRect(),q=t.getBoundingClientRect(),g=el.cloneNode(true);g.removeAttribute('id');g.setAttribute('aria-hidden','true');
+      Object.assign(g.style,{position:'absolute',left:(r.left-q.left)+'px',top:(r.top-q.top)+'px',width:r.width+'px',height:r.height+'px',margin:'0',pointerEvents:'none'});
+      el.innerHTML=html;t.appendChild(g);el._ghost=g;
+      // the plate's own box clips the words (they go past its edge, not over its frame)
+      const H=Math.max(24,q.height);t.style.clipPath='inset(3px round 15px)';
+      const a1=g.animate([{transform:'translateY(0)'},{transform:`translateY(${H}px)`}],{duration:DUR,easing:EASE,fill:'forwards'});
+      const a2=el.animate([{transform:`translateY(${-H}px)`},{transform:'translateY(0)'}],{duration:DUR,easing:EASE});
+      el._roll=[a1,a2];a2.finished.catch(()=>{}).then(()=>{if(el._ghost===g){g.remove();el._ghost=null;t.style.clipPath='';}});};
     // the same drum for a small plate whose words change (the chapter's plate of «Рукопись»): a still copy rolls down, the new words
     // come from above
     window.__ocDrum=el=>{if(!el||el._drum)return;el._drum=1;let st=el.cloneNode(true),busy=0,q=0;
@@ -274,7 +261,7 @@
         if(on&&hid&&!h&&!H.classList.contains('rk-out')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-out');if(pl)out([...pl.children]);setTimeout(()=>{if(!H.classList.contains('rk-out'))return;H.classList.add('rk-out2');inn(tabs(),0);},200);}
         hid=h;if(on===was)return;was=on;if(pl)window.__ocDrum(pl);
         if(on){H.classList.remove('rk-out','rk-out2');out(tabs());if(pl)inn([...pl.children],140);}else if(H.classList.contains('rk-out'))H.classList.remove('rk-out','rk-out2');else inn(tabs(),140);}).observe(H,{attributes:true,attributeFilter:['class']});}
-    setTimeout(keep,1500);setInterval(()=>{if(!drum&&!rolling&&!wc._ghost&&sigOf()===sig0&&!wc.matches(':hover'))keep();},3000);}
+  }
   // v204: the music's key on the bar: play ▸ / pause ‖ as the music goes
   addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OCHERKI_AUDIO_STATE')return;const on=d.state==='playing'&&!d.muted;const k=wc.querySelector('[data-c="music"]');if(!k)return;
     k.classList.toggle('on',on);k.innerHTML=sv(on?'pause':'play');k.setAttribute('aria-label',on?'Музыка: пауза':'Музыка: играть');k.dataset.tip=k.getAttribute('aria-label');});
@@ -388,7 +375,7 @@
   // empty «Архивный документ» / «Новый эпизод» read as mistakes)
   // v277: words on a plate change through a short fade — out, the new words, in (they changed at a jump)
   window.__ocFadeHtml=(el,html)=>{if(!el)return;if(el._fxTo===html||(!el._fxTo&&el.innerHTML===html))return;
-    if(el.closest?.('.wc.wc-w')){try{el._fx?.cancel();}catch(_){}el._fxTo='';el.innerHTML=html;return;}// v287: the bar's words roll with the drum
+    if(el.closest?.('.wc.wc-w')){try{el._fx?.cancel();}catch(_){}el._fxTo='';if(window.__ocRollWords)window.__ocRollWords(el,html);else el.innerHTML=html;return;}// v288: the bar's words roll like a drum
     el._fxTo=html;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches||!el.isConnected||!el.getClientRects().length){el.innerHTML=html;el._fxTo='';return;}
     try{el._fx?.cancel();}catch(_){}const a=el.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'});el._fx=a;
@@ -397,6 +384,10 @@
       const ep=String(pg.episode||'').match(/^Эпизод\s*\d+/)?.[0]||'',t=String(pg.title||'').trim();
       // v277: a document says where it lies — «Глава 2 · Эпизод 1 · документ»
       if(pg.type==='document'){const ch=(raw.match(/^Глава\s*\d+/)?.[0])||String(W?.currentSection?.()?.title||'').match(/^Глава\s*\d+/)?.[0]||'';return [ch,ep,t&&t!=='Архивный документ'?t:'документ'].filter(Boolean).join(' · ');}
+      // v288: a chapter's sheet always says its chapter — «Глава 6 · Пока в доме идут часы» (an episode's own name, or «Новый эпизод»,
+      // stood there instead)
+      const sec=W?.currentSection?.();if(sec&&sec.type==='chapter'){const k=+W.chapterNumberFor?.(sec)||0;
+        const name=String(sec.title||'').replace(/^Глава\s*\d+[.:]?\s*/i,'').trim();if(k>0)return `Глава ${k}${name?'. '+name:''}`;}
       if(t==='Новый эпизод')return ep||raw;}catch(_){}return raw;};
   // the bar follows day and night everywhere it stands (in «Рукопись» too); the rest only while writing
   const tick=()=>{wc.classList.toggle('night',shell.classList.contains('is-night'));if(!isWrite())return;wc.querySelector('[data-c="peek"]')?.classList.toggle('on',shell.classList.contains('wp-on'));const d=FD();

@@ -160,7 +160,11 @@
     D.body.appendChild(el);
     const thread = D.createElementNS('http://www.w3.org/2000/svg', 'svg'); thread.setAttribute('class', 'fn-thread'); D.body.appendChild(thread);
     const ta = el.querySelector('textarea');
-    ta.addEventListener('input', () => { preview(); grow(); });
+    // v288: the explanation is kept as it is written (it was kept only by «приколоть» or a press on the sheet: going to the book, or
+    // pressing «обновить», straight from the slip left it empty, and the book had no footnote)
+    ta.addEventListener('input', () => { preview(); grow();
+      const note = card.note; if (!note) return; const v = ta.value.trim(); note.text = v || card.orig || '';
+      clearTimeout(card.live); card.live = setTimeout(emit, 500); });
     ta.addEventListener('keydown', e => {
       e.stopPropagation();
       if (e.key === 'Escape') { e.preventDefault(); closeCard(true); }
@@ -200,7 +204,7 @@
   function openCard(note, isNew) {
     if (!card.el) build();
     if (card.el.classList.contains('open') && card.note && card.note !== note) closeCard(true, true);
-    card.note = note; card.isNew = isNew; hideTip();
+    card.note = note; card.isNew = isNew; card.orig = isNew ? '' : String(note.text || ''); hideTip();
     window.OcherkiFootnotes.holding = true;
     decorate();
     const mark = markOf(note.id); if (!mark) return;
@@ -216,7 +220,8 @@
   function closeCard(save, quick) {
     if (!card.el?.classList.contains('open')) return;
     const note = card.note, text = card.ta.value.trim();
-    if (save) { if (text) note.text = text; else if (card.isNew || !note.text) { removeNote(note, true); return; } }
+    clearTimeout(card.live);
+    if (save) { if (text) note.text = text; else if (card.isNew || !card.orig) { removeNote(note, true); return; } else note.text = card.orig; }
     const mark = markOf(note.id);
     card.el.classList.add(text ? 'pinned' : 'closing'); card.el.classList.remove('shown'); card.thread.classList.remove('shown');
     if (card.para) card.para.style.marginBottom = '';

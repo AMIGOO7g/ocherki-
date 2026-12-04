@@ -1447,3 +1447,6 @@ html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}
 .ph .ws-lt.ph-lt::before{background:var(--ws-shade) var(--ox,0) var(--oy,0)/var(--sw,100vw) var(--sh,100vh) no-repeat scroll!important}
 .ph .ws-lt.ph-lt .ws-e{background-size:var(--sw,100vw) var(--sh,100vh)!important}
 .ph .ph-front.ph-lit::after{opacity:0!important;transition:opacity .9s ease-in!important}
+
+/* v288: a changed line — a soft band across the column under its words */
+.wp-host .page-canvas .wp-chg.chg-band{position:absolute;display:block;pointer-events:none;mix-blend-mode:multiply;border-radius:3px;z-index:1}
