@@ -2613,7 +2613,7 @@ photoInput.addEventListener('change',e=>{
   [...e.target.files].forEach(f=>{
     const r=new FileReader();
     r.onload=()=>{
-      const rec={id:'photo_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),src:r.result,caption:'',year:'',place:'',people:'',source:'',story:'',photoMode:'auto',layoutPreference:'auto',isDocument:targetPage?.type==='document',status:'uploaded',_newEntry:true};
+      const rec={id:'photo_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),src:r.result,caption:'',year:'',place:'',people:'',source:'',story:'',photoMode:'auto',layoutPreference:'auto',isDocument:targetPage?.type==='document',status:'uploaded',_newEntry:true};/* v290: it floats down onto the stack from above the screen (the host's paper) */Object.defineProperty(rec,'_fall',{value:true,writable:true,enumerable:false});
       const commit=()=>{
         if(!Array.isArray(targetPage.photos)) targetPage.photos=[];
         targetPage.photos.push(rec);
@@ -4217,7 +4217,13 @@ window.OC_SHEET={
     // «удалить»: from the pile — off this sheet; from the album — out of the album and off every sheet that holds it
     {const sure=card.querySelector('.ph-sure');card.querySelector('.ph-del').addEventListener('click',()=>{sure.hidden=false;});card.querySelector('.ph-no').addEventListener('click',()=>{sure.hidden=true;});
       card.querySelector('.ph-yes').addEventListener('click',()=>{const o=open;if(!o)return;open=null;
-        if(opts.album)dropEverywhere(o.p);else{const ph=currentPhotos(),i=ph.indexOf(o.p);if(i>=0)ph.splice(i,1);currentPage().photoOffset=Math.min(currentPage().photoOffset||0,Math.max(0,ph.length-1));}
+        if(opts.album)dropEverywhere(o.p);else{const ph=currentPhotos(),i=ph.indexOf(o.p),pg=currentPage();if(i>=0)ph.splice(i,1);pg.photoOffset=Math.min(pg.photoOffset||0,Math.max(0,ph.length-1));
+          // v290: the photograph crumples into a ball that rolls into the corner; «вернуть фото» smooths it out back onto the stack
+          const PP=HD.defaultView?.OCHERKI_PAPER,im=o.card.querySelector('.ph-front img');if(PP&&i>=0){const r=(im||o.card).getBoundingClientRect(),rec=o.p;
+            o.card.style.transition='none';o.card.style.visibility='hidden';
+            PP.crumple({src:rec.src,img:im&&im.complete&&im.naturalWidth?im:null,rect:{left:r.left,top:r.top,width:r.width,height:r.height},
+              home:()=>{try{return HD.defaultView.__ocPhotoPile?.()||null;}catch(_){return null;}},
+              undo:()=>{const list=pg.photos||(pg.photos=[]);if(list.includes(rec))return;list.splice(Math.min(i,list.length),0,rec);try{HD.defaultView.__ocPileWant=rec.id;}catch(_){}try{renderPhotos();}catch(_){}persist();try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}}});}}
         o.card.classList.add('gone');o.bg.classList.remove('on');tellHost(false);
         setTimeout(()=>{o.card.remove();o.bg.remove();renderPhotos();persist();window.__OCHERKI_EMIT_STRUCTURE?.();if(opts.album)opts.laid?.();},520);});}};
   // v220 — the solitaire: all the photographs of the sheet laid out over the desk in rows (the pile keeps the last three and

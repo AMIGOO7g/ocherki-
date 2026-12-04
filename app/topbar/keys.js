@@ -54,9 +54,12 @@
   const musicOn=()=>/pause|❚|stop/i.test(document.getElementById('transportPlayBtn')?.getAttribute('aria-label')||'')||document.getElementById('musicBtn')?.getAttribute('aria-expanded')==='true';
   function drawMore(){const night=shell.classList.contains('is-night');
     const big=shell.classList.contains('is-large-ui');
-    const L=[['music','note','Музыка',musicOn()],(()=>{const Lm=window.OCHERKI_LIGHT?.()||(night?'night':'day');return Lm==='day'?['light','eve','Вечер',false]:Lm==='evening'?['light','moon','Ночь',false]:['light','sun','День',false];})(),['big','big',big?'Обычный':'Крупно',big],['tour','tour','Знакомство',false],['mail','mail','Написать',false]];
+    const L=[['music','note','Музыка',musicOn()],(()=>{const Lm=window.OCHERKI_LIGHT?.()||(night?'night':'day');return Lm==='day'?['light','eve','Вечер',false]:Lm==='evening'?['light','moon','Ночь',false]:['light','sun','День',false];})(),['big','big',big?'Обычный':'Крупно',big],['tour','tour','Знакомство',false],['mail','mail','Написать',false],/* v290: временно — пробное письмо из архива (живая бумага); убрать */['letter','mail','Письмо',false]];
     // v168: the choices of «Ещё» open to the right, in the same row as the keys, never over the sheet
-    more.innerHTML=L.map((m,i)=>`<div class="mi mi-r ${m[3]?'on':''}" style="--lx:${(i+1)*84}px;--ly:${KY+29}px;transition-delay:${i*70}ms"><div class="sw hg" data-k="m-${m[0]}" style="left:${(i+1)*84-22}px;top:0;width:44px;height:${KY+22}px">${th(22,0,KY-22)}${kb('m-'+m[0],S+I[m[1]]+E,'',44).replace('data-k="m-'+m[0]+'"','data-m="'+m[0]+'"')}</div><span class="ml" data-m="${m[0]}">${m[2]}</span></div>`).join('');
+    // v290: six choices may not fit to the right of «Ещё» on a narrow screen: they stand a little closer and the row moves left
+    // (each as far from the last as both their names need, no less than the keys need)
+    const X=L.map((m,i)=>(i+1)*84);{const kr=top.querySelector('.k[data-k="more"]')?.getBoundingClientRect();if(kr&&kr.left+kr.width/2+X[X.length-1]+40>innerWidth-10){const w=t=>t.length*7.2;let x=0,prev='Ещё';L.forEach((m,i)=>{x+=Math.max(58,w(prev)/2+w(m[2])/2+14);X[i]=Math.round(x);prev=m[2];});}}
+    more.innerHTML=L.map((m,i)=>`<div class="mi mi-r ${m[3]?'on':''}" style="--lx:${X[i]}px;--ly:${KY+29}px;transition-delay:${i*70}ms"><div class="sw hg" data-k="m-${m[0]}" style="left:${X[i]-22}px;top:0;width:44px;height:${KY+22}px">${th(22,0,KY-22)}${kb('m-'+m[0],S+I[m[1]]+E,'',44).replace('data-k="m-'+m[0]+'"','data-m="'+m[0]+'"')}</div><span class="ml" data-m="${m[0]}">${m[2]}</span></div>`).join('');
     more.querySelectorAll('.sw').forEach(attach);}
   function openMore(){drawMore();void more.offsetWidth;more.classList.add('on');top.querySelector('.k[data-k="more"]')?.classList.add('glow');
     more.querySelectorAll('.sw').forEach((h,i)=>setTimeout(()=>h._push?.(i%2?-1:1,.16),160+i*90));}
@@ -67,6 +70,7 @@
     if(m==='light'){const L=window.OCHERKI_LIGHT?.();if(window.OCHERKI_SET_LIGHT&&L)window.OCHERKI_SET_LIGHT(L==='day'?'evening':L==='evening'?'night':'day');else click(shell.classList.contains('is-night')?'dayBtn':'nightBtn');}
     else if(m==='music'){click('musicBtn');setTimeout(()=>{if(document.getElementById('musicBtn')?.getAttribute('aria-expanded')==='true')click('transportPlayBtn');},120);}
     else if(m==='mail')click('contactBtn');
+    else if(m==='letter')window.OCHERKI_PAPER?.letter?.();
     else if(m==='big')click('largeUiKey');
     else if(m==='tour'){const r=shell.classList.contains('is-manuscript')?'manuscript':shell.classList.contains('is-book-preview')?'book':'write';window.OCHERKI_TOUR?.start?.(r,true);}});
   addEventListener('click',e=>{if(more.classList.contains('on')&&!top.contains(e.target))closeMore();});

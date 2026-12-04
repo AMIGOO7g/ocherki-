@@ -134,10 +134,15 @@
     Promise.race([Promise.all(ims),new Promise(r=>setTimeout(r,900))]).then(()=>{if(!nx.isConnected)return;requestAnimationFrame(()=>{nx.classList.add('in');kid(false);
       setTimeout(()=>{if(!nx.isConnected)return;host.remove();nx.style.transition='none';nx.classList.remove('wp-next','in');void nx.offsetWidth;nx.style.transition='';},1300);});});}
   function paint(force){let res=null;const ratio=topRatio();try{res=(window.__ocherkiPeekLocal||window.__ocherkiPeekPage)?.(uid,ratio,pick,force);}catch(_){res=null;}
+    // v290: the sheet grew onto a new page of the book: that page comes down onto the last one (живая бумага) and is shown
+    let fresh=false;if(res&&paint.fresh===uid&&window.OCHERKI_PAPER){paint.fresh=null;fresh=true;}
+    else if(res&&paint.cu===uid&&paint.cn>0&&res.n>paint.cn&&window.OCHERKI_PAPER){try{const r2=(window.__ocherkiPeekLocal||window.__ocherkiPeekPage)?.(uid,ratio,res.n-1,false);if(r2){res=r2;fresh=true;}}catch(_){}}
+    if(res){paint.cu=uid;paint.cn=res.n||1;}
     const host=pane.querySelector('.wp-host');
     count=res?.n||1;pg.classList.toggle('on',count>1);if(res){pick=res.k;pg.querySelector('span').textContent=`${res.k+1} из ${count}`;pg.querySelector('[data-pg="-1"]').disabled=res.k<=0;pg.querySelector('[data-pg="1"]').disabled=res.k>=count-1;}
     if(!res)kid(false);
-    if(res){const key=uid+'|'+(res.pageNo||'')+'|'+res.k;swapHost.mark=key===paint.key;paint.key=key;swapHost(res.html);swapHost.mark=false;shown=res.spread;pane.querySelector('.wp-cap').textContent=`так ляжет в книге${res.pageNo?' · страница '+res.pageNo:''}`;}
+    if(res){const key=uid+'|'+(res.pageNo||'')+'|'+res.k;swapHost.mark=key===paint.key;paint.key=key;swapHost(res.html);swapHost.mark=false;shown=res.spread;pane.querySelector('.wp-cap').textContent=`так ляжет в книге${res.pageNo?' · страница '+res.pageNo:''}`;
+      if(fresh){const pw=pane.querySelector('.wp-page'),r=pw?.getBoundingClientRect();if(r&&r.width>40){window.OCHERKI_PAPER.page({blank:true,rect:{left:r.left,top:r.top,width:r.width,height:r.height}});}}}
     // v256: while the page is still being laid out (the book's structure has not come yet, or it is being put together) the boy
     // with the kite stands on the page; «появится в книге» only once the page has been asked for several times in vain
     else{const why=window.__ocherkiPeekWhy,hasPage=!!pane.querySelector('.wp-host:not(.wp-next) .page-canvas-host');
@@ -168,8 +173,11 @@
     setTimeout(()=>{refresh(false,true);setTimeout(()=>window.__ocherkiKite?.(false),Math.max(250,900-(performance.now()-t0)));},450);});
   pg.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b||b.disabled)return;pick=Math.max(0,Math.min(count-1,(pick||0)+(+b.dataset.pg)));refresh(false);});
   addEventListener('message',e=>{const d=e.data||{};
-    if(d.type==='OCHERKI_ACTIVE_STATE'&&d.payload?.pageUid){const u=d.payload.pageUid;if(u!==uid){uid=u;pick=null;if(on){kid(true);clearTimeout(tAuto);tAuto=setTimeout(quietRefresh,450);}}}
-    else if(d.type==='OCHERKI_STRUCTURE_STATE'){let a='';(d.payload?.sections||[]).forEach(s=>(s.pages||[]).forEach(p=>{if(p.active)a=p.uid||p.id||'';}));
+    if(d.type==='OCHERKI_ACTIVE_STATE'&&d.payload?.pageUid){const u=d.payload.pageUid;if(u!==uid){if(paint.known?.size&&!paint.known.has(u))paint.fresh=u;uid=u;pick=null;if(on){kid(true);clearTimeout(tAuto);tAuto=setTimeout(quietRefresh,450);}}}
+    else if(d.type==='OCHERKI_STRUCTURE_STATE'){let a='';const ks=new Set();(d.payload?.sections||[]).forEach(s=>(s.pages||[]).forEach(p=>{const k=p.uid||p.id||'';if(k)ks.add(k);if(p.active)a=k;}));
+      // v290: a sheet just made (the text ran over, «+ лист»): its page comes down onto the last one in «Так ляжет» (живая бумага);
+      // a whole new book loaded is not one new sheet
+      {const pk=paint.known;if(pk?.size&&a&&!pk.has(a)&&ks.size-pk.size<=2&&[...pk].filter(k=>ks.has(k)).length>=pk.size-1)paint.fresh=a;paint.known=ks;}
       if(a&&a!==uid){uid=a;pick=null;if(on){kid(true);clearTimeout(tAuto);tAuto=setTimeout(quietRefresh,450);}}
       // v285: only a real change of the words or the photographs lights «обновить» (a photo's card opened and closed unchanged sent
       // the same structure again)
@@ -703,15 +711,23 @@
   // away with a tilt, with the paper's sound); a press opens its card (it turns over: its back to be written); «разложить все»
   // lays them all out over the desk and «собрать в стопку» brings them back here. On a sheet with photographs the stack opens
   // on them by itself; «фото семьи» shows the family's album as before.
-  {const pbar=document.createElement('div');pbar.className='ws-pbar';pbar.innerHTML='<i class="nf"></i><button type="button" data-g="-1" aria-label="Предыдущее фото">‹</button><span class="ws-pn"></span><button type="button" data-g="1" aria-label="Следующее фото">›</button><button type="button" class="ws-sol">разложить все</button><button type="button" class="ws-fam">фото семьи</button>';
+  {const pbar=document.createElement('div');pbar.className='ws-pbar';pbar.innerHTML='<i class="nf"></i><button type="button" data-g="-1" aria-label="Предыдущее фото">‹</button><span class="ws-pn"></span><button type="button" data-g="1" aria-label="Следующее фото">›</button><button type="button" class="ws-sol">разложить все</button><button type="button" class="ws-fam">фото семьи</button><button type="button" class="ws-back">‹ фото этого листа</button>';
     left.appendChild(pbar);const pn=pbar.querySelector('.ws-pn'),mine=left.querySelector('.ws-mine');
     const pks=[top,left.querySelector('.ws-s2'),left.querySelector('.ws-s3')].map(x=>x.querySelector('.ws-pk'));
     let mode='sheet',idx=0,auto=false,prevKind='page',lastKey='',lastN=-1,flying=false,cardOut=false;
     const list=()=>OC()?.sheetPhotos?.()||[];
     const url=r=>`url('${String(r.src).replace(/'/g,'%27')}')`;
+    // v290: the prints under the top one come out sideways from under it (as the hidden sheets of the editor's middle sheet do) when
+    // they come into sight — the stack shown, a photograph added — and go back under it as they leave (they blinked in and out)
+    const sides=[left.querySelector('.ws-s2'),left.querySelector('.ws-s3')],HOME='rotate(-.5deg)';let sideN=0;
+    const slideSides=to=>{if(to===sideN)return;const from=sideN;sideN=to;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      sides.forEach((el,k)=>{if(!el)return;const at=getComputedStyle(el).transform;
+        if(k>=from&&k<to){el.getAnimations().forEach(a=>a.cancel());el.animate([{transform:HOME},{transform:k?'translate(-12px,9px) rotate(-2.2deg)':'translate(7px,4px) rotate(1.5deg)'}],{duration:620,delay:(k-from)*110+(from?0:140),easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'});}
+        else if(k>=to&&k<from){el.getAnimations().forEach(a=>a.cancel());el.animate([{transform:at==='none'?'':at},{transform:HOME}],{duration:320,easing:'cubic-bezier(.4,0,.6,1)'});}});};
     const paint=()=>{const L=list(),n=L.length,on=kind==='photo'&&mode==='sheet'&&n>0;left.classList.toggle('ph-sheet',on);left.classList.toggle('ph-has',n>0);
+      left.classList.toggle('ph-fam',kind==='photo'&&mode==='family'&&n>0);
       // v286: as many prints in the stack as the sheet has photographs, three at most (the empty ones lay under them as grey paper)
-      left.classList.toggle('ph-n1',n===1);left.classList.toggle('ph-n2',n===2);
+      left.classList.toggle('ph-n1',n===1);left.classList.toggle('ph-n2',n===2);slideSides(on?Math.min(2,n-1):0);
       if(!n){pks.forEach(x=>x.style.backgroundImage='');return;}idx=Math.max(0,Math.min(n-1,idx));
       pks.forEach((x,k)=>{const r=L[(idx+k)%n];const v=k&&n<=k?'':url(r);if(x.style.backgroundImage!==v)x.style.backgroundImage=v;});
       pn.innerHTML=`<b>${idx+1}</b> из ${n}`;pbar.classList.toggle('one',n<2);};
@@ -737,7 +753,8 @@
     pbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
       if(b.dataset.g)go(+b.dataset.g);
       else if(b.classList.contains('ws-sol')){if(!cardOut)FW2()?.__ocSolitaire?.();}
-      else if(b.classList.contains('ws-fam'))turnTo('photo',k=>{mode='family';setKind(k);paint();});});
+      else if(b.classList.contains('ws-fam'))turnTo('photo',k=>{mode='family';setKind(k);paint();});
+      else if(b.classList.contains('ws-back')&&list().length)turnTo('photo',k=>{mode='sheet';setKind(k);paint();});});
     mine.addEventListener('click',e=>{e.stopPropagation();if(!list().length)return;turnTo('photo',k=>{mode='sheet';setKind(k);paint();});});
     {let acc=0,idleT=0,last=0;left.addEventListener('wheel',e=>{if(!left.classList.contains('ph-sheet'))return;e.preventDefault();e.stopPropagation();
       acc+=e.deltaMode===1?e.deltaY*33:e.deltaY;clearTimeout(idleT);idleT=setTimeout(()=>{acc=0;},220);const now=performance.now();if(Math.abs(acc)<36||flying||now-last<460)return;last=now;const d=acc>0?1:-1;acc=0;go(d);},{passive:false});}
@@ -763,9 +780,13 @@
         paint();return;}
       // v288: a photograph laid on the sheet comes into the stack at once, the stack turning to it (it came only once the sheet was left
       // and taken again)
-      if(n!==lastN){const was=lastN;if(n>lastN&&lastN>=0)idx=n-1;lastN=n;
+      if(n!==lastN){const was=lastN,prevBg=pks[0].style.backgroundImage;if(n>lastN&&lastN>=0)idx=n-1;lastN=n;
         if(n>0&&was===0&&kind!=='photo'&&!turning){prevKind=kind;auto=true;mode='sheet';turnTo('photo');}else if(n>0&&kind==='photo'&&mode!=='sheet'&&was===0)mode='sheet';
-        paint();}
+        paint();
+        // v290: a photograph just loaded from the computer floats down onto the stack from above the screen (живая бумага)
+        {const L=list(),nw=L[n-1],fall=n>was&&was>=0&&nw&&nw._fall;L.forEach(r=>{if(r&&r._fall)r._fall=false;});const PP=window.OCHERKI_PAPER;
+          if(fall&&PP&&!cardOut){const pk=pks[0];if(was>0&&prevBg)pk.style.backgroundImage=prevBg;else pk.style.visibility='hidden';let bk=0;const back=()=>{if(bk++)return;pk.style.visibility='';paint();};
+            setTimeout(()=>{const r=window.__ocPhotoPile?.();if(!r||!left.classList.contains('ph-sheet')){back();return;}Promise.resolve(PP.fallIn({src:nw.src,rect:r,rot:r.rot,done:back})).catch(back);setTimeout(back,4000);},turning?560:40);}}}
       // the sheet asked for was already open: the stack still turns to the photograph
       else if(wantPile())paint();},400);
     // a kind chosen by hand is the author's: the stack does not take it back when the sheet changes

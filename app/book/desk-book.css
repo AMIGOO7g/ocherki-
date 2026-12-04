@@ -420,9 +420,18 @@ html body .bk-board .bk-notes .bkn-a button{font:15px 'CormorantCy',Georgia,seri
 .bk-board .bk-vars .bkv.dev :is(.bk-tl,.bk-tr){animation:bkvDev .75s cubic-bezier(.3,.6,.3,1) both}
 @keyframes bkvDev{from{opacity:0;filter:sepia(.5) brightness(1.25) blur(1.5px)}to{opacity:1;filter:none}}
 html.sh-shell.sh-is-night .bk-board .bk-vars .bkv.wait{background:linear-gradient(100deg,rgba(255,230,190,0) 20%,rgba(255,230,190,.12) 45%,rgba(255,230,190,0) 70%) 0 0/250% 100%,rgba(255,230,190,.05)!important;box-shadow:inset 0 0 0 1px rgba(232,210,174,.18)!important}
-.bk-board .bk-vars .bkv-load{display:block;text-align:center;font:italic 14px 'CormorantCy',Georgia,serif;color:#6a4a2e;opacity:0;max-height:0;transition:opacity .5s ease,max-height .5s ease,color 2.45s cubic-bezier(.37,0,.63,1)}
-.bk-board .bk-vars.vbusy .bkv-load{opacity:.85;max-height:24px}
-html.sh-shell.sh-is-night .bk-board .bk-vars .bkv-load{color:#d9c09a}
+/* v290: while the variants are laid out the boy with the kite stands at the plate's foot (the words «подбираю варианты…» are gone);
+   he fades in only after a moment (a quick list does not blink him) and goes when the last little spread has come */
+html body .bk-board .bk-vars.kite-room{padding-bottom:104px!important}
+html body .bk-board .bk-vars:not(.kite-room) .bkv-load{display:none!important}
+html body .bk-board .bk-vars .bkv-load{position:absolute!important;left:0;right:0;bottom:16px;display:flex!important;justify-content:center;pointer-events:none;opacity:0;max-height:none;transition:opacity .6s ease}
+html body .bk-board .bk-vars .bkv-load img{width:min(118px,64%);height:auto;transform-origin:50% 100%;filter:brightness(.36) sepia(.5);opacity:.8}
+html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-load img{filter:sepia(.3) brightness(1.08);opacity:.7}
+html body .bk-board .bk-vars.vbusy .bkv-load{opacity:1;transition:opacity .6s ease .45s}
+html body .bk-board .bk-vars.vbusy .bkv-load img{animation:bkvKite 2.6s ease-in-out infinite}
+@keyframes bkvKite{0%,100%{transform:none}50%{transform:translateY(-3px) rotate(-1.2deg)}}
+@media (prefers-reduced-motion:reduce){html body .bk-board .bk-vars .bkv-load img{animation:none!important}}
+.bk-board .bk-vars .bkv.gone{pointer-events:none;overflow:hidden}
 
 /* v287: from the book to «Рукопись» the editor's stack and the book's name stay hidden (the desk is put back under the book at once:
    the stack's photograph showed at the left and went under the sheet) */

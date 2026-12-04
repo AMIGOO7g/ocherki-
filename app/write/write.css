@@ -1483,3 +1483,10 @@ html:is(.oc-kite-keep,.oc-kite-over) .shell .wp-pane .wp-host.wp-old-dim{opacity
 /* v289 — the print a note to the book asked for: lit for a moment as the stack opens on it */
 @keyframes wsWant{0%{box-shadow:0 0 0 0 rgba(226,170,92,0)}25%{box-shadow:0 0 0 5px rgba(226,170,92,.75),0 0 26px 6px rgba(226,170,92,.45)}100%{box-shadow:0 0 0 0 rgba(226,170,92,0)}}
 .ws-left .ws-top.ws-want .ws-pk{animation:wsWant 2.4s cubic-bezier(.37,0,.63,1)}
+
+/* v290: in the family's photographs the plate under the stack stays, with the way back to the sheet's own (only a small link at the
+   head of the album led back, and was not found) */
+.ws-left .ws-pbar .ws-back{display:none;font-style:italic;border-bottom:1px dotted currentColor}
+.ws-left.ph-fam .ws-pbar{opacity:1;pointer-events:auto}
+.ws-left.ph-fam .ws-pbar>:not(.nf,.ws-back){display:none}.ws-left.ph-fam .ws-pbar .ws-back{display:inline}
+.ws-left.ph-fam .ws-mine{display:none!important}

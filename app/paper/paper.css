@@ -1,0 +1,41 @@
+/* v290 — живая бумага (app/paper/paper.js): its two canvases, the ball's «вернуть», the letter in its corner */
+:root{--pp-b1:#f3dcae;--pp-b2:#c99a55;--pp-b3:#8a5f2a;--pp-glow:255,196,120;--pp-gmax:.95}
+html.sh-is-evening{--pp-glow:255,176,96;--pp-gmax:.9}
+html.sh-is-night{--pp-glow:255,160,80;--pp-gmax:.7}
+.pp-cv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483200}
+.pp-cv.pp-gl{z-index:2147483201}
+.pp-back{position:fixed;z-index:2147483210;opacity:0;pointer-events:none;transition:opacity .5s ease}
+.pp-back.on{opacity:1;pointer-events:auto}
+.pp-back button{position:relative;overflow:hidden;font:15px/1 'CormorantCy',Georgia,serif;border:0;border-radius:16px;padding:8px 14px 9px;cursor:pointer;color:#3a250e;
+  background:linear-gradient(160deg,var(--pp-b1),var(--pp-b2) 60%,#b48242);box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5);white-space:nowrap}
+.pp-back button:hover{filter:brightness(1.06)}
+.pp-back .bar{position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:1px;background:rgba(58,37,14,.45);transform-origin:left}
+.pp-timer{position:fixed;z-index:2147483205;pointer-events:none;opacity:0;transition:opacity .5s}
+.pp-timer.on{opacity:1}
+.pp-timer circle{fill:none;stroke:rgba(var(--pp-glow),.85);stroke-width:2.5;stroke-linecap:round}
+/* the letter in the lower right corner: brass count, a breathing glow while unread */
+.pp-ic{position:fixed;z-index:2147483150;right:24px;bottom:22px;width:64px;height:44px;cursor:pointer;opacity:0;transform:scale(.6);pointer-events:none;
+  transition:opacity .5s ease,transform .6s cubic-bezier(.3,1.5,.5,1);-webkit-tap-highlight-color:transparent}
+.pp-ic.on{opacity:1;transform:scale(1);pointer-events:auto}
+.pp-ic img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(40,25,10,.35));transition:transform .4s ease,filter 2.45s cubic-bezier(.37,0,.63,1)}
+html.sh-is-night .pp-ic img{filter:drop-shadow(0 3px 4px rgba(0,0,0,.5)) brightness(.7) sepia(.2)}
+.pp-ic:hover img{transform:translateY(-2px) rotate(-2deg)}
+.pp-ic .gw{position:absolute;inset:-26px;border-radius:50%;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+.pp-ic .gw i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--pp-glow),var(--pp-gmax)),rgba(var(--pp-glow),.35) 45%,rgba(var(--pp-glow),0) 100%);animation:ppBreathe 2.6s ease-in-out infinite}
+.pp-ic.unread .gw{opacity:1}
+@keyframes ppBreathe{0%,100%{opacity:.18;transform:scale(.86)}50%{opacity:1;transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.pp-ic .gw i{animation:none;opacity:.6}}
+.pp-ic b{position:absolute;right:-9px;top:-9px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;font:600 12px/22px Georgia,serif;text-align:center;color:#3a250e;
+  background:linear-gradient(160deg,var(--pp-b1),var(--pp-b2) 55%,var(--pp-b3));box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5);opacity:0;transform:scale(.4);transition:opacity .4s ease,transform .5s cubic-bezier(.3,1.6,.5,1)}
+.pp-ic.unread b{opacity:1;transform:scale(1)}
+.pp-card{position:fixed;z-index:2147483160;right:18px;bottom:84px;width:min(340px,calc(100vw - 32px));padding:16px 18px 14px;box-sizing:border-box;border-radius:14px;
+  background:linear-gradient(#fbf3e3,#f1e3c8);box-shadow:0 18px 40px rgba(30,18,6,.35),0 0 0 1px rgba(140,100,50,.35);color:#3a2a18;opacity:0;transform:translateY(10px);pointer-events:none;
+  transition:opacity .35s ease,transform .45s cubic-bezier(.3,1,.4,1);font-family:'CormorantCy',Georgia,serif}
+.pp-card.on{opacity:1;transform:none;pointer-events:auto}
+.pp-card h3{margin:0 0 8px;font:600 12px/1.2 Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#8a6a3e}
+.pp-card ul{list-style:none;margin:0;padding:0}
+.pp-card li{padding:8px 0;border-top:1px solid rgba(140,100,50,.2);font-size:17px;line-height:1.3}
+.pp-card li small{display:block;font:11px/1.4 Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#9a7a4e}
+.pp-card li:not(.new){opacity:.6}
+.pp-card .acts{display:flex;justify-content:flex-end;margin-top:10px}
+.pp-card button{font:15px/1 'CormorantCy',Georgia,serif;border:0;border-radius:16px;padding:7px 14px 8px;cursor:pointer;color:#3a250e;background:linear-gradient(160deg,var(--pp-b1),var(--pp-b2) 60%,#b48242);box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
