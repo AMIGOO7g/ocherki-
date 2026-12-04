@@ -1466,3 +1466,10 @@ html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}
 .ph:not(.fly) .ph-front .ph-rep-front,.ph.fly:not(.home) .ph-front .ph-rep-front{opacity:1;z-index:2;padding:9px 20px;background:rgba(58,36,18,.88);color:#fbf3e4;font:600 14px/1.2 Georgia,serif;letter-spacing:.03em;
   box-shadow:0 0 0 1px rgba(251,243,228,.45),0 3px 10px rgba(20,12,5,.45);transition:opacity .3s ease,background-color .2s ease}
 .ph:not(.fly) .ph-front .ph-rep-front:hover,.ph.fly:not(.home) .ph-front .ph-rep-front:hover{background:rgba(88,54,24,.95)}
+/* v288 — the cords: each lies on a whole pixel of the screen and as thin as one (a plate centred on half a pixel drew its cord
+   blurred, a pair of one plate in two shades), and each reaches from the screen's top edge to its plate, so all of them pass from the
+   same faint top to the same colour at their plates */
+.wc.wc-w::before,.ws-ttl::before,.ws-left .ws-tabs::before,.rk-plate::before{left:calc(28px + var(--oc-thl,0px))}
+.wc.wc-w::after,.ws-ttl::after,.ws-left .ws-tabs::after,.rk-plate::after{right:calc(28px - var(--oc-thr,0px))}
+.wc.wc-w::before,.wc.wc-w::after,.ws-ttl::before,.ws-ttl::after,.ws-left .ws-tabs::before,.ws-left .ws-tabs::after,.rk-plate::before,.rk-plate::after{width:var(--oc-thw,1px);height:calc(100vh + var(--oc-thh,100vh));
+  background:linear-gradient(to bottom,var(--oc-th1) 100vh,var(--oc-th2) calc(100vh + 230px))!important}

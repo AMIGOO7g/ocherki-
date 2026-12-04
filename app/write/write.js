@@ -1187,3 +1187,14 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
       try{run.push(el.animate(frames,{duration:ms,easing:'linear',fill:on?'forwards':'backwards',composite:'add'}));}catch(_){}});
     return run;};
   window.__ocStackBack=()=>{run.forEach(a=>{try{a.cancel();}catch(_){}});run=[];};})();
+// v288 — the plates' cords on whole pixels (see write.css): each plate is measured now and then while the desk is still (four rects,
+// read only when nothing has changed the page since); the offsets are written only when they change
+(()=>{const SEL='.wc.wc-w,.ws-ttl,.ws-left .ws-tabs,.rk-plate';
+  const snap=()=>{if(document.hidden)return;const d=window.devicePixelRatio||1,R=v=>Math.round(v*d)/d;
+    document.querySelectorAll(SEL).forEach(e=>{if(!e.isConnected||!e.offsetWidth)return;const r=e.getBoundingClientRect();if(!r.width)return;const k=r.width/e.offsetWidth||1,w=Math.max(1,Math.round(d))/d;
+      const x0=r.left+e.clientLeft*k,xl=x0+28*k,xr=x0+(e.clientWidth-28)*k-w,top=r.top+e.clientTop*k-3*k;
+      const vals={'--oc-thl':((R(xl)-xl)/k).toFixed(3)+'px','--oc-thr':((R(xr)-xr)/k).toFixed(3)+'px','--oc-thw':(w/k).toFixed(4)+'px','--oc-thh':Math.max(0,top/k).toFixed(2)+'px'};
+      for(const n in vals)if(e.style.getPropertyValue(n)!==vals[n])e.style.setProperty(n,vals[n]);});};
+  let t=0;const later=()=>{clearTimeout(t);t=setTimeout(snap,120);};addEventListener('resize',later,{passive:true});
+  document.addEventListener('transitionend',later,{passive:true,capture:true});document.addEventListener('animationend',later,{passive:true,capture:true});
+  setInterval(snap,1500);setTimeout(snap,600);})();
