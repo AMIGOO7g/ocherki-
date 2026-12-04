@@ -504,11 +504,12 @@
   function paintSpine(){const wb=wrapEl.querySelector('.bk-wb'),img=wb.querySelector('article img');let col='';
     if(img&&img.complete&&img.naturalWidth){try{const c=document.createElement('canvas');c.width=8;c.height=16;const x=c.getContext('2d');x.drawImage(img,0,0,8,16);const d=x.getImageData(7,0,1,16).data;let r=0,g=0,bl=0;for(let k=0;k<d.length;k+=4){r+=d[k];g+=d[k+1];bl+=d[k+2];}
       col=`rgb(${Math.round(r/16*.8)},${Math.round(g/16*.8)},${Math.round(bl/16*.8)})`;}catch(_){col='';}}
-    else if(!img){const pc=wb.querySelector('.bk-host')?.firstElementChild;col=pc?paperOf(pc):'';}
+    else if(!img){const tn=wb.querySelector('.dpk-back-tone'),pc=wb.querySelector('.bk-host')?.firstElementChild;/* v288: the back's tone from the front photo's edge, once it is read */const ar=wb.querySelector('.bk-host article.dpk-back-cover');col=tn?(tn.style.backgroundColor||''):ar?getComputedStyle(ar).backgroundColor:(pc?paperOf(pc):'');}/* (the page's white wrapper was read for the back's dark: a white spine) */
     if(!col||/rgba?\(0, 0, 0, 0\)/.test(col))col='#1d1a17';
     const m=String(col).match(/\d+(\.\d+)?/g)||[29,26,23],lum=(.2126*m[0]+.7152*m[1]+.0722*m[2])/255,ink=lum>.55?'#2e1d0e':'#f1e2c6';
     const M=window.OCHERKI_BOOK_META||{},tx=q=>String(R.querySelector(q)?.textContent||'').replace(/\s+/g,' ').trim(),a=tx('article .dpk-cover-by')||String(M.author||'').trim(),t=(tx('article h1').replace(a,'').trim())||String(M.title||'').trim();
     const ws=wrapEl.querySelector('.bk-ws');ws.style.backgroundColor=col;ws.style.color=ink;try{const M2=window.OCHERKI_BOOK_META=window.OCHERKI_BOOK_META||{};M2.spineColor=col;M2.spineInk=ink;}catch(_){}ws.querySelector('span').innerHTML=(a?esc(a)+' · ':'')+'<b>'+esc(t)+'</b>';}
+  addEventListener('dpk-tone',()=>{if(wrapEl.querySelector('.dpk-back-tone'))paintSpine();});
   addEventListener('click',e=>{if(!isOpen)return;const b=e.target.closest?.('.wc [data-c="wrap"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(busy)return;setWrap(!(wrapMode&&cur===0));},true);
   const notes=document.createElement('div');notes.className='bk-notes';notes.hidden=true;board.appendChild(notes);
   // v286: the plates come out from under the book once it lies (the compositions to the left, the rest to the right), one after

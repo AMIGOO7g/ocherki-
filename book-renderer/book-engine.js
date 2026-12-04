@@ -1991,7 +1991,7 @@
       if((inner+1)%4!==0)spreads.push({master:'D01-SPREAD-CONTINUATION',left:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta}),right:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta})});
       spreads.push({master:'D01-SPREAD-LAST-PAGE',left:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta}),right:P('paste',{layout:'paste',meta:bookMeta,pasteBack:true})});}
     const [backCoverText,backCoverMark]=fieldValues(byId('back-cover'),2);
-    if(byId('back-cover'))spreads.push({master:'D01-SPREAD-BACK-COVER',left:P('back-cover',{layout:'back-cover',source:backCoverSource,meta:{...bookMeta,backCoverText,backCoverMark},photoIndex:0}),right:null,single:'left'});
+    if(byId('back-cover'))spreads.push({master:'D01-SPREAD-BACK-COVER',left:P('back-cover',{layout:'back-cover',source:backCoverSource,meta:{...bookMeta,backCoverText,backCoverMark,frontCover:byId('cover')?.pages?.[0]||null},photoIndex:0}),right:null,single:'left'});
     // v273: a quiet page (a pause with a quote) facing a dark sheet turns dark as well — a white page beside a black one
     // broke the spread in two
     {const darkPage=page=>!!page&&(page.darkFlow===true||page.darkPaper===true||page.bgPhoto?.tone==='dark'||page.p01Variant==='C'||page.kind==='vignette'||(page.kind==='fade-photo'&&page.fadeTone==='dark'));
@@ -3127,7 +3127,7 @@
     {const inner=spreads.flatMap(spread=>[spread.left,spread.right]).filter(page=>page&&!['cover','back-cover','paste'].includes(page.kind)).length;
       if((inner+1)%4!==0)spreads.push({master:'D01-SPREAD-CONTINUATION',left:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta}),right:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta})});
       spreads.push({master:'D01-SPREAD-LAST-PAGE',left:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta}),right:P('paste',{layout:'paste',meta:bookMeta,pasteBack:true})});}
-    if(byId('back-cover')) spreads.push({ master: 'D01-SPREAD-BACK-COVER', left: P('back-cover', { layout: 'back-cover', meta:Object.assign({},bookMeta,{backCoverText,backCoverMark}), source: backCoverSource, photoIndex: 0 }), right: null, single: 'left' });
+    if(byId('back-cover')) spreads.push({ master: 'D01-SPREAD-BACK-COVER', left: P('back-cover', { layout: 'back-cover', meta:Object.assign({},bookMeta,{backCoverText,backCoverMark,frontCover:byId('cover')?.pages?.[0]||null}), source: backCoverSource, photoIndex: 0 }), right: null, single: 'left' });
 
     const pages = spreads.flatMap(spread => [spread.left, spread.right].filter(Boolean));
     // Preserve the episode's explicit/automatic quote even when the page was

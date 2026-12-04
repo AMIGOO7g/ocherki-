@@ -1,6 +1,32 @@
 (function (global) {
   'use strict';
 
+  // v288 — the softened tone of a photograph's left (spine-side) edge, read once per photo and kept; while it is read the back waits
+  // in its dark, and every back cover already laid takes the tone as soon as it is known (the desk's spine follows: 'dpk-tone')
+  const TONES = new Map(), TONE_SRC = new Map();
+  const toneKey = src => { const t = String(src || ''); let h = 0; for (let i = 0; i < t.length; i += Math.max(1, Math.floor(t.length / 400))) h = (h * 31 + t.charCodeAt(i)) | 0; return 'k' + t.length + '_' + (h >>> 0).toString(36); };
+  function toneOf(r, g, b) {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), L = (.2126 * r + .7152 * g + .0722 * b) / 255, S = mx ? (mx - mn) / mx : 0;
+    const mix = (c, t, k) => c.map((v, i) => Math.round(v * (1 - k) + t[i] * k));
+    let c;
+    if (S < .14) c = L < .5 ? mix([r, g, b], [47, 45, 43], .55) : mix([r, g, b], [243, 238, 230], .6);
+    else { const gy = (r + g + b) / 3; c = [r, g, b].map(v => v * .6 + gy * .4); const l2 = (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) / 255, want = Math.min(.78, Math.max(.24, l2)); c = c.map(v => Math.round(Math.min(255, v * (l2 ? want / l2 : 1)))); }
+    const lum = (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) / 255;
+    return { col: `rgb(${c[0]},${c[1]},${c[2]})`, light: lum > .55 };
+  }
+  function edgeTone(src) {
+    const key = toneKey(src); if (TONES.has(key)) return TONES.get(key);
+    if (TONE_SRC.has(key) || typeof document === 'undefined' || typeof Image === 'undefined') return null;
+    TONE_SRC.set(key, src);
+    const im = new Image(); im.decoding = 'async';
+    im.onload = () => { let t = null; try { const c = document.createElement('canvas'); c.width = 24; c.height = 32; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 24, 32); const d = x.getImageData(0, 0, 2, 32).data; let r = 0, g = 0, b = 0, n = 0; for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; n++; } t = toneOf(r / n, g / n, b / n); } catch (_) { t = null; }
+      TONES.set(key, t); if (!t) return;
+      document.querySelectorAll(`.dpk-back-tone[data-tone-key="${key}"]`).forEach(el => { el.style.backgroundColor = t.col; const a = el.closest('article'); if (a) { a.classList.toggle('dpk-back-light', t.light); a.classList.toggle('dpk-dark', !t.light); } });
+      try { global.dispatchEvent && global.dispatchEvent(new CustomEvent('dpk-tone', { detail: { key } })); } catch (_) {} };
+    im.onerror = () => TONES.set(key, null);
+    im.src = src; return null;
+  }
+
   const PACK = Object.freeze({
     id: 'design-01-editorial',
     version: '1.16.0-stable-important-reflow',
@@ -1209,10 +1235,17 @@
     if (role === 'back-cover') {
       const backImage = ctx.image ? ctx.image(source, page.photoIndex || 0) : '';
       const backTone = photoToneClass(source?.photos?.[page.photoIndex || 0]);
-      const imageMarkup = backImage ? `<img class="dpk-back-image${backTone ? ` ${backTone}` : ''}" src="${esc(backImage)}" alt=""><div class="dpk-back-scrim"></div>` : '';
+      let imageMarkup = backImage ? `<img class="dpk-back-image${backTone ? ` ${backTone}` : ''}" src="${esc(backImage)}" alt=""><div class="dpk-back-scrim"></div>` : '';
+      // v288: with no photo of its own the back takes the front photograph's spine-side edge, softened (a dark black-and-white photo
+      // gives graphite, a light one a light paper with dark letters, a coloured one its calm edge tone); with no photos at all the
+      // cover's own paper of the design (the front's dark), so the cover, the spine and the back are one. The tone is read from the photo once (see edgeTone below) and kept
+      let backClass='dpk-dark';
+      if(!backImage){const front=meta.frontCover&&ctx.image?ctx.image(meta.frontCover,0):'';
+        if(front){const t=edgeTone(front);if(t&&t.light)backClass='dpk-back-light';imageMarkup=`<div class="dpk-back-tone" data-tone-key="${toneKey(front)}"${t?` style="background-color:${t.col}"`:''}></div>`;}
+        else backClass='dpk-dark dpk-back-paper';}
       const backText=esc(meta.backCoverText||'');
       const backMark=esc(meta.backCoverMark||'');
-      return article('D01-BACK-COVER', `${imageMarkup}${backText?`<div class="dpk-centered dpk-back-copy"><h2>${esc(meta.title||'')}</h2><div class="dpk-short-rule"></div><p>${backText}</p></div>`:''}${backMark?`<div class="dpk-back-mark">${backMark}</div>`:''}`, 'dpk-dark');
+      return article('D01-BACK-COVER', `${imageMarkup}${backText?`<div class="dpk-centered dpk-back-copy"><h2>${esc(meta.title||'')}</h2><div class="dpk-short-rule"></div><p>${backText}</p></div>`:''}${backMark?`<div class="dpk-back-mark">${backMark}</div>`:''}`, backClass);
     }
     return '';
   }

@@ -3162,3 +3162,10 @@ body .dpk-page.dpk-document-comment .dpk-document-ruled:not(.dpk-hand-more) .dpk
 body .dpk-page.dpk-document-comment .dpk-document-transcript.dpk-document-ruled.dpk-hand-more{padding-bottom:24px!important}
 body .dpk-page.dpk-document-comment .dpk-document-transcript.dpk-document-ruled:not(.dpk-hand-more):has(.dpk-document-source){padding-bottom:46px!important}
 body .dpk-page.dpk-document-comment .dpk-document-ruled .dpk-document-hand{min-height:0!important}
+/* v288 — the back cover with no photo of its own: the front photograph's edge tone under it, or the design's paper with dark letters */
+body .dpk-page.dpk-back-cover .dpk-back-tone{position:absolute!important;inset:0!important;z-index:0!important;transition:background-color .6s ease}
+body .dpk-page.dpk-back-cover.dpk-back-paper{background-color:#090908!important}
+body .dpk-page.dpk-back-cover.dpk-back-light{color:#2a2118!important}
+body .dpk-page.dpk-back-cover.dpk-back-light h2{color:#2a2118!important}
+body .dpk-page.dpk-back-cover.dpk-back-light p{color:#3a2e22!important}
+body .dpk-page.dpk-back-cover.dpk-back-light .dpk-back-mark{color:#6b5a44!important}
