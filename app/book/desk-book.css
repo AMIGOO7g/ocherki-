@@ -458,3 +458,36 @@ html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-no{ba
   font:600 13px/1.2 Georgia,serif;letter-spacing:.03em;box-shadow:0 2px 6px rgba(60,35,15,.35);opacity:0;pointer-events:none;z-index:3;transition:opacity .4s ease,translate .4s ease}
 .bk-board .bk-vars .bkv-done.on{opacity:1;translate:-50% 0;transition:opacity .25s ease,translate .25s ease}
 html.sh-shell.sh-is-night .bk-board .bk-vars .bkv-done{background:#c99a5e;color:#1e130a}
+/* v289 — the compositions' plate: its name as large as the plate holds (it was smaller than «сейчас» under it); «сохранить»,
+   «не сохранять» and «вернуть как было» as small brass plates like the other plates (dark pills, and a faint dotted line before);
+   their night face comes as a layer in the same time as the desk's, never at once */
+html body .bk-board .bk-vars{padding-top:66px!important}
+html body .bk-board .bk-vars .bkv-kick{top:12px;font:600 15px/1.3 'CormorantCy',Georgia,serif;letter-spacing:.14em;padding:0 8px}
+html body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back),html body .bk-board .bk-vars .bkv-done{all:unset;box-sizing:border-box;position:relative;isolation:isolate;cursor:pointer;
+  min-width:134px;text-align:center;padding:6px 14px;border-radius:13px;border:2px solid transparent;
+  background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box;
+  box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 2px 5px rgba(70,45,25,.32),0 3px 7px rgba(60,40,20,.22);
+  font:600 14px/1.25 'CormorantCy',Georgia,serif!important;letter-spacing:.04em;text-decoration:none!important;color:#3a2614!important;
+  transition:translate .25s ease,color 2.45s cubic-bezier(.37,0,.63,1)}
+html body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-ok{color:#7a3e10!important}
+html body .bk-board .bk-vars .bkv-side .bkv-back{min-width:0;padding:5px 14px;margin-top:4px;font-weight:500!important}
+html body .bk-board .bk-vars .bkv-side .bkv-back::after{content:none}
+html body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back)::before,html body .bk-board .bk-vars .bkv-done::before{content:"";position:absolute;inset:0;border-radius:11px;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 2px 5px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back)::before,html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-done::before{opacity:1}
+html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back),html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-done{background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box;color:#e8d2ae!important;box-shadow:0 0 0 1px rgba(62,42,29,.7),0 3px 7px rgba(0,0,0,.3)}
+html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-ok{color:#f0c88e!important}
+html body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back):hover{translate:0 -2px}
+html body .bk-board .bk-vars .bkv-done{position:absolute;left:50%;bottom:22px;cursor:default;white-space:nowrap;opacity:0;translate:-50% 6px;transition:opacity .25s ease,translate .25s ease,color 2.45s cubic-bezier(.37,0,.63,1)}
+html body .bk-board .bk-vars .bkv-done.on{opacity:1;translate:-50% 0}
+html body .bk-board .bk-vars.own .bkv-back{max-height:40px}
+html body .bk-board .bk-vars .bkv-side .bkv-acts :is(.bkv-ok,.bkv-no),html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-side .bkv-acts :is(.bkv-ok,.bkv-no),html body .bk-board .bk-vars .bkv-side .bkv-acts :is(.bkv-ok,.bkv-no):hover{background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box}
+html body .bk-board .bk-vars .bkv-side .bkv-acts :is(.bkv-ok,.bkv-no){box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 2px 5px rgba(70,45,25,.32),0 3px 7px rgba(60,40,20,.22)}
+/* v289 — the compositions' plate's drum: what it held lies a moment in a still layer inside it and rolls down past its edge */
+html body .bk-board .bk-vars{overflow:hidden}
+html body .bk-board .bk-vars>.bkv-gh{position:absolute;inset:0;pointer-events:none;z-index:1}
+/* v289 — a variant's little spread develops: its paper comes up from the waiting frame's shade too (the paper stood white at once) */
+@keyframes bkvPaper{from{background-color:#dccbb0}to{background-color:#fbf7ef}}
+@keyframes bkvPaperN{from{background-color:#3a3128}to{background-color:#fbf7ef}}
+.bk-board .bk-vars .bkv.dev{animation:bkvPaper .7s cubic-bezier(.3,.6,.3,1) both}
+html.sh-shell.sh-is-night .bk-board .bk-vars .bkv.dev{animation-name:bkvPaperN}
