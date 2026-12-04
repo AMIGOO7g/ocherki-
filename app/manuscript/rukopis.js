@@ -424,7 +424,7 @@
     else k?.remove();}
   // the key «все главы» in the bar (pressed — the chapter goes into its stack among all the others)
   document.addEventListener('click',e=>{const k=e.target.closest?.('.rk-allk');if(!k||!isOpen)return;e.preventDefault();e.stopPropagation();try{localStorage.setItem('ocherkiAllSeen','1');}catch(_){}back();},true);
-  function open(){if(isOpen||busy)return;busy=true;isOpen=true;want=0;scroll=0;measureDesk();
+  function open(){if(isOpen||busy)return;busy=true;isOpen=true;fanHold=false;want=0;scroll=0;measureDesk();
     send({action:'flush'});send({action:'requestState'});
     // the sheet being written is asked of the editor itself (the message about it may not have come yet)
     try{const u=frame()?.contentWindow?.currentPage?.()?.uid;if(u)activeUid=u;}catch(_){}
@@ -440,7 +440,17 @@
     setTimeout(()=>{H.classList.add('rk-hide');shell.classList.add('is-manuscript');busy=false;},380);}
   // v277: closed for the book (toBook), the desk's things stay away — the book takes them on (they came back for a moment and went
   // again: the left plate lingered, the move jerked)
-  function close(toBook){window.__msFlying=false;if(!isOpen)return;isOpen=false;document.querySelectorAll('.rk-allk').forEach(k=>{try{const a=k.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});a.onfinish=()=>k.remove();}catch(_){k.remove();}});undoEl.classList.remove('on');
+  // v287: on the way to the book the fan gathers under the middle sheet and the chapters' plates fold away first; the middle sheet
+  // stays, and goes off to the left as the book comes in (close(true) then) — as the editor's desk does (it faded out whole, its
+  // middle sheet blinking)
+  function gather(){if(!isOpen)return;fanHold=true;live().forEach(el=>{if(!el.classList.contains('mid')){place(el,slot(0));el.style.opacity=0;}});blank.style.opacity=0;
+    {const tb=tabs.getBoundingClientRect(),vis=[...tabs.querySelectorAll('.rk-tab')].filter(t=>{const r=t.getBoundingClientRect();return r.bottom>tb.top&&r.top<tb.bottom;}).reverse();
+      vis.forEach((t,i)=>{try{t.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -14px'}],{duration:260,delay:Math.min(i,12)*28,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});}catch(_){}});}
+    try{plate.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'});}catch(_){}}
+  function ungather(){if(!isOpen)return;fanHold=false;[...tabs.querySelectorAll('.rk-tab'),plate].forEach(t=>t.getAnimations().forEach(x=>{try{x.cancel();}catch(_){}}));live().forEach(el=>{el.style.opacity='';});blank.style.opacity='';layFan();}
+  // and the middle sheet goes off to the left (the book coming in from the right meanwhile)
+  function slideAway(ms){try{const a=fan.animate([{translate:'0px 0px'},{translate:'-100vw 0px'}],{duration:ms||760,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards',composite:'add'});setTimeout(()=>{try{a.cancel();}catch(_){}},(ms||760)+1400);}catch(_){}}
+  function close(toBook){window.__msFlying=false;if(!isOpen)return;isOpen=false;const gone=fanHold&&toBook===true;/* v287: gathered already (gather): its plates are not shown again to fade */document.querySelectorAll('.rk-allk').forEach(k=>{try{const a=k.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});a.onfinish=()=>k.remove();}catch(_){k.remove();}});undoEl.classList.remove('on');
     if(!view&&all.classList.contains('on')){all.animate([{opacity:1,translate:'0px 0px',scale:1},{opacity:0,translate:'0px 40px',scale:.97}],{duration:520,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards'});
       setTimeout(()=>all.getAnimations().forEach(a=>a.cancel()),1100);}
     // the fan goes back under the middle sheet, the desk's sheet and stack come back under the middle sheet and the pile, then
@@ -448,10 +458,10 @@
     live().forEach(el=>{if(!el.classList.contains('mid')){place(el,slot(0));el.style.opacity=0;}});blank.style.opacity=0;
     shell.classList.remove('is-manuscript');H.classList.remove('rk-hide');
     // v256: the chapters' plates fold away as they came, one after another, from the lowest seen up
-    {const tb=tabs.getBoundingClientRect(),vis=[...tabs.querySelectorAll('.rk-tab')].filter(t=>{const r=t.getBoundingClientRect();return r.bottom>tb.top&&r.top<tb.bottom;}).reverse();
-      vis.forEach((t,i)=>{try{t.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -14px'}],{duration:260,delay:Math.min(i,12)*28,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});}catch(_){}});
-      setTimeout(()=>tabs.querySelectorAll('.rk-tab').forEach(t=>t.getAnimations().forEach(a=>a.cancel())),1400);}
-    try{plate.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>{setTimeout(()=>{try{plate.getAnimations().forEach(x=>x.cancel());}catch(_){}},1400);};}catch(_){}
+    if(!gone){const tb=tabs.getBoundingClientRect(),vis=[...tabs.querySelectorAll('.rk-tab')].filter(t=>{const r=t.getBoundingClientRect();return r.bottom>tb.top&&r.top<tb.bottom;}).reverse();
+      vis.forEach((t,i)=>{try{t.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -14px'}],{duration:260,delay:Math.min(i,12)*28,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});}catch(_){}});}
+      {setTimeout(()=>tabs.querySelectorAll('.rk-tab').forEach(t=>t.getAnimations().forEach(a=>a.cancel())),1400);}
+    if(gone)setTimeout(()=>{try{plate.getAnimations().forEach(x=>x.cancel());}catch(_){}},1700);else try{plate.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>{setTimeout(()=>{try{plate.getAnimations().forEach(x=>x.cancel());}catch(_){}},1400);};}catch(_){}
     setTimeout(()=>{H.classList.remove('rk-shown');if(toBook!==true){aside(false,950);window.__ocStackBack?.();window.__ocStackUnder?.(false,900);}setTimeout(()=>{if(toBook===true){anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];}H.classList.remove('rk-on');live().forEach(el=>el.remove());view=null;G=null;},520);},420);}
   setInterval(()=>{if(isOpen&&!busy)setBarTitle();},800);
   setInterval(()=>{if(isOpen&&!busy)readLook();},2000);
@@ -459,7 +469,7 @@
   // sheet, and the writing sheet's place
   window.OCHERKI_DESK_LIGHT={beam:()=>{measureDesk();const P=desk.paper;return beamOf({x:0,y:0,w:innerWidth,h:innerHeight},{x:P.left,y:P.top,w:P.width,h:P.height});},paper:()=>{measureDesk();return Object.assign({},desk.paper);}};
   let preset='';
-  window.OCHERKI_MANUSCRIPT={open,close,back,preset:u=>{preset=String(u||'');activeUid=preset||activeUid;},centerUid:()=>view&&G?order[center]||'':'',isOpen:()=>isOpen,freeze:()=>{},activeUid:()=>activeUid,
+  window.OCHERKI_MANUSCRIPT={open,close,back,gather,ungather,slideAway,preset:u=>{preset=String(u||'');activeUid=preset||activeUid;},centerUid:()=>view&&G?order[center]||'':'',isOpen:()=>isOpen,freeze:()=>{},activeUid:()=>activeUid,
     frontPick:()=>activeUid?{pageUid:activeUid}:null,flyToEditor:()=>false,sheetOf:()=>null};
 })();
 // v256: a print taken up from the middle sheet leaves its place there (it stayed on the sheet while the card flew out), and lies

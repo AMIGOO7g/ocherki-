@@ -64,6 +64,9 @@
       sendModeToSheet();
       return;
     }
+    // v287: the light's slow transitions are switched on before the light changes (rukopis.js switched them on only after it: the
+    // sheet's shadow and the fan had taken their new look at once); rukopis.js takes the mark off once the light has come
+    try{document.documentElement.classList.add('rk-ltx');clearTimeout(setMode.lt);setMode.lt=setTimeout(()=>document.documentElement.classList.remove('rk-ltx'),3000);}catch(_){}
     currentMode = mode;
     if(lightOn){try{localStorage.setItem('ocherkiLightLeft',JSON.stringify({m:mode,t:Date.now()}));}catch(_){}}
     const night = mode === 'night';

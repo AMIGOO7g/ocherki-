@@ -265,9 +265,10 @@
   setTimeout(placeKite,4000);window.addEventListener('resize',()=>{kiteRect=null;});
   function open(){if(isOpen||busy||open.wait)return;
     // from «Рукопись» its sheets go away first (the book came in over them while they were still there)
-    if(H.classList.contains('rk-on')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-leaving');open.wait=true;setTimeout(()=>{open.wait=false;open();
-      // v286: «Рукопись» stays away until the book is open (while the book was being laid out its sheets came back, the boy over them)
-      const back=()=>{if(isOpen)setTimeout(()=>H.classList.remove('rk-leaving'),1200);else if(open.wait||busy)setTimeout(back,200);else H.classList.remove('rk-leaving');};setTimeout(back,400);},380);return;}
+    // v287: the fan gathers under the middle sheet and the chapters' plates fold away; the middle sheet stays (the boy over it, if the
+    // book is being laid out) and goes off to the left as the book comes in (it all faded out at once, the sheet blinking)
+    if(H.classList.contains('rk-on')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-leaving');open.wait=true;try{window.OCHERKI_MANUSCRIPT?.gather?.();}catch(_){}setTimeout(()=>{open.wait=false;open();
+      const back=()=>{if(isOpen)setTimeout(()=>H.classList.remove('rk-leaving'),1200);else if(open.wait||busy)setTimeout(back,200);else{H.classList.remove('rk-leaving');try{window.OCHERKI_MANUSCRIPT?.ungather?.();}catch(_){}}};setTimeout(back,400);},420);return;}
     let fresh=0;try{fresh=BK()?.fresh?.()||0;}catch(_){}
     // v262: the boy comes even when the book is ready (laying its spreads on the desk takes a few seconds too, with nothing seen)
     // v282: a book that is ready comes without the boy (shown for a moment he only blinked in the middle)
@@ -306,7 +307,7 @@
       const ims=[...strip.querySelectorAll('img')].map(i=>i.complete?(i.decode?i.decode().catch(()=>{}):null):new Promise(r=>{i.onload=i.onerror=r;}));
       Promise.race([Promise.all(ims),new Promise(r=>setTimeout(r,1400))]).then(()=>{const d=Math.max(0,(fromMs?300:520)-(performance.now()-t0));v.style.opacity='';v.animate([{opacity:0},{opacity:1}],{duration:600,delay:d,easing:'ease-out',fill:'backwards'});});}
     if(fromMs||fromAr){// from «Рукопись» (or from the archive, its things going aside at the same moment): the whole book comes in from the right
-      clearTimeout(paneT);aside(true,0,fromMs);H.classList.add('bk-paneoff');if(fromMs)window.OCHERKI_MANUSCRIPT?.close?.(true);
+      clearTimeout(paneT);aside(true,0,fromMs);H.classList.add('bk-paneoff');if(fromMs){try{window.OCHERKI_MANUSCRIPT?.slideAway?.(760);}catch(_){}window.OCHERKI_MANUSCRIPT?.close?.(true);}
       board.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>board.style.transition=''));
       board.animate([{translate:'100vw 0px'},{translate:'0px 0px'}],{duration:760,easing:'cubic-bezier(.2,.75,.25,1)'});}
     else{// from the editor: the desk goes off to the left, «Так ляжет» fades, the book comes in closed from the right (its cover up)
@@ -337,7 +338,10 @@
     if(to==='manuscript'){board.animate([{translate:'0px 0px'},{translate:'100vw 0px'}],{duration:700,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards'});
       // the desk is put back in its place under the book at once (where «Рукопись» measures the writing sheet), and «Рукопись» opens
       // over it in the same moment — its middle sheet lies on the writing sheet, the book goes off over both
-      anims.forEach(x=>{try{x.cancel();}catch(_){}});anims=[];after?.();clearTimeout(paneT);paneT=setTimeout(()=>{H.classList.remove('bk-paneoff');try{paneFade?.cancel();}catch(_){}paneFade=null;},900);end(720);return;}
+      // v287: but the stack (and the book's name) stay hidden until «Рукопись» has put them away itself (they came back for a moment:
+      // its photograph showed at the left and went under the sheet)
+      H.classList.add('bk-to-rk');clearTimeout(close2.rk);close2.rk=setTimeout(()=>H.classList.remove('bk-to-rk'),1800);anims.forEach(x=>{try{x.cancel();}catch(_){}});anims=[];
+      after?.();clearTimeout(paneT);paneT=setTimeout(()=>{H.classList.remove('bk-paneoff');try{paneFade?.cancel();}catch(_){}paneFade=null;},900);end(720);return;}
     // v286: the bar stays where it stands while the desk comes back (it followed the writing sheet on its way: a jerk aside and back)
     window.__ocBootBusy=Math.max(window.__ocBootBusy||0,performance.now()+1500);
     board.classList.remove('on');aside(false,760);clearTimeout(paneT);H.classList.remove('bk-paneoff');try{paneFade?.cancel();}catch(_){}paneFade=null;

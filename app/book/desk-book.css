@@ -178,7 +178,9 @@ html.sh-shell.sh-is-night .bk-kite img{filter:sepia(.3) brightness(1.08) blur(.6
 .bk-girl.pdf{z-index:2147483600}
 /* from «Рукопись» to the book: the manuscript's sheets go first, then the book comes */
 /* v285: the sheets gather and go down as they fade (they only went out, like a light) */
-html.rk-leaving .rk-board{opacity:0!important;transform:translateY(34px) scale(.97)!important;transition:opacity .38s ease,transform .38s cubic-bezier(.4,0,.6,1)!important}
+/* v287: «Рукопись» no longer fades out whole on the way to the book (rukopis.js gather / slideAway) */
+/* and the editor's things it had put away stay away meanwhile (shown for a frame as «Рукопись» closed, before their hiding began) */
+html.rk-leaving :is(.ws-ttl,.wp-keys,#writingPrompt,#editorPaperWrap .editor-paper,.ws-left>:not(.ws-tabs)){opacity:0!important}
 .pdf-export-modal.is-making{opacity:0!important;pointer-events:none!important;transition:opacity .3s ease!important}
 
 /* v276 — the spread's other compositions: a quiet line over the book and the variants in little in place of the strip */
@@ -420,3 +422,7 @@ html.sh-shell.sh-is-night .bk-board .bk-vars .bkv.wait{background:linear-gradien
 .bk-board .bk-vars .bkv-load{display:block;text-align:center;font:italic 14px 'CormorantCy',Georgia,serif;color:#6a4a2e;opacity:0;max-height:0;transition:opacity .5s ease,max-height .5s ease,color 2.45s cubic-bezier(.37,0,.63,1)}
 .bk-board .bk-vars.vbusy .bkv-load{opacity:.85;max-height:24px}
 html.sh-shell.sh-is-night .bk-board .bk-vars .bkv-load{color:#d9c09a}
+
+/* v287: from the book to «Рукопись» the editor's stack and the book's name stay hidden (the desk is put back under the book at once:
+   the stack's photograph showed at the left and went under the sheet) */
+html.bk-to-rk :is(.ws-ttl,.wp-keys,.ws-left>:not(.ws-tabs)){opacity:0!important;transition:none!important}
