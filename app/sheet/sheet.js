@@ -4135,6 +4135,11 @@ window.OC_SHEET={
       // v286: on its way to the stack the picture is cut as the print there is cut (it was cut for the tall card, so at the very end
       // the picture inside seemed to shrink as the print took its place)
       {const asp=to?poseAspect:o.fromAsp;if(toPile&&asp)o.card.style.setProperty('--band',Math.round(Math.min(o.g.H,o.g.W*asp))+'px');}
+      // v287: the window's light of the stack is on the card already as it comes down (it came on only once the card had gone: a flicker)
+      {const hp=toPile?hostPile():null,sh=hp?.shade;if(sh){const g=o.g,sc=hp.width/g.W,W=HD.defaultView.innerWidth,Hh=HD.defaultView.innerHeight,cx=hp.left+hp.width/2,cy=hp.top+hp.height/2;
+        const lt=HD.createElement('i');lt.className='ws-lt ph-lt';lt.innerHTML='<b class="ws-e"></b>';
+        lt.style.cssText=`--ox:${(g.W/2+(sh.x-cx)/sc).toFixed(1)}px;--oy:${(g.H/2+(sh.y-cy)/sc).toFixed(1)}px;--sw:${(W*sh.k/sc).toFixed(1)}px;--sh:${(Hh*sh.k/sc).toFixed(1)}px`;
+        o.card.appendChild(lt);try{lt.animate([{opacity:0},{opacity:0,offset:.25},{opacity:1}],{duration:900,easing:'ease-in',fill:'forwards'});o.card.querySelector('.ph-front')?.classList.add('ph-lit');}catch(_){}}}
       // v255: the print it goes back to lies under the bar's plate: once the card has come down to about half its size on the way,
       // it goes under the plate (it flew over the plate and then blinked under it)
       const w0=o.card.getBoundingClientRect().width,t0=performance.now();const under=()=>{if(!o.card.isConnected)return;const w=o.card.getBoundingClientRect().width;
@@ -4248,20 +4253,28 @@ window.OC_SHEET={
       // into a heap in the middle, then one after another each goes down onto the pile, exactly where it lies, and sinks into it
       const g=S.box.querySelector('.sol-grid').getBoundingClientRect(),cx=g.left+g.width/2,cy=Math.min(g.top+g.height/2,g.top+260);
       const o=off(),top=stack.querySelector('.photo-card.p1')||stack.querySelector('.photo-card'),tr=(top||stack).getBoundingClientRect();
-      const hp=hostPile(),tcx=hp?hp.left+hp.width/2:o.x+tr.left+tr.width/2,tcy=hp?hp.top+hp.height/2:o.y+tr.top+tr.height/2,tw=hp?hp.width:tr.width||124;
-      const fls=prs.map((x,k)=>{const r=x.getBoundingClientRect(),fl=x.cloneNode(true),t=getComputedStyle(x).transform;
-        Object.assign(fl.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:x.offsetWidth+'px',height:x.offsetHeight+'px',margin:'0',zIndex:String(2147483295-k),transform:t,willChange:'transform,opacity',pointerEvents:'none'});
-        HD.body.appendChild(fl);x.style.visibility='hidden';return {fl,mx:r.left+r.width/2,my:r.top+r.height/2,w:x.offsetWidth||r.width,t};});
+      // v287: each print becomes the pile's top card on its way — its white margin goes, it takes the card's very size and shape — and
+      // lies down exactly on it; the next comes down over it; the last melts into the pile itself (they flew to its middle, smaller,
+      // still in their white margins, and vanished at once)
+      const hp=hostPile(),T=hp?{x:hp.left,y:hp.top,w:hp.width,h:hp.height,r:hp.rot||0}:{x:o.x+tr.left,y:o.y+tr.top,w:tr.width||124,h:tr.height||(tr.width||124)*1.33,r:0};
+      {const nm=h=>((String(h||'').match(/(?:src="|url\((?:&quot;|"|')?)([^"')&]+)/)||[])[1]||'').split('/').pop();const tp=stack.querySelector('.photo-card.p1')||stack.querySelector('.photo-card'),hs=hostPile()?.src,want=hs?String(hs).split('/').pop():nm(tp?.outerHTML);
+        const at=want?prs.findIndex(x=>nm(x.outerHTML)===want):-1;if(at>0)prs.unshift(prs.splice(at,1)[0]);}// the pile's own top photograph comes down last
+      const fls=prs.map((x,k)=>{const r=x.getBoundingClientRect(),fl=x.cloneNode(true),t=getComputedStyle(x).transform,w0=x.offsetWidth||r.width,h0=x.offsetHeight||r.height;
+        const x0=r.left+r.width/2-w0/2,y0=r.top+r.height/2-h0/2;
+        Object.assign(fl.style,{position:'fixed',left:x0+'px',top:y0+'px',width:w0+'px',height:h0+'px',margin:'0',zIndex:String(2147483295-k),transform:t,willChange:'transform,opacity',pointerEvents:'none',aspectRatio:'auto'});
+        fl.querySelector('.sol-x')?.remove();if(k===0&&hp?.src){const im=fl.querySelector('i');if(im)im.style.backgroundImage=`url('${String(hp.src).replace(/'/g,'%27')}')`;}HD.body.appendChild(fl);x.style.visibility='hidden';return {fl,x0,y0,w0,h0,t};});
       S.box.classList.remove('on');
-      // v285: each print flies back by itself, one after another, along an arc (up and over) straight onto the stack, and lies down
-      // there in the stack's own tilt (they came together into a heap first, then went down)
-      const n=fls.length,STEP=Math.max(45,Math.min(110,1100/Math.max(1,n))),FLY=640,E='cubic-bezier(.4,.1,.3,1)';
-      fls.forEach(({fl,mx,my,w,t},k)=>{const sc=tw/w,dx=tcx-mx,dy=tcy-my,L=Math.hypot(dx,dy)||1,lift=Math.min(160,L*.28),
-        ax=dx/2+(dy/L)*lift*.35,ay=dy/2-lift,rot=((k*37)%13-6)*1.1;
-        const a=fl.animate([{transform:t,opacity:1},{transform:`translate(${ax.toFixed(0)}px,${ay.toFixed(0)}px) rotate(${rot}deg) scale(${(1+sc)/2*.9})`,opacity:1,offset:.5},
-          {transform:`translate(${dx}px,${dy}px) rotate(-.5deg) scale(${sc})`,opacity:1,offset:.9},{transform:`translate(${dx}px,${dy}px) rotate(-.5deg) scale(${sc})`,opacity:k===0?1:0}],
-          {duration:FLY,delay:(n-1-k)*STEP,easing:E,fill:'forwards'});a.finished.then(()=>fl.remove(),()=>fl.remove());});
-      setTimeout(()=>{S.veil.remove();S.box.remove();},n*STEP+FLY+200);};
+      const n=fls.length,STEP=Math.max(60,Math.min(120,1100/Math.max(1,n))),FLY=760,E='cubic-bezier(.4,.1,.3,1)';
+      fls.forEach(({fl,x0,y0,w0,h0,t},k)=>{const dx=T.x-x0,dy=T.y-y0,L=Math.hypot(dx,dy)||1,lift=Math.min(140,L*.25),rot=((k*37)%13-6)*1.1,dl=(n-1-k)*STEP,last=k===0;
+        const mx=x0+dx/2+(dy/L)*lift*.3,my=y0+dy/2-lift;
+        const a=fl.animate([{left:x0+'px',top:y0+'px',width:w0+'px',height:h0+'px',padding:'6px 6px 18px',backgroundColor:'#fbf7ef',transform:t},
+          {left:mx+'px',top:my+'px',width:(w0+T.w)/2+'px',height:(h0+T.h)/2+'px',padding:'2px 2px 6px',backgroundColor:'rgba(251,247,239,.5)',transform:`rotate(${rot}deg)`,offset:.5},
+          {left:T.x+'px',top:T.y+'px',width:T.w+'px',height:T.h+'px',padding:'0px',backgroundColor:'rgba(251,247,239,0)',transform:`rotate(${T.r.toFixed(2)}deg)`}],
+          {duration:FLY,delay:dl,easing:E,fill:'forwards'});
+        try{fl.querySelector('b')?.animate([{opacity:1},{opacity:0}],{duration:FLY*.4,delay:dl,fill:'forwards'});}catch(_){}
+        // a print lies until the next has come down over it; the last fades into the pile (the pile's own top card is the same photograph)
+        a.finished.then(()=>{if(last){fls.forEach(o=>{if(o.fl!==fl)o.fl.remove();});fl.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out',fill:'forwards'}).finished.then(()=>fl.remove(),()=>fl.remove());}else setTimeout(()=>fl.remove(),STEP+FLY);},()=>fl.remove());});
+      setTimeout(()=>{S.veil.remove();S.box.remove();},n*STEP+FLY+600);};
     veil.addEventListener('click',shut);box.querySelector('.sol-close').addEventListener('click',shut);
     box.querySelector('.sol-add').addEventListener('click',()=>{shut();document.getElementById('addPhotoBtn')?.click();});
     // dragging a print: the others make way for it while it is carried (each glides to where it will stand), and it settles

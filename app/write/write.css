@@ -1399,7 +1399,10 @@ html.bk-on .ws-left,html.bk-on .ws-left *{pointer-events:none!important}
 .ws-left .ws-rib b{background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,250,220,.35) 34%,rgba(0,0,0,0) 58%,rgba(0,0,0,.18)),linear-gradient(#c9a243,#a8822c)!important;cursor:pointer!important}
 /* v285: an old print's cut edge (the teeth are drawn by the card itself); its shadow follows the teeth */
 .ph-front.ph-old{background:#f7f1e3;padding:17px}
-.ph:has(.ph-front.ph-old) .ph-in{filter:drop-shadow(0 2px 3px rgba(40,25,10,.3)) drop-shadow(0 16px 24px rgba(40,25,10,.24))}
+.ph:has(.ph-front.ph-old) .ph-in{filter:drop-shadow(0 2px 3px rgba(40,25,10,.3)) drop-shadow(0 16px 24px rgba(40,25,10,.24));transition:transform .78s cubic-bezier(.45,.05,.25,1),filter .3s ease .8s}
+/* v287: a filter flattens the card's two sides into one: turned over, its back showed the photograph mirrored. It is off while the
+   card is turned or turning (it comes back once the card lies face up again) */
+.ph.flip:has(.ph-front.ph-old) .ph-in{filter:none;transition:transform .78s cubic-bezier(.45,.05,.25,1),filter 0s}
 /* v285: the card going back to the stack loses its white frame and cut edge on the way: it lands as the print lying there */
 .ph.to-pile .ph-front{padding:0!important;clip-path:none!important;transition:padding .9s cubic-bezier(.25,.6,.2,1)}
 .ph.to-pile .ph-in{filter:none!important}
@@ -1438,3 +1441,9 @@ html body .shell.ws-prep :is(#editorPaperWrap,.editor-paper-wrap,.wp-pane),html 
 /* v287: on the way out of «Рукопись» the editor's kinds of sheet come back at once, the chapter's plate rolling away */
 html.rk-on.rk-out2 body .ws-left .ws-tabs button{opacity:1!important;pointer-events:auto!important}
 html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}
+
+/* v287: the light of the stack on the card coming home (sheet.js): drawn for where it will lie, in the stack's scale */
+.ph .ws-lt.ph-lt{z-index:6;border-radius:0}
+.ph .ws-lt.ph-lt::before{background:var(--ws-shade) var(--ox,0) var(--oy,0)/var(--sw,100vw) var(--sh,100vh) no-repeat scroll!important}
+.ph .ws-lt.ph-lt .ws-e{background-size:var(--sw,100vw) var(--sh,100vh)!important}
+.ph .ph-front.ph-lit::after{opacity:0!important;transition:opacity .9s ease-in!important}
