@@ -1480,3 +1480,6 @@ html:is(.oc-kite-keep,.oc-kite-over) .shell .wp-pane .wp-host.wp-old-dim{opacity
 .ph:has(.ph-front.ph-old) .ph-in,.ph.flip:has(.ph-front.ph-old) .ph-in{filter:none!important;transition:transform .78s cubic-bezier(.45,.05,.25,1)!important}
 .ph:has(.ph-front.ph-old){filter:drop-shadow(0 2px 3px rgba(40,25,10,.3)) drop-shadow(0 16px 24px rgba(40,25,10,.24))}
 .ph:has(.ph-front.ph-old) .ph-back{box-shadow:none}
+/* v289 — the print a note to the book asked for: lit for a moment as the stack opens on it */
+@keyframes wsWant{0%{box-shadow:0 0 0 0 rgba(226,170,92,0)}25%{box-shadow:0 0 0 5px rgba(226,170,92,.75),0 0 26px 6px rgba(226,170,92,.45)}100%{box-shadow:0 0 0 0 rgba(226,170,92,0)}}
+.ws-left .ws-top.ws-want .ws-pk{animation:wsWant 2.4s cubic-bezier(.37,0,.63,1)}

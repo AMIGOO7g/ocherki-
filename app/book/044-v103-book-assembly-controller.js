@@ -2196,24 +2196,30 @@
       return ['photo','Фото'];
     };
     const strip=bookSpreads.map((sp,i)=>{const [k,t]=kind(sp);return `<i class="bd-rhythm-${k}" title="Разворот ${i+1}: ${t}"></i>`;}).join('');
-    const tips=[];
+    // v289: each tip knows the section it is about (the bulb is gone: the tips are among the book's notes, «открыть» leads there)
+    const tips=[],tipAt=[];const tip=(t,sec,first)=>{if(first){tips.unshift(t);tipAt.unshift(sec||'');}else{tips.push(t);tipAt.push(sec||'');}};
     // An author's note or quote that did not fit: the page was set without it.
-    (window.__ocherkiLastWarnings||[]).filter(w=>w&&w.code==='ACCENT_UNFIT'&&w.automatic===false).slice(0,2).forEach(w=>tips.push(`${w.kind==='quote'?'Цитата':'Заметка на поле'} «${esc(String(w.text||'').replace(/\s+/g,' ').slice(0,40))}» не поместилась в две строки${(()=>{const i=bookSpreads.findIndex(sp=>[sp?.left,sp?.right].some(pg=>pg&&(pg.inlineQuote===w.text||pg.marginNote===w.text||pg.requestedMaster===w.template&&pg.sourcePageUid)));return i>=0?` (разворот ${i+1})`:'';})()} — сократите её в редакторе.`));
+    (window.__ocherkiLastWarnings||[]).filter(w=>w&&w.code==='ACCENT_UNFIT'&&w.automatic===false).slice(0,2).forEach(w=>tip(`${w.kind==='quote'?'Цитата':'Заметка на поле'} «${esc(String(w.text||'').replace(/\s+/g,' ').slice(0,40))}» не поместилась в две строки${(()=>{const i=bookSpreads.findIndex(sp=>[sp?.left,sp?.right].some(pg=>pg&&(pg.inlineQuote===w.text||pg.marginNote===w.text||pg.requestedMaster===w.template&&pg.sourcePageUid)));return i>=0?` (разворот ${i+1})`:'';})()} — сократите её в редакторе.`,w.sectionId));
     const chapterSections=(structure?.sections||[]).filter(s=>s&&s.type==='chapter'&&s.included!==false);
     const allPhotos=chapterSections.flatMap(s=>(s.pages||[]).flatMap(p=>p.photos||[]));
-    chapterSections.filter(s=>(s.pages||[]).some(p=>String(p.text||'').trim())&&!(s.pages||[]).some(p=>(p.photos||[]).length)).slice(0,1).forEach(s=>tips.push(`В главе «${esc(String(s.title||'').replace(/^Глава\s+\d+[.:]?\s*/i,''))}» нет фотографий — добавьте хотя бы одну, и глава станет живее.`));
-    if(allPhotos.length>=3&&!allPhotos.some(p=>p.portraitHero))tips.push('Отметьте в окне фото «Портрет героя книги» — книга выделит этого человека отдельным разворотом.');
+    chapterSections.filter(s=>(s.pages||[]).some(p=>String(p.text||'').trim())&&!(s.pages||[]).some(p=>(p.photos||[]).length)).slice(0,1).forEach(s=>tip(`В главе «${esc(String(s.title||'').replace(/^Глава\s+\d+[.:]?\s*/i,''))}» нет фотографий — добавьте хотя бы одну, и глава станет живее.`,s.id));
+    if(allPhotos.length>=3&&!allPhotos.some(p=>p.portraitHero))tip('Отметьте в окне фото «Портрет героя книги» — книга выделит этого человека отдельным разворотом.',(chapterSections.find(s=>(s.pages||[]).some(p=>(p.photos||[]).length))||{}).id);
     const noCaption=allPhotos.filter(p=>!p.caption&&!p.year&&!p.place).length;
-    if(noCaption)tips.push(`У ${noCaption} фото нет подписи. Подпись, год и место появятся внизу страницы рядом с фото.`);
+    if(noCaption)tip(`У ${noCaption} фото нет подписи. Подпись, год и место появятся внизу страницы рядом с фото.`,(chapterSections.find(s=>(s.pages||[]).some(p=>(p.photos||[]).some(x=>!x.caption&&!x.year&&!x.place)))||{}).id);
     // Readiness as steps, not a percentage: what is still missing for a good book.
     const textOf=s=>(s.pages||[]).map(p=>p.sample?'':String(p.text||'')).join('').trim().length;
     const emptyChapter=chapterSections.find(s=>textOf(s)<3000);
-    if(emptyChapter)tips.unshift(`Глава «${esc(String(emptyChapter.title||'').replace(/^Глава\s+\d+[.:]?\s*/i,''))}» пока короткая — допишите хотя бы на один разворот.`);
+    if(emptyChapter)tip(`Глава «${esc(String(emptyChapter.title||'').replace(/^Глава\s+\d+[.:]?\s*/i,''))}» пока короткая — допишите хотя бы на один разворот.`,emptyChapter.id,true);
     const coverText=String((structure?.sections||[]).find(s=>s.id==='title'||s.id==='cover')?.pages?.[0]?.text||'').trim();
-    if(!coverText)tips.push('Впишите название книги на обложке.');
+    if(!coverText)tip('Впишите название книги на обложке.','cover');
+    // v289: the quiet parts of the book left empty, and the covers without a photograph
+    {const S=id=>(structure?.sections||[]).find(s=>s.id===id&&s.included!==false);
+      [['dedication','Посвящение пока пустое — хватит одной строки.'],['epigraph','Эпиграф пока пустой — строка из письма или песни задаст тон книге.'],['afterword','Послесловие пока пустое — несколько слов от себя закроют книгу.']].forEach(([id,t])=>{const x=S(id);if(x&&!textOf(x))tip(t,id);});
+      [['cover','На обложке нет фото — книга будет с одним названием.'],['back-cover','На задней обложке нет фото.']].forEach(([id,t])=>{const x=S(id);if(x&&!(x.pages||[]).some(p=>(p.photos||[]).some(ph=>ph&&ph.src)))tip(t,id);});}
     const tree=(structure?.sections||[]).find(s=>s.id==='family-tree');
-    if(tree&&tree.included!==false&&!String(tree.pages?.[0]?.text||'').trim())tips.push('Заполните семейное древо — хватит нескольких имён.');
-    {const nP=bookPages.filter(pg=>+pg.pageNo>0).length;if(bookSpreads.length&&nP<24)tips.push(`В книге ${nP} страниц — для печати нужно хотя бы 24.`);}
+    if(tree&&tree.included!==false&&!String(tree.pages?.[0]?.text||'').trim())tip('Заполните семейное древо — хватит нескольких имён.','family-tree');
+    {const nP=bookPages.filter(pg=>+pg.pageNo>0).length;if(bookSpreads.length&&nP<24)tip(`В книге ${nP} страниц — для печати нужно хотя бы 24.`);}
+    window.__ocherkiBookTips=tips.map((t,i)=>({text:t,sectionId:tipAt[i]}));
     const steps=tips.length;
     const word=n=>n%10===1&&n%100!==11?'шаг':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'шага':'шагов';
     const head=steps?`<div class="bd-ready-head">До хорошей книги ${steps===1?'остался':'осталось'} ${steps} ${word(steps)}</div>`:'<div class="bd-ready-head is-done">Книга готова — можно смотреть и заказывать</div>';

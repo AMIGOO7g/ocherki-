@@ -491,3 +491,5 @@ html body .bk-board .bk-vars>.bkv-gh{position:absolute;inset:0;pointer-events:no
 @keyframes bkvPaperN{from{background-color:#3a3128}to{background-color:#fbf7ef}}
 .bk-board .bk-vars .bkv.dev{animation:bkvPaper .7s cubic-bezier(.3,.6,.3,1) both}
 html.sh-shell.sh-is-night .bk-board .bk-vars .bkv.dev{animation-name:bkvPaperN}
+/* v289 — a quiet note (a photograph that will do): no colour of a fault */
+.bk-board .bk-notes .bkn.bkn-q p{opacity:.8;font-style:italic}

@@ -222,7 +222,7 @@
   const bt=(c,ic,tip,cls='')=>`<button class="${cls}" data-c="${c}" aria-label="${tip}" data-tip="${tip}">${sv(ic)}${c==='tips'?'<em></em>':''}</button>`;
   wc.innerHTML=`<i class="nf"></i>`+bt('back','back','Назад')
     +`<span class="grow"></span><span class="t"><b></b><span class="sv"></span></span>`
-    +bt('mic','mic','Говорить вместо печати')+bt('aa','aa','Шрифт и размер')+bt('add','plus','Добавить')+bt('cprev','back','Предыдущая композиция','bkc')+bt('comp','layout','Композиция разворота','bkc')+bt('cnext','back','Следующая композиция','bkc bkn')+bt('wrap','wrap','Обложка с корешком — как книга будет переплетена (толщину корешка уточнит типография)','bkw')+bt('music','play','Музыка: играть / пауза')+bt('tips','bulb','До книги — что улучшить');
+    +bt('mic','mic','Говорить вместо печати')+bt('aa','aa','Шрифт и размер')+bt('add','plus','Добавить')+bt('cprev','back','Предыдущая композиция','bkc')+bt('comp','layout','Композиция разворота','bkc')+bt('cnext','back','Следующая композиция','bkc bkn')+bt('wrap','wrap','Обложка с корешком — как книга будет переплетена (толщину корешка уточнит типография)','bkw')+bt('music','play','Музыка: играть / пауза');
   document.body.appendChild(wc);
   // v288 — the bar's name changes like a drum: only the words move — the old name rolls down past the plate's lower edge as the new
   // one comes in from above its upper edge; the plate, its arrows and its keys stand still. (v287 copied the whole bar and rolled
@@ -403,7 +403,7 @@
     const t=[nm,n&&all?`<span class="up">лист ${n} из ${all}</span>`:''].filter(Boolean).join(' · ');const te=wc.querySelector('.t b');if(te._h!==t&&!te.querySelector('[contenteditable="true"]')){
       // v277: the bar's words change through a short fade (they changed at a jump between «Писать», «Рукопись» and «Книга»)
       const first=te._h==null;te._h=t;if(first)te.innerHTML=t;else window.__ocFadeHtml(te,t);}
-    const tk=document.querySelector('.bd-rail-key[data-rail="tips"]');const m=(tk?.getAttribute('aria-label')||'').match(/(\d+)/);const em=wc.querySelector('[data-c="tips"] em');em.textContent=m?m[1]:'';wc.querySelector('[data-c="tips"]').classList.toggle('on',!!m);
+    const tk=document.querySelector('.bd-rail-key[data-rail="tips"]');const m=(tk?.getAttribute('aria-label')||'').match(/(\d+)/);const em=wc.querySelector('[data-c="tips"] em');if(em){em.textContent=m?m[1]:'';em.parentElement.classList.toggle('on',!!m);}
     const ss=(d?.getElementById('saveState')?.textContent||'');const dot=wc.querySelector('.sv');dot.classList.toggle('busy',/Сохраня/i.test(ss));dot.title=ss||'Черновик сохранён';};
   setInterval(tick,500);
   // v213: the name lies between «назад» and the keys, never under them; too long, it ends in «…»
@@ -749,9 +749,13 @@
       addEventListener('pointerup',up,true);},true);
     // the sheet's photographs are looked at as the sheet changes: a sheet with photographs opens the stack on them, a sheet
     // without them gives the stack back to the kind it showed before
+    const wantPile=()=>{const want=window.__ocPileWant;if(!want)return false;const at=list().findIndex(r=>String(r?.id||'')===String(want));if(at<0)return false;
+      window.__ocPileWant=null;idx=at;setTimeout(()=>{top.classList.remove('ws-want');void top.offsetWidth;top.classList.add('ws-want');setTimeout(()=>top.classList.remove('ws-want'),2600);},700);return true;};
     setInterval(()=>{const o=OC();if(!o?.sheetKey)return;const key=o.sheetKey(),n=list().length;
       try{FW2().document.documentElement.classList.toggle('oc-pile-out',shell.classList.contains('oc-ws'));}catch(_){}
       if(key!==lastKey){const first=!lastKey;lastKey=key;lastN=n;idx=0;
+        // v289: a note to the book asked for this photograph («заменить»): the stack opens on it, lit for a moment
+        wantPile();
         if(n&&kind!=='photo'&&!turning){prevKind=kind;auto=true;mode='sheet';if(first)setKind('photo');else turnTo('photo');}
         else if(n&&kind==='photo')mode='sheet';
         else if(!n&&kind==='photo'&&auto){auto=false;mode='sheet';turnTo(prevKind||'page');}
@@ -761,7 +765,9 @@
       // and taken again)
       if(n!==lastN){const was=lastN;if(n>lastN&&lastN>=0)idx=n-1;lastN=n;
         if(n>0&&was===0&&kind!=='photo'&&!turning){prevKind=kind;auto=true;mode='sheet';turnTo('photo');}else if(n>0&&kind==='photo'&&mode!=='sheet'&&was===0)mode='sheet';
-        paint();}},400);
+        paint();}
+      // the sheet asked for was already open: the stack still turns to the photograph
+      else if(wantPile())paint();},400);
     // a kind chosen by hand is the author's: the stack does not take it back when the sheet changes
     left.querySelector('.ws-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;auto=false;if(b.dataset.t==='photo'&&kind!=='photo')mode=list().length?'sheet':'family';setTimeout(paint,0);},true);
     window.__ocPaintPile=paint;}

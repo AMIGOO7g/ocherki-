@@ -2031,8 +2031,10 @@
       for(const page of pages){const big=['large-photo','photo','chapter','p01-portrait','vignette','fade-photo','rail-photo'].includes(page.kind)||page.bgPhoto||page.panorama;if(!big||!page.source?.photos)continue;
         const index=page.bgPhoto?.photoIndex??page.photoIndex;const photo=page.source.photos[index];if(!photo||!photo.width)continue;
         // v277: about 127 dpi on a 28 cm page (a family photograph prints well so; 1650 named nearly every phone picture)
-        const needed=page.panorama||page.bgPhoto?.span==='spread'?2600:1400;
-        if(Math.max(photo.width,photo.height)<needed&&!small.has(photo.id||photo.src))small.set(photo.id||photo.src,{code:'PHOTO_TOO_SMALL',sectionId:page.sectionId||page.source.sectionId,title:page.source.title,photoId:photo.id,caption:String(photo.caption||'').trim(),pageNo:page.pageNo,px:Math.max(photo.width,photo.height),need:needed,wide:!!(page.panorama||page.bgPhoto?.span==='spread')});}
+        // v289: two steps — under 900 px (1700 over a spread) it is too small and better replaced; up to 1400 (2600) it will do and
+        // is named quietly, as a choice (it was named as a fault from 1400 down: a 1254 px photograph prints well on a page)
+        const wide=!!(page.panorama||page.bgPhoto?.span==='spread'),needed=wide?2600:1400,poor=wide?1700:900,px=Math.max(photo.width,photo.height);
+        if(px<needed&&!small.has(photo.id||photo.src))small.set(photo.id||photo.src,{code:px<poor?'PHOTO_TOO_SMALL':'PHOTO_COULD_BE_BETTER',sectionId:page.sectionId||page.source.sectionId,title:page.source.title,photoId:photo.id,caption:String(photo.caption||'').trim(),pageNo:page.pageNo,px:Math.max(photo.width,photo.height),need:needed,wide:!!(page.panorama||page.bgPhoto?.span==='spread')});}
       report.push(...small.values());}
     const result={ready:true,pagination:'dom-exact-v2',designPack:'design-01-editorial',spreads,pages,meta:bookMeta,expectedManuscripts,directorPlan:[],report};
     const integrity=auditExactText(result);

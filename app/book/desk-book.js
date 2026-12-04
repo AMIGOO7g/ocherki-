@@ -271,7 +271,7 @@
   // the open spread's sheet becomes the sheet being written (for the editor and «Рукопись»)
   // v287: the book not turned since it opened gives the editor back the very sheet it was on (a spread holds two — the intro came back
   // as the contents before it)
-  function syncSheet(){if(cur===want0&&openUid)return;const s=window.__ocherkiSheetForSpread?.(cur);if(s?.pageUid){send({action:'select',sectionId:s.sectionId,pageUid:s.pageUid});window.OCHERKI_MANUSCRIPT?.preset?.(s.pageUid);}}
+  function syncSheet(){if(noteGo){const g=noteGo;noteGo=null;send({action:'select',sectionId:g.sectionId,pageUid:g.pageUid});window.OCHERKI_MANUSCRIPT?.preset?.(g.pageUid);return;}if(cur===want0&&openUid)return;const s=window.__ocherkiSheetForSpread?.(cur);if(s?.pageUid){send({action:'select',sectionId:s.sectionId,pageUid:s.pageUid});window.OCHERKI_MANUSCRIPT?.preset?.(s.pageUid);}}
   // v250: the book is laid out only now, when it is opened. When it is not up to date the boy with the kite comes first («Собирается
   // книга») — and only once he is on the screen is the book laid out; then he goes and the book comes in
   const kite=document.createElement('div');kite.className='bk-kite';kite.setAttribute('aria-live','polite');
@@ -551,18 +551,28 @@
 
   const okKey='ocherki_report_ok';const okSet=()=>{try{return new Set(JSON.parse(localStorage.getItem(okKey)||'[]'));}catch(_){return new Set();}};
   const chapterName=t=>String(t||'').replace(/^Глава\s+\d+[.:]?\s*/i,'');
-  function syncNotes(){const list=(BK()?.report?.()||[]).filter(r=>!(r.code==='PHOTO_TOO_SMALL'&&okSet().has(String(r.photoId||''))));
-    if(!isOpen||busy||!list.length||!geo){notes.hidden=true;notes.dataset.h='';return;}
-    const small=list.filter(r=>r.code==='PHOTO_TOO_SMALL'),album=list.filter(r=>r.code==='PHOTOS_TO_ALBUM');
-    const item=(r,k,text,acts)=>`<div class="bkn" data-k="${k}" data-s="${r.spread}"><p>${text}</p><div class="bkn-a"><span>${acts}</span></div></div>`;
+  // v289: where a photograph named in a note lies in the author's sheets (the contents' photo is the cover's: its note led to the
+  // book's opening instead)
+  function photoHome(id){const st=window.__ocherkiLastStructure;if(!id||!st)return null;for(const sec of st.sections||[])for(const pg of sec.pages||[])if((pg.photos||[]).some(ph=>String(ph?.id||'')===String(id)))return {sectionId:sec.id,pageUid:pg.uid||pg.id};
+    if(String(id)==='cover'){const sec=(st.sections||[]).find(x=>x.id==='cover'),pg=sec?.pages?.[0];if(pg)return {sectionId:'cover',pageUid:pg.uid||pg.id};}return null;}
+  let noteGo=null;
+  function syncNotes(){const list=(BK()?.report?.()||[]).filter(r=>!(/^PHOTO_(TOO_SMALL|COULD_BE_BETTER)$/.test(r.code)&&okSet().has(String(r.photoId||''))));const tipsN=(window.__ocherkiBookTips||[]).filter(t=>!okSet().has('tip:'+t.text)).length;
+    if(!isOpen||busy||!(list.length||tipsN)||!geo){notes.hidden=true;notes.dataset.h='';return;}
+    const small=list.filter(r=>r.code==='PHOTO_TOO_SMALL'),fair=list.filter(r=>r.code==='PHOTO_COULD_BE_BETTER'),album=list.filter(r=>r.code==='PHOTOS_TO_ALBUM');
+    const item=(r,k,text,acts,quiet)=>`<div class="bkn${quiet?' bkn-q':''}" data-k="${k}" data-s="${r.spread}" data-ph="${esc(r.photoId||'')}"><p>${text}</p><div class="bkn-a"><span>${acts}</span></div></div>`;
     let h='<div class="bkn-h">заметки к книге</div>';
     album.slice(0,2).forEach((r,k)=>{h+=item(r,'a'+k,`${r.count} ${plural(r.count,'фото не вошло','фото не вошли','фото не вошли')} в главу «${esc(chapterName(r.title))}» — они в «Фотоальбоме»`,'<button data-a="text">дописать главу</button><button data-a="see">открыть главу</button>');});
-    small.slice(0,3).forEach((r,k)=>{h+=item(r,'s'+k,`Фото ${r.caption?`«${esc(r.caption)}»`:''} маловато для ${r.wide?'разворота':'целой страницы'}${r.pageNo?` (с. ${r.pageNo})`:''}${r.px?`: ${r.px} пикс., нужно от ${r.need||1400}`:''}`,`<button data-a="see">посмотреть</button><button data-a="keep" data-p="${esc(r.photoId||'')}">оставить так</button><button data-a="text">заменить в главе</button>`);});
+    small.slice(0,3).forEach((r,k)=>{h+=item(r,'s'+k,`${r.photoId==='cover'&&!r.sectionId?'Фото обложки (оно и в оглавлении)':r.caption?`Фото «${esc(r.caption)}»`:'Фото'} маловато для ${r.wide?'разворота':'целой страницы'}${r.pageNo?` (с. ${r.pageNo})`:''}${r.px?`: ${r.px} пикс. — лучше заменить`:''}`,`<button data-a="see">посмотреть</button><button data-a="keep" data-p="${esc(r.photoId||'')}">оставить так</button><button data-a="text">заменить</button>`);});
+    // v289: 900–1400 px (1700–2600 over a spread): it will do — said quietly, as a choice, not as a fault
+    fair.slice(0,2).forEach((r,k)=>{h+=item(r,'q'+k,`${r.photoId==='cover'&&!r.sectionId?'Фото обложки (оно и в оглавлении)':r.caption?`Фото «${esc(r.caption)}»`:'Фото'}${r.pageNo?` на с. ${r.pageNo}`:''} подойдёт; при желании его можно заменить на более крупное`,`<button data-a="see">посмотреть</button><button data-a="keep" data-p="${esc(r.photoId||'')}">хорошо</button><button data-a="text">заменить</button>`,true);});
+    // v289: the bulb's advice (it is gone from the bar) is told here, with the way to the place it is about
+    const tips=(window.__ocherkiBookTips||[]).filter(t=>!okSet().has('tip:'+t.text));tips.slice(0,4).forEach((t,k)=>{h+=`<div class="bkn bkn-q" data-k="t${k}" data-s="-1" data-sec="${esc(t.sectionId||'')}"><p>${t.text}</p><div class="bkn-a"><span>${t.sectionId?'<button data-a="go">открыть</button>':''}<button data-a="keep" data-p="${esc('tip:'+String(t.text))}">понятно</button></span></div></div>`;});
     // v289: an explanation whose word the book could not find in the text is named here (it left the book without a word)
     const lost=list.filter(r=>r.code==='FOOTNOTE_LOST');lost.slice(0,3).forEach((r,k)=>{h+=item(r,'f'+k,`Пояснение к слову «${esc(r.word)}» в главе «${esc(chapterName(r.title))}» не нашло этого слова в тексте — в книгу оно не вошло`,'<button data-a="text">открыть главу</button>');});
     if(small.length>3)h+=`<div class="bkn-more">и ещё ${small.length-3} ${plural(small.length-3,'фото','фото','фото')} маловаты</div>`;
+    if(fair.length>2)h+=`<div class="bkn-more">и ещё ${fair.length-2} ${plural(fair.length-2,'фото','фото','фото')} можно заменить на более крупные</div>`;
     // v277: laid anew only when the notes themselves change (each 1.5 s the open note was closed by it)
-    const total=album.length+small.length+lost.length;h+=`<button type="button" class="bkn-sum">${total} ${plural(total,'заметка','заметки','заметок')} · <u>открыть</u></button>`;
+    const total=album.length+small.length+fair.length+lost.length+Math.min(4,tips.length);h+=`<button type="button" class="bkn-sum">${total} ${plural(total,'заметка','заметки','заметок')} · <u>открыть</u></button>`;
     if(notes.dataset.h!==h){notes.dataset.h=h;notes.innerHTML=h;}
     // v286: under the plates of the right column, as wide as they are; where the screen is too low for them the notes fold into one
     // line («N заметок · открыть») that opens them over the plates
@@ -574,6 +584,9 @@
   notes.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.bkn-sum')||(notes.classList.contains('unfold')&&e.target.closest('.bkn-h'))){notes.classList.toggle('unfold');syncNotes();return;}const n=e.target.closest('.bkn');if(!n)return;const s=+n.dataset.s,b=e.target.closest('button');
     if(!b){notes.querySelectorAll('.bkn').forEach(x=>x.classList.toggle('open',x===n&&!x.classList.contains('open')));return;}
     if(b.dataset.a==='keep'){const set=okSet();set.add(b.dataset.p);try{localStorage.setItem(okKey,JSON.stringify([...set]));}catch(_){}syncNotes();return;}
+    // v289: «заменить» opens the very sheet that holds the photograph, its stack turned to it and lit (not the spread's own sheet)
+    if(b.dataset.a==='go'&&n.dataset.sec){const sec=(window.__ocherkiLastStructure?.sections||[]).find(x=>x.id===n.dataset.sec),pg=sec?.pages?.[0];if(pg)noteGo={sectionId:sec.id,pageUid:pg.uid||pg.id};close('write');return;}
+    if(b.dataset.a==='text'&&n.dataset.ph){const home=photoHome(n.dataset.ph);if(home){noteGo=home;window.__ocPileWant=n.dataset.ph;setTimeout(()=>{if(window.__ocPileWant===n.dataset.ph)window.__ocPileWant=null;},9000);close('write');return;}}
     if(s>=0&&s!==cur)turnTo(s);if(b.dataset.a==='text')setTimeout(()=>close('write'),s>=0&&s!==cur?900:0);});
   setInterval(()=>{if(isOpen&&!busy&&!flipping)syncNotes();},1500);
   addEventListener('click',e=>{if(!isOpen)return;const b=e.target.closest?.('.wc .bkc');if(!b){if(!cmenu.hidden&&!cmenu.contains(e.target))cmenu.hidden=true;return;}
