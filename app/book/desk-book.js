@@ -240,8 +240,10 @@
     // the shadows follow the paper: the side the leaf rises from takes its new shadow as it rises, the side it comes down on as it comes
     const lift=fwd?shR:shL,land=fwd?shL:shR,liftOn=fwd?wantR:wantL,landOn=fwd?wantL:wantR;
     shL.classList.toggle('on',hadL);shR.classList.toggle('on',hadR);
-    const sT=[setTimeout(()=>lift.classList.toggle('on',liftOn),180),setTimeout(()=>{land.style.transition='opacity .56s cubic-bezier(.37,0,.63,1),box-shadow 2.45s cubic-bezier(.37,0,.63,1)';land.classList.toggle('on',landOn);setTimeout(()=>land.style.removeProperty('transition'),620);},500)];
-    const done=()=>{sT.forEach(clearTimeout);flipping=false;setTimeout(()=>{try{if(!flipping)syncVars();}catch(_){}},60);{/* v287: the leaf's canvas had the gutter's shade drawn on it: the real one takes over on the same frame (it faded in anew: a blink) */const g=spreadEl.querySelector('.bk-gutter');if(g){g.style.setProperty('transition','none','important');spreadEl.classList.remove('curling');void g.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.removeProperty('transition')));}}spreadEl.classList.remove('curling');L.classList.remove('hold');R.classList.remove('hold');const sp=BK()?.spread(cur);if(sp){L.classList.toggle('blank',!sp.left);R.classList.toggle('blank',!sp.right);spreadEl.classList.toggle('single',!!sp.single);}shadows();try{syncWrap();}catch(_){}};
+    const sT=[setTimeout(()=>lift.classList.toggle('on',liftOn),180),setTimeout(()=>{land.style.transition='opacity .56s cubic-bezier(.37,0,.63,1),box-shadow 2.45s cubic-bezier(.37,0,.63,1)';land.classList.toggle('on',landOn);setTimeout(()=>land.style.removeProperty('transition'),620);},500),
+      // v288: the book opening from its cover: the fold's shade comes as the cover comes over (it came only once the cover lay)
+      setTimeout(()=>{if(wasSingle&&wantL&&wantR)spreadEl.classList.add('gut-in');},420)];
+    const done=()=>{sT.forEach(clearTimeout);flipping=false;setTimeout(()=>{try{if(!flipping)syncVars();}catch(_){}},60);{/* v287: the leaf's canvas had the gutter's shade drawn on it: the real one takes over on the same frame (it faded in anew: a blink) */const g=spreadEl.querySelector('.bk-gutter');if(g){g.style.setProperty('transition','none','important');spreadEl.classList.remove('curling');void g.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.removeProperty('transition')));}}spreadEl.classList.remove('curling','gut-in');L.classList.remove('hold');R.classList.remove('hold');const sp=BK()?.spread(cur);if(sp){L.classList.toggle('blank',!sp.left);R.classList.toggle('blank',!sp.right);spreadEl.classList.toggle('single',!!sp.single);}shadows();try{syncWrap();}catch(_){}};
     let ok=false;try{ok=!!window.OCHERKI_CURL?.({forward:fwd,oldL,oldR,newL,newR,X0:geo.left,Y0:geo.top,S:geo.w,H:geo.h,lift:.15,soft:true,flatGutter:fwd?!BK()?.spread(to)?.single:!wasSingle,flap,back:()=>show(from),done});}catch(_){ok=false;}
     if(ok){const c=[...document.querySelectorAll('.bq-curl')].pop();if(c){c.style.zIndex='2147483085';c.classList.add('bk-curl');c.style.setProperty('--rk-beam',board.style.getPropertyValue('--rk-beam'));}}
     else done();}
@@ -289,8 +291,11 @@
   let kiteRect=null;
   function placeKite(){const pn=document.querySelector('.shell.wp-on .wp-pane .wp-page'),r0=!H.classList.contains('rk-on')&&pn?.getBoundingClientRect();
     if(r0&&r0.width>100)kiteRect={x:r0.left+r0.width/2,y:r0.top+r0.height/2,vw:innerWidth,vh:innerHeight};
-    const r=!H.classList.contains('rk-on')&&kiteRect&&kiteRect.vw===innerWidth&&kiteRect.vh===innerHeight?kiteRect:null;// v286: from «Рукопись» in the middle (he stood at the right, where «Так ляжет» had been)
-    if(r){kite.style.left=Math.round(r.x)+'px';kite.style.top=Math.round(r.y)+'px';}else{kite.style.left='';kite.style.top='';}}
+    // v288: he always stands at the right, where «Так ляжет» stands — from «Рукопись» too, and with «Так ляжет» closed (in the middle
+    // he stood over the sheet)
+    let r=kiteRect&&kiteRect.vw===innerWidth&&kiteRect.vh===innerHeight?kiteRect:null;
+    if(!r){const w=document.getElementById('editorPaperWrap')?.getBoundingClientRect(),right=w&&w.width>100?w.right:innerWidth*.62;r={x:right+Math.max(160,(innerWidth-right)/2),y:innerHeight*.5};r.x=Math.min(r.x,innerWidth-190);}
+    kite.style.left=Math.round(r.x)+'px';kite.style.top=Math.round(r.y)+'px';}
   setTimeout(placeKite,4000);window.addEventListener('resize',()=>{kiteRect=null;});
   function open(){if(isOpen||busy||open.wait)return;
     // from «Рукопись» its sheets go away first (the book came in over them while they were still there)
@@ -308,7 +313,7 @@
     // v282: the boy comes only when the laying out takes a while, and then stays at least a second (no blink)
     // v287: the book is known to need laying out (it is not fresh): the boy comes on the very first frame, and the laying out starts
     // once he is painted (he came after a second, after .7 s of nothing: three empty seconds, then a blink of him)
-    const kiteAt=performance.now();kite.classList.add('on');H.classList.add('oc-kite-keep');/* «Так ляжет» stays dimmed under him until the book has come (it came back between them: a blink) */const kiteT=0;
+    const kiteAt=performance.now();placeKite();kite.classList.add('on');H.classList.add('oc-kite-keep');/* «Так ляжет» stays dimmed under him until the book has come (it came back between them: a blink) */const kiteT=0;
     // v258: the book is laid out in steps behind the boy (it held the page for a long time, up to «страница не отвечает»)
     requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{const go=()=>{const wait=Math.max(0,900-(performance.now()-kiteAt));// v285: the boy goes first (his fading done), then the book comes — not both at once
       setTimeout(()=>{kite.classList.remove("on");setTimeout(()=>{open.wait=false;open1();setTimeout(()=>H.classList.remove('oc-kite-keep'),1600);},420);},wait);};if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));else go();},60)));}

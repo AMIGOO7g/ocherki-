@@ -224,7 +224,7 @@ html.sh-shell.sh-is-night .bk-board :is(.bkv-arr,.bkv-side,.bkv-side button,.bkv
 html.sh-shell.sh-is-night .bk-board :is(.bk-notes,.bkn-h,.bkn-more){color:#ecd6b0}
 html.sh-shell.sh-is-night .bk-board .bkn-a button{color:#f0c88e}
 /* v277: «Так ляжет» steps back under the boy while the book is made (opacity only — no blur, which costs every frame) */
-html.oc-kite-keep .shell.wp-on .wp-pane .wp-page,html.oc-kite-over .shell.wp-on .wp-pane .wp-page{opacity:.16!important;transition:opacity .4s ease!important}
+html.oc-kite-keep .shell.wp-on .wp-pane>*,html.oc-kite-over .shell.wp-on .wp-pane>*{opacity:.16!important;transition:opacity .4s ease!important}
 /* v277: a note opens under the hand (hover) and its actions unfold smoothly — no jump; it closes as smoothly when the hand leaves */
 .bk-board .bkn-a{display:grid!important;grid-template-rows:0fr;opacity:0;margin-top:0;transition:grid-template-rows .38s ease,opacity .32s ease,margin-top .38s ease}
 .bk-board .bkn-a>span{min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;gap:4px 12px}
@@ -430,3 +430,6 @@ html.bk-to-rk :is(.ws-ttl,.wp-keys,.ws-left>:not(.ws-tabs)){opacity:0!important;
 
 /* v288: a changed line — a soft band across the column under its words */
 .bk-board .bk-host .bk-chg.chg-band{position:absolute;display:block;pointer-events:none;mix-blend-mode:multiply;border-radius:3px;z-index:1}
+
+/* v288 — the fold's shade comes while the cover turns over (the book's first opening) */
+.bk-spread.curling.gut-in .bk-gutter{display:block!important;opacity:1!important;transition:opacity .6s cubic-bezier(.37,0,.63,1)!important}

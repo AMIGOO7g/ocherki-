@@ -4173,9 +4173,9 @@ window.OC_SHEET={
     card.querySelectorAll('[data-k]').forEach(x=>{x.value=p[x.dataset.k]||'';x.addEventListener('input',()=>{p[x.dataset.k]=x.value.trim();persist();if(x.dataset.k==='year')zig();});});
     // v285: an old print (before 1970, or «начало века») has the cut edge of its time — small teeth all round; a newer one a plain edge
     const zig=()=>{const fr=card.querySelector('.ph-front');if(!fr)return;const y=String(p.year||''),m=y.match(/1[89]\d\d/),old=m?+m[0]<1970:/век|нач|XIX|19[0-6]0-?е/i.test(y)&&!/XXI/i.test(y);
-      fr.classList.toggle('ph-old',old);if(!old){fr.style.clipPath='';return;}const w=fr.offsetWidth,h=fr.offsetHeight;if(!(w>20&&h>20))return;const st=6,d=2.2,pts=[];
+      fr.classList.toggle('ph-old',old);fr.style.clipPath='';/* v288: the torn edge is cut on a layer of its own under the print — cut on the face itself, the face showed through its back in the middle of a turn (a clipped face loses its back-face hiding) */let zg=fr.querySelector(':scope>.ph-zig');if(!old){zg?.remove();return;}if(!zg){zg=fr.ownerDocument.createElement('i');zg.className='ph-zig';fr.prepend(zg);}const w=fr.offsetWidth,h=fr.offsetHeight;if(!(w>20&&h>20))return;const st=6,d=2.2,pts=[];
       const run=(x0,y0,x1,y1,nx,ny)=>{const n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/st));for(let i=0;i<n;i++){const t=i/n,k=i%2?d:0;pts.push(`${(x0+(x1-x0)*t+nx*k).toFixed(1)}px ${(y0+(y1-y0)*t+ny*k).toFixed(1)}px`);}};
-      run(0,0,w,0,0,1);run(w,0,w,h,-1,0);run(w,h,0,h,0,-1);run(0,h,0,0,1,0);fr.style.clipPath=`polygon(${pts.join(',')})`;};
+      run(0,0,w,0,0,1);run(w,0,w,h,-1,0);run(w,h,0,h,0,-1);run(0,h,0,0,1,0);zg.style.clipPath=`polygon(${pts.join(',')})`;};
     requestAnimationFrame(zig);try{new ResizeObserver(zig).observe(card.querySelector('.ph-front'));}catch(_){}
     {const pg=currentPage(),x=card.querySelector('[data-x="explanation"]');if(x&&pg){x.value=pg.explanation||p.explanation||'';x.addEventListener('input',()=>{pg.explanation=x.value.trim();persist();});}}
     // v213 — all that the old card held: the source, the tone, the hero's portrait (years, who for the family), the photograph

@@ -431,6 +431,8 @@
     // (or the sheet the book was open on, given just before)
     if(preset){activeUid=preset;preset='';}
     const g=gOf(activeUid);view=g?{key:g.key,focus:activeUid}:null;
+    // v288: the editor's sheets fanned at the right of its sheet fold back under it as «Рукопись» opens (they vanished at once)
+    try{const W=frame()?.contentWindow;W?.foldSectionStack?.(()=>{});}catch(_){}
     tabsCascade=true;H.classList.add('rk-on');aside(true,950);window.__ocStackUnder?.(true,620);
     // v277: on the stack's plate (it stays) the chapter's words come in softly as the stack's words go
     try{plate.animate([{opacity:0},{opacity:1}],{duration:520,delay:180,easing:'ease-out',fill:'backwards'});}catch(_){}
@@ -462,7 +464,7 @@
       vis.forEach((t,i)=>{try{t.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -14px'}],{duration:260,delay:Math.min(i,12)*28,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});}catch(_){}});}
       {setTimeout(()=>tabs.querySelectorAll('.rk-tab').forEach(t=>t.getAnimations().forEach(a=>a.cancel())),1400);}
     if(gone)setTimeout(()=>{try{plate.getAnimations().forEach(x=>x.cancel());}catch(_){}},1700);else try{plate.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>{setTimeout(()=>{try{plate.getAnimations().forEach(x=>x.cancel());}catch(_){}},1400);};}catch(_){}
-    setTimeout(()=>{H.classList.remove('rk-shown');if(toBook!==true){aside(false,950);window.__ocStackBack?.();window.__ocStackUnder?.(false,900);}setTimeout(()=>{if(toBook===true){anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];}H.classList.remove('rk-on');live().forEach(el=>el.remove());view=null;G=null;},520);},420);}
+    setTimeout(()=>{H.classList.remove('rk-shown');if(toBook!==true){aside(false,950);window.__ocStackBack?.();window.__ocStackUnder?.(false,900);/* v288: and come out again as they went */setTimeout(()=>{try{frame()?.contentWindow?.revealSectionStackCascade?.();}catch(_){}},380);}setTimeout(()=>{if(toBook===true){anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];/* v288: the editor's sheets are back in their fan under the book (unseen) */setTimeout(()=>{try{frame()?.contentWindow?.revealSectionStackCascade?.();}catch(_){}},900);}H.classList.remove('rk-on');live().forEach(el=>el.remove());view=null;G=null;},520);},420);}
   setInterval(()=>{if(isOpen&&!busy)setBarTitle();},800);
   setInterval(()=>{if(isOpen&&!busy)readLook();},2000);
   // the desk's light for the other screens on it (the book): the lamp's beam over the whole desk, its edges as soft as on the writing

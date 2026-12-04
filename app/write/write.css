@@ -1450,3 +1450,9 @@ html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}
 
 /* v288: a changed line — a soft band across the column under its words */
 .wp-host .page-canvas .wp-chg.chg-band{position:absolute;display:block;pointer-events:none;mix-blend-mode:multiply;border-radius:3px;z-index:1}
+
+/* v288 — the torn edge of an old print: cut on a layer of its own under the photograph (the face itself stays a plain plane that
+   hides its back in a turn) */
+.ph-front.ph-old{background:transparent!important;box-shadow:none!important}
+.ph-front .ph-zig{position:absolute;inset:0;background:#f7f1e3;pointer-events:none;z-index:0}
+.ph-front.ph-old>img{position:relative;z-index:1}
