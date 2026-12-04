@@ -123,9 +123,11 @@
   // v254: the next page is laid under the one shown and comes over it once its pictures are ready — the shown page never goes
   // blank in between (it blinked at every change of sheet: the cover's photo was loaded anew on an empty page)
   function swapHost(html){const host=pane.querySelector('.wp-host:not(.wp-next)');if(!host)return;
+    // v288: the same page asked for again while it is still coming in is left to come (it was begun anew: the page blinked)
+    {const pend=pane.querySelector('.wp-host.wp-next');if(pend&&pend.__html===html)return;}
     pane.querySelectorAll('.wp-host.wp-next').forEach(n=>n.remove());
-    if(!host.firstElementChild||host.querySelector('.wp-none')&&(!/<img/.test(html)||/wp-wait/.test(html))){if(host.innerHTML!==html){host.innerHTML=html;try{const C=window.__ocChg?.('peek');if(C&&host.querySelector('.page-canvas')){C.shown(C.mark(host.querySelector('.page-canvas'),'wp-chg'));}}catch(_){}}kid(false);return;}
-    const nx=host.cloneNode(false);nx.classList.add('wp-next');nx.innerHTML=html;host.after(nx);window.__ocherkiScalePages?.();
+    if(!host.firstElementChild||host.querySelector('.wp-none')&&/wp-none/.test(html)){/* v288: a page after the boy develops in as any other (it stood there at once) */if(host.innerHTML!==html){host.innerHTML=html;try{const C=window.__ocChg?.('peek');if(C&&host.querySelector('.page-canvas')){C.shown(C.mark(host.querySelector('.page-canvas'),'wp-chg'));}}catch(_){}}kid(false);return;}
+    const nx=host.cloneNode(false);nx.classList.add('wp-next');nx.innerHTML=html;nx.__html=html;{const R=document.documentElement.classList;if(R.contains('oc-kite-over')||R.contains('oc-kite-keep'))host.classList.add('wp-old-dim');}host.after(nx);window.__ocherkiScalePages?.();
     // v286: the paragraphs changed since «Так ляжет» last showed them are lit softly for a few seconds wherever this page has them
     try{const C=window.__ocChg?.('peek');if(C){C.shown(C.mark(nx.querySelector('.page-canvas')||nx,'wp-chg'));}}catch(_){}
     const ims=[...nx.querySelectorAll('img')].map(i=>i.complete?(i.decode?i.decode().catch(()=>{}):null):new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});}));
@@ -161,7 +163,7 @@
   tog.querySelector('button').addEventListener('click',()=>{if(!on){try{localStorage.removeItem('ocherkiPeekOff');}catch(_){}}setOpen(!on);});keys2.querySelector('.back button').addEventListener('click',()=>{try{localStorage.setItem('ocherkiPeekOff','1');}catch(_){}setOpen(false);});
   // v286: «обновить» on a page from a book laid out before the latest changes: the boy comes first, then the page is laid (laying it
   // held the page a second or more with nobody there)
-  ref.querySelector('button').addEventListener('click',()=>{pick=null;if(!stale||busy){refresh(false,true);return;}
+  ref.querySelector('button').addEventListener('click',()=>{pick=null;clearTimeout(tAuto);if(!stale||busy){refresh(false,true);return;}
     window.__ocherkiKite?.(true,'Собирается страница');const t0=performance.now();
     setTimeout(()=>{refresh(false,true);setTimeout(()=>window.__ocherkiKite?.(false),Math.max(250,900-(performance.now()-t0)));},450);});
   pg.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b||b.disabled)return;pick=Math.max(0,Math.min(count-1,(pick||0)+(+b.dataset.pg)));refresh(false);});
@@ -175,8 +177,8 @@
         if(sig&&sig===paint.sig)return;const first=!paint.sig;paint.sig=sig;if(!first&&on&&!busy){stale=true;ref.classList.add('is-stale');
           // v288: the page is laid anew by itself once the hand has rested two seconds — what was changed lights there at once (it lit
           // only after «обновить» was pressed)
-          clearTimeout(tAuto);tAuto=setTimeout(function rest(){const q=performance.now()-lastHand;if(q<1900){tAuto=setTimeout(rest,1950-q);return;}if(!on)return;if(busy){tAuto=setTimeout(rest,500);return;}
-            (window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>{if(performance.now()-lastHand>=1900)refresh(false);},{timeout:900});},1950);}}}});
+          clearTimeout(tAuto);tAuto=setTimeout(function rest(){const q=performance.now()-lastHand;if(q<1900){tAuto=setTimeout(rest,1950-q);return;}if(!on||!stale)return;if(busy){tAuto=setTimeout(rest,500);return;}
+            (window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>{if(stale&&performance.now()-lastHand>=1900)refresh(false);},{timeout:900});},1950);}}}});
   const sync=()=>{const ok=usable();shell.classList.toggle('wp-ready',ok);
     // v202: leaving for the book the page, its keys, the book's name and the clock slide off to the left with the sheets
     if(!ok&&on&&!document.documentElement.classList.contains('rk-on')){on=false;const w=wrap();if(w){w.style.setProperty('transition','none','important');w.style.translate='';void w.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>w.style.removeProperty('transition')));}

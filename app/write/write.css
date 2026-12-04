@@ -1456,3 +1456,8 @@ html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}
 .ph-front.ph-old{background:transparent!important;box-shadow:none!important}
 .ph-front .ph-zig{position:absolute;inset:0;background:#f7f1e3;pointer-events:none;z-index:0}
 .ph-front.ph-old>img{position:relative;z-index:1}
+/* v288 — the page laid while the boy dims the pane: the old one stays in the dusk and the new one develops over it (the old page came
+   back bright under the new one) */
+.shell .wp-pane .wp-host.wp-old-dim{opacity:.16!important;transition:opacity .4s ease!important}
+/* v288 — the boy's dusk over the pane lifts as slowly as it came (the page sprang back to full light at once) */
+.shell.wp-on .wp-pane>.wp-page{transition:opacity .5s ease}
