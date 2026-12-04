@@ -63,7 +63,7 @@
   const IR='<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>';
   const pane=document.createElement('div');pane.className='wp-pane';pane.innerHTML='<div class="wp-cap">так ляжет в книге</div><div class="wp-page"><div class="wp-host"></div><div class="wp-wait"><span>собираю страницу…</span></div><i class="wp-lamp"></i></div><button type="button" class="wp-day" aria-pressed="false">☀ дневной свет</button>';
   // the page of the next sheet on its way longer than a moment: the caption says so and the boy with the kite stands over the page
-  const kid=v=>{clearTimeout(kid.t);if(v&&(!shell.classList.contains('wp-on')||document.documentElement.classList.contains('rk-on')||document.documentElement.classList.contains('bk-on')))v=false;/* v286: only over «Так ляжет» while it lies on the desk (in «Рукопись» he stood for seconds saying the book was being made) */if(!v){if(pane.classList.contains('kid'))window.__ocherkiKite?.(false);pane.classList.remove('kid');return;}kid.t=setTimeout(()=>{pane.classList.add('kid');window.__ocherkiKite?.(true,'Собирается страница');kid.t=setTimeout(()=>kid(false),9000);},1000);}; // v285: the boy only after a second of waiting
+  const kid=v=>{clearTimeout(kid.t);if(v&&(!shell.classList.contains('wp-on')||document.documentElement.classList.contains('rk-on')||document.documentElement.classList.contains('bk-on')))v=false;/* v286: only over «Так ляжет» while it lies on the desk (in «Рукопись» he stood for seconds saying the book was being made) */if(!v){if(!pane.classList.contains('kid'))return;/* v287: once come he stays at least .9 s (no blink) */const stay=900-(performance.now()-(kid.at||0));if(stay>0){kid.t=setTimeout(()=>kid(false),stay);return;}window.__ocherkiKite?.(false);pane.classList.remove('kid');return;}if(pane.classList.contains('kid'))return;kid.t=setTimeout(()=>{kid.at=performance.now();pane.classList.add('kid');window.__ocherkiKite?.(true,'Собирается страница');kid.t=setTimeout(()=>kid(false),9000);},400);};// v287: after .4 s of waiting // v285: the boy only after a second of waiting
   // v187: at night the page lies under the lamp too; «дневной свет» shows the true print colours while it is pressed in
   pane.querySelector('.wp-day').addEventListener('click',e=>{e.stopPropagation();const on=pane.classList.toggle('show-day');e.currentTarget.setAttribute('aria-pressed',String(on));});
   const keys=document.createElement('div');keys.className='wp-keys k-closed';
@@ -210,14 +210,71 @@
     bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
     play:'<path d="M8 5l11 7-11 7z"/>',pause:'<path d="M9 5v14M15 5v14"/>',photo:'<rect x="3" y="6" width="18" height="13" rx="1.5"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>',episode:'<path d="M7 3h10v18l-5-4-5 4z"/>',
     document:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/>',quote:'<path d="M5 17c2.5-1 4-3 4-6V7H5v4h3M13 17c2.5-1 4-3 4-6V7h-4v4h3"/>',
-    date:'<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4"/>',page:'<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4"/>',layout:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M14.5 9h4M14.5 12h4M14.5 15h3"/><rect x="5" y="8" width="5" height="6"/>'};
+    date:'<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4"/>',page:'<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4"/>',wrap:'<rect x="2.5" y="6" width="8" height="12" rx=".8"/><rect x="13.5" y="6" width="8" height="12" rx=".8"/><path d="M10.5 6.5h3v11h-3"/>',layout:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M14.5 9h4M14.5 12h4M14.5 15h3"/><rect x="5" y="8" width="5" height="6"/>'};
   const sv=n=>S+IC[n]+E;
   const wc=document.createElement('div');wc.className='wc wc-w';
   const bt=(c,ic,tip,cls='')=>`<button class="${cls}" data-c="${c}" aria-label="${tip}" data-tip="${tip}">${sv(ic)}${c==='tips'?'<em></em>':''}</button>`;
   wc.innerHTML=`<i class="nf"></i>`+bt('back','back','Назад')
     +`<span class="grow"></span><span class="t"><b></b><span class="sv"></span></span>`
-    +bt('mic','mic','Говорить вместо печати')+bt('aa','aa','Шрифт и размер')+bt('add','plus','Добавить')+bt('cprev','back','Предыдущая композиция','bkc')+bt('comp','layout','Композиция разворота','bkc')+bt('cnext','back','Следующая композиция','bkc bkn')+bt('music','play','Музыка: играть / пауза')+bt('tips','bulb','До книги — что улучшить');
+    +bt('mic','mic','Говорить вместо печати')+bt('aa','aa','Шрифт и размер')+bt('add','plus','Добавить')+bt('cprev','back','Предыдущая композиция','bkc')+bt('comp','layout','Композиция разворота','bkc')+bt('cnext','back','Следующая композиция','bkc bkn')+bt('wrap','wrap','Обложка с корешком — как книга будет переплетена (толщину корешка уточнит типография)','bkw')+bt('music','play','Музыка: играть / пауза')+bt('tips','bulb','До книги — что улучшить');
   document.body.appendChild(wc);
+  // v287 — the bar changes like a drum: what it says (its name, its keys) never changes piece by piece — the words that were roll
+  // down and away, the new ones come whole from above. A still copy of the bar as it last stood is kept; when what the bar says
+  // changes, the copy stands over it while the live bar is gathered unseen (its parts come a moment apart), then the copy rolls
+  // down and out as the live bar rolls in from above
+  {let still=null,sig0='',drum=0,quiet=0,cap0=0,rolling=0;const DUR=420,EASE='cubic-bezier(.3,.6,.25,1)';
+    const sigOf=()=>{const vis=[...wc.children].filter(c=>c.tagName==='BUTTON'&&!c.hidden&&getComputedStyle(c).display!=='none').map(c=>c.dataset.c).join(',');
+      const t=wc.querySelector('.t'),b=t?.querySelector('b'),pick=t?.querySelector('.ch-pick');return (b?._fxTo||b?.textContent||'')+'|'+(pick&&!pick.hidden?pick.textContent:'')+'|'+vis;};
+    const shown=()=>wc.classList.contains('on')&&getComputedStyle(wc).opacity>.5&&wc.getClientRects().length&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // the copy keeps the look its parts have now, whatever the room's rules say later (the keys «Рукопись» hides went at once)
+    const keep=()=>{const c=wc.cloneNode(true);c.removeAttribute('id');const src=[wc,...wc.querySelectorAll('*')],dst=[c,...c.querySelectorAll('*')];
+      src.forEach((e,i)=>{if(!i||!dst[i])return;const cs=getComputedStyle(e);['display','visibility','opacity','color','fill','stroke'].forEach(k=>dst[i].style.setProperty(k,cs.getPropertyValue(k),'important'));});
+      still=c;sig0=sigOf();};
+    const roll=()=>{clearTimeout(quiet);const g=wc._ghost;wc._ghost=null;wc.classList.remove('drum-in');drum=0;rolling=1;
+      [...wc.children].filter(k=>!k.classList.contains('nf')).forEach(k=>{try{k.animate([{translate:'0 -9px',opacity:0,filter:'blur(1.5px)'},{translate:'0 0',opacity:1,filter:'blur(0)'}],{duration:DUR,delay:70,easing:EASE,fill:'backwards'});}catch(_){}});
+      if(g){[...g.children].filter(k=>!k.classList.contains('nf')).forEach(k=>{try{k.animate([{translate:'0 0',opacity:1,filter:'blur(0)'},{translate:'0 9px',opacity:0,filter:'blur(1.5px)'}],{duration:DUR-80,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'});}catch(_){}});setTimeout(()=>g.remove(),DUR-60);}
+      setTimeout(()=>{rolling=0;keep();},DUR+120);};
+    const start=()=>{if(drum||rolling)return;if(!still||!shown()){keep();return;}drum=1;cap0=performance.now();const g=still;still=null;g.classList.add('drum-ghost');
+      ['left','top','width'].forEach(k=>g.style[k]=wc.style[k]);g.setAttribute('aria-hidden','true');g.inert=true;wc.after(g);wc._ghost=g;wc.classList.add('drum-in');};
+    const ROOM=/^(rk-on|bk-on|is-manuscript|is-book-preview|oc-ws|oc-w)$/;
+    const mo=new MutationObserver(recs=>{if(rolling)return;
+      let room=false;if(recs.every(r=>r.target!==wc&&!wc.contains(r.target))){room=recs.some(r=>{const a=new Set(String(r.oldValue||'').split(/\s+/)),b=new Set(String(r.target.className||'').split(/\s+/));return [...a,...b].some(t=>ROOM.test(t)&&a.has(t)!==b.has(t));});if(!room)return;}
+      // a room changing always rolls the bar (its keys go by fading, which no count of them sees); it waits for the bar's new name
+      const s2=sigOf(),title=s2.split('|')[0];if(!drum&&!room&&s2===sig0)return;
+      if(!drum){start();if(!drum)return;wc._t0=title;wc._named=!room;}
+      // the bar's parts come a moment apart, and «Рукопись» lets go of the page only once its sheets have gone: the bar rolls in
+      // once its name has changed and the room has settled, and it has stood still a little (at most 1,3 s)
+      const pending=document.documentElement.classList.contains('rk-on')!==shell.classList.contains('is-manuscript');
+      const ready=(wc._named||title!==wc._t0)&&!pending,left=1300-(performance.now()-cap0);
+      clearTimeout(quiet);quiet=setTimeout(roll,Math.max(0,ready?Math.min(160,left):left));});
+    mo.observe(wc,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class']});
+    // the room changing (the book, «Рукопись») shows and hides keys by the page's own classes — caught before the frame is drawn
+    mo.observe(document.documentElement,{attributes:true,attributeOldValue:true,attributeFilter:['class']});try{mo.observe(shell,{attributes:true,attributeOldValue:true,attributeFilter:['class']});}catch(_){}
+    window.__ocDrumBar=()=>{if(!drum)start();};
+    // the same drum for a small plate whose words change (the chapter's plate of «Рукопись»): a still copy rolls down, the new words
+    // come from above
+    window.__ocDrum=el=>{if(!el||el._drum)return;el._drum=1;let st=el.cloneNode(true),busy=0,q=0;
+      const take=()=>{st=el.cloneNode(true);};
+      new MutationObserver(()=>{if(!el.isConnected)return;const vis=el.getClientRects().length&&getComputedStyle(el).opacity>.3&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if(!vis){clearTimeout(q);q=setTimeout(take,60);return;}
+        if(!busy){busy=1;const g=st;g.classList.add('drum-ghost');g.setAttribute('aria-hidden','true');g.inert=true;g.style.pointerEvents='none';el.after(g);el._g=g;el.classList.add('drum-in');}
+        clearTimeout(q);q=setTimeout(()=>{const g=el._g;el._g=null;el.classList.remove('drum-in');busy=0;
+          [...el.children].forEach(k=>{try{k.animate([{translate:'0 -7px',opacity:0,filter:'blur(1.5px)'},{translate:'0 0',opacity:1,filter:'blur(0)'}],{duration:DUR,delay:60,easing:EASE,fill:'backwards'});}catch(_){}});
+          if(g){[...g.children].forEach(k=>{try{k.animate([{translate:'0 0',opacity:1},{translate:'0 7px',opacity:0,filter:'blur(1.5px)'}],{duration:DUR-80,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'});}catch(_){}});setTimeout(()=>g.remove(),DUR);}
+          setTimeout(take,DUR+60);},120);}).observe(el,{subtree:true,childList:true,characterData:true});};
+    // the left plate as the room changes: the editor's kinds of sheet roll down and away as «Рукопись»'s chapter plate comes from
+    // above in their place, and back again
+    {const H=document.documentElement;let was=H.classList.contains('rk-on');
+      const out=els=>els.forEach(k=>{try{const a=k.animate([{translate:'0 0'},{translate:'0 7px',filter:'blur(1.5px)'}],{duration:DUR-80,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'});setTimeout(()=>{try{a.cancel();}catch(_){}},1400);}catch(_){}});
+      const inn=(els,d)=>els.forEach(k=>{try{k.animate([{translate:'0 -7px',opacity:0,filter:'blur(1.5px)'},{translate:'0 0',opacity:1,filter:'blur(0)'}],{duration:DUR,delay:d||0,easing:EASE,fill:'backwards'});}catch(_){}});
+      // «Рукопись» lets go of the page a second after the editor is asked for (its sheets go first): the kinds of sheet come back as
+      // soon as it is asked (the plate stood empty in between) — rk-out marks that second
+      let hid=H.classList.contains('rk-hide');
+      new MutationObserver(()=>{const on=H.classList.contains('rk-on'),h=H.classList.contains('rk-hide'),tabs=()=>[...document.querySelectorAll('.ws-left .ws-tabs button')],pl=document.querySelector('.rk-plate');
+        if(on&&hid&&!h&&!H.classList.contains('rk-out')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-out');if(pl)out([...pl.children]);setTimeout(()=>{if(!H.classList.contains('rk-out'))return;H.classList.add('rk-out2');inn(tabs(),0);},200);}
+        hid=h;if(on===was)return;was=on;if(pl)window.__ocDrum(pl);
+        if(on){H.classList.remove('rk-out','rk-out2');out(tabs());if(pl)inn([...pl.children],140);}else if(H.classList.contains('rk-out'))H.classList.remove('rk-out','rk-out2');else inn(tabs(),140);}).observe(H,{attributes:true,attributeFilter:['class']});}
+    setTimeout(keep,1500);setInterval(()=>{if(!drum&&!rolling&&!wc._ghost&&sigOf()===sig0&&!wc.matches(':hover'))keep();},3000);}
   // v204: the music's key on the bar: play ▸ / pause ‖ as the music goes
   addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OCHERKI_AUDIO_STATE')return;const on=d.state==='playing'&&!d.muted;const k=wc.querySelector('[data-c="music"]');if(!k)return;
     k.classList.toggle('on',on);k.innerHTML=sv(on?'pause':'play');k.setAttribute('aria-label',on?'Музыка: пауза':'Музыка: играть');k.dataset.tip=k.getAttribute('aria-label');});
@@ -278,7 +335,8 @@
   const lamp=()=>{const night=shell.classList.contains('is-night'),ms=isMsQ(),bk=!ms&&isBookQ(),on=isWrite()||ms||bk;
     // v265: at night the lamp is lit already under the verse (the verse stands in its pool, under the bar), warming up slowly; by day
     // and in the evening it lights last, once the things have come
-    {const HH=document.documentElement,early=night&&HH.classList.contains('oc-barready')&&!HH.classList.contains('oc-shown');
+    {const HH=document.documentElement,early=false;// v287: no lamp under the verse (its bar is not there yet)
+
       if(!lit&&on&&shell.classList.contains('oc-ready')&&(early||HH.classList.contains('oc-shown'))){lit=true;setTimeout(()=>shell.classList.add('oc-lit'),early?300:1300);}}// v213: the lamp lights last, once the things on the desk have come
     const bar=ms?document.querySelector('.mq-car'):bk?document.querySelector('.bq-car'):wc;const r=bar.getBoundingClientRect(),W=innerWidth,H=innerHeight;if(!r.width||!beam)return;
     const x0=r.left+(ms?20:44),x1=r.right-(ms?20:44),y=r.top+r.height*.9,sp=r.width*(ms?.6:.3),P=(x,h)=>`${(x/4).toFixed(1)}px ${(h/4).toFixed(1)}px`;// v261: the beam is drawn at a quarter of the screen and stretched (the same softness, a sixteenth of the blurring)
@@ -329,7 +387,9 @@
   // v211: the name over the sheet — the name written for a document or an episode; without one, «Эпизод N · документ» (the
   // empty «Архивный документ» / «Новый эпизод» read as mistakes)
   // v277: words on a plate change through a short fade — out, the new words, in (they changed at a jump)
-  window.__ocFadeHtml=(el,html)=>{if(!el)return;if(el._fxTo===html||(!el._fxTo&&el.innerHTML===html))return;el._fxTo=html;
+  window.__ocFadeHtml=(el,html)=>{if(!el)return;if(el._fxTo===html||(!el._fxTo&&el.innerHTML===html))return;
+    if(el.closest?.('.wc.wc-w')){try{el._fx?.cancel();}catch(_){}el._fxTo='';el.innerHTML=html;return;}// v287: the bar's words roll with the drum
+    el._fxTo=html;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches||!el.isConnected||!el.getClientRects().length){el.innerHTML=html;el._fxTo='';return;}
     try{el._fx?.cancel();}catch(_){}const a=el.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'});el._fx=a;
     a.onfinish=()=>{if(el._fxTo!==html)return;el.innerHTML=html;el._fxTo='';try{a.cancel();}catch(_){}el._fx=el.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'});};};
@@ -708,11 +768,9 @@
     // a kind chosen by hand is the author's: the stack does not take it back when the sheet changes
     left.querySelector('.ws-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;auto=false;if(b.dataset.t==='photo'&&kind!=='photo')mode=list().length?'sheet':'family';setTimeout(paint,0);},true);
     window.__ocPaintPile=paint;}
-  // v285 — praise for the author, given by the author: a chapter is marked written through only by the author's own word. When the
-  // open chapter has some 500 words and its last sentence is finished, a quiet line on the sheet's foot asks «Похоже, глава дописана.
-  // отметить · ещё пишу»; «отметить» lays a gold ribbon for it under the stack (from under its own sheet — the lowest, the middle,
-  // the top one in turn), «ещё пишу» puts the question off until 300 more words. A ribbon is pressed to open its chapter.
-  {const LAYERS=['.ws-s3','.ws-s2','.ws-top'],AT=[.16,.3,.44,.23,.37,.51,.2,.34,.48],XP=['.5%','93%','6%','87.5%'];
+  // v285 — a gold ribbon under the stack for each chapter written through (from under its own sheet — the lowest, the middle, the
+  // top one in turn); a ribbon is pressed to open its chapter. v287: laid by itself when the next chapter is begun
+  {const LAYERS=['.ws-s3','.ws-s2','.ws-top'],AT=[.16,.3,.44,.23,.37,.51,.2,.34,.48];
     const key=()=>'ocherki_ch_done:'+String(window.OCHERKI_BOOK_META?.title||'book');
     const load=()=>{try{return JSON.parse(localStorage.getItem(key())||'{}')||{};}catch(_){return {};}};
     const save=o=>{try{localStorage.setItem(key(),JSON.stringify(o));}catch(_){}};
@@ -725,68 +783,21 @@
         if(!r){r=document.createElement('i');r.className='ws-rib';r.dataset.id=c.id;r.innerHTML='<b></b>';
           const sheet=left.querySelector(LAYERS[k%3]);sheet.before(r);r.classList.add(LAYERS[k%3].slice(1)+'-r');
           if(shown>=0&&!had.has(c.id)){r.classList.add('ws-rib-new');setTimeout(()=>r.classList.remove('ws-rib-new'),1600);paperFx(.2);}}
-        r.style.setProperty('--x',(AT[k]*100).toFixed(0)+'%');r.style.setProperty('--xp',XP[k]||'50%');r.classList.toggle('ws-rib-x',k>=XP.length);r.style.setProperty('--len',(30+((k*7)%3)*7)+'px');
+        r.style.setProperty('--x',(AT[k]*100).toFixed(0)+'%');r.style.setProperty('--len',(30+((k*7)%3)*7)+'px');
         r.querySelector('b').title=`Глава ${c.no}${c.title?' «'+c.title+'»':''} — дописана · открыть`;});
       shown=done.length;};
     left.addEventListener('click',e=>{const b=e.target.closest('.ws-rib b');if(!b)return;e.stopPropagation();const id=b.parentElement.dataset.id;
       try{FW2()?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'select',sectionId:id},'*');}catch(_){}},true);
-    // the quiet line on the sheet's foot (laid into the sheet's own page, beside its cloud)
-    // v286: the line reads how the chapter ends in the book (the chapter laid out alone, as «Так ляжет» shows it): a few lines spilled
-    // onto a new page — it says how many and how much to cut or to add; the last page's two columns unequal — how much to add for them
-    // to even out; «посмотреть» shows that page. «ещё пишу» puts the question off until the text changes. A chapter marked written whose
-    // end has moved since (a few lines spilled) gets a quieter line: «конец главы сдвинулся — посмотреть».
-    const endOf=(()=>{let box=null;const cache=new Map();
-      const lines=col=>{const tops=[],r=document.createRange(),w=document.createTreeWalker(col,NodeFilter.SHOW_TEXT);let n;
-        while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);for(const q of r.getClientRects()){if(q.width<2||q.height<1)continue;const t=q.top+q.height/2;if(!tops.some(x=>Math.abs(x-t)<q.height*.45))tops.push(t);}}return tops.length;};
-      const words=el=>(el.textContent||'').split(/\s+/).filter(x=>/[\p{L}\d]/u.test(x)).length;
-      const read=html=>{box.innerHTML=html;window.__ocherkiScalePages?.();const cols=[...box.querySelectorAll('.dpk-flow-column')];return {cols:cols.map(lines),words:cols.reduce((a,c)=>a+words(c),0)};};
-      const r5=x=>Math.max(5,Math.round(x/5)*5);
-      return id=>{let e=null;try{e=window.__ocherkiBook?.chapterEnd?.(id);}catch(_){e=null;}if(!e)return null;const k=e.last+'\u0001'+e.prev;if(cache.has(k))return cache.get(k);
-        if(!box){box=document.createElement('div');box.className='oc-endprobe';box.setAttribute('aria-hidden','true');document.body.appendChild(box);}
-        const [pw,ph]=window.__ocherkiBook?.size?.()||[1,1.4];box.style.cssText=`position:fixed;left:-5000px;top:0;width:560px;height:${Math.round(560*ph/pw)}px;visibility:hidden;pointer-events:none;contain:strict`;
-        let L,P;try{L=read(e.last);P=e.prev?read(e.prev):null;}catch(_){return null;}box.innerHTML='';
-        const nl=L.cols.reduce((a,b)=>a+b,0),wpl=nl?Math.max(3,L.words/nl):8,cap=P?Math.max(0,...P.cols):0;let o={kind:'good',page:e.pageNo,html:e.last,sig:e.pageNo+':'+L.cols.join('/')};
-        if(P&&cap>=8&&nl>=1&&nl<=4)Object.assign(o,{kind:'spill',n:nl,cut:r5(nl*wpl+2),add:r5((Math.max(cap*.5,cap-nl))*wpl)});
-        else if(L.cols.length>=2&&L.cols[1]>=1&&L.cols[0]-L.cols[1]>=3)Object.assign(o,{kind:'cols',add:r5((L.cols[0]-L.cols[1])*wpl)});
-        cache.clear();cache.set(k,o);return o;};})();
-    window.__ocEndOf=endOf;
-    const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c;};
-    // «посмотреть»: the chapter's last page in little over the sheet, the spilled lines lit
-    const look=(o,at)=>{document.querySelector('.oc-endpeek')?.remove();if(!o?.html)return;const [pw,ph]=window.__ocherkiBook?.size?.()||[1,1.4];
-      const card=document.createElement('div');card.className='oc-endpeek'+(o.kind==='spill'?' spill':'');const W=300,H=Math.round(W*ph/pw);
-      card.innerHTML=`<div class="oc-ep-page" style="width:${W}px;height:${H}px">${o.html}</div><div class="oc-ep-cap">последняя страница главы${o.page?' · '+o.page:''}</div>`;
-      document.body.appendChild(card);window.__ocherkiScalePages?.();
-      const x=Math.max(16,Math.min(innerWidth-W-16,at.left+at.width/2-W/2)),y=Math.max(16,at.top-H-46);card.style.left=x+'px';card.style.top=y+'px';
-      requestAnimationFrame(()=>card.classList.add('on'));
-      const off=ev=>{if(ev.type==='keydown'&&ev.key!=='Escape')return;document.removeEventListener('pointerdown',off,true);document.removeEventListener('keydown',off,true);card.classList.remove('on');setTimeout(()=>card.remove(),520);};
-      setTimeout(()=>{document.addEventListener('pointerdown',off,true);document.addEventListener('keydown',off,true);},0);};
-    const sigOf=c=>c.words+'|'+String(c.end||'').slice(-40);
-    let lastWords=-1,still=0;
-    const ask=()=>{const w=FW2(),d=w?.document,o=OC();if(!d||!o?.chapterStats)return;
-      if(!d.getElementById('ocDoneCss')){const st=d.createElement('style');st.id='ocDoneCss';st.textContent=`.oc-done{position:absolute;left:28px;right:52px;bottom:12px;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:8px;row-gap:0;text-align:center;line-height:1.25;font:italic 15px/1.25 'CormorantCy',Georgia,serif;color:#6a4a2e;opacity:0;transition:opacity .6s ease,color 2.45s cubic-bezier(.37,0,.63,1);pointer-events:none}
-.oc-done.on{opacity:1;pointer-events:auto}.oc-done .t{flex:0 1 auto}.oc-done .bs{display:inline-flex;gap:8px;white-space:nowrap}.oc-done button{all:unset;cursor:pointer;color:#7a3e10;text-decoration:underline dotted;text-underline-offset:3px;transition:color 2.45s cubic-bezier(.37,0,.63,1)}.oc-done i{font-style:normal;opacity:.6}.oc-done.quiet{font-size:14px;opacity:0}.oc-done.quiet.on{opacity:.8}.oc-done [hidden]{display:none}`;d.head.appendChild(st);}
-      const foot=d.querySelector('#activeSheet');if(!foot)return;let el=foot.querySelector('.oc-done');
-      if(!el){el=d.createElement('span');el.className='oc-done';el.innerHTML='<span class="t"></span><span class="bs"><button type="button" data-a="look" title="показать последнюю страницу главы">посмотреть</button><i data-s="look">·</i><button type="button" data-a="ok" title="пометить главу как готовую">отметить</button><i data-s="ok">·</i><button type="button" data-a="later">ещё пишу</button></span>';foot.appendChild(el);
-        el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const c=el._c;if(!c)return;const s=load();
-          if(b.dataset.a==='look'){const fr=document.getElementById('v35SheetFrame')||w.frameElement,fb=fr?.getBoundingClientRect(),r=el.getBoundingClientRect();look(el._e,{left:(fb?.left||0)+r.left,top:(fb?.top||0)+r.top,width:r.width});
-            if(el.classList.contains('quiet')){(s.end=s.end||{})[c.id]=el._e?.sig||'';save(s);setTimeout(()=>el.classList.remove('on'),900);}return;}
-          if(b.dataset.a==='ok'){(s.done=s.done||{})[c.id]=1;(s.end=s.end||{})[c.id]=el._e?.sig||'';}else{(s.later=s.later||{})[c.id]=sigOf(c);}save(s);el.classList.remove('on');left._ribSig='';paintRib();});}
-      let st=[];try{st=o.chapterStats();}catch(_){return;}const c=st.find(x=>x.active),s=load();
-      const night=document.documentElement.classList.contains('sh-is-night');el.style.color=night?'#d9c09a':'';el.querySelectorAll('button').forEach(b=>b.style.color=night?'#f0c88e':'');
-      if(!c||!writing()){el.classList.remove('on');return;}
-      still=c.words===lastWords?still+1:0;lastWords=c.words;if(still<1)return;
-      const later=(s.later||{})[c.id],put=typeof later==='string'?later===sigOf(c):typeof later==='number'&&c.words<later+300,done=!!(s.done||{})[c.id];
-      const ready=c.words>=500&&/[.!?…»"”)]/.test(c.end);
-      const E=(ready&&!put)||done?endOf(c.id):null;el._c=c;el._e=E;
-      const set=(txt,look,ok,quiet)=>{el.querySelector('.t').textContent=txt;el.querySelector('[data-a="look"]').hidden=!look;el.querySelector('[data-s="look"]').hidden=!(look&&ok);el.querySelectorAll('[data-a="ok"],[data-s="ok"],[data-a="later"]').forEach(x=>x.hidden=!ok);el.classList.toggle('quiet',!!quiet);};
-      if(done){const was=(s.end||{})[c.id],moved=E&&E.kind==='spill'&&was!==undefined&&was!==E.sig;if(moved)set('Конец главы сдвинулся —',true,false,true);el.classList.toggle('on',!!moved);return;}
-      if(!ready||put){el.classList.remove('on');return;}
-      if(E?.kind==='spill')set(`${E.n===1?'Последняя строка главы ушла':'Последние '+E.n+' '+plural(E.n,'строка','строки','строк')+' главы ушли'} на новую страницу: сократите ~${E.cut} ${plural(E.cut,'слово','слова','слов')} или допишите ещё ~${E.add}.`,true,true);
-      else if(E?.kind==='cols')set(`Похоже, глава дописана. Допишите ещё ~${E.add} ${plural(E.add,'слово','слова','слов')} — и колонки на последней странице сравняются.`,true,true);
-      else set('Похоже, глава дописана.',false,true);
-      el.classList.add('on');};
-    const writing=()=>shell.classList.contains('oc-ws')&&!shell.classList.contains('is-manuscript')&&!shell.classList.contains('is-book-preview')&&!document.documentElement.classList.contains('rk-on')&&!document.documentElement.classList.contains('bk-on');
-    setInterval(()=>{paintRib();try{ask();}catch(_){}},2000);setTimeout(paintRib,1500);}
+    // v287: the ribbon is laid by itself — when the author begins a new chapter, the chapter before it is marked written through
+    // (the line on the sheet's foot that asked, and that counted the words to cut or to add, is gone: it put too much on the author)
+    const auto=()=>{const o=OC();if(!o?.chapterStats)return;let st=[];try{st=o.chapterStats();}catch(_){return;}const s=load(),ids=st.map(c=>c.id);
+      if(!Array.isArray(s.known)){s.known=ids;save(s);return;}
+      // one chapter added by the author (a book loaded or laid anew brings many at once — that marks nothing)
+      const fresh=st.map((c,k)=>[c,k]).filter(([c])=>!s.known.includes(c.id));let ch=false;
+      if(fresh.length===1&&ids.length===s.known.length+1){const prev=st[fresh[0][1]-1];if(prev&&prev.words>0&&!(s.done||{})[prev.id]){(s.done=s.done||{})[prev.id]=1;ch=true;}}
+      if(ch||s.known.join()!==ids.join()){s.known=ids;save(s);if(ch){left._ribSig='';paintRib();}}};
+    try{FW2()?.document?.querySelector('.oc-done')?.remove();}catch(_){}
+    setInterval(()=>{try{auto();}catch(_){}paintRib();},2000);setTimeout(paintRib,1500);}
   // v271 — the footnote tag: pulled onto a word in the text (or pressed, and then the word clicked). The word under it lights up;
   // let go over a word, the tag flies to it and becomes its number, and the paper slip for the explanation opens on the sheet.
   {const slot=left.querySelector('.ws-fn-slot'),tag=left.querySelector('.ws-fn-tag'),num=tag.querySelector('span');
@@ -1023,7 +1034,7 @@
         sws.map(sw=>({sw,d:Math.abs(sw.getBoundingClientRect().left+sw.getBoundingClientRect().width/2-mid)})).sort((a,b)=>a.d-b.d).forEach(({sw},k)=>{const dl=T.keys+k*70;
           try{sw.animate([{translate:'0px -150px',rotate:'0deg'},{offset:.42,translate:'0px 7px',rotate:'3.2deg'},{offset:.62,translate:'0px -3px',rotate:'-2.2deg'},{offset:.8,translate:'0px 1px',rotate:'1deg'},{offset:.92,translate:'0px 0px',rotate:'-.4deg'},{translate:'0px 0px',rotate:'0deg'}],{duration:1500,delay:dl,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards',composite:'add'});}catch(_){}});return;}
       // the bar (at night it hangs there already, under the lamp)
-      if(c.includes('wc-w')){if(night)return;fade(el,to,T.plates,450);drop(el,T.plates);return;}
+      if(c.includes('wc-w')){fade(el,to,T.plates,450);drop(el,T.plates);return;}
       // the plates beside: they drop too
       if(/ws-ttl|mode-switch|project-key|book-design-shell/.test(c)){fade(el,to,T.plates+140,450);drop(el,T.plates+140);return;}
       // the stack: its plate drops with the others, its sheets slide out from under it

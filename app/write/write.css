@@ -1426,17 +1426,15 @@ html body .shell.ws-prep :is(#editorPaperWrap,.editor-paper-wrap,.wp-pane),html 
 .ph.to-pile .ph-front{display:flex!important;align-items:center}
 .ph.to-pile .ph-front img{height:var(--band,100%)!important;flex:none;transition:height .9s cubic-bezier(.25,.6,.2,1)}
 
-/* v286: with the sheet's photos laid on the stack the ribbons are not hidden — they peek from under the prints at its two edges,
-   beside the «1 из 4» bar (at most four; the rest wait under the sheets) */
-.ws-left .ws-rib b{transition:opacity .45s ease,filter 2.45s cubic-bezier(.37,0,.63,1),translate .3s ease,left .7s cubic-bezier(.37,0,.63,1),height .7s cubic-bezier(.37,0,.63,1)}
-.ws-left.ph-sheet .ws-rib b{opacity:1;pointer-events:auto;left:var(--xp,2%);height:calc(38% + var(--len,34px) + 14px)}
-.ws-left.ph-sheet .ws-rib.ws-rib-x b{opacity:0;pointer-events:none}
 
-/* v286: «посмотреть» — the chapter's last page in little over the sheet; the lines that spilled onto it are lit */
-.oc-endpeek{position:fixed;z-index:9000;opacity:0;translate:0 8px;transition:opacity .45s ease,translate .5s cubic-bezier(.22,.68,.25,1);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px}
-.oc-endpeek.on{opacity:1;translate:0 0}
-.oc-endpeek .oc-ep-page{position:relative;background:#fbf7ef;box-shadow:0 18px 40px rgba(40,25,10,.32),0 3px 8px rgba(40,25,10,.18);border-radius:2px;overflow:hidden}
-.oc-endpeek .oc-ep-page>.page-canvas-host{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
-.oc-endpeek .oc-ep-cap{font:italic 14px 'CormorantCy',Georgia,serif;color:#6a4a2e;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
-html.sh-is-night .oc-endpeek .oc-ep-cap{color:#e4cfa9}
-.oc-endpeek.spill .dpk-flow-column p{background:linear-gradient(rgba(214,170,80,.34),rgba(214,170,80,.34));-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px}
+/* v287: the drum — the bar's still copy over it while it changes (its words only: no plate, no cords) */
+.wc.drum-ghost{background:none!important;border-color:transparent!important;box-shadow:none!important;pointer-events:none!important;z-index:2147483151!important;opacity:1!important;animation:none!important;transition:none!important}
+.wc.drum-ghost::before,.wc.drum-ghost::after,.wc.drum-ghost .nf{display:none!important}
+.wc.drum-ghost [data-tip]::after,.wc.drum-ghost [data-tip]::before{display:none!important}
+.wc.drum-in>*:not(.nf){visibility:hidden!important}
+.rk-plate.drum-ghost{background:none!important;border-color:transparent!important;box-shadow:none!important;z-index:3}
+.rk-plate.drum-ghost::before,.rk-plate.drum-ghost::after{display:none!important}
+.rk-plate.drum-in>*{visibility:hidden!important}
+/* v287: on the way out of «Рукопись» the editor's kinds of sheet come back at once, the chapter's plate rolling away */
+html.rk-on.rk-out2 body .ws-left .ws-tabs button{opacity:1!important;pointer-events:auto!important}
+html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}

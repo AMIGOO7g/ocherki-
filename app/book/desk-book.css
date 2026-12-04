@@ -222,7 +222,7 @@ html.sh-shell.sh-is-night .bk-board :is(.bkv-arr,.bkv-side,.bkv-side button,.bkv
 html.sh-shell.sh-is-night .bk-board :is(.bk-notes,.bkn-h,.bkn-more){color:#ecd6b0}
 html.sh-shell.sh-is-night .bk-board .bkn-a button{color:#f0c88e}
 /* v277: «Так ляжет» steps back under the boy while the book is made (opacity only — no blur, which costs every frame) */
-html.oc-kite-over .shell.wp-on .wp-pane .wp-page{opacity:.16!important;transition:opacity .4s ease!important}
+html.oc-kite-keep .shell.wp-on .wp-pane .wp-page,html.oc-kite-over .shell.wp-on .wp-pane .wp-page{opacity:.16!important;transition:opacity .4s ease!important}
 /* v277: a note opens under the hand (hover) and its actions unfold smoothly — no jump; it closes as smoothly when the hand leaves */
 .bk-board .bkn-a{display:grid!important;grid-template-rows:0fr;opacity:0;margin-top:0;transition:grid-template-rows .38s ease,opacity .32s ease,margin-top .38s ease}
 .bk-board .bkn-a>span{min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;gap:4px 12px}
@@ -402,3 +402,21 @@ html body .bk-board .bk-wplate.tight{gap:4px;padding:8px 8px 10px}
 .bk-board .bk-notes.tiny .bkn-h{display:none}.bk-board .bk-notes.tiny{padding-top:8px!important;padding-bottom:8px!important}
 .bk-board .bk-notes.tiny{padding-left:8px!important;padding-right:8px!important}.bk-board .bk-notes.tiny .bkn-sum{white-space:nowrap;font-size:14px;text-align:center;width:100%}
 html.sh-shell.sh-is-night .bk-board .bkw-sp button:not(.on){box-shadow:inset 0 0 0 1px rgba(255,228,186,.38),0 1px 2px rgba(0,0,0,.4)}
+/* v287: the key «обложка с корешком» on the bar — in the book only */
+.wc [data-c="wrap"]{display:none!important}
+html.bk-on body .wc [data-c="wrap"]{display:grid!important}
+/* v287: the notes in the same upright letter as the plates over them (Дизайн · Современный) — the italic read hard */
+html body .bk-board .bk-notes :is(.bkn p,.bkn-sum,.bkn-more){font-style:normal!important;font-family:'CormorantCy',Georgia,serif!important}
+html body .bk-board .bk-notes .bkn p{font-size:15px;line-height:1.35}
+html body .bk-board .bk-notes .bkn-h{font:500 10px 'CormorantCy',serif;letter-spacing:.18em}
+html body .bk-board .bk-notes .bkn-a button{font:15px 'CormorantCy',Georgia,serif}
+/* v287: the compositions' frames at once; each variant develops in its own frame, softly */
+.bk-board .bk-vars .bkv.wait{cursor:default;background:linear-gradient(100deg,rgba(255,250,238,.0) 20%,rgba(255,250,238,.55) 45%,rgba(255,250,238,0) 70%) 0 0/250% 100%,rgba(120,90,55,.12)!important;animation:bkvWait 1.8s cubic-bezier(.37,0,.63,1) infinite;box-shadow:inset 0 0 0 1px rgba(120,85,45,.22)!important}
+.bk-board .bk-vars .bkv.wait :is(.bk-tl,.bk-tr){opacity:0}
+@keyframes bkvWait{from{background-position:120% 0,0 0}to{background-position:-120% 0,0 0}}
+.bk-board .bk-vars .bkv.dev :is(.bk-tl,.bk-tr){animation:bkvDev .75s cubic-bezier(.3,.6,.3,1) both}
+@keyframes bkvDev{from{opacity:0;filter:sepia(.5) brightness(1.25) blur(1.5px)}to{opacity:1;filter:none}}
+html.sh-shell.sh-is-night .bk-board .bk-vars .bkv.wait{background:linear-gradient(100deg,rgba(255,230,190,0) 20%,rgba(255,230,190,.12) 45%,rgba(255,230,190,0) 70%) 0 0/250% 100%,rgba(255,230,190,.05)!important;box-shadow:inset 0 0 0 1px rgba(232,210,174,.18)!important}
+.bk-board .bk-vars .bkv-load{display:block;text-align:center;font:italic 14px 'CormorantCy',Georgia,serif;color:#6a4a2e;opacity:0;max-height:0;transition:opacity .5s ease,max-height .5s ease,color 2.45s cubic-bezier(.37,0,.63,1)}
+.bk-board .bk-vars.vbusy .bkv-load{opacity:.85;max-height:24px}
+html.sh-shell.sh-is-night .bk-board .bk-vars .bkv-load{color:#d9c09a}
