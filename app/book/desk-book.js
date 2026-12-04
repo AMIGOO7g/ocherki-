@@ -530,9 +530,11 @@
     let h='<div class="bkn-h">заметки к книге</div>';
     album.slice(0,2).forEach((r,k)=>{h+=item(r,'a'+k,`${r.count} ${plural(r.count,'фото не вошло','фото не вошли','фото не вошли')} в главу «${esc(chapterName(r.title))}» — они в «Фотоальбоме»`,'<button data-a="text">дописать главу</button><button data-a="see">открыть главу</button>');});
     small.slice(0,3).forEach((r,k)=>{h+=item(r,'s'+k,`Фото ${r.caption?`«${esc(r.caption)}»`:''} маловато для ${r.wide?'разворота':'целой страницы'}${r.pageNo?` (с. ${r.pageNo})`:''}${r.px?`: ${r.px} пикс., нужно от ${r.need||1400}`:''}`,`<button data-a="see">посмотреть</button><button data-a="keep" data-p="${esc(r.photoId||'')}">оставить так</button><button data-a="text">заменить в главе</button>`);});
+    // v289: an explanation whose word the book could not find in the text is named here (it left the book without a word)
+    const lost=list.filter(r=>r.code==='FOOTNOTE_LOST');lost.slice(0,3).forEach((r,k)=>{h+=item(r,'f'+k,`Пояснение к слову «${esc(r.word)}» в главе «${esc(chapterName(r.title))}» не нашло этого слова в тексте — в книгу оно не вошло`,'<button data-a="text">открыть главу</button>');});
     if(small.length>3)h+=`<div class="bkn-more">и ещё ${small.length-3} ${plural(small.length-3,'фото','фото','фото')} маловаты</div>`;
     // v277: laid anew only when the notes themselves change (each 1.5 s the open note was closed by it)
-    const total=album.length+small.length;h+=`<button type="button" class="bkn-sum">${total} ${plural(total,'заметка','заметки','заметок')} · <u>открыть</u></button>`;
+    const total=album.length+small.length+lost.length;h+=`<button type="button" class="bkn-sum">${total} ${plural(total,'заметка','заметки','заметок')} · <u>открыть</u></button>`;
     if(notes.dataset.h!==h){notes.dataset.h=h;notes.innerHTML=h;}
     // v286: under the plates of the right column, as wide as they are; where the screen is too low for them the notes fold into one
     // line («N заметок · открыть») that opens them over the plates

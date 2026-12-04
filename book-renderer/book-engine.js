@@ -292,6 +292,25 @@
       from = at + 1;
     }
   };
+  // v289: text pasted from elsewhere carries soft hyphens, zero-width and other invisible marks, odd spaces, «ё» for «е» — the word
+  // kept on the sheet (taken from what the eye sees) was then not found and its note left the book without a word. Found again
+  // here with those set aside; the occurrence counted the same way (the last one there is, if fewer).
+  const FN_INVIS = /[\u00AD\u200B-\u200D\u2060-\u2064\uFEFF\u0301]/u, FN_INVIS_G = /[\u00AD\u200B-\u200D\u2060-\u2064\uFEFF\u0301]/gu;
+  const footnoteEndLoose = (text, note) => {
+    const flatOf = c => (/\s/u.test(c) ? ' ' : c.toLocaleLowerCase('ru').replace('ё', 'е'));
+    const word = String(note?.word || '').replace(FN_INVIS_G, '').replace(/\s+/gu, ' ').trim().toLocaleLowerCase('ru').replace(/ё/gu, 'е');
+    if (!word) return -1;
+    const source = String(text || ''), map = []; let flat = '';
+    for (let i = 0; i < source.length; i++) { const c = source[i]; if (FN_INVIS.test(c)) continue; const f = flatOf(c); if (f === ' ' && flat.endsWith(' ')) continue; flat += f; map.push(i); }
+    const wanted = Math.max(0, Number(note?.occ) || 0), letter = /[\p{L}\p{N}]/u; let last = -1;
+    for (let from = 0, seen = 0; ;) {
+      const at = flat.indexOf(word, from); if (at < 0) break;
+      const end = at + word.length;
+      if (!letter.test(flat.charAt(at - 1) || ' ') && !letter.test(flat.charAt(end) || ' ')) { last = map[end - 1] + 1; if (seen === wanted) return last; seen++; }
+      from = at + 1;
+    }
+    return last;
+  };
   const isWhoPhoto = photo => Boolean(imageSource(photo)) && Array.isArray(photo?.peopleMarks) && photo.peopleMarks.filter(mark => mark && String(mark.name || '').trim()).length >= 2;
 
   // Then/now pairs: photos that name each other in pairWith. «Было» is the
@@ -1921,7 +1940,7 @@
     // CSS, so the text itself stays exact) and «Примечания» before the
     // sources, by chapter, each with the page it stands on. Numbers follow the
     // reading order; a note whose word is not on a text page is left out.
-    const endnotes=[];
+    const endnotes=[],lostNotes=[];
     {
       const bySection=new Map();
       for(const chapter of chapters){
@@ -1929,7 +1948,8 @@
         for(const run of chapter.runs){
           const notes=Array.isArray(run.page?.footnotes)?run.page.footnotes:[];if(!notes.length)continue;
           const raw=String(run.page.text??''),start=run.start+(run.text.length-raw.length);
-          for(const note of notes){const end=footnoteEnd(raw,note);if(end>=0&&String(note.text||'').trim())list.push({at:start+end,note,chapter,placed:false});}
+          for(const note of notes){if(!String(note?.text||'').trim())continue;let end=footnoteEnd(raw,note);if(end<0)end=footnoteEndLoose(raw,note);
+            if(end>=0)list.push({at:start+end,note,chapter,placed:false});else lostNotes.push({note,chapter});}
         }
         if(list.length)bySection.set(chapter.sectionId,list.sort((a,b)=>a.at-b.at));
       }
@@ -1939,7 +1959,10 @@
         const range=page.sourceRange,list=range&&bySection.get(page.sectionId);if(!list)continue;
         for(const mark of list){if(mark.placed||mark.at<=range.start||mark.at>range.end)continue;mark.placed=true;mark.number=++number;mark.page=page;page.footnoteMarks.push({at:mark.at-range.start,n:number});endnotes.push(mark);}
       }
+      // v289: a note whose word lies where no text page holds it is not dropped without a word: it goes to the notes to the book
+      for(const list of bySection.values())for(const mark of list)if(!mark.placed)lostNotes.push(mark);
     }
+    for(const {note,chapter} of lostNotes)report.push({code:'FOOTNOTE_LOST',sectionId:chapter.sectionId,title:chapter.title,word:String(note.word||'').trim()});
     // v275 — «Фотоальбом»: the photos the chapters could not hold, chapter by chapter; one photo a page (meta.albumMode 'single')
     // or a mosaic of up to five (the default)
     if(albumPhotos.length){

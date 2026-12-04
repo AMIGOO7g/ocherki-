@@ -29,6 +29,21 @@
       from = at + 1;
     }
   }
+  // v289: the same loose search as the book's (soft hyphens and invisible marks of pasted text, odd spaces, «ё»)
+  const INV = /[\u00AD\u200B-\u200D\u2060-\u2064\uFEFF\u0301]/u, INV_G = /[\u00AD\u200B-\u200D\u2060-\u2064\uFEFF\u0301]/gu;
+  function findEndLoose(text, word, occ) {
+    word = String(word || '').replace(INV_G, '').replace(/\s+/gu, ' ').trim().toLocaleLowerCase('ru').replace(/ё/gu, 'е'); if (!word) return -1;
+    const source = String(text || ''), map = []; let flat = '';
+    for (let i = 0; i < source.length; i++) { const c = source[i]; if (INV.test(c)) continue; const f = /\s/u.test(c) ? ' ' : c.toLocaleLowerCase('ru').replace('ё', 'е'); if (f === ' ' && flat.endsWith(' ')) continue; flat += f; map.push(i); }
+    const wanted = Math.max(0, Number(occ) || 0); let last = -1;
+    for (let from = 0, seen = 0; ;) {
+      const at = flat.indexOf(word, from); if (at < 0) break;
+      const end = at + word.length;
+      if (!LETTER.test(flat.charAt(at - 1) || ' ') && !LETTER.test(flat.charAt(end) || ' ')) { last = map[end - 1] + 1; if (seen === wanted) return last; seen++; }
+      from = at + 1;
+    }
+    return last;
+  }
   const canHere = () => {
     try {
       const s = currentSection(), p = currentPage();
@@ -42,7 +57,7 @@
       if (section.type !== 'chapter' || section.included === false) return;
       (section.pages || []).forEach(page => {
         if (page.included === false) return;
-        (page.footnotes || []).map(f => ({ f, at: findEnd(page.text, f.word, f.occ) }))
+        (page.footnotes || []).map(f => { let at = findEnd(page.text, f.word, f.occ); if (at < 0) at = findEndLoose(page.text, f.word, f.occ); return { f, at }; })
           .filter(x => x.at >= 0 && (String(x.f.text || '').trim() || x.f.id === pendingId))
           .sort((a, b) => a.at - b.at).forEach(x => out.set(x.f.id, ++n));
       });
