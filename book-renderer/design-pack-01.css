@@ -3155,3 +3155,10 @@ body .dpk-page.dpk-i03 .dpk-i03-person.stack .dpk-i03-photo{flex:0 0 104px!impor
 body .dpk-page.dpk-i03 .dpk-i03-person.founder strong{font-size:21px!important}
 body .dpk-page.dpk-i03-fan .dpk-i03-stage .dpk-i03-lines{position:absolute!important;left:0!important;top:0!important;width:2000px!important;height:100%!important}
 body .dpk-page.dpk-i03-fan .dpk-i03-lines path{stroke-width:1.2!important}
+/* v288 — the ruled sheet beside a scan: the author's note stands under the handwriting, in the flow (it lay over the sheet's last
+   lines of hand); a sheet that goes on with the transcript writes down to its last rule (a rule and a half of paper stayed empty
+   under its last line, the line going over to the next spread) */
+body .dpk-page.dpk-document-comment .dpk-document-ruled:not(.dpk-hand-more) .dpk-document-note{position:static!important;flex:none!important;margin:10px 0 0!important}
+body .dpk-page.dpk-document-comment .dpk-document-transcript.dpk-document-ruled.dpk-hand-more{padding-bottom:24px!important}
+body .dpk-page.dpk-document-comment .dpk-document-transcript.dpk-document-ruled:not(.dpk-hand-more):has(.dpk-document-source){padding-bottom:46px!important}
+body .dpk-page.dpk-document-comment .dpk-document-ruled .dpk-document-hand{min-height:0!important}

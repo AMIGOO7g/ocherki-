@@ -755,7 +755,11 @@
         else if(!n&&kind==='photo'&&auto){auto=false;mode='sheet';turnTo(prevKind||'page');}
         else if(!n){mode='sheet';}
         paint();return;}
-      if(n!==lastN){if(n>lastN&&lastN>=0)idx=n-1;lastN=n;paint();}},400);
+      // v288: a photograph laid on the sheet comes into the stack at once, the stack turning to it (it came only once the sheet was left
+      // and taken again)
+      if(n!==lastN){const was=lastN;if(n>lastN&&lastN>=0)idx=n-1;lastN=n;
+        if(n>0&&was===0&&kind!=='photo'&&!turning){prevKind=kind;auto=true;mode='sheet';turnTo('photo');}else if(n>0&&kind==='photo'&&mode!=='sheet'&&was===0)mode='sheet';
+        paint();}},400);
     // a kind chosen by hand is the author's: the stack does not take it back when the sheet changes
     left.querySelector('.ws-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;auto=false;if(b.dataset.t==='photo'&&kind!=='photo')mode=list().length?'sheet':'family';setTimeout(paint,0);},true);
     window.__ocPaintPile=paint;}

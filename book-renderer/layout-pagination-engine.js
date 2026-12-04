@@ -391,6 +391,9 @@
         let next=null;for(let j=index;j<result.spreads.length&&!next;j++)for(const s2 of ['left','right']){const q=result.spreads[j][s2];if(q!==page&&(j>index||s2==='right'&&side==='left')&&isLetter(q)&&sameLetter(q,page)){next=q;break;}}
         if(next){next.text=rest+(/\n$/.test(rest)?'':' ')+next.text;continue;}
         const base=String(page.title||'Архивный документ').replace(/ · продолжение$/,'');
+        // v288: a letter's continuation goes on the right page of its own continuation spread when that page is still blank (each
+        // further sheet of a long letter took a spread of its own, its right page left white)
+        {const sp=result.spreads[index];if(side==='left'&&sp.master==='D01-SPREAD-DOCUMENT-CONTINUATION'&&sp.right&&sp.right.kind==='blank'){sp.right={...page,id:`${page.id||'letter'}_more_${index}r`,text:rest,title:`${base} · продолжение`,continuation:true};continue;}}
         result.spreads.splice(index+1,0,{master:'D01-SPREAD-DOCUMENT-CONTINUATION',sectionId:result.spreads[index].sectionId,left:{...page,id:`${page.id||'letter'}_more_${index}`,text:rest,title:`${base} · продолжение`,continuation:true},right:{kind:'blank',layout:'blank'}});
       }
       result.spreads.forEach((spread,index)=>{if(!spread.id)spread.id=`d01_spread_${index+1}`;});result.pages=result.spreads.flatMap(s=>[s.left,s.right].filter(Boolean));{let n=0;result.pages.forEach(p=>{p.pageNo=['cover','back-cover','paste'].includes(p.kind)?0:++n;});}
