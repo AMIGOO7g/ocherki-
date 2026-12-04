@@ -1461,3 +1461,8 @@ html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}
 .shell .wp-pane .wp-host.wp-old-dim{opacity:.16!important;transition:opacity .4s ease!important}
 /* v288 — the boy's dusk over the pane lifts as slowly as it came (the page sprang back to full light at once) */
 .shell.wp-on .wp-pane>.wp-page{transition:opacity .5s ease}
+/* v288 — «заменить фото» on the cover's photograph is seen at once, a key of its own (it came only under the hand, pale on the photo) */
+.ph.fly.home .ph-front .ph-rep-front{opacity:0}
+.ph:not(.fly) .ph-front .ph-rep-front,.ph.fly:not(.home) .ph-front .ph-rep-front{opacity:1;z-index:2;padding:9px 20px;background:rgba(58,36,18,.88);color:#fbf3e4;font:600 14px/1.2 Georgia,serif;letter-spacing:.03em;
+  box-shadow:0 0 0 1px rgba(251,243,228,.45),0 3px 10px rgba(20,12,5,.45);transition:opacity .3s ease,background-color .2s ease}
+.ph:not(.fly) .ph-front .ph-rep-front:hover,.ph.fly:not(.home) .ph-front .ph-rep-front:hover{background:rgba(88,54,24,.95)}
