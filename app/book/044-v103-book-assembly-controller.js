@@ -2500,6 +2500,11 @@
   // introduction, a family page…) — never the whole book (that took twenty seconds and stopped the page: at «обновить», at the
   // contents, at a change of format). The page numbers are those the part will have in the whole book when it is known.
   const localPeek=new Map();
+  /* v291: the key of a part laid out is short — a long text or a photograph stands in it by its length and its two ends (the whole
+     chapter with its photographs inline was the key: a dozen of them held tens of megabytes, and the page ran out of memory) */
+  function shortKey(x){const t=JSON.stringify(x,(k,v)=>typeof v==='string'&&v.length>400?'\u0001'+v.length+v.slice(0,96)+v.slice(-96)+v.slice(v.length>>1,(v.length>>1)+48):v);
+    let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return t.length+':'+(h1>>>0).toString(36)+(h2>>>0).toString(36);}
   const PROBE={id:'__oc_probe',type:'chapter',title:'Глава',included:true,pages:[{uid:'__oc_probe_p',id:'__oc_probe_p',type:'chapter',title:'Глава',episode:'',text:'Текст.',userEdited:true,photos:[]}]};
   // v277: the chapter's number is its place among the chapters now (the book laid out before a reorder kept the old one)
   const chapterNoOf=sec=>{const chs=(structure?.sections||[]).filter(x=>x.type==='chapter'&&x.included!==false);const at=chs.indexOf(sec);if(at>=0)return at+1;
@@ -2507,7 +2512,7 @@
   function localSpreads(sec,stand){const secs=(structure?.sections||[]).filter(x=>x.included!==false);
     const part=secs.filter(x=>FRONT_IDS.has(x.id)||x===sec).map(x=>x===sec&&stand?stand:x);const hasCh=part.some(x=>x.type==='chapter'&&(x.pages||[]).some(pg=>String(pg.text||'').trim()||(pg.photos||[]).length));
     const st=Object.assign({},structure,{sections:hasCh?part:part.concat([PROBE])});
-    const key=JSON.stringify([activeFormat,activeDesign,window.OCHERKI_BOOK_META?.bookPhotoMode||'',sec.type==='chapter'?chapterNoOf(sec):0,st.sections]);
+    const key=shortKey([activeFormat,activeDesign,window.OCHERKI_BOOK_META?.bookPhotoMode||'',sec.type==='chapter'?chapterNoOf(sec):0,st.sections]);
     const hit=localPeek.get(key);if(hit)return hit;
     const longWord=/[^\s\u200b]{24,}/gu,breakLong=t=>typeof t==='string'&&/[^\s\u200b]{24,}/u.test(t)?t.replace(longWord,w=>w.replace(/([^\s]{7})(?=[^\s])/gu,'$1\u200b')):t;
     const sb=JSON.parse(JSON.stringify(st));(sb.sections||[]).forEach(x=>(x.pages||[]).forEach(pg=>{pg.text=breakLong(pg.text);if(pg.semanticHtml&&/[^\s<>\u200b]{24,}/.test(pg.semanticHtml))delete pg.semanticHtml;}));
@@ -2594,7 +2599,7 @@
     spread(i){const sp=bookSpreads[i];if(!sp)return null;const host=(pg,side)=>pg?pageCanvasHost(pg,side,'preview',true):'';
       return {single:!!sp.single||!sp.left||!sp.right,left:host(sp.left,'left'),right:host(sp.right,'right'),leftNo:sp.left?.pageNo||'',rightNo:sp.right?.pageNo||'',title:sectionTitleOf(sp.right?.sectionId||sp.left?.sectionId)};},
     // a spread in little, as the old book's strip drew it (the same director's pages, the strip's size)
-    thumb(i){const sp=bookSpreads[i];if(!sp)return null;const m=(pg,side)=>pg?pageCanvasHost(pg,side,'mini'):'';
+    thumb(i){const sp=bookSpreads[i];if(!sp)return null;const m=(pg,side)=>pg?slimPhotos(pageCanvasHost(pg,side,'mini')):'';
       return {single:!!sp.single||!sp.left||!sp.right,left:m(sp.left,'left'),right:m(sp.right,'right'),label:spreadNos(sp),title:sectionTitleOf(sp.right?.sectionId||sp.left?.sectionId)};},
     // v285: for the check that «Так ляжет» (one chapter laid out alone) equals the same chapter in the whole book
     structure:()=>structure,
@@ -2641,7 +2646,7 @@
     // v276 — a composition shown before it is chosen: only the spread's own chapter is laid out again with the photo in that
     // composition (fast, nothing is saved); the result is the spread as it would lie, in little and in full, and how many spreads
     // of the chapter after it would change. Kept per spread and composition until the book changes.
-    variant(i,id){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return null;const key=bookKey()+'|'+i+'|'+id;if(variantCache.has(key))return variantCache.get(key);
+    variant(i,id){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return null;const bk=bookKey(),key=bk+'|'+i+'|'+id;if(variantCache.bk!==bk){variantCache.clear();variantCache.bk=bk;lookCache.clear();}if(variantCache.has(key)){const v=variantCache.get(key);variantCache.delete(key);variantCache.set(key,v);return v;}
       const sec=(structure?.sections||[]).find(x=>x.id===ref.page.sectionId);if(!sec)return null;const pid=String(ref.photo.id||''),src=String(ref.photo.src||'');
       const stand=JSON.parse(JSON.stringify(sec));(stand.pages||[]).forEach(pg=>(pg.photos||[]).forEach(ph=>{if((pid&&String(ph.id||'')===pid)||(!pid&&ph.src===src)){if(/^hero-/.test(id))ph.heroVariant=id==='hero-light'?'A':'C';else ph.layoutPreference=id;}}));
       const before=localSpreads(sec),after=localSpreads(sec,stand);if(!after)return null;
@@ -2653,12 +2658,14 @@
       const at=nth(after,occ),was=before?nth(before,occ):-1;if(at<0)return null;const v=after[at];
       const sig=x=>[x?.master,x?.left?.kind,x?.right?.kind,x?.left?.text?.length,x?.right?.text?.length].join('|');
       let changed=0;if(before&&was>=0)for(let k=1;k<Math.max(after.length-at,before.length-was);k++)if(sig(after[at+k])!==sig(before[was+k]))changed++;
-      const host=(pg,side,kind)=>pg?pageCanvasHost(pg,side,kind,kind==='preview'):'';
+      const host=(pg,side,kind)=>pg?slimPhotos(pageCanvasHost(pg,side,kind,kind==='preview')):'';
       const res={single:!!v.single||!v.left||!v.right,mini:{left:host(v.left,'left','mini'),right:host(v.right,'right','mini')},full:{left:host(v.left,'left','preview'),right:host(v.right,'right','preview')},changed,master:v.master};
       /* v290: how it looks, to tell a variant that comes out the same as another (a composition the spread cannot hold falls back to one it can) */res.look=lookOf(res.mini.left,res.mini.right);
-      variantCache.set(key,res);return res;},
+      /* v291: only the last few dozen are kept (each holds four pages with their photographs; the cache grew with every spread turned and every format) */
+      variantCache.set(key,res);while(variantCache.size>36)variantCache.delete(variantCache.keys().next().value);return res;},
     // v290: how the spread looks as it lies now (its little picture), to set beside its variants
-    lookNow(i){const sp=bookSpreads[i];if(!sp)return '';const h=(pg,side)=>pg?pageCanvasHost(pg,side,'mini',false):'';return lookOf(h(sp.left,'left'),h(sp.right,'right'));},
+    lookNow(i){const sp=bookSpreads[i];if(!sp)return '';const bk=bookKey();if(lookCache.bk!==bk){lookCache.clear();lookCache.bk=bk;}const k=i+'|'+(sp.master||'');if(lookCache.has(k))return lookCache.get(k);
+      const h=(pg,side)=>pg?pageCanvasHost(pg,side,'mini',false):'';const v=lookOf(h(sp.left,'left'),h(sp.right,'right'));lookCache.set(k,v);return v;},
     // v276: the spread's photo back to the director's own choice
     own(i){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return 'auto';const hv=String(ref.photo.heroVariant||'');if(hv==='A'||hv==='C')return hv==='A'?'hero-light':'hero-dark';return String(ref.photo.layoutPreference||'auto').toLowerCase();},
     // v276: the director's report for the author (photos sent to the album, photos too small for their place), each with the
@@ -2666,7 +2673,12 @@
     report:()=>(window.__ocherkiDirectorReport||[]).map(r=>({...r,spread:bookSpreads.findIndex(sp=>[sp.left,sp.right].some(pg=>pg&&(r.pageNo?pg.pageNo===r.pageNo:pg.sectionId===r.sectionId)))})),
     // pages just put on the desk are drawn (a little page is drawn when it comes in sight) and fitted to their places
     scale:()=>{observePageCanvasHosts();scaleAllPageCanvases();}};
-  const variantCache=new Map();
+  const variantCache=new Map(),lookCache=new Map();
+  /* v291: a variant's little and full spreads keep each photograph as a short link to one shared copy (each held the whole picture
+     inline, again for every variant, and memory ran out after a few spreads of compositions) */
+  const photoLinks=new Map();
+  function slimPhotos(html){return String(html||'').replace(/data:image\/[\w.+-]+;base64,[A-Za-z0-9+/=]{2000,}/g,m=>{const k=m.length+'|'+m.slice(0,80)+m.slice(-80);let u=photoLinks.get(k);
+    if(!u){try{const i=m.indexOf(','),bin=atob(m.slice(i+1)),a=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)a[j]=bin.charCodeAt(j);u=URL.createObjectURL(new Blob([a],{type:m.slice(5,m.indexOf(';'))}));}catch(_){return m;}photoLinks.set(k,u);}return u;});}
   function performBuild(after){
     if(!structure) return false;
     hideBookNotice();
@@ -2915,7 +2927,11 @@
     darkside:'одна тёмная композиция на главу',darkfade:'одна тёмная композиция на главу',darkgrad:'одна тёмная композиция на главу и больше текста',
     closing3:'нужно ещё 3 фото в конце главы',photoquote:'',fade:'нужно больше текста после этого места',overlay:'нужно больше текста после этого места',textphotos:'нужно больше текста после этого места',single:'не подходит здесь'};
   // v290: a little spread's picture without what differs between two drawings of the same thing (ids, numbers of the build)
-  function lookOf(l,r){const n=h=>String(h||'').replace(/\s(?:id|data-[\w-]*(?:uid|key|id|at)[\w-]*)="[^"]*"/gi,'').replace(/\s+/g,' ').trim();return n(l)+'#'+n(r);}
+  /* v291: a short fingerprint (the whole little spread, with its photographs inline, was kept as the key — hundreds of kilobytes
+     for each variant of each spread, and the constructor ran out of memory) */
+  function lookOf(l,r){const n=h=>String(h||'').replace(/data:[^"')\s]{64,}/g,m=>'d'+m.length+m.slice(-40)).replace(/\s(?:id|data-[\w-]*(?:uid|key|id|at)[\w-]*)="[^"]*"/gi,'').replace(/\s+/g,' ').trim();
+    const t=n(l)+'#'+n(r);let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return t.length+':'+(h1>>>0).toString(36)+(h2>>>0).toString(36);}
   function compositionChoices(sp){
     // The hero's portrait has its own two choices: on a dark or on a light page.
     if(sp?.beat==='p01'){const cur=String([sp.left,sp.right].find(p=>p?.p01Variant)?.p01Variant||'C');return [{id:'hero-dark',label:'Портрет героя на тёмном',ok:cur!=='C'},{id:'hero-light',label:'Портрет героя на светлом',ok:cur!=='A'}].map(x=>({...x,ok:true,current:(x.id==='hero-dark')===(cur==='C')}));}
@@ -3165,7 +3181,7 @@
     const sheetWidth=spreadMode?size[0]*2:size[0];
     // Page mode keeps the canonical rule: @page{size:${size[0]}mm ${size[1]}mm;margin:0}
     const [,pageHeight]=currentPageSize();
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261204-v290"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261205-v291"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
 .book-preview-spread.is-cover::after,.book-preview-spread.is-cover::before{display:none!important}
 .book-preview-spread>.book-preview-half.is-ghost{visibility:hidden!important;background:none!important;box-shadow:none!important;pointer-events:none}
 </style>

@@ -43,14 +43,14 @@ function ensure(){if(cvG){if(!cvG.isConnected)document.body.append(cvP,cvG);retu
   try{gl=cvG.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true,depth:true});GLX=gl?makeGL():null;}catch(_){GLX=null;}return !!GLX;}
 function makeGL(){const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s;};
   const pr=gl.createProgram();
-  gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec2 t;attribute vec3 n;uniform vec2 res,ctr;uniform float F;varying vec2 vt;varying vec3 vn;
-    void main(){float k=F/(F-p.z);vec2 s=ctr+(p.xy-ctr)*k;vt=t;vn=n;gl_Position=vec4(s.x/res.x*2.-1.,1.-s.y/res.y*2.,clamp(-p.z/4000.,-1.,1.),1.);}`));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 vt;varying vec3 vn;uniform sampler2D tex,lmap;uniform float alpha,lmOn;uniform vec2 can;uniform vec3 back,tint;
-    void main(){vec3 N=normalize(vn);bool bk=N.z<0.;if(bk)N=-N;vec3 L=normalize(vec3(-.35,-.55,.76));float d=max(0.,dot(N,L));
-      vec3 tx=texture2D(tex,vt).rgb;vec3 col=bk?mix(back,tx,.16):tx;col*=.55+.55*d;col+=vec3(1.,.97,.9)*pow(max(0.,dot(reflect(-L,N),vec3(0.,0.,1.))),18.)*.06;
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec2 t;attribute vec3 n;attribute vec2 a;uniform vec2 res,ctr;uniform float F;varying vec2 vt;varying vec3 vn;varying vec2 va;
+    void main(){float k=F/(F-p.z);vec2 s=ctr+(p.xy-ctr)*k;vt=t;vn=n;va=a;gl_Position=vec4(s.x/res.x*2.-1.,1.-s.y/res.y*2.,clamp(-p.z/4000.,-1.,1.),1.);}`));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 vt;varying vec3 vn;varying vec2 va;uniform sampler2D tex,lmap;uniform float alpha,lmOn;uniform vec2 can;uniform vec3 back,tint;
+    void main(){vec3 N=normalize(vn);bool bk=N.z<0.||va.y>.5;if(N.z<0.)N=-N;vec3 L=normalize(vec3(-.35,-.55,.76));float d=max(0.,dot(N,L));
+      vec3 tx=texture2D(tex,vt).rgb;vec3 col=bk?mix(back,tx,.16):tx;col*=(.55+.55*d)*va.x;col+=vec3(1.,.97,.9)*pow(max(0.,dot(reflect(-L,N),vec3(0.,0.,1.))),18.)*.06;
       if(lmOn>.5)col*=texture2D(lmap,vec2(gl_FragCoord.x/can.x,1.-gl_FragCoord.y/can.y)).rgb;col*=tint;gl_FragColor=vec4(col*alpha,alpha);}`));
   gl.linkProgram(pr);gl.useProgram(pr);
-  const A={p:gl.getAttribLocation(pr,'p'),t:gl.getAttribLocation(pr,'t'),n:gl.getAttribLocation(pr,'n')},U={};for(const k of ['res','ctr','F','tex','alpha','back','tint','lmOn','can','lmap'])U[k]=gl.getUniformLocation(pr,k);
+  const A={p:gl.getAttribLocation(pr,'p'),t:gl.getAttribLocation(pr,'t'),n:gl.getAttribLocation(pr,'n'),a:gl.getAttribLocation(pr,'a')},U={};for(const k of ['res','ctr','F','tex','alpha','back','tint','lmOn','can','lmap'])U[k]=gl.getUniformLocation(pr,k);
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const texs=new WeakMap();
   function tex(img){let t=texs.get(img);if(t&&!(img.v&&t.v!==img.v))return t;if(!t){t=gl.createTexture();texs.set(img,t);}t.v=img.v;gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
@@ -67,19 +67,36 @@ function makeGL(){const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(
           const ax=P[r*3]-P[l*3],ay=P[r*3+1]-P[l*3+1],az=P[r*3+2]-P[l*3+2],bx=P[d*3]-P[u*3],by=P[d*3+1]-P[u*3+1],bz=P[d*3+2]-P[u*3+2];
           let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const L=Math.hypot(nx,ny,nz)||1;Nn[k*3]=nx/L;Nn[k*3+1]=ny/L;Nn[k*3+2]=nz/L;}},
       corner(i,j){const k=(j*gy*(gx+1)+i*gx)*3;return [P[k],P[k+1],P[k+2]];},
-      draw(img,{alpha=1,back=[.95,.92,.86],ctr=[W/2,Hh/2]}={}){const lm=lightMap(),m=mode();
-        gl.uniform3f(U.tint,...TINT[m]);gl.uniform1f(U.lmOn,lm?1:0);gl.uniform2f(U.can,cvG.width,cvG.height);
-        if(lm){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex(lm));}gl.uniform1i(U.lmap,1);
-        gl.uniform2f(U.res,W,Hh);gl.uniform2f(U.ctr,ctr[0],ctr[1]);gl.uniform1f(U.F,1400);gl.uniform1f(U.alpha,alpha);gl.uniform3f(U.back,...back);
-        gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex(img));gl.uniform1i(U.tex,0);
+      draw(img,o={}){uni(img,o);if(A.a>=0){gl.disableVertexAttribArray(A.a);gl.vertexAttrib2f(A.a,1,0);}
         gl.bindBuffer(gl.ARRAY_BUFFER,bp);gl.bufferData(gl.ARRAY_BUFFER,P,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(A.p);gl.vertexAttribPointer(A.p,3,gl.FLOAT,false,0,0);
         gl.bindBuffer(gl.ARRAY_BUFFER,bn);gl.bufferData(gl.ARRAY_BUFFER,Nn,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(A.n);gl.vertexAttribPointer(A.n,3,gl.FLOAT,false,0,0);
         gl.bindBuffer(gl.ARRAY_BUFFER,bt);gl.enableVertexAttribArray(A.t);gl.vertexAttribPointer(A.t,2,gl.FLOAT,false,0,0);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bi);gl.drawElements(gl.TRIANGLES,gx*gy*6,gl.UNSIGNED_SHORT,0);}};}
-  return {mesh,clear(){gl.viewport(0,0,cvG.width,cvG.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);}};}
+  function uni(img,{alpha=1,back=[.95,.92,.86],ctr=[W/2,Hh/2]}={}){const lm=lightMap(),m=mode();
+    gl.uniform3f(U.tint,...TINT[m]);gl.uniform1f(U.lmOn,lm?1:0);gl.uniform2f(U.can,cvG.width,cvG.height);
+    if(lm){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex(lm));}gl.uniform1i(U.lmap,1);
+    gl.uniform2f(U.res,W,Hh);gl.uniform2f(U.ctr,ctr[0],ctr[1]);gl.uniform1f(U.F,1400);gl.uniform1f(U.alpha,alpha);gl.uniform3f(U.back,...back);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex(img));gl.uniform1i(U.tex,0);}
+  // v291: a faceted sheet — each little triangle flat, with its own light (crumpled paper has sharp creases, not a smooth skin); a
+  // triangle may show the paper's white back, and a fold pressed in lies darker
+  function meshF(gx,gy){const tri=[];for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const a=j*(gx+1)+i,b=a+1,c=a+gx+2,d=a+gx+1;if((i+j)%2)tri.push([a,b,d],[b,c,d]);else tri.push([a,b,c],[a,c,d]);}
+    const nv=tri.length*3,P=new Float32Array(nv*3),Nn=new Float32Array(nv*3),T=new Float32Array(nv*2),Aa=new Float32Array(nv*2),G=new Float32Array((gx+1)*(gy+1)*4),side=tri.map(()=>Math.random()<.24?1:0);
+    tri.forEach((t,q)=>t.forEach((k,s)=>{const v=q*3+s;T[v*2]=(k%(gx+1))/gx;T[v*2+1]=Math.floor(k/(gx+1))/gy;}));
+    const bp=gl.createBuffer(),bn=gl.createBuffer(),bt=gl.createBuffer(),ba=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bt);gl.bufferData(gl.ARRAY_BUFFER,T,gl.STATIC_DRAW);const o=[0,0,0,1];
+    return {set(fn,backs){let k=0;for(let j=0;j<=gy;j++)for(let i=0;i<=gx;i++,k++){o[3]=1;fn(i/gx,j/gy,o,k);G[k*4]=o[0];G[k*4+1]=o[1];G[k*4+2]=o[2];G[k*4+3]=o[3];}
+        tri.forEach((t,q)=>{const p0=t[0]*4,p1=t[1]*4,p2=t[2]*4,ax=G[p1]-G[p0],ay=G[p1+1]-G[p0+1],az=G[p1+2]-G[p0+2],bx=G[p2]-G[p0],by=G[p2+1]-G[p0+1],bz=G[p2+2]-G[p0+2];
+          let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const L=Math.hypot(nx,ny,nz)||1;nx/=L;ny/=L;nz/=L;const ao=(G[p0+3]+G[p1+3]+G[p2+3])/3,sd=backs&&side[q]?1:0;
+          for(let s=0;s<3;s++){const v=q*3+s,g=t[s]*4;P[v*3]=G[g];P[v*3+1]=G[g+1];P[v*3+2]=G[g+2];Nn[v*3]=nx;Nn[v*3+1]=ny;Nn[v*3+2]=nz;Aa[v*2]=ao;Aa[v*2+1]=sd;}});},
+      draw(img,op={}){uni(img,op);
+        gl.bindBuffer(gl.ARRAY_BUFFER,bp);gl.bufferData(gl.ARRAY_BUFFER,P,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(A.p);gl.vertexAttribPointer(A.p,3,gl.FLOAT,false,0,0);
+        gl.bindBuffer(gl.ARRAY_BUFFER,bn);gl.bufferData(gl.ARRAY_BUFFER,Nn,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(A.n);gl.vertexAttribPointer(A.n,3,gl.FLOAT,false,0,0);
+        gl.bindBuffer(gl.ARRAY_BUFFER,bt);gl.enableVertexAttribArray(A.t);gl.vertexAttribPointer(A.t,2,gl.FLOAT,false,0,0);
+        gl.bindBuffer(gl.ARRAY_BUFFER,ba);gl.bufferData(gl.ARRAY_BUFFER,Aa,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(A.a);gl.vertexAttribPointer(A.a,2,gl.FLOAT,false,0,0);
+        gl.drawArrays(gl.TRIANGLES,0,nv);}};}
+  return {mesh,meshF,clear(){gl.viewport(0,0,cvG.width,cvG.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);}};}
 function run(e){fx.add(e);if(!looping){looping=true;requestAnimationFrame(loop);}}
 // a ball waiting to be given back is drawn with every frame while anything else moves; when all is still the last frame stays as it is
-const restBall=()=>{const b=ball;if(!b||b.still||b.state!=='rest')return;floorShadow(b.x,b.floorY()+b.r*.85,b.r,.8);b.draw(b.x,b.floorY(),1,b.phi);};
+const restBall=()=>{const b=ball;if(!b||b.still||b.state!=='rest')return;floorShadow(b.x,b.floorY()+b.r*.82,b.r,.74);b.draw(b.x,b.floorY(),1,b.phi);};
 function loop(now){px.setTransform(dpr,0,0,dpr,0,0);px.clearRect(0,0,W,Hh);GLX&&GLX.clear();restBall();for(const e of [...fx]){let r;try{r=e.draw(now);}catch(err){r=false;console.warn('paper',err);}if(r===false)fx.delete(e);}
   if(fx.size)requestAnimationFrame(loop);else{looping=false;if(!hold){px.clearRect(0,0,W,Hh);GLX&&GLX.clear();cvG.remove();cvP.remove();}}}
 const redraw=()=>{if(!cvG||looping)return;run({draw:()=>false});};
@@ -96,7 +113,7 @@ function sheetPose(m,o){const cr=Math.cos(o.rz||0),sr=Math.sin(o.rz||0),cx_=Math
     if(o.curl){const d=(xn*(o.cu||1)+yn*(o.cv||1))/2;if(d>.3){const s=(d-.3)/.7;z+=o.curl*s*s*o.w*.42;x-=o.curl*s*s*s*o.w*.06*(o.cu||1);y-=o.curl*s*s*s*o.w*.06*(o.cv||1);}}
     let y1=y*cx_-z*sx_,z1=y*sx_+z*cx_;let x2=x*cy_+z1*sy_,z2=-x*sy_+z1*cy_;
     out[0]=o.x+x2*cr-y1*sr;out[1]=o.y+x2*sr+y1*cr;out[2]=(o.z||0)+z2;});}
-function floorShadow(x,y,r,a){px.save();px.globalAlpha=a*shadeA();px.translate(x,y);px.scale(r*1.15,r*.32);const g=px.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(30,16,4,.55)');g.addColorStop(1,'rgba(30,16,4,0)');px.fillStyle=g;px.beginPath();px.arc(0,0,1,0,7);px.fill();px.restore();}
+function floorShadow(x,y,r,a){px.save();px.globalAlpha=a*shadeA();px.translate(x,y);px.scale(r*1.5,r*.42);const g=px.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(30,16,4,.5)');g.addColorStop(.4,'rgba(30,16,4,.3)');g.addColorStop(.75,'rgba(30,16,4,.08)');g.addColorStop(1,'rgba(30,16,4,0)');px.fillStyle=g;px.beginPath();px.arc(0,0,1,0,7);px.fill();px.restore();}
 
 /* ---------- pictures: a photograph's image (drawn onto a canvas of its own, the size it has on the screen); a sheet drawn from its words ---------- */
 const imgCache=new Map();
@@ -118,32 +135,43 @@ let ball=null,backT=0;const ui={};
 function backUi(){if(ui.back)return;ui.back=document.createElement('div');ui.back.className='pp-back';ui.back.innerHTML='<button type="button">вернуть фото<i class="bar"></i></button>';
   ui.timer=document.createElementNS('http://www.w3.org/2000/svg','svg');ui.timer.setAttribute('class','pp-timer');ui.timer.setAttribute('viewBox','0 0 100 100');ui.timer.innerHTML='<circle cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>';
   document.body.append(ui.timer,ui.back);ui.back.querySelector('button').addEventListener('click',e=>{e.stopPropagation();giveBack();});}
-function crumpler(tex,w,h,r){const m=GLX.mesh(40,54),waves=[...Array(8)].map(()=>({fu:rnd(1.3,3.6)*(Math.random()<.5?-1:1),fv:rnd(1.3,3.6),p:rnd(0,7),a:rnd(.4,1)})),sa=waves.reduce((s,k)=>s+k.a,0),L=[rnd(0,7),rnd(0,7),rnd(0,7),rnd(0,7)],ex=rnd(1.08,1.18),ey=rnd(.84,.92);
-  return function draw(cx0,cy0,c,phi,alpha=1,rot0=0){const E=c<.5?4*c*c*c:1-Math.pow(-2*c+2,3)/2,amp=w*.055*Math.sin(Math.PI*Math.min(1,c*1.1))+r*.2*E,ph_=phi+rot0*(1-E),co=Math.cos(ph_),si=Math.sin(ph_);
-    m.set((u,v,o)=>{const fx_=(u-.5)*w,fy_=(v-.5)*h,th=(u-.5)*2*Math.PI*.96,ph=(v-.5)*Math.PI*.96;
-      const lu=1+.13*Math.sin(2*th+L[0])*Math.cos(ph)+.1*Math.sin(3*ph+L[1])+.08*Math.sin(th+2*ph+L[2])+.06*Math.sin(3*th+L[3])*Math.cos(ph),rr=r*lu;const sx=rr*ex*Math.sin(th)*Math.cos(ph),sy=rr*ey*Math.sin(ph),sz=rr*Math.cos(th)*Math.cos(ph)-r;
-      let nz=0;waves.forEach((k,i)=>{const sv=Math.sin(k.fu*u*6.283+k.fv*v*6.283+k.p);nz+=k.a*(i%2?sv:(1-2*Math.sqrt(sv*sv+.06)));});nz/=sa;
-      const dx=(sx/r)*E,dy=(sy/r)*E,dz=(1-E)+((sz+r)/r)*E;
-      const x=fx_*(1-E)+sx*E+dx*nz*amp,y=fy_*(1-E)+sy*E+dy*nz*amp,z=sz*E+dz*nz*amp;
-      o[0]=cx0+x*co-y*si;o[1]=cy0+x*si+y*co;o[2]=z;});
+// v291: crumpled as paper is — it crinkles first into sharp little facets, then gathers into a lumpy ball with loose petals at its
+// edges (the photograph and the white back both seen on its facets, the folds pressed in darker)
+function crumpler(tex,w,h,r){const gx=14,gy=18,m=GLX.meshF(gx,gy),N=(gx+1)*(gy+1),J=new Float32Array(N),K=new Float32Array(N);for(let k=0;k<N;k++){J[k]=rnd(-1,1);K[k]=rnd(-1,1);}
+  const L=[rnd(0,7),rnd(0,7),rnd(0,7)],ex=rnd(1.02,1.12),ey=rnd(.86,.96),pf=[rnd(1.5,3),rnd(0,7),rnd(2.5,5),rnd(0,7)];
+  return function draw(cx0,cy0,c,phi,alpha=1,rot0=0,tw=w,th=h){const cr=ss(Math.min(1,c/.34)),E=ss(Math.max(0,(c-.16)/.84)),ph_=phi+rot0*(1-E),co=Math.cos(ph_),si=Math.sin(ph_),dim=Math.min(tw,th);
+    m.set((u,v,o,k)=>{const fx_=(u-.5)*tw*(1-.07*cr),fy_=(v-.5)*th*(1-.07*cr),fz=K[k]*cr*dim*.032*(1-.5*E);
+      const a=(u-.5)*2*Math.PI*.94,b=(v-.5)*Math.PI*.94,bd=Math.min(u,1-u,v,1-v);
+      const pt=bd<.15?Math.max(0,(1-bd/.15)*(.45+.35*Math.sin(pf[0]*(u+v)*6.283+pf[1])+.25*Math.sin(pf[2]*(u-v)*6.283+pf[3]))):0;
+      const lu=1+.12*Math.sin(2*a+L[0])*Math.cos(b)+.1*Math.sin(3*b+L[1])+.06*Math.sin(a+2*b+L[2])+J[k]*.13+pt*.55,rr=r*lu;
+      const sx=rr*ex*Math.sin(a)*Math.cos(b),sy=rr*ey*Math.sin(b),sz=rr*Math.cos(a)*Math.cos(b)-r;
+      const x=fx_*(1-E)+sx*E,y=fy_*(1-E)+sy*E,z=fz*(1-E)+sz*E;o[0]=cx0+x*co-y*si;o[1]=cy0+x*si+y*co;o[2]=z;
+      o[3]=Math.max(.55,Math.min(1.12,1+(J[k]*.34-.1)*E+K[k]*.08*cr*(1-E)));},E>.62);
     m.draw(tex,{alpha,ctr:[cx0,cy0]});};}
-// rect: where the photograph lies on the screen now; rot: its tilt (degrees); undo(): puts it back on the sheet (called as the ball
-// begins to smooth out); home(): where it lies once back (a rect), so the ball smooths out there; gone(): the ten seconds are over
+// rect: where the photograph lies on the screen now; rot: its tilt (degrees); undo(): puts it back on the sheet (called once the sheet
+// lies smooth again on the stack); home(): where the stack's top print lies (a rect with its tilt), so the paper smooths out into it
+// exactly; gone(): the ten seconds are over
 async function crumple({src,img,rect,rot=0,edge=0,undo,home,gone}={}){if(!rect)return;if(ball)forget(true);
   backUi();const w=rect.width,h=rect.height,cx0=rect.left+w/2,cy0=rect.top+h/2;
   if(still()||!ensure()){ball={still:true,undo,gone,cx0,cy0};showBack();return;}
-  audio();const im=img||await loadImg(src),tex=photoTex(im,w,h,edge),r=Math.max(20,Math.min(34,Math.sqrt(w*h)*.11)),floorY=()=>Hh-r-26,cornerX=r+34,dropX=cx0-w*.1,t0=performance.now();sCrumple(.85);
-  const b=ball={undo,home,gone,tex,draw:crumpler(tex,w,h,r),r,floorY,cornerX,cx0,cy0,dropX,rot0:rot*Math.PI/180,phi:0,x:cornerX,state:'go',fade:1};
+  // it crumples where it was, then falls slowly as light paper does (a little sway, a slow turn) and lies under the place it was in,
+  // after a bounce or two
+  audio();const im=img||await loadImg(src),tex=photoTex(im,w,h,edge),r=Math.max(26,Math.min(64,w*.2)),restY=Math.min(Hh-r-30,cy0+h*.5-r*.5),restX=cx0+rnd(-14,14),t0=performance.now();sCrumple(.95);
+  const b=ball={undo,home,gone,tex,draw:crumpler(tex,w,h,r),r,floorY:()=>restY,cx0,cy0,w,h,rot0:rot*Math.PI/180,phi:0,x:restX,state:'go'};
   b.reflow=()=>{if(b.state==='rest')showBack();};
-  const T1=900,T2=520,T3=950;let rolled=false;hold++;
-  run({draw(now){if(ball!==b||b.state!=='go')return false;const t=now-t0,fy=floorY();
-    if(t<T1){b.draw(cx0,cy0,t/T1,0,1,b.rot0);return;}
-    if(t<T1+T2){const u=(t-T1)/T2,e=ei2(u),bx=cx0+(dropX-cx0)*u,by=cy0+(fy-cy0)*e;floorShadow(bx,fy+r*.85,r,.2+.6*u);b.draw(bx,by,1,-u*.6);return;}
-    if(!rolled){rolled=true;sPlop(.6);sRoll(T3/1000,.05);}
-    const u=Math.min(1,(t-T1-T2)/T3),e=eo3(u),bx=dropX+(cornerX-dropX)*e;b.phi=-.6+(bx-dropX)/r;b.x=bx;floorShadow(bx,fy+r*.85,r,.8);b.draw(bx,fy,1,b.phi);
-    if(u>=1){b.state='rest';showBack();}}});}
+  const dist=Math.max(0,restY-cy0),T1=1050,T2=Math.max(700,Math.min(1500,dist*1.7)),hb=Math.min(18,r*.32),B1=320,B2=210,sw=rnd(8,13)*(Math.random()<.5?1:-1),spin=rnd(.6,1.1)*(Math.random()<.5?1:-1);let landed=0;hold++;
+  const shadow=(x,a)=>floorShadow(x,restY+r*.82,r,a);
+  run({draw(now){if(ball!==b||b.state!=='go')return false;const t=now-t0;
+    if(t<T1){const u=t/T1;shadow(cx0,.12*ss(u));b.draw(cx0,cy0,u,0,1,b.rot0);return;}
+    if(t<T1+T2){const u=(t-T1)/T2,e=Math.pow(u,1.65),x=cx0+(restX-cx0)*u+Math.sin(u*Math.PI*2)*sw*(1-u*.6);b.phi=spin*u;shadow(x,.12+.62*e);b.draw(x,cy0+dist*e,1,b.phi);return;}
+    if(!landed){landed=1;sPlop(.5);}
+    const t2=t-T1-T2;b.x=restX;
+    if(t2<B1){const k=t2/B1;b.phi=spin+.18*k*Math.sign(spin);shadow(restX,.74-.1*Math.sin(Math.PI*k));b.draw(restX,restY-Math.sin(Math.PI*k)*hb,1,b.phi);return;}
+    if(landed<2){landed=2;sPlop(.25);}
+    if(t2<B1+B2){const k=(t2-B1)/B2;b.phi=spin+(.18+.06*k)*Math.sign(spin);shadow(restX,.74-.05*Math.sin(Math.PI*k));b.draw(restX,restY-Math.sin(Math.PI*k)*hb*.32,1,b.phi);return;}
+    b.state='rest';showBack();}});}
 function showBack(){const b=ball;if(!b)return;const bk=ui.back,tm=ui.timer;
-  if(!b.still){const r=b.r,fy=b.floorY();Object.assign(bk.style,{left:(b.x+r+14)+'px',top:(fy-17)+'px'});Object.assign(tm.style,{left:(b.x-r-9)+'px',top:(fy-r-9)+'px',width:(2*r+18)+'px',height:(2*r+18)+'px'});tm.classList.add('on');
+  if(!b.still){const r=b.r,fy=b.floorY();Object.assign(bk.style,{left:(b.x+r*1.15+14)+'px',top:(fy-17)+'px'});Object.assign(tm.style,{left:(b.x-r*1.2-9)+'px',top:(fy-r*1.2-9)+'px',width:(2.4*r+18)+'px',height:(2.4*r+18)+'px'});tm.classList.add('on');
     tm.querySelector('circle').animate([{strokeDashoffset:0},{strokeDashoffset:100}],{duration:10000,easing:'linear',fill:'forwards'});
 }
   else Object.assign(bk.style,{left:Math.max(16,b.cx0-60)+'px',top:(b.cy0-17)+'px'});
@@ -152,18 +180,18 @@ function showBack(){const b=ball;if(!b)return;const bk=ui.back,tm=ui.timer;
 function hideUi(){ui.back?.classList.remove('on');ui.timer?.classList.remove('on');}
 function forget(now){const b=ball;if(!b)return;clearTimeout(backT);hideUi();ball=null;try{b.gone?.();}catch(_){}
   if(b.still){return;}hold=Math.max(0,hold-1);if(now||b.state!=='rest'){b.state='gone';redraw();return;}
-  b.state='gone';const t0=performance.now();run({draw(t){const u=Math.min(1,(t-t0)/700),fy=b.floorY();floorShadow(b.x,fy+b.r*.85,b.r,.8*(1-u));b.draw(b.x,fy+u*6,1,b.phi,1-u);if(u>=1)return false;}});}
+  b.state='gone';const t0=performance.now();run({draw(t){const u=Math.min(1,(t-t0)/700),fy=b.floorY();floorShadow(b.x,fy+b.r*.82,b.r,.74*(1-u));b.draw(b.x,fy+u*6,1,b.phi,1-u);if(u>=1)return false;}});}
+// v291: the ball rises from where it lies and smooths out on its way straight into the stack's top print — its size and its tilt — and
+// lies there until the print under it shows the same photograph (it came down in the middle and changed its size after: a jerk)
 function giveBack(){const b=ball;if(!b||b.state==='back')return;clearTimeout(backT);hideUi();
   if(b.still){ball=null;try{b.undo?.();}catch(_){}return;}
   b.state='back';ball=null;hold=Math.max(0,hold-1);
-  const t0=performance.now(),T1=650,T2=480,T3=850,sx=b.x,sp=b.phi;let hm=null;try{hm=b.home?.()||null;}catch(_){}const hx=hm?hm.left+hm.width/2:b.cx0,hy=hm?hm.top+hm.height/2:b.cy0,x1=Math.min(hx,b.dropX);audio();sRoll(.7,.04);
-  let put=false,lastPhi=sp;
-  run({draw(now){const t=now-t0,fy=b.floorY();
-    if(t<T1){const u=t/T1,e=eio(u),bx=sx+(x1-sx)*e;floorShadow(bx,fy+b.r*.85,b.r,.8);lastPhi=sp+(bx-sx)/b.r;b.draw(bx,fy,1,lastPhi);return;}
-    if(t<T1+T2){const u=(t-T1)/T2,e=eo3(u),bx=x1+(hx-x1)*e,by=fy+(hy-fy)*e-Math.sin(Math.PI*u)*30;floorShadow(bx,fy+b.r*.85,b.r,.8*(1-u));b.draw(bx,by,1,lastPhi*(1-e));return;}
-    if(!b.un){b.un=1;sCrumple(.8,1);}
-    const u=Math.min(1,(t-T1-T2)/T3);b.draw(hx,hy,1-u,0,1,b.rot0);
-    if(u>=1){if(!put){put=true;try{b.undo?.();}catch(_){}}return false;}}});}
+  let hm=null;try{hm=b.home?.()||null;}catch(_){}const hx=hm?hm.left+hm.width/2:b.cx0,hy=hm?hm.top+hm.height/2:b.cy0,tw=hm?hm.width:b.w,th=hm?hm.height:b.h,rot=hm?(hm.rot||0)*Math.PI/180:b.rot0;
+  const t0=performance.now(),sx=b.x,sy=b.floorY(),sp=b.phi,T=1250,TH=320,TF=220;audio();sCrumple(.9,1);let put=0;
+  run({draw(now){const t=now-t0,u=Math.min(1,t/T),e=eio(u),c=1-ss(Math.max(0,(u-.12)/.88));
+    if(u<1){const x=sx+(hx-sx)*e,y=sy+(hy-sy)*e-Math.sin(Math.PI*u)*Math.min(90,Math.abs(sy-hy)*.3+30);floorShadow(sx+(hx-sx)*e,sy+b.r*.82,b.r,.74*(1-ss(u*1.6)));b.draw(x,y,c,sp*(1-e),1,rot,tw,th);return;}
+    if(!put){put=now;try{b.undo?.();}catch(_){}}
+    const k=now-put;b.draw(hx,hy,0,0,k<TH?1:Math.max(0,1-(k-TH)/TF),rot,tw,th);if(k>=TH+TF)return false;}});}
 
 /* ---------- 2. a new photograph floats down from above the screen onto the stack ---------- */
 async function fallIn({src,img,rect,rot=0,edge=0,done}={}){if(!rect){done?.();return;}if(still()||!ensure()){done?.();return;}
@@ -225,7 +253,7 @@ function fold({el,tex,rect,to,bump,done}={}){if(!rect||!to){done?.();return;}
 function blankTex(w,h){const c=document.createElement('canvas'),k=Math.min(1,400/Math.max(w,h));c.width=Math.max(2,Math.round(w*k));c.height=Math.max(2,Math.round(h*k));const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,c.width,c.height);
   gr.addColorStop(0,'#fcf9f3');gr.addColorStop(1,'#f4ede1');g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);return c;}
 async function page({src,img,tex,el,blank,rect,done}={}){if(!rect){done?.();return;}if(still()||!ensure()){done?.();return;}
-  audio();const w=rect.width,h=rect.height,T=tex||(blank?blankTex(w,h):src||img?photoTex(img||await loadImg(src),w,h,0):sheetTex(el,w,h)),m=GLX.mesh(24,24),t0=performance.now(),D=el||blank?1100:900;sSlide();
+  audio();const w=rect.width,h=rect.height,T=tex||(blank?blankTex(w,h):src||img?photoTex(img||await loadImg(src),w,h,0):sheetTex(el,w,h)),m=GLX.mesh(24,24),t0=performance.now(),D=blank?650:el?1100:900;sSlide();
   return new Promise(res=>run({draw(now){const u=Math.min(1,(now-t0)/D),e=eo3(u),q=1-e,o={x:rect.left+w/2+18*q,y:rect.top+h/2-34*q,z:40*q,w,h,rz:.05*q,rx:.32*q,curl:.45*q,cu:1,cv:-1,bow:.1*q};
     const al=Math.min(1,u*3.5)*(el||blank?1-ss((u-.72)/.28):1);sheetPose(m,o);sheetShadow(m,[o.x,o.y],.45*q,al);m.draw(T,{alpha:al,ctr:[o.x,o.y]});
     if(u>=1){try{done?.();}catch(_){}res();return false;}}}));}
@@ -243,7 +271,7 @@ function letterUi(){if(lt.ic)return;const ic=lt.ic=document.createElement('div')
 const MSG=[['Голос','Тётя Галя: «Как мы ехали в Крым, 1974»'],['Письмо','Сергей прислал фото дома в Кузьмичах'],['Правка','Мама: «год свадьбы — 1952, а не 1953»'],['Вопрос недели','Лена ответила: «Что пекла бабушка по воскресеньям?»'],['Голос','Дядя Миша: про часы прадеда'],['Письмо','Оля: письмо деда с фронта, 1943']];
 const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function paintL(){lt.card.querySelector('ul').innerHTML=lt.items.slice(0,6).map(m=>`<li class="${m.new?'new':''}"><small>${escH(m.k)}</small>${escH(m.t)}</li>`).join('')||'<li>Пока ничего нового</li>';}
-function arrive(list){const ic=lt.ic;if(!ic.classList.contains('on')){ic.style.transition='none';ic.classList.add('on');void ic.offsetWidth;ic.style.transition='';}
+function arrive(list){try{dispatchEvent(new CustomEvent('oc-letter',{detail:{n:list.length}}));}catch(_){}const ic=lt.ic;if(!ic.classList.contains('on')){ic.style.transition='none';ic.classList.add('on');void ic.offsetWidth;ic.style.transition='';}
   list.forEach(m=>lt.items.unshift({k:m[0],t:m[1],new:1}));lt.unread+=list.length;ic.querySelector('b').textContent=lt.unread;ic.classList.add('on','unread');paintL();}
 let flight=null,pend=[];
 function drawEnv(g,x,y,w,rot,bow,alpha){const e=envImg;if(!e?.naturalWidth)return;const N=36,h=w*e.naturalHeight/e.naturalWidth,night=mode()==='night',sh=night?.38:mode()==='evening'?.12:0;g.save();g.translate(x,y);g.rotate(rot);g.globalAlpha=alpha;

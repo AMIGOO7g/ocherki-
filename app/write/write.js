@@ -141,7 +141,7 @@
     const host=pane.querySelector('.wp-host');
     count=res?.n||1;pg.classList.toggle('on',count>1);if(res){pick=res.k;pg.querySelector('span').textContent=`${res.k+1} из ${count}`;pg.querySelector('[data-pg="-1"]').disabled=res.k<=0;pg.querySelector('[data-pg="1"]').disabled=res.k>=count-1;}
     if(!res)kid(false);
-    if(res){const key=uid+'|'+(res.pageNo||'')+'|'+res.k;swapHost.mark=key===paint.key;paint.key=key;swapHost(res.html);swapHost.mark=false;shown=res.spread;pane.querySelector('.wp-cap').textContent=`так ляжет в книге${res.pageNo?' · страница '+res.pageNo:''}`;
+    if(res){const key=uid+'|'+(res.pageNo||'')+'|'+res.k;/* v291: every other page shown — another sheet, the sheet scrolled onto its next page, ‹ › — comes down onto the last one; the same page laid anew («обновить») does not */if(paint.key&&key!==paint.key&&window.OCHERKI_PAPER)fresh=true;swapHost.mark=key===paint.key;paint.key=key;swapHost(res.html);swapHost.mark=false;shown=res.spread;pane.querySelector('.wp-cap').textContent=`так ляжет в книге${res.pageNo?' · страница '+res.pageNo:''}`;
       if(fresh){const pw=pane.querySelector('.wp-page'),r=pw?.getBoundingClientRect();if(r&&r.width>40){window.OCHERKI_PAPER.page({blank:true,rect:{left:r.left,top:r.top,width:r.width,height:r.height}});}}}
     // v256: while the page is still being laid out (the book's structure has not come yet, or it is being put together) the boy
     // with the kite stands on the page; «появится в книге» only once the page has been asked for several times in vain
@@ -181,7 +181,7 @@
       if(a&&a!==uid){uid=a;pick=null;if(on){kid(true);clearTimeout(tAuto);tAuto=setTimeout(quietRefresh,450);}}
       // v285: only a real change of the words or the photographs lights «обновить» (a photo's card opened and closed unchanged sent
       // the same structure again)
-      else{let sig='';try{sig=JSON.stringify((d.payload?.sections||[]).map(s=>[s.id,s.title,s.included,(s.pages||[]).map(p=>[p.uid||p.id,p.type,p.text,p.episode,(p.footnotes||[]).map(f=>[f.word,f.occ,f.text]),(p.photos||[]).map(ph=>[ph.src,ph.caption,ph.year,ph.story,ph.layoutPreference,ph.heroVariant])])]));}catch(_){}
+      else{let sig='';try{sig=JSON.stringify((d.payload?.sections||[]).map(s=>[s.id,s.title,s.included,(s.pages||[]).map(p=>[p.uid||p.id,p.type,p.text,p.episode,(p.footnotes||[]).map(f=>[f.word,f.occ,f.text]),(p.photos||[]).map(ph=>[/* v291: a photograph by its length and ends (the whole picture inline made this one string tens of megabytes) */(x=>x&&x.length>400?x.length+x.slice(0,64)+x.slice(-64):x)(String(ph.src||'')),ph.caption,ph.year,ph.story,ph.layoutPreference,ph.heroVariant])])]));}catch(_){}
         if(sig&&sig===paint.sig)return;const first=!paint.sig;paint.sig=sig;if(!first&&on&&!busy){stale=true;ref.classList.add('is-stale');
           // v288: the page is laid anew by itself once the hand has rested two seconds — what was changed lights there at once (it lit
           // only after «обновить» was pressed)

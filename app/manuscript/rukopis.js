@@ -265,12 +265,13 @@
   function back(){if(!isOpen||busy)return false;if(!view)return false;busy=true;const key=G?.key;
     // the sheets lie down on the pile one after another, the pile goes to its chapter's place among the stacks and becomes its stack
     // (the middle sheet is the one that becomes the stack's top: it stays seen all the way, and the stack is shown under it before it goes)
-    const els=live(),c=center,midEl=els.find(el=>+el.dataset.k===c);els.forEach(el=>{el.classList.remove('mid');const k=+el.dataset.k;el.style.transitionDelay=Math.min(Math.abs(k-c),6)*40+'ms';const p=slot(Math.min(-1,k-c-1));el.style.opacity=p.o;el.style.zIndex=30-Math.abs(k-c);place(el,p,{delay:Math.min(Math.abs(k-c),6)*40});});
+    const els=live(),c=center,midEl=els.find(el=>+el.dataset.k===c);/* v291: on their way into the stack the sheets keep a hairline each and the lowest seen one soft shadow under them all (each its own deep shadow, stacked, made the pile very dark — at night most) */els.forEach(el=>{el.style.transition='opacity .5s ease,filter .45s ease';el.classList.add('rk-piling');el.classList.remove('rk-pb');});{const lo=els.filter(el=>+el.style.opacity!==0).sort((a,b)=>Math.abs(+b.dataset.k-c)-Math.abs(+a.dataset.k-c))[0];lo?.classList.add('rk-pb');}els.forEach(el=>{el.classList.remove('mid');const k=+el.dataset.k;el.style.transitionDelay=Math.min(Math.abs(k-c),6)*40+'ms';const p=slot(Math.min(-1,k-c-1));el.style.opacity=p.o;el.style.zIndex=30-Math.abs(k-c);place(el,p,{delay:Math.min(Math.abs(k-c),6)*40});});
     blank.style.opacity=0;foldTabs();chEl.classList.add('folding');rustle();
     setTimeout(()=>{view=null;G=null;renderAll();const st=all.querySelector(`.rk-st[data-g="${CSS.escape(key||'')}"]`);
       if(st){glideTo(st);st.classList.add('rk-wait');}
       const q=st?.getBoundingClientRect();chEl.classList.remove('on');all.classList.add('on');
       const E='.85s cubic-bezier(.45,0,.2,1)';
+      els.forEach(el=>el.classList.toggle('rk-pb',el===midEl));
       els.forEach(el=>{el.style.transitionDelay='';el.style.transition='opacity .45s ease .4s';if(q)place(el,stackSlot(q),{dur:850,ease:easeInOut});el.style.opacity=q&&el===midEl?1:0;});
       setTimeout(()=>{st?.classList.remove('rk-wait');
         // the sheet that came down becomes the stack's top: the top's own face comes over it softly (no blink as one is swapped for the other)
@@ -304,7 +305,13 @@
   // v257: a sheet taken away — by × on the plate, or let fall into the basket at the desk's foot while carried; it goes down and
   // fades, the others close up, and «вернуть» brings it back for a few seconds
   function removeSheet(uid,el){const sec=G?.sec;if(!sec||!uid)return;
-    if(el){el.dataset.u='';el.classList.add('gone');el.style.transition='transform .5s cubic-bezier(.4,0,.2,1),opacity .45s ease';
+    // v291: it folds in two and in two again and goes down into the basket at the desk's foot (живая бумага)
+    const PP=window.OCHERKI_PAPER;
+    if(el&&PP&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=el.getBoundingClientRect();let tx=null;try{tx=PP.sheetTex(el,r.width,r.height);}catch(_){}
+      let q=trash.getBoundingClientRect();if(!(q.width>4))q={left:innerWidth/2-30,top:innerHeight-70,width:60,height:50};
+      el.dataset.u='';el.classList.add('gone');el.style.transition='none';el.style.opacity=0;setTimeout(()=>el.remove(),60);
+      PP.fold({tex:tx,rect:{left:r.left,top:r.top,width:r.width,height:r.height},to:q,bump:trash.getBoundingClientRect().width>4?trash:null});}
+    else if(el){el.dataset.u='';el.classList.add('gone');el.style.transition='transform .5s cubic-bezier(.4,0,.2,1),opacity .45s ease';
       const r=el.getBoundingClientRect(),pc=el._pc;if(pc)place(el,{x:pc.x,y:pc.y+60,r:pc.r,s:pc.s*.92},{dur:500});el.style.opacity=0;setTimeout(()=>el.remove(),520);}
     send({action:'deletePage',sectionId:sec.id,pageUid:uid});order=order.filter(u=>u!==uid);center=Math.min(center,Math.max(0,order.length-1));layFan();renderPlate();
     offerUndo('Лист убран',()=>{view={key:G?.key||view?.key,focus:uid};send({action:'undoDelete'});});}
@@ -455,20 +462,28 @@
   // each a moment after the one before — and the pile goes up under the bar; the book then comes in from the right as it does.
   // It returns how long that takes (the book waits for it)
   let allGone=[];
-  function gatherAll(){const st=[...all.querySelectorAll('.rk-st')].filter(el=>{const r=el.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight;});if(!st.length)return 0;
-    const t=desk.bar?desk.bar.bottom:120,cx=innerWidth/2,cy=Math.max(t+200,innerHeight*.52),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const A=all.getBoundingClientRect(),cut=Math.max(0,t-6-A.top);/* the bar's lower edge, where the pile goes under it */
-    all.style.setProperty('-webkit-mask-image',`linear-gradient(to bottom,transparent ${cut}px,#000 ${cut+18}px)`);all.style.setProperty('mask-image',`linear-gradient(to bottom,transparent ${cut}px,#000 ${cut+18}px)`);
-    const T1=still?0:620,T2=still?0:540,gap=still?0:70,hold=still?0:120,n=st.filter(el=>!el.classList.contains('rk-new')).length,T=T1+gap*Math.max(0,n-1)+hold+T2;
-    let k=0;st.forEach(el=>{const r=el.getBoundingClientRect(),isNew=el.classList.contains('rk-new');
-      if(isNew){try{allGone.push(el.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'}));}catch(_){}return;}
-      const i=k++,dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),rot=((i*37)%7-3)*.7,ey=t-r.height*.5-40-(r.top+r.height/2);el.style.zIndex=String(200-i);/* each next under the one before */el.style.transformOrigin='50% 50%';
+  // v291: the stacks of all the chapters seen are lifted out of their scrolling place (it cut them off at its edge) into a layer of
+  // their own over the desk; they come together in the middle of where they lay, one after another, rest there a moment as one pile,
+  // and go up slowly under the bar
+  let gLayer=null;
+  function gatherAll(){const AR=all.getBoundingClientRect(),st=[...all.querySelectorAll('.rk-st')].filter(el=>{const r=el.getBoundingClientRect();return r.width&&r.bottom>Math.max(0,AR.top)&&r.top<Math.min(innerHeight,AR.bottom);});if(!st.length)return 0;
+    const t=desk.bar?desk.bar.bottom:120,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const R=st.map(el=>el.getBoundingClientRect()),x0=Math.min(...R.map(r=>r.left)),x1=Math.max(...R.map(r=>r.right)),y0=Math.min(...R.map(r=>r.top)),y1=Math.max(...R.map(r=>r.bottom));
+    const cx=(x0+x1)/2,cy=Math.max(t+R[0].height*.45+30,(y0+y1)/2);
+    gLayer?.remove();gLayer=document.createElement('div');gLayer.className='rk-glayer';gLayer.setAttribute('aria-hidden','true');
+    gLayer.style.cssText=`position:fixed;inset:0;pointer-events:none;z-index:2147483000;-webkit-mask-image:linear-gradient(to bottom,transparent ${t-6}px,#000 ${t+14}px);mask-image:linear-gradient(to bottom,transparent ${t-6}px,#000 ${t+14}px)`;
+    document.body.appendChild(gLayer);
+    const T1=still?0:680,gap=still?0:60,hold=still?0:520,T2=still?0:1050;let k=0;const items=[];
+    st.forEach((el,n)=>{if(el.classList.contains('rk-new'))return;const r=R[n],c=el.cloneNode(true);c.classList.add('rk-gcl');
+      Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0',transform:'none',translate:'none',zIndex:String(200-k)});gLayer.appendChild(c);items.push([c,r,k++]);el.style.visibility='hidden';});
+    try{allGone.push(all.animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-in',fill:'forwards'}));}catch(_){}
+    const n=items.length,T=T1+gap*Math.max(0,n-1)+hold+T2;
+    items.forEach(([c,r,i])=>{const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),rot=((i*37)%7-3)*.7,ey=t-r.height*.5-60-(r.top+r.height/2);
       const a0=i*gap/T,a1=(i*gap+T1)/T,b0=(T-T2)/T,mid=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot}deg) scale(.8)`;
-      /* each comes to the pile a moment after the one before; the pile goes up under the bar all at once */
-      try{allGone.push(el.animate([{transform:'none',offset:0},{transform:'none',offset:a0,easing:'cubic-bezier(.45,.05,.3,1)'},{transform:mid,offset:a1},{transform:mid,offset:b0,easing:'cubic-bezier(.55,0,.35,1)'},
-        {transform:`translate(${dx.toFixed(1)}px,${ey.toFixed(1)}px) rotate(${(rot*.3).toFixed(2)}deg) scale(.72)`,offset:1}],{duration:T,fill:'forwards'}));}catch(_){}});
-    return T+40;}
-  function ungatherAll(){allGone.forEach(a=>{try{a.cancel();}catch(_){}});allGone=[];all.querySelectorAll('.rk-st').forEach(el=>{el.style.zIndex='';el.style.transformOrigin='';});all.style.removeProperty('mask-image');all.style.removeProperty('-webkit-mask-image');}
+      try{c.animate([{transform:'none',offset:0},{transform:'none',offset:a0,easing:'cubic-bezier(.45,.05,.3,1)'},{transform:mid,offset:a1},{transform:mid,offset:b0,easing:'cubic-bezier(.5,0,.4,1)'},
+        {transform:`translate(${dx.toFixed(1)}px,${ey.toFixed(1)}px) rotate(${(rot*.3).toFixed(2)}deg) scale(.72)`,offset:1}],{duration:T,fill:'forwards'});}catch(_){}});
+    return T+60;}
+  function ungatherAll(){allGone.forEach(a=>{try{a.cancel();}catch(_){}});allGone=[];gLayer?.remove();gLayer=null;all.querySelectorAll('.rk-st').forEach(el=>{el.style.visibility='';el.style.zIndex='';el.style.transformOrigin='';});all.style.removeProperty('mask-image');all.style.removeProperty('-webkit-mask-image');}
   function gather(){if(!isOpen)return 0;let gd=0;if(!view&&all.classList.contains('on'))gd=gatherAll();fanHold=true;live().forEach(el=>{if(!el.classList.contains('mid')){place(el,slot(0));el.style.opacity=0;}});blank.style.opacity=0;
     {const tb=tabs.getBoundingClientRect(),vis=[...tabs.querySelectorAll('.rk-tab')].filter(t=>{const r=t.getBoundingClientRect();return r.bottom>tb.top&&r.top<tb.bottom;}).reverse();
       vis.forEach((t,i)=>{try{t.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -14px'}],{duration:260,delay:Math.min(i,12)*28,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});}catch(_){}});}
@@ -482,7 +497,9 @@
     // the fan goes back under the middle sheet, the desk's sheet and stack come back under the middle sheet and the pile, then
     // these fade, and «Так ляжет» comes back from the right
     live().forEach(el=>{if(!el.classList.contains('mid')){place(el,slot(0));el.style.opacity=0;}});blank.style.opacity=0;
-    shell.classList.remove('is-manuscript');H.classList.remove('rk-hide');
+    // v291: on the way to the book the writing desk stays hidden until the book has taken the screen (its sheet and its left plate
+    // stood there a moment as the book came in)
+    shell.classList.remove('is-manuscript');if(toBook===true){const t0=performance.now();const unhide=()=>{if(isOpen)return;const D=window.OCHERKI_DESKBOOK;let up=false;try{up=D?.isOpen?.()&&!D.state?.().busy;}catch(_){}if(!up&&H.classList.contains('bk-on')&&performance.now()-t0<30000){setTimeout(unhide,250);return;}setTimeout(()=>{if(!isOpen)H.classList.remove('rk-hide');},1300);};setTimeout(unhide,400);}else H.classList.remove('rk-hide');
     // v256: the chapters' plates fold away as they came, one after another, from the lowest seen up
     if(!gone){const tb=tabs.getBoundingClientRect(),vis=[...tabs.querySelectorAll('.rk-tab')].filter(t=>{const r=t.getBoundingClientRect();return r.bottom>tb.top&&r.top<tb.bottom;}).reverse();
       vis.forEach((t,i)=>{try{t.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -14px'}],{duration:260,delay:Math.min(i,12)*28,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});}catch(_){}});}

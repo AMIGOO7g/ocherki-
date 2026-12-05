@@ -299,7 +299,10 @@
     // from «Рукопись» its sheets go away first (the book came in over them while they were still there)
     // v287: the fan gathers under the middle sheet and the chapters' plates fold away; the middle sheet stays (the boy over it, if the
     // book is being laid out) and goes off to the left as the book comes in (it all faded out at once, the sheet blinking)
-    if(H.classList.contains('rk-on')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-leaving');open.wait=true;let gw=0;try{gw=+window.OCHERKI_MANUSCRIPT?.gather?.()||0;}catch(_){}/* v290: the stacks of all the chapters gathering take longer */setTimeout(()=>{open.wait=false;open();
+    if(H.classList.contains('rk-on')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-leaving');open.wait=true;let gw=0;
+      /* v291: the writing desk's left plate (under the manuscript) goes at once — it stood there a moment as the book came in */
+      {const wl=[...document.querySelectorAll('.ws-left .ws-tabs,.ws-left .ws-pbar')];const an=wl.map(e=>{try{return e.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'});}catch(_){return null;}}).filter(Boolean);
+        if(an.length){const t0=performance.now();const chk=()=>{if(['rk-leaving','rk-on','bk-on'].some(c=>H.classList.contains(c))&&performance.now()-t0<600000){setTimeout(chk,400);return;}an.forEach(a=>{try{a.cancel();}catch(_){}});};setTimeout(chk,1500);}}try{gw=+window.OCHERKI_MANUSCRIPT?.gather?.()||0;}catch(_){}/* v290: the stacks of all the chapters gathering take longer */setTimeout(()=>{open.wait=false;open();
       const back=()=>{if(isOpen)setTimeout(()=>H.classList.remove('rk-leaving'),1200);else if(open.wait||busy)setTimeout(back,200);else{H.classList.remove('rk-leaving');try{window.OCHERKI_MANUSCRIPT?.ungather?.();}catch(_){}}};setTimeout(back,400);},Math.max(420,gw));return;}
     let fresh=0;try{fresh=BK()?.fresh?.()||0;}catch(_){}
     // v262: the boy comes even when the book is ready (laying its spreads on the desk takes a few seconds too, with nothing seen)
@@ -345,9 +348,10 @@
         v.style.opacity='';v.animate([{translate:`0px ${-stripHide()}px`,opacity:0},{opacity:1,offset:.3},{translate:'0px 0px',opacity:1}],{duration:820,easing:'cubic-bezier(.3,.1,.2,1)',fill:'backwards'});v.dataset.out='1';};
       v.dataset.out='';setTimeout(wait,120);}
     if(fromMs||fromAr){// from «Рукопись» (or from the archive, its things going aside at the same moment): the whole book comes in from the right
-      clearTimeout(paneT);aside(true,0,fromMs);H.classList.add('bk-paneoff');if(fromMs){try{window.OCHERKI_MANUSCRIPT?.slideAway?.(760);}catch(_){}window.OCHERKI_MANUSCRIPT?.close?.(true);}
+      clearTimeout(paneT);aside(true,0,fromMs);H.classList.add('bk-paneoff');if(fromMs){try{window.OCHERKI_MANUSCRIPT?.slideAway?.(620);}catch(_){}window.OCHERKI_MANUSCRIPT?.close?.(true);}
       board.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>board.style.transition=''));
-      board.animate([{translate:'100vw 0px'},{translate:'0px 0px'}],{duration:760,easing:'cubic-bezier(.2,.75,.25,1)'});}
+      /* v291: from «Рукопись» the book comes in once the middle sheet has gone off (the screen clean first; they crossed) */
+      board.animate([{translate:'100vw 0px'},{translate:'0px 0px'}],{duration:760,delay:fromMs?440:0,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'});}
     else{// from the editor: the desk goes off to the left, «Так ляжет» fades, the book comes in closed from the right (its cover up)
       // and, once it lies, opens — one leaf, straight on the spread of the sheet being written
       aside(true,760);const p=pane(),target=want0;// v287: the spread the book opens on, kept before the cover is laid (v286 lost it: every book opened on its cover)
@@ -419,7 +423,7 @@
   // 5 on a wide one), the arrows leaf the rest
   function vplace(){if(!geo)return;const [pw,ph]=BK()?.size?.()||[1,1],tw=geo.tw,th=Math.round(tw/2*ph/pw),item=th+34;
     // where the column comes near the screen's edge the workshop's name in the corner steps back while the book is open
-    const x=geo.left-geo.air-geo.col,hmax=Math.min(Math.max(geo.h,innerHeight-geo.top-150),innerHeight-geo.top-26),fit0=Math.max(1,Math.floor((hmax-150)/item)),fit=hmax-150-fit0*item>=84||fit0<=3?fit0:fit0-1;/* v290: room at the foot for the boy with the kite — while at least three little spreads stay */H.classList.toggle('bk-edge',x<120);PER=Math.max(1,Math.min(geo.narrow?3:5,fit));vars.classList.toggle('kite-room',hmax-150-Math.min(geo.narrow?3:5,fit)*item>=84);
+    const KITE_H=150,x=geo.left-geo.air-geo.col,hmax=Math.min(Math.max(geo.h,innerHeight-geo.top-150),innerHeight-geo.top-26),fit0=Math.max(1,Math.floor((hmax-150)/item)),fit=hmax-150-fit0*item>=KITE_H||fit0<=3?fit0:fit0-1;/* v290: room at the foot for the boy with the kite — while at least three little spreads stay */H.classList.toggle('bk-edge',x<120);PER=Math.max(1,Math.min(geo.narrow?3:5,fit));vars.classList.toggle('kite-room',hmax-150-Math.min(geo.narrow?3:5,fit)*item>=KITE_H);
     vars.style.setProperty('--tw',tw+'px');vars.style.setProperty('--th',th+'px');
     Object.assign(vars.style,{left:x+'px',top:geo.top+'px',bottom:'',minHeight:Math.min(hmax,geo.h)+'px'});vars.style.setProperty('width',geo.col+'px','important');}
   function vstate(){/* v289: of the spread the plate shows (while a leaf turns it still shows the one it came from: «вернуть как было» went and came back) */const va=vars.dataset.at!==undefined&&vars.dataset.at!==''&&vars.dataset.key?+vars.dataset.at:cur,own=BK()?.own?.(va)||'auto',picking=!!vpick&&vpick!==vnow;vars.classList.toggle('picking',picking);vars.classList.toggle('own',own!=='auto'&&!picking);
@@ -451,19 +455,20 @@
   // v288: a variant is a chapter laid out anew (a tenth of a second to most of one): one is laid out only while the hand rests a
   // moment, with a breath after it — they came one after another without a pause, and for seconds the page did not answer the hand
   // (the little spreads did not lift under it)
-  const handNear=()=>performance.now()-lastHand<650;
+  // v291: a variant can take a second or two of the page (a whole chapter laid out anew): it starts only when the hand has rested
+  // longer, and after a heavy one the next waits in proportion — a leaf turned meanwhile waited for it and stuttered (a blink)
+  const handNear=()=>performance.now()-lastHand<(vHeavy?2200:1300);let vHeavy=0;
   function vfill(){clearTimeout(vT);const key=vars.dataset.key,at=+vars.dataset.at;
     const pend=()=>[...vrow.querySelectorAll('.bkv.wait')];vars.classList.toggle('vbusy',pend().length>0);
     const one=()=>{if(!isOpen||vars.hidden||vars.dataset.key!==key)return;if(at!==cur||busy||flipping||handNear()){vT=setTimeout(one,250);return;}
-      const el=pend()[0];if(!el){vars.classList.remove('vbusy');vT=setTimeout(ahead,600);return;}
-      let v=null;try{v=BK()?.variant?.(cur,el.dataset.id);}catch(_){v=null;}
+      const el=pend()[0];if(!el){vars.classList.remove('vbusy');return;}
+      let v=null;const t0=performance.now();try{v=BK()?.variant?.(cur,el.dataset.id);}catch(_){v=null;}const cost=performance.now()-t0;vHeavy=cost>300?1:0;
       // v277: each little spread is scaled by itself (scaling every page of the desk for each one made the whole book blink)
       if(v&&v.look){const seen=seenOf(key);if(!seen.size){try{const n=BK()?.lookNow?.(cur);if(n)seen.add(n);}catch(_){}}if(seen.has(v.look)){vdrop(el);return;}seen.add(v.look);}
       if(v){el.children[0].innerHTML=v.mini.left;el.children[1].innerHTML=v.mini.right;el.classList.toggle('single',v.single);scaleIn(el);}else el.classList.add('none');
       el.classList.remove('wait');el.classList.add('dev');setTimeout(()=>el.classList.remove('dev'),900);
-      vT=setTimeout(one,320);};
-    const ahead=()=>{if(at!==cur||flipping||busy)return;const c=BK()?.compositions?.(cur+1);if(!c)return;const ids=c.list.map(x=>x.id);let k=0;
-      const step=()=>{if(!isOpen||at!==cur||flipping||busy||k>=ids.length)return;if(performance.now()-lastHand<3000){vT=setTimeout(step,500);return;}try{BK()?.variant?.(cur+1,ids[k++]);}catch(_){}vT=setTimeout(step,400);};vT=setTimeout(step,1200);};
+      vT=setTimeout(one,Math.max(320,Math.min(2500,cost*1.5)));};
+    // v291: the next spread's variants are no longer laid out ahead (seconds of a page the hand did not ask for)
     vT=setTimeout(one,0);}
   function scaleIn(el){const [pw,ph]=BK()?.size?.()||[1000,1000];el.querySelectorAll('.page-canvas-host').forEach(h=>{const c=h.querySelector(':scope>.page-canvas');if(!c)return;const w=h.clientWidth,hh=h.clientHeight;if(!(w>1&&hh>1))return;
     const k=Math.min(w/pw,hh/ph);Object.assign(c.style,{width:pw+'px',height:ph+'px',transform:`scale(${k})`,left:Math.round((w-pw*k)/2)+'px',top:Math.round((hh-ph*k)/2)+'px'});});}
@@ -570,17 +575,31 @@
   function photoHome(id){const st=window.__ocherkiLastStructure;if(!id||!st)return null;for(const sec of st.sections||[])for(const pg of sec.pages||[])if((pg.photos||[]).some(ph=>String(ph?.id||'')===String(id)))return {sectionId:sec.id,pageUid:pg.uid||pg.id};
     if(String(id)==='cover'){const sec=(st.sections||[]).find(x=>x.id==='cover'),pg=sec?.pages?.[0];if(pg)return {sectionId:'cover',pageUid:pg.uid||pg.id};}return null;}
   let noteGo=null;
+  // v291: one name for each note, shared with the bell (it rings for a new one and lights it here)
+  const noteId=r=>String(r.code||'')+':'+String(r.photoId||r.word||r.title||r.sectionId||'');
+  function noteLit(id){if(!id||notes.hidden)return false;const n=[...notes.querySelectorAll('.bkn')].find(x=>x.dataset.id===id);if(!n)return false;
+    if(notes.classList.contains('tight')||notes.classList.contains('tiny')){notes.classList.add('unfold');syncNotes();}
+    notes.querySelectorAll('.bkn').forEach(x=>x.classList.toggle('open',x===n));n.classList.remove('lit');void n.offsetWidth;n.classList.add('lit');setTimeout(()=>n.classList.remove('lit'),2600);return true;}
+  // what the bell's own plate asks of a note while the book is closed or open: the same as the book's plate does
+  function noteDo(a,d){d=d||{};
+    if(a==='keep'){const set=okSet();set.add(String(d.p||''));try{localStorage.setItem(okKey,JSON.stringify([...set]));}catch(_){}if(isOpen)syncNotes();return;}
+    const goSheet=g=>{if(!g)return;if(isOpen){noteGo=g;close('write');}else{send({action:'select',sectionId:g.sectionId,pageUid:g.pageUid});window.OCHERKI_MANUSCRIPT?.preset?.(g.pageUid);}};
+    if(a==='text'&&d.ph){const home=photoHome(d.ph);if(home){window.__ocPileWant=d.ph;setTimeout(()=>{if(window.__ocPileWant===d.ph)window.__ocPileWant=null;},9000);goSheet(home);return;}}
+    if((a==='go'||a==='text')&&d.sec){const sec=(window.__ocherkiLastStructure?.sections||[]).find(x=>x.id===d.sec),pg=sec?.pages?.[0];if(pg){goSheet({sectionId:sec.id,pageUid:pg.uid||pg.id});return;}}
+    const s=+d.s;if(!(s>=0))return;
+    if(isOpen){if(s!==cur)turnTo(s);if(a==='text')setTimeout(()=>close('write'),s!==cur?900:0);return;}
+    if(a==='see'){open();const t0=performance.now();const w=()=>{if(isOpen&&!busy){if(s!==cur)turnTo(s);return;}if(performance.now()-t0<20000)setTimeout(w,250);};setTimeout(w,400);}}
   function syncNotes(){const list=(BK()?.report?.()||[]).filter(r=>!(/^PHOTO_(TOO_SMALL|COULD_BE_BETTER)$/.test(r.code)&&okSet().has(String(r.photoId||''))));const tipsN=(window.__ocherkiBookTips||[]).filter(t=>!okSet().has('tip:'+t.text)).length;
     if(!isOpen||busy||!(list.length||tipsN)||!geo){notes.hidden=true;notes.dataset.h='';return;}
     const small=list.filter(r=>r.code==='PHOTO_TOO_SMALL'),fair=list.filter(r=>r.code==='PHOTO_COULD_BE_BETTER'),album=list.filter(r=>r.code==='PHOTOS_TO_ALBUM');
-    const item=(r,k,text,acts,quiet)=>`<div class="bkn${quiet?' bkn-q':''}" data-k="${k}" data-s="${r.spread}" data-ph="${esc(r.photoId||'')}"><p>${text}</p><div class="bkn-a"><span>${acts}</span></div></div>`;
+    const item=(r,k,text,acts,quiet)=>`<div class="bkn${quiet?' bkn-q':''}" data-k="${k}" data-id="${esc(noteId(r))}" data-s="${r.spread}" data-ph="${esc(r.photoId||'')}"><p>${text}</p><div class="bkn-a"><span>${acts}</span></div></div>`;
     let h='<div class="bkn-h">заметки к книге</div>';
     album.slice(0,2).forEach((r,k)=>{h+=item(r,'a'+k,`${r.count} ${plural(r.count,'фото не вошло','фото не вошли','фото не вошли')} в главу «${esc(chapterName(r.title))}» — они в «Фотоальбоме»`,'<button data-a="text">дописать главу</button><button data-a="see">открыть главу</button>');});
     small.slice(0,3).forEach((r,k)=>{h+=item(r,'s'+k,`${r.photoId==='cover'&&!r.sectionId?'Фото обложки (оно и в оглавлении)':r.caption?`Фото «${esc(r.caption)}»`:'Фото'} маловато для ${r.wide?'разворота':'целой страницы'}${r.pageNo?` (с. ${r.pageNo})`:''}${r.px?`: ${r.px} пикс. — лучше заменить`:''}`,`<button data-a="see">посмотреть</button><button data-a="keep" data-p="${esc(r.photoId||'')}">оставить так</button><button data-a="text">заменить</button>`);});
     // v289: 900–1400 px (1700–2600 over a spread): it will do — said quietly, as a choice, not as a fault
     fair.slice(0,2).forEach((r,k)=>{h+=item(r,'q'+k,`${r.photoId==='cover'&&!r.sectionId?'Фото обложки (оно и в оглавлении)':r.caption?`Фото «${esc(r.caption)}»`:'Фото'}${r.pageNo?` на с. ${r.pageNo}`:''} подойдёт; при желании его можно заменить на более крупное`,`<button data-a="see">посмотреть</button><button data-a="keep" data-p="${esc(r.photoId||'')}">хорошо</button><button data-a="text">заменить</button>`,true);});
     // v289: the bulb's advice (it is gone from the bar) is told here, with the way to the place it is about
-    const tips=(window.__ocherkiBookTips||[]).filter(t=>!okSet().has('tip:'+t.text));tips.slice(0,4).forEach((t,k)=>{h+=`<div class="bkn bkn-q" data-k="t${k}" data-s="-1" data-sec="${esc(t.sectionId||'')}"><p>${t.text}</p><div class="bkn-a"><span>${t.sectionId?'<button data-a="go">открыть</button>':''}<button data-a="keep" data-p="${esc('tip:'+String(t.text))}">понятно</button></span></div></div>`;});
+    const tips=(window.__ocherkiBookTips||[]).filter(t=>!okSet().has('tip:'+t.text));tips.slice(0,4).forEach((t,k)=>{h+=`<div class="bkn bkn-q" data-k="t${k}" data-id="${esc('tip:'+t.text)}" data-s="-1" data-sec="${esc(t.sectionId||'')}"><p>${t.text}</p><div class="bkn-a"><span>${t.sectionId?'<button data-a="go">открыть</button>':''}<button data-a="keep" data-p="${esc('tip:'+String(t.text))}">понятно</button></span></div></div>`;});
     // v289: an explanation whose word the book could not find in the text is named here (it left the book without a word)
     const lost=list.filter(r=>r.code==='FOOTNOTE_LOST');lost.slice(0,3).forEach((r,k)=>{h+=item(r,'f'+k,`Пояснение к слову «${esc(r.word)}» в главе «${esc(chapterName(r.title))}» не нашло этого слова в тексте — в книгу оно не вошло`,'<button data-a="text">открыть главу</button>');});
     if(small.length>3)h+=`<div class="bkn-more">и ещё ${small.length-3} ${plural(small.length-3,'фото','фото','фото')} маловаты</div>`;
@@ -617,5 +636,5 @@
   setInterval(()=>{if(isOpen&&!busy)setTitle();},800);
   // a photograph framed anew by the hand: its little spread in the strip is drawn again
   addEventListener('ocherki-photo-framed',()=>{if(!isOpen)return;pre.list[cur]=null;filled.delete(cur);fillSome();});
-  window.OCHERKI_DESKBOOK={open,close,isOpen:()=>isOpen,turn,turnTo,cur:()=>cur,state:()=>({busy,flipping,n,wrapMode})};
+  window.OCHERKI_DESKBOOK={open,close,isOpen:()=>isOpen,turn,turnTo,cur:()=>cur,state:()=>({busy,flipping,n,wrapMode}),noteId,noteLit,noteDo,noteOpen:()=>{if(notes.hidden)return false;if(notes.classList.contains('tight')||notes.classList.contains('tiny')){notes.classList.add('unfold');syncNotes();}try{notes.animate([{filter:'brightness(1.06)'},{filter:'none'}],{duration:900});}catch(_){}return true;},noteOk:()=>okSet()};
 })();

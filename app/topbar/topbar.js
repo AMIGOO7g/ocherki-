@@ -215,7 +215,7 @@ function waitPreviewReady(cb){
   // ——— the angel on the pendulum ———
   const bob=document.querySelector('.master-clock .logo-bob');if(bob&&!bob.querySelector('.oc-bob')){const k=document.createElement('span');k.className='oc-bob';k.innerHTML='<i class="nf"></i>';bob.appendChild(k);
     // v226: the clock's cats swing with the pendulum — by day one hangs from the weight by its paws, at night one sleeps curled on it
-    bob.insertAdjacentHTML('beforeend','<img class="oc-cat day" src="assets/clock/cat-day.png" alt="" draggable="false"><img class="oc-cat night" src="assets/clock/cat-night.png" alt="" draggable="false"><img class="oc-cat eve" src="assets/clock/cat-eve.png" alt="" draggable="false">');}
+    bob.insertAdjacentHTML('beforeend','<span class="oc-cat day oc-catw"><img class="ck-b" src="assets/clock/cat-day-body.png" alt="" draggable="false"><img class="ck-t" src="assets/clock/cat-day-tail.png" alt="" draggable="false"><img class="ck-e" src="assets/clock/cat-day-ear.png" alt="" draggable="false"></span><img class="oc-cat night" src="assets/clock/cat-night.png" alt="" draggable="false"><img class="oc-cat eve" src="assets/clock/cat-eve.png" alt="" draggable="false">');}
   // ——— music in the corner ———
   const S='<svg viewBox="0 0 24 24">',E='</svg>';
   const IC={note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',next:'<path d="M6 6l8 6-8 6z"/><path d="M17 6v12"/>',prev:'<path d="M18 6l-8 6 8 6z"/><path d="M7 6v12"/>',play:'<path d="M8 5l11 7-11 7z"/>',pause:'<path d="M9 5v14M15 5v14"/>',mute:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/>',snd:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>'};
@@ -255,7 +255,7 @@ function waitPreviewReady(cb){
 // evening it stands and stretches, at night it sleeps curled; by day it still hangs from the pendulum's weight by its paws.
 // The cats change with the light, slowly, as everything else
 (()=>{const box=document.createElement('div');box.className='oc-barcat';box.setAttribute('aria-hidden','true');
-  box.innerHTML='<img class="eve" src="assets/clock/cat-eve.png" alt="" draggable="false">';
+  box.innerHTML='<span class="eve oc-catw"><img class="ck-b" src="assets/clock/cat-eve-body.png" alt="" draggable="false"><img class="ck-t" src="assets/clock/cat-eve-tail.png" alt="" draggable="false"></span>';
   document.body.appendChild(box);let last='';
   // v261: whether the bar is seen is asked three times a second, not every frame (the style asked every frame cost a full
   // recalculation each time)
@@ -265,3 +265,21 @@ function waitPreviewReady(cb){
     const r=vis?b.getBoundingClientRect():null;const seen=!!(r&&r.width>200);
     const k=seen?`${Math.round(r.left)},${Math.round(r.top)}`:'off';if(k===last)return;last=k;box.classList.toggle('off',!seen);if(seen){box.style.left=Math.round(r.left+34)+'px';box.style.top=Math.round(r.top)+'px';}};
   requestAnimationFrame(put);})();
+// v291 — the cat hears: a hand near it, a press (it is pushed and purrs), the bell, a letter (see write.css «the cat lives»)
+(()=>{const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const day=()=>document.querySelector('.master-clock .logo-bob .oc-catw.day'),night=()=>document.querySelector('.master-clock .logo-bob .oc-cat.night'),eve=()=>document.querySelector('.oc-barcat .oc-catw');
+  const H=document.documentElement,light=()=>H.classList.contains('sh-is-night')?'night':H.classList.contains('sh-is-evening')?'evening':'day';
+  const cue=(el,c,ms)=>{if(!el||still())return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);clearTimeout(el['_'+c]);el['_'+c]=setTimeout(()=>el.classList.remove(c),ms);};
+  // the purr: a low, soft noise trembling some twenty-five times a second
+  let ac=null,muted=false;addEventListener('message',e=>{const d=e.data||{};if(d.type==='OCHERKI_AUDIO_STATE')muted=!!d.muted;});
+  function purr(){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime,n=ac.sampleRate*1.2|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.04*(Math.random()*2-1))/1.04;d[i]=l*4;}
+    const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=220;const am=ac.createGain();am.gain.value=.5;const lfo=ac.createOscillator();lfo.frequency.value=24;const lg=ac.createGain();lg.gain.value=.5;lfo.connect(lg).connect(am.gain);
+    const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.18);g.gain.setValueAtTime(.12,t+.7);g.gain.exponentialRampToValueAtTime(.001,t+1.15);s.connect(f).connect(am).connect(g).connect(ac.destination);s.start(t);lfo.start(t);s.stop(t+1.2);lfo.stop(t+1.2);}catch(_){}}
+  document.addEventListener('click',e=>{const c=e.target.closest?.('.master-clock .logo-bob :is(.oc-catw.day,.oc-cat.night)');if(!c)return;const L=light();
+    if(c.classList.contains('day')&&L!=='day')return;if(c.classList.contains('night')&&L!=='night')return;e.stopPropagation();
+    if(c.classList.contains('day'))cue(c,'push',1650);else cue(c,'alert',1150);purr();},true);
+  // a hand near the weight (looked at no more than five times a second)
+  let at=0,near=false;document.addEventListener('pointermove',e=>{const now=performance.now();if(now-at<200||still())return;at=now;const c=day();if(!c||light()!=='day')return;const r=c.getBoundingClientRect();if(!r.width)return;
+    const d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2)),n=d<90;if(n!==near){near=n;c.classList.toggle('near',n);}},{passive:true});
+  const hear=()=>{const L=light();if(L==='day')cue(day(),'alert',800);else if(L==='night')cue(night(),'alert',1150);else cue(eve(),'alert',950);};
+  addEventListener('oc-bell',()=>setTimeout(hear,180));addEventListener('oc-letter',()=>setTimeout(hear,120));})();

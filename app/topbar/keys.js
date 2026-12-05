@@ -54,7 +54,7 @@
   const musicOn=()=>/pause|❚|stop/i.test(document.getElementById('transportPlayBtn')?.getAttribute('aria-label')||'')||document.getElementById('musicBtn')?.getAttribute('aria-expanded')==='true';
   function drawMore(){const night=shell.classList.contains('is-night');
     const big=shell.classList.contains('is-large-ui');
-    const L=[['music','note','Музыка',musicOn()],(()=>{const Lm=window.OCHERKI_LIGHT?.()||(night?'night':'day');return Lm==='day'?['light','eve','Вечер',false]:Lm==='evening'?['light','moon','Ночь',false]:['light','sun','День',false];})(),['big','big',big?'Обычный':'Крупно',big],['tour','tour','Знакомство',false],['mail','mail','Написать',false],/* v290: временно — пробное письмо из архива (живая бумага); убрать */['letter','mail','Письмо',false]];
+    const L=[['music','note','Музыка',musicOn()],(()=>{const Lm=window.OCHERKI_LIGHT?.()||(night?'night':'day');return Lm==='day'?['light','eve','Вечер',false]:Lm==='evening'?['light','moon','Ночь',false]:['light','sun','День',false];})(),['big','big',big?'Обычный':'Крупно',big],['tour','tour','Знакомство',false],['mail','mail','Написать',false]];
     // v168: the choices of «Ещё» open to the right, in the same row as the keys, never over the sheet
     // v290: six choices may not fit to the right of «Ещё» on a narrow screen: they stand a little closer and the row moves left
     // (each as far from the last as both their names need, no less than the keys need)
@@ -70,7 +70,6 @@
     if(m==='light'){const L=window.OCHERKI_LIGHT?.();if(window.OCHERKI_SET_LIGHT&&L)window.OCHERKI_SET_LIGHT(L==='day'?'evening':L==='evening'?'night':'day');else click(shell.classList.contains('is-night')?'dayBtn':'nightBtn');}
     else if(m==='music'){click('musicBtn');setTimeout(()=>{if(document.getElementById('musicBtn')?.getAttribute('aria-expanded')==='true')click('transportPlayBtn');},120);}
     else if(m==='mail')click('contactBtn');
-    else if(m==='letter')window.OCHERKI_PAPER?.letter?.();
     else if(m==='big')click('largeUiKey');
     else if(m==='tour'){const r=shell.classList.contains('is-manuscript')?'manuscript':shell.classList.contains('is-book-preview')?'book':'write';window.OCHERKI_TOUR?.start?.(r,true);}});
   addEventListener('click',e=>{if(more.classList.contains('on')&&!top.contains(e.target))closeMore();});

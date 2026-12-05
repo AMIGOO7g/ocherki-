@@ -502,3 +502,11 @@ html body .bk-board .bk-vars>.bkv-gh{position:absolute;inset:0;pointer-events:no
 html.sh-shell.sh-is-night .bk-board .bk-vars .bkv.dev{animation-name:bkvPaperN}
 /* v289 — a quiet note (a photograph that will do): no colour of a fault */
 .bk-board .bk-notes .bkn.bkn-q p{opacity:.8;font-style:italic}
+/* v291: the boy with the kite stands higher, inside the plate under the little spreads and above «1–5 из 13», twice as big; the room
+   is kept for him while the list is laid out (no jump when he comes or goes). The same boy on «Так ляжет» is the same size. */
+html body .bk-board .bk-vars.kite-room{padding-bottom:34px!important}
+html body .bk-board .bk-vars .bkv-load{position:relative!important;left:auto;right:auto;bottom:auto;flex:none;height:136px;margin:2px 0 0;align-items:flex-end}
+html body .bk-board .bk-vars .bkv-load img{width:156px;max-width:none}
+.wp-none.wp-wait img{width:156px!important;max-width:60%;max-height:none!important}
+/* v291: the boy with the kite is one size wherever he stands (over «Так ляжет», on the desk, on the compositions' plate) */
+html body .bk-kite img{width:156px!important}

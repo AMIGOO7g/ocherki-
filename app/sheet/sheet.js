@@ -4225,6 +4225,7 @@ window.OC_SHEET={
               home:()=>{try{return HD.defaultView.__ocPhotoPile?.()||null;}catch(_){return null;}},
               undo:()=>{const list=pg.photos||(pg.photos=[]);if(list.includes(rec))return;list.splice(Math.min(i,list.length),0,rec);try{HD.defaultView.__ocPileWant=rec.id;}catch(_){}try{renderPhotos();}catch(_){}persist();try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}}});}}
         o.card.classList.add('gone');o.bg.classList.remove('on');tellHost(false);
+        /* v291: the stack is given back its hand (it waited for the card to come back, and stood still after a delete) */if(!opts.album){try{opts.back?.();}catch(_){}}
         setTimeout(()=>{o.card.remove();o.bg.remove();renderPhotos();persist();window.__OCHERKI_EMIT_STRUCTURE?.();if(opts.album)opts.laid?.();},520);});}};
   // v220 — the solitaire: all the photographs of the sheet laid out over the desk in rows (the pile keeps the last three and
   // «+N»). A press on a print opens its card over the solitaire (it comes back there); a print dragged to another place

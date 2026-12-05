@@ -1490,3 +1490,47 @@ html:is(.oc-kite-keep,.oc-kite-over) .shell .wp-pane .wp-host.wp-old-dim{opacity
 .ws-left.ph-fam .ws-pbar{opacity:1;pointer-events:auto}
 .ws-left.ph-fam .ws-pbar>:not(.nf,.ws-back){display:none}.ws-left.ph-fam .ws-pbar .ws-back{display:inline}
 .ws-left.ph-fam .ws-mine{display:none!important}
+/* v291 — the cat lives: by day it hangs from the weight and swings a little behind the pendulum, its tail the other way, later
+   still; an ear twitches now and then; it hears a hand near it, the bell and a letter; a press pushes it (and it purrs). In the
+   evening on the bar its tail sways and now and then it stretches; at night it breathes in its sleep. Reduced motion: only a quiet
+   tail. (The weight's own swing is a CSS animation: the cat's are too, started with it, so they keep its time.) */
+html body .master-clock .logo-bob .oc-catw{display:block;pointer-events:auto;cursor:pointer}
+html body .master-clock .logo-bob .oc-catw img,html body .oc-barcat .oc-catw img{display:block!important;max-width:none;max-height:none;pointer-events:none;user-select:none;position:absolute;opacity:1;filter:none;bottom:auto}
+html body .master-clock .logo-bob .oc-catw .ck-b,html body .oc-barcat .oc-catw .ck-b{position:relative;width:100%;height:auto;left:0;top:0}
+html body .master-clock .logo-bob .oc-catw.day{transform-origin:50% 4%}
+html body .master-clock .logo-bob .oc-catw.day .ck-t{left:65.36%;top:80.56%;width:34.64%;transform-origin:0% 57%}
+html body .master-clock .logo-bob .oc-catw.day .ck-e{left:52.29%;top:7.22%;width:14.38%;transform-origin:55% 100%;animation:ckEar 11s ease-in-out infinite}
+html body .master-clock .pendulum.oc-swing .oc-catw.day{animation:ckLag 2.4s cubic-bezier(.37,0,.63,1) -4.5s infinite alternate}
+html body .master-clock .pendulum.oc-swing .oc-catw.day .ck-t{animation:ckTail 2.4s cubic-bezier(.37,0,.63,1) -4.2s infinite alternate}
+@keyframes ckLag{from{rotate:4deg}to{rotate:-4deg}}
+@keyframes ckTail{from{rotate:-10deg}to{rotate:10deg}}
+@keyframes ckEar{0%,88%,93%,100%{rotate:0deg}89.5%{rotate:-16deg}91%{rotate:4deg}}
+/* a hand near: the tail quickens, the ear turns */
+html body .master-clock .logo-bob .oc-catw.day.near .ck-t{animation:ckTailQ .5s ease-in-out infinite alternate!important}
+@keyframes ckTailQ{from{rotate:-14deg}to{rotate:12deg}}
+html body .master-clock .logo-bob .oc-catw.day:is(.near,.alert) .ck-e{animation:ckEarQ .7s ease-in-out 1}
+@keyframes ckEarQ{0%,100%{rotate:0deg}25%{rotate:-18deg}55%{rotate:6deg}}
+/* the bell, a letter: a small start */
+html body .master-clock .logo-bob .oc-catw.day.alert .ck-b{animation:ckHop .7s cubic-bezier(.3,.7,.4,1)}
+@keyframes ckHop{0%,100%{translate:0 0}30%{translate:0 -6%}}
+/* a press: pushed, it swings and settles */
+html body .master-clock .logo-bob .oc-catw.day.push{animation:ckPush 1.6s cubic-bezier(.2,.7,.3,1)!important}
+@keyframes ckPush{0%{rotate:0deg}14%{rotate:-24deg}34%{rotate:15deg}54%{rotate:-8deg}74%{rotate:4deg}100%{rotate:0deg}}
+/* night: it breathes; the bell makes it stir */
+html body .master-clock .logo-bob .oc-cat.night{transform-origin:50% 92%;animation:ckBreath 4.2s ease-in-out infinite}
+@keyframes ckBreath{0%,100%{scale:1 1}45%{scale:1.012 1.035}}
+html body .master-clock .logo-bob .oc-cat.night.alert{animation:ckStir 1.1s ease-in-out}
+@keyframes ckStir{0%,100%{scale:1 1;translate:-52% 0}35%{scale:1.03 1.07;translate:-52% -6%}}
+html body .master-clock .logo-bob .oc-cat.night{pointer-events:auto;cursor:pointer}
+/* evening, on the bar: the tail sways; now and then a long stretch */
+html body .oc-barcat .oc-catw{position:absolute;bottom:-3px;left:0;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+html body .oc-barcat .oc-catw .ck-t{left:57.5%;top:0;width:42.5%;transform-origin:80% 104%;animation:ckTailE 3.6s ease-in-out infinite alternate}
+html body .oc-barcat .oc-catw .ck-b{transform-origin:20% 100%;animation:ckStretch 19s ease-in-out infinite}
+@keyframes ckTailE{from{rotate:-7deg}to{rotate:6deg}}
+@keyframes ckStretch{0%,80%,100%{scale:1 1}86%,90%{scale:1.05 .97}}
+html body .oc-barcat .oc-catw.alert .ck-t{animation:ckTailF .9s ease-in-out}
+@keyframes ckTailF{0%,100%{rotate:0deg}30%{rotate:-16deg}65%{rotate:9deg}}
+@media (prefers-reduced-motion:reduce){
+  html body :is(.master-clock .logo-bob,.oc-barcat) :is(.oc-catw,.oc-catw .ck-b,.oc-catw .ck-e,.oc-cat.night),html body .master-clock .logo-bob .oc-cat.night{animation:none!important}
+  html body .master-clock .pendulum .oc-catw.day .ck-t,html body .oc-barcat .oc-catw .ck-t{animation:ckTailQuiet 6s ease-in-out infinite alternate!important}}
+@keyframes ckTailQuiet{from{rotate:-3deg}to{rotate:3deg}}
