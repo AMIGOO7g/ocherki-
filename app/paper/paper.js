@@ -134,7 +134,7 @@ function sheetTex(el,w,h){const c=document.createElement('canvas'),k=Math.min(2,
 let ball=null,backT=0;const ui={};
 function backUi(){if(ui.back)return;ui.back=document.createElement('div');ui.back.className='pp-back';ui.back.innerHTML='<button type="button">вернуть фото<i class="bar"></i></button>';
   ui.timer=document.createElementNS('http://www.w3.org/2000/svg','svg');ui.timer.setAttribute('class','pp-timer');ui.timer.setAttribute('viewBox','0 0 100 100');ui.timer.innerHTML='<circle cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>';
-  document.body.append(ui.timer,ui.back);ui.back.querySelector('button').addEventListener('click',e=>{e.stopPropagation();giveBack();});}
+  document.body.append(ui.timer,ui.back);ui.back.querySelector('button').addEventListener('click',e=>{e.stopPropagation();if(!dback())giveBack();});}
 // v291: crumpled as paper is — it crinkles first into sharp little facets, then gathers into a lumpy ball with loose petals at its
 // edges (the photograph and the white back both seen on its facets, the folds pressed in darker)
 function crumpler(tex,w,h,r){const gx=14,gy=18,m=GLX.meshF(gx,gy),N=(gx+1)*(gy+1),J=new Float32Array(N),K=new Float32Array(N);for(let k=0;k<N;k++){J[k]=rnd(-1,1);K[k]=rnd(-1,1);}
@@ -301,5 +301,67 @@ function letter(list){letterUi();if(!Array.isArray(list)||!list.length){list=[MS
     if(t<f.T+f.T2){const u=(t-f.T)/f.T2,e=1-Math.pow(1-u,3),p=f.last,dec=1-e,[tx,ty,tw]=cornerPt();drawEnv(g,p.x+(tx-p.x)*e,p.y+(ty-p.y)*e,f.w+(tw-f.w)*e,p.rot*dec,p.bow*dec,1);return;}
     flight=null;arrive(f.list);sPlop(1);if(pend.length){const a=pend.splice(0);setTimeout(()=>letter(a),900);}return false;}});}
 
-window.OCHERKI_PAPER={crumple,fallIn,fold,page,letter,giveBack,forget:()=>forget(),sheetTex,photoTex,get busy(){return looping;},get ball(){return !!ball;}};
+/* ---------- v292: dust — what is taken away (a photograph off the stack, a sheet off the manuscript) dissolves into fine dust that
+   drifts off up and to the right, from its left edge to its right (as a message deleted in Telegram); «вернуть» gathers the dust back
+   into the place it goes to, at that place's own size and tilt, and the thing is put back the moment the last grain arrives ---------- */
+let dz=null,dcv=null,dbackT=0;
+function dcanvas(){if(!dcv){dcv=document.createElement('canvas');dcv.className='pp-cv pp-dust';document.body.appendChild(dcv);}
+  const r=Math.min(2,devicePixelRatio||1);if(dcv.width!==Math.round(innerWidth*r)||dcv.height!==Math.round(innerHeight*r)){dcv.width=Math.round(innerWidth*r);dcv.height=Math.round(innerHeight*r);}
+  const g=dcv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,innerWidth,innerHeight);return g;}
+function dgrains(tex,w,h){const n=Math.max(1,Math.min(7000,w*h/9)),cell=Math.max(2.4,Math.sqrt(w*h/n)),cols=Math.max(1,Math.round(w/cell)),rows=Math.max(1,Math.round(h/cell)),cw=w/cols,ch=h/rows;
+  const sm=document.createElement('canvas');sm.width=cols;sm.height=rows;const sg=sm.getContext('2d');sg.drawImage(tex,0,0,cols,rows);let d=null;try{d=sg.getImageData(0,0,cols,rows).data;}catch(_){}
+  const G=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const k=(j*cols+i)*4;const u=(i+.5)/cols,v=(j+.5)/rows;
+    G.push({i,j,u,v,c:d?`rgb(${d[k]},${d[k+1]},${d[k+2]})`:'#e9dcc4',st:Math.min(.62,u*.5+Math.random()*.14+(1-v)*.04),dx:rnd(30,150),dy:-rnd(20,130),sw:rnd(-14,14),z:rnd(.5,1)});}
+  return {G,cols,rows,cw,ch};}
+const at=(cx,cy,rot,w,h,u,v)=>{const x=(u-.5)*w,y=(v-.5)*h,co=Math.cos(rot),si=Math.sin(rot);return [cx+x*co-y*si,cy+x*si+y*co];};
+const dclipOut=(g,cx,cy,rot,w,h,cells,cols,rows)=>{g.save();g.translate(cx,cy);g.rotate(rot);const cw=w/cols,ch=h/rows;cells.forEach(q=>g.clearRect(-w/2+q.i*cw-.3,-h/2+q.j*ch-.3,cw+.6,ch+.6));g.restore();};
+// rect: where it lies on the screen; rot: its tilt (degrees); label: the words of the button; undo(): puts it back; home(): where it goes
+// back to (a rect with its tilt), else the place it was; gone(): ten seconds are over
+async function dust({src,img,tex,el,rect,rot=0,label='вернуть',undo,home,gone,hold=450}={}){if(!rect){return;}if(dz)dforget();
+  backUi();const w=rect.width,h=rect.height,cx=rect.left+w/2,cy=rect.top+h/2,r0=rot*Math.PI/180;
+  let T=tex;if(!T){const im=img||(src?await loadImg(src):null);T=im?photoTex(im,w,h,0):(el?sheetTex(el,w,h):null);}
+  const z=dz={undo,home,gone,label,hold,cx,cy,w,h,r0,T,state:'go',still:still()||!T};
+  if(z.still){dshow();return;}
+  const D=dgrains(T,w,h);z.D=D;
+  // the whole picture on its own canvas, the grains that have gone cut out of it as they go
+  const whole=document.createElement('canvas');whole.width=T.width;whole.height=T.height;whole.getContext('2d').drawImage(T,0,0);
+  const kx=T.width/w,ky=T.height/h,DUR=900,LIFE=.45,t0=performance.now();sDust(.5);
+  const step=now=>{if(dz!==z||z.state!=='go')return;const u=(now-t0)/DUR,g=dcanvas();const cut=[];
+    D.G.forEach(q=>{if(!q.cut&&u>=q.st){q.cut=1;cut.push(q);}});
+    if(cut.length){const wg=whole.getContext('2d');cut.forEach(q=>wg.clearRect(q.i*D.cw*kx-.5,q.j*D.ch*ky-.5,D.cw*kx+1,D.ch*ky+1));}
+    g.save();g.translate(cx,cy);g.rotate(r0);g.drawImage(whole,-w/2,-h/2,w,h);g.restore();
+    let live=0;D.G.forEach(q=>{if(!q.cut)return;const k=(u-q.st)/LIFE;if(k>=1)return;live++;const e=1-Math.pow(1-k,2),[x,y]=at(cx,cy,r0,w,h,q.u,q.v);
+      g.globalAlpha=(1-k)*(1-k)*.95;g.fillStyle=q.c;const sz=Math.max(.8,D.cw*(1-.55*k)*q.z);g.fillRect(x+q.dx*e+Math.sin(k*5+q.sw)*q.sw*.3*k,y+q.dy*e,sz,sz);});
+    g.globalAlpha=1;
+    if(u<1||live)requestAnimationFrame(step);else{g.clearRect(0,0,innerWidth,innerHeight);z.state='rest';}};
+  requestAnimationFrame(step);dshow();}
+function dshow(){const z=dz;if(!z)return;const bk=ui.back;bk.querySelector('button').firstChild.nodeValue=z.label;
+  Object.assign(bk.style,{left:Math.max(12,Math.min(innerWidth-160,z.cx-60))+'px',top:Math.max(12,Math.min(innerHeight-50,z.cy-17))+'px'});
+  bk.classList.add('on');const bar=bk.querySelector('.bar');bar.getAnimations().forEach(a=>a.cancel());const an=bar.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:10000,easing:'linear',fill:'forwards'});
+  // the time stops while the pointer is over the button
+  let left=10000,from=performance.now();const arm=()=>{clearTimeout(dbackT);from=performance.now();dbackT=setTimeout(()=>dforget(),left);};arm();
+  bk.onpointerenter=()=>{if(dz!==z)return;clearTimeout(dbackT);left=Math.max(1500,left-(performance.now()-from));an.pause();};
+  bk.onpointerleave=()=>{if(dz!==z)return;an.play();arm();};}
+function dforget(){const z=dz;if(!z)return;clearTimeout(dbackT);hideUi();dz=null;z.state='gone';try{z.gone?.();}catch(_){}if(dcv){try{dcv.getContext('2d').clearRect(0,0,dcv.width,dcv.height);}catch(_){}}}
+function dback(){const z=dz;if(!z)return false;clearTimeout(dbackT);hideUi();dz=null;
+  if(z.still||!z.D){try{z.undo?.();}catch(_){}return true;}z.state='back';
+  let hm=null;try{hm=z.home?.()||null;}catch(_){}const tx=hm?hm.left+hm.width/2:z.cx,ty=hm?hm.top+hm.height/2:z.cy,tw=hm?hm.width:z.w,th=hm?hm.height:z.h,tr=hm?(hm.rot||0)*Math.PI/180:z.r0;
+  const D=z.D,T=z.T,kx=T.width/D.cols,ky=T.height/D.rows,built=document.createElement('canvas');built.width=T.width;built.height=T.height;const bg=built.getContext('2d');
+  const DUR=760,LIFE=.5,t0=performance.now();sDust(.4);let put=0;
+  D.G.forEach(q=>{q.bs=Math.min(.5,(1-q.u)*.42+Math.random()*.08);q.in=0;});
+  const step=now=>{const u=(now-t0)/DUR,g=dcanvas();
+    D.G.forEach(q=>{if(!q.in&&u>=q.bs+LIFE){q.in=1;bg.drawImage(T,q.i*kx,q.j*ky,kx,ky,q.i*kx,q.j*ky,kx,ky);}});
+    g.save();g.translate(tx,ty);g.rotate(tr);g.drawImage(built,-tw/2,-th/2,tw,th);g.restore();
+    if(u<1){D.G.forEach(q=>{if(q.in||u<q.bs)return;const k=(u-q.bs)/LIFE,e=k*k*(3-2*k),[sx,sy]=at(z.cx,z.cy,z.r0,z.w,z.h,q.u,q.v),[ex,ey]=at(tx,ty,tr,tw,th,q.u,q.v);
+        const fx=sx+q.dx,fy=sy+q.dy;g.globalAlpha=Math.min(1,.15+k*1.2);g.fillStyle=q.c;const sz=Math.max(.8,(tw/D.cols)*(.5+.5*k));g.fillRect(fx+(ex-fx)*e,fy+(ey-fy)*e,sz,sz);});g.globalAlpha=1;requestAnimationFrame(step);return;}
+    // whole again: put back, and the drawn picture stays over the real one until it shows, then fades
+    if(!put){put=now;bg.drawImage(T,0,0);try{z.undo?.();}catch(_){}}
+    const k=(now-put-z.hold)/240;if(k>=1){g.clearRect(0,0,innerWidth,innerHeight);return;}
+    if(k>0){g.clearRect(0,0,innerWidth,innerHeight);g.globalAlpha=1-k;g.save();g.translate(tx,ty);g.rotate(tr);g.drawImage(built,-tw/2,-th/2,tw,th);g.restore();g.globalAlpha=1;}
+    requestAnimationFrame(step);};
+  requestAnimationFrame(step);return true;}
+// the sound of dust: a soft high hiss going away
+function sDust(v){audio();burst(0,.7,5200,.6,.05*v,'highpass');burst(.05,.5,3000,1.2,.03*v);}
+
+window.OCHERKI_PAPER={dust,dustBack:dback,dustForget:dforget,get dusting(){return !!dz;},crumple,fallIn,fold,page,letter,giveBack,forget:()=>forget(),sheetTex,photoTex,get busy(){return looping;},get ball(){return !!ball;}};
 })();

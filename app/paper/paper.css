@@ -39,3 +39,6 @@ html.sh-is-night .pp-ic img{filter:drop-shadow(0 3px 4px rgba(0,0,0,.5)) brightn
 .pp-card li:not(.new){opacity:.6}
 .pp-card .acts{display:flex;justify-content:flex-end;margin-top:10px}
 .pp-card button{font:15px/1 'CormorantCy',Georgia,serif;border:0;border-radius:16px;padding:7px 14px 8px;cursor:pointer;color:#3a250e;background:linear-gradient(160deg,var(--pp-b1),var(--pp-b2) 60%,#b48242);box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+
+/* v292: the dust goes under the top bar (the sheets of the manuscript lie under it) */
+.pp-cv.pp-dust{z-index:2147483140}

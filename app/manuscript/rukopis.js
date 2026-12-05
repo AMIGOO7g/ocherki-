@@ -305,16 +305,17 @@
   // v257: a sheet taken away — by × on the plate, or let fall into the basket at the desk's foot while carried; it goes down and
   // fades, the others close up, and «вернуть» brings it back for a few seconds
   function removeSheet(uid,el){const sec=G?.sec;if(!sec||!uid)return;
-    // v291: it folds in two and in two again and goes down into the basket at the desk's foot (живая бумага)
-    const PP=window.OCHERKI_PAPER;
-    if(el&&PP&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=el.getBoundingClientRect();let tx=null;try{tx=PP.sheetTex(el,r.width,r.height);}catch(_){}
-      let q=trash.getBoundingClientRect();if(!(q.width>4))q={left:innerWidth/2-30,top:innerHeight-70,width:60,height:50};
+    // v292: it dissolves into dust where it lies (it folded and went into the basket); «вернуть лист» by it gathers the dust back
+    const PP=window.OCHERKI_PAPER;let dusted=false;
+    if(el&&PP?.dust&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=el.getBoundingClientRect(),pc=el._pc;let tx=null;try{tx=PP.sheetTex(el,el.offsetWidth||r.width,el.offsetHeight||r.height);}catch(_){}
+      const th=Math.abs((pc?.r||0)*Math.PI/180),W0=el.offsetWidth||r.width,H0=el.offsetHeight||r.height,k=r.width/Math.max(1,W0*Math.cos(th)+H0*Math.sin(th)),w=W0*k,h=H0*k;dusted=true;
       el.dataset.u='';el.classList.add('gone');el.style.transition='none';el.style.opacity=0;setTimeout(()=>el.remove(),60);
-      PP.fold({tex:tx,rect:{left:r.left,top:r.top,width:r.width,height:r.height},to:q,bump:trash.getBoundingClientRect().width>4?trash:null});}
+      PP.dust({label:'вернуть лист',hold:120,tex:tx,rect:{left:r.left+r.width/2-w/2,top:r.top+r.height/2-h/2,width:w,height:h},rot:pc?.r||0,
+        undo:()=>{view={key:G?.key||view?.key,focus:uid};send({action:'undoDelete'});}});}
     else if(el){el.dataset.u='';el.classList.add('gone');el.style.transition='transform .5s cubic-bezier(.4,0,.2,1),opacity .45s ease';
       const r=el.getBoundingClientRect(),pc=el._pc;if(pc)place(el,{x:pc.x,y:pc.y+60,r:pc.r,s:pc.s*.92},{dur:500});el.style.opacity=0;setTimeout(()=>el.remove(),520);}
     send({action:'deletePage',sectionId:sec.id,pageUid:uid});order=order.filter(u=>u!==uid);center=Math.min(center,Math.max(0,order.length-1));layFan();renderPlate();
-    offerUndo('Лист убран',()=>{view={key:G?.key||view?.key,focus:uid};send({action:'undoDelete'});});}
+    if(!dusted)offerUndo('Лист убран',()=>{view={key:G?.key||view?.key,focus:uid};send({action:'undoDelete'});});}
   const trash=document.createElement('div');trash.className='rk-trash';trash.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg><span>убрать лист</span>';board.appendChild(trash);
   function commitOrder(ids,uid){const prev=order.slice(),sec=G.sec;if(!sec)return;order=ids;center=ids.indexOf(uid);layFan();send({action:'reorderPages',sectionId:sec.id,ids});
     shine(uid);offerUndo('Лист переставлен',()=>{view.focus=uid;send({action:'reorderPages',sectionId:sec.id,ids:prev});});}
@@ -377,8 +378,8 @@
     if(tab&&tab.dataset.g!==G.key){
       // let go on a chapter's plate: the sheet flies into it, small, and fades
       const q=tab.getBoundingClientRect(),el=d.el,toG=groups().find(g=>g.key===tab.dataset.g);tab.classList.remove('over');
-      // v290: it folds in two and in two again and flies into the plate, which grows a little to take it (живая бумага)
-      const PP=window.OCHERKI_PAPER;if(PP&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=el.getBoundingClientRect();let tx=null;try{tx=PP.sheetTex(el,r.width,r.height);}catch(_){}
+      // v292: no folding (v290 folded it in two and in two again): it goes small into the plate and fades
+      const PP=null;if(PP){const r=el.getBoundingClientRect();let tx=null;try{tx=PP.sheetTex(el,r.width,r.height);}catch(_){}
         el.dataset.u='';el.classList.add('gone');el.style.transition='none';el.style.opacity=0;setTimeout(()=>el.remove(),60);
         PP.fold({tex:tx,rect:{left:r.left,top:r.top,width:r.width,height:r.height},to:q,bump:tab});}
       else{el.dataset.u='';el.classList.add('gone');el.style.transition='transform .45s cubic-bezier(.4,0,.2,1),opacity .45s ease';

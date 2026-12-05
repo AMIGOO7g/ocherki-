@@ -2630,6 +2630,7 @@ photoInput.addEventListener('change',e=>{
         rec.orientation=rec.width>rec.height?'landscape':rec.height>rec.width?'portrait':'square';
         commit();
         analyzePhotoInBackground(rec);
+        /* v292: the bell looks at it at once (too small for a page: it says so) */try{const W=window.parent!==window?window.parent:window;W.dispatchEvent(new W.CustomEvent('oc-photo-in',{detail:{w:rec.width,h:rec.height}}));}catch(_){}
       };
       probe.onerror=()=>{ commit(); analyzePhotoInBackground(rec); };
       probe.src=r.result;
@@ -4218,12 +4219,12 @@ window.OC_SHEET={
     {const sure=card.querySelector('.ph-sure');card.querySelector('.ph-del').addEventListener('click',()=>{sure.hidden=false;});card.querySelector('.ph-no').addEventListener('click',()=>{sure.hidden=true;});
       card.querySelector('.ph-yes').addEventListener('click',()=>{const o=open;if(!o)return;open=null;
         if(opts.album)dropEverywhere(o.p);else{const ph=currentPhotos(),i=ph.indexOf(o.p),pg=currentPage();if(i>=0)ph.splice(i,1);pg.photoOffset=Math.min(pg.photoOffset||0,Math.max(0,ph.length-1));
-          // v290: the photograph crumples into a ball that rolls into the corner; «вернуть фото» smooths it out back onto the stack
+          // v292: the photograph dissolves into dust where it is (it crumpled into a ball); «вернуть фото» gathers the dust back into the stack's top print
           const PP=HD.defaultView?.OCHERKI_PAPER,im=o.card.querySelector('.ph-front img');if(PP&&i>=0){const r=(im||o.card).getBoundingClientRect(),rec=o.p;
             o.card.style.transition='none';o.card.style.visibility='hidden';
-            PP.crumple({src:rec.src,img:im&&im.complete&&im.naturalWidth?im:null,rect:{left:r.left,top:r.top,width:r.width,height:r.height},
+            PP.dust({label:'вернуть фото',src:rec.src,img:im&&im.complete&&im.naturalWidth?im:null,rect:{left:r.left,top:r.top,width:r.width,height:r.height},
               home:()=>{try{return HD.defaultView.__ocPhotoPile?.()||null;}catch(_){return null;}},
-              undo:()=>{const list=pg.photos||(pg.photos=[]);if(list.includes(rec))return;list.splice(Math.min(i,list.length),0,rec);try{HD.defaultView.__ocPileWant=rec.id;}catch(_){}try{renderPhotos();}catch(_){}persist();try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}}});}}
+              undo:()=>{const list=pg.photos||(pg.photos=[]);if(list.includes(rec))return;list.splice(Math.min(i,list.length),0,rec);try{HD.defaultView.__ocPileWant=rec.id;HD.defaultView.__ocBackIn=rec.id;}catch(_){}try{renderPhotos();}catch(_){}persist();try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}}});}}
         o.card.classList.add('gone');o.bg.classList.remove('on');tellHost(false);
         /* v291: the stack is given back its hand (it waited for the card to come back, and stood still after a delete) */if(!opts.album){try{opts.back?.();}catch(_){}}
         setTimeout(()=>{o.card.remove();o.bg.remove();renderPhotos();persist();window.__OCHERKI_EMIT_STRUCTURE?.();if(opts.album)opts.laid?.();},520);});}};
@@ -4316,7 +4317,8 @@ window.OC_SHEET={
     openCard(p,g=>hostPose(c,g),{noVeil:true,taken:()=>{c.style.visibility='hidden';},back:()=>{c.style.visibility='';try{updatePhotoStatus(p);}catch(_){}persist();sol?.draw();setTimeout(()=>window.__OCHERKI_EMIT_STRUCTURE?.(),460);}});};
   window.__ocSolitaire=solitaire;
   // v282 — a print of the stack on the left of the desk (its place given in the host's coordinates): its card opens and comes back there
-  window.__ocSheetCard=(idx,done)=>{const p=currentPhotos()[idx];if(!p||open)return false;
+  window.__ocSheetCard=(idx,done,want)=>{const p=currentPhotos()[idx];if(!p||open)return false;
+    /* v292: a note asked to replace this photograph: «заменить фото» on its card is lit once it has turned over */if(want==='rep')setTimeout(()=>{const b=open?.card?.querySelector('.ph-rep');if(b){b.classList.add('ph-rep-want');setTimeout(()=>b.classList.remove('ph-rep-want'),5200);}},700);
     openCard(p,g=>pileTo(g)||poseAt({left:0,top:0,width:10,height:10},0,10,g),{pile:true,taken:()=>done&&done('taken'),back:()=>{try{updatePhotoStatus(p);}catch(_){}persist();done&&done('back');setTimeout(()=>window.__OCHERKI_EMIT_STRUCTURE?.(),460);}});return true;};
   // from the pile
   window.__ocTakePhoto=(c,idx)=>{c=c||stack.querySelector(`.photo-card[data-index="${idx}"]`)||stack.querySelector('.photo-card');if(!c)return;const p=currentPhotos()[idx];

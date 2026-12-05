@@ -275,11 +275,18 @@ function waitPreviewReady(cb){
   function purr(){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime,n=ac.sampleRate*1.2|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.04*(Math.random()*2-1))/1.04;d[i]=l*4;}
     const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=220;const am=ac.createGain();am.gain.value=.5;const lfo=ac.createOscillator();lfo.frequency.value=24;const lg=ac.createGain();lg.gain.value=.5;lfo.connect(lg).connect(am.gain);
     const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.18);g.gain.setValueAtTime(.12,t+.7);g.gain.exponentialRampToValueAtTime(.001,t+1.15);s.connect(f).connect(am).connect(g).connect(ac.destination);s.start(t);lfo.start(t);s.stop(t+1.2);lfo.stop(t+1.2);}catch(_){}}
+  const poke=c=>{if(c.classList.contains('day'))cue(c,'push',1650);else cue(c,'alert',1150);purr();};
   document.addEventListener('click',e=>{const c=e.target.closest?.('.master-clock .logo-bob :is(.oc-catw.day,.oc-cat.night)');if(!c)return;const L=light();
-    if(c.classList.contains('day')&&L!=='day')return;if(c.classList.contains('night')&&L!=='night')return;e.stopPropagation();
-    if(c.classList.contains('day'))cue(c,'push',1650);else cue(c,'alert',1150);purr();},true);
+    if(c.classList.contains('day')&&L!=='day')return;if(c.classList.contains('night')&&L!=='night')return;e.stopPropagation();poke(c);},true);
+  // v292: the sheet's frame lies over the clock: a press on the cat reaches the frame, so the frame tells it here
+  const inCat=(x,y)=>{const L=light(),c=L==='day'?day():L==='night'?night():null;if(!c)return null;const r=c.getBoundingClientRect();return r.width&&x>=r.left-4&&x<=r.right+4&&y>=r.top-4&&y<=r.bottom+4?c:null;};
+  const hookF=()=>{const f=document.getElementById('v35SheetFrame');if(!f||f.__ocCat)return;f.__ocCat=1;
+    const on=()=>{try{f.contentDocument.addEventListener('click',e=>{if(!e.isTrusted)return;const fr=f.getBoundingClientRect(),k=fr.width/(f.contentWindow.innerWidth||fr.width)||1,c=inCat(fr.left+e.clientX*k,fr.top+e.clientY*k);if(c)poke(c);},true);f.contentDocument.addEventListener('pointermove',e=>{const fr=f.getBoundingClientRect(),k=fr.width/(f.contentWindow.innerWidth||fr.width)||1;nearAt(fr.left+e.clientX*k,fr.top+e.clientY*k);},{passive:true});}catch(_){}};
+    f.addEventListener('load',on);if(f.contentDocument?.readyState==='complete')on();};
+  setTimeout(hookF,1200);setTimeout(hookF,4000);
   // a hand near the weight (looked at no more than five times a second)
-  let at=0,near=false;document.addEventListener('pointermove',e=>{const now=performance.now();if(now-at<200||still())return;at=now;const c=day();if(!c||light()!=='day')return;const r=c.getBoundingClientRect();if(!r.width)return;
-    const d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2)),n=d<90;if(n!==near){near=n;c.classList.toggle('near',n);}},{passive:true});
+  let at=0,near=false;const nearAt=(x,y)=>{const now=performance.now();if(now-at<200||still())return;at=now;const c=day();if(!c||light()!=='day')return;const r=c.getBoundingClientRect();if(!r.width)return;
+    const d=Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2)),n=d<90;if(n!==near){near=n;c.classList.toggle('near',n);}};
+  document.addEventListener('pointermove',e=>nearAt(e.clientX,e.clientY),{passive:true});
   const hear=()=>{const L=light();if(L==='day')cue(day(),'alert',800);else if(L==='night')cue(night(),'alert',1150);else cue(eve(),'alert',950);};
   addEventListener('oc-bell',()=>setTimeout(hear,180));addEventListener('oc-letter',()=>setTimeout(hear,120));})();

@@ -127,6 +127,14 @@
     {const pend=pane.querySelector('.wp-host.wp-next');if(pend&&pend.__html===html)return;}
     pane.querySelectorAll('.wp-host.wp-next').forEach(n=>n.remove());
     if(!host.firstElementChild||host.querySelector('.wp-none')&&/wp-none/.test(html)){/* v288: a page after the boy develops in as any other (it stood there at once) */if(host.innerHTML!==html){host.innerHTML=html;try{const C=window.__ocChg?.('peek');if(C&&host.querySelector('.page-canvas')){C.shown(C.mark(host.querySelector('.page-canvas'),'wp-chg'));}}catch(_){}}kid(false);return;}
+    // v292: another page (another sheet, the next page, ‹ ›): the new one is laid under the shown one with all it holds, and the shown
+    // one moves a little aside and fades off it (a blank page came down onto it: it blinked at the end)
+    if(swapHost.turn&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const nx=host.cloneNode(false);nx.classList.add('wp-next','wp-under');nx.innerHTML=html;nx.__html=html;host.before(nx);window.__ocherkiScalePages?.();
+      try{const C=window.__ocChg?.('peek');if(C){C.shown(C.mark(nx.querySelector('.page-canvas')||nx,'wp-chg'));}}catch(_){}
+      const ims=[...nx.querySelectorAll('img')].map(i=>i.complete?(i.decode?i.decode().catch(()=>{}):null):new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});}));
+      Promise.race([Promise.all(ims),new Promise(r=>setTimeout(r,900))]).then(()=>{if(!nx.isConnected)return;kid(false);
+        const a=host.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translate(-14px,-6px) rotate(-.9deg)'}],{duration:560,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+        a.onfinish=()=>{host.remove();nx.classList.remove('wp-next','wp-under');};});return;}
     const nx=host.cloneNode(false);nx.classList.add('wp-next');nx.innerHTML=html;nx.__html=html;{const R=document.documentElement.classList;if(R.contains('oc-kite-over')||R.contains('oc-kite-keep'))host.classList.add('wp-old-dim');}host.after(nx);window.__ocherkiScalePages?.();
     // v286: the paragraphs changed since «Так ляжет» last showed them are lit softly for a few seconds wherever this page has them
     try{const C=window.__ocChg?.('peek');if(C){C.shown(C.mark(nx.querySelector('.page-canvas')||nx,'wp-chg'));}}catch(_){}
@@ -141,8 +149,8 @@
     const host=pane.querySelector('.wp-host');
     count=res?.n||1;pg.classList.toggle('on',count>1);if(res){pick=res.k;pg.querySelector('span').textContent=`${res.k+1} из ${count}`;pg.querySelector('[data-pg="-1"]').disabled=res.k<=0;pg.querySelector('[data-pg="1"]').disabled=res.k>=count-1;}
     if(!res)kid(false);
-    if(res){const key=uid+'|'+(res.pageNo||'')+'|'+res.k;/* v291: every other page shown — another sheet, the sheet scrolled onto its next page, ‹ › — comes down onto the last one; the same page laid anew («обновить») does not */if(paint.key&&key!==paint.key&&window.OCHERKI_PAPER)fresh=true;swapHost.mark=key===paint.key;paint.key=key;swapHost(res.html);swapHost.mark=false;shown=res.spread;pane.querySelector('.wp-cap').textContent=`так ляжет в книге${res.pageNo?' · страница '+res.pageNo:''}`;
-      if(fresh){const pw=pane.querySelector('.wp-page'),r=pw?.getBoundingClientRect();if(r&&r.width>40){window.OCHERKI_PAPER.page({blank:true,rect:{left:r.left,top:r.top,width:r.width,height:r.height}});}}}
+    if(res){const key=uid+'|'+(res.pageNo||'')+'|'+res.k;/* v291: every other page shown — another sheet, the sheet scrolled onto its next page, ‹ › — comes down onto the last one; the same page laid anew («обновить») does not */if(paint.key&&key!==paint.key&&window.OCHERKI_PAPER)fresh=true;swapHost.mark=key===paint.key;paint.key=key;swapHost.turn=fresh;swapHost(res.html);swapHost.mark=false;swapHost.turn=false;shown=res.spread;pane.querySelector('.wp-cap').textContent=`так ляжет в книге${res.pageNo?' · страница '+res.pageNo:''}`;
+}
     // v256: while the page is still being laid out (the book's structure has not come yet, or it is being put together) the boy
     // with the kite stands on the page; «появится в книге» only once the page has been asked for several times in vain
     else{const why=window.__ocherkiPeekWhy,hasPage=!!pane.querySelector('.wp-host:not(.wp-next) .page-canvas-host');
@@ -761,13 +769,15 @@
     // a press on the top print: its card comes up from the stack and turns over
     top.addEventListener('pointerdown',e=>{if(!left.classList.contains('ph-sheet')||e.button!==0||e.target.closest('button'))return;e.preventDefault();e.stopPropagation();const x0=e.clientX,y0=e.clientY;
       const up=ev=>{removeEventListener('pointerup',up,true);if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>8||flying||cardOut)return;
-        const W=FW2();if(!W?.__ocSheetCard)return;paperFx(.3);const shown=idx;
-        cardOut=W.__ocSheetCard(shown,how=>{if(how==='taken'){const L=list();if(L.length>1)pks[0].style.backgroundImage=url(L[(shown+1)%L.length]);else pks[0].style.visibility='hidden';return;}pks[0].style.visibility='';cardOut=false;paint();});};
+        openTop();};
       addEventListener('pointerup',up,true);},true);
+    function openTop(want){const W=FW2();if(!W?.__ocSheetCard||cardOut||flying)return;paperFx(.3);const shown=idx;
+        cardOut=W.__ocSheetCard(shown,how=>{if(how==='taken'){const L=list();if(L.length>1)pks[0].style.backgroundImage=url(L[(shown+1)%L.length]);else pks[0].style.visibility='hidden';return;}pks[0].style.visibility='';cardOut=false;paint();},want);}
     // the sheet's photographs are looked at as the sheet changes: a sheet with photographs opens the stack on them, a sheet
     // without them gives the stack back to the kind it showed before
     const wantPile=()=>{const want=window.__ocPileWant;if(!want)return false;const at=list().findIndex(r=>String(r?.id||'')===String(want));if(at<0)return false;
-      window.__ocPileWant=null;idx=at;setTimeout(()=>{top.classList.remove('ws-want');void top.offsetWidth;top.classList.add('ws-want');setTimeout(()=>top.classList.remove('ws-want'),2600);},700);return true;};
+      window.__ocPileWant=null;idx=at;/* v292: the note said «заменить»: the photograph's card comes up at once, «заменить фото» lit on it */const rep=window.__ocPileRep;window.__ocPileRep=false;
+      setTimeout(()=>{if(rep&&left.classList.contains('ph-sheet')){openTop('rep');return;}top.classList.remove('ws-want');void top.offsetWidth;top.classList.add('ws-want');setTimeout(()=>top.classList.remove('ws-want'),2600);},rep?1100:700);return true;};
     setInterval(()=>{const o=OC();if(!o?.sheetKey)return;const key=o.sheetKey(),n=list().length;
       try{FW2().document.documentElement.classList.toggle('oc-pile-out',shell.classList.contains('oc-ws'));}catch(_){}
       if(key!==lastKey){const first=!lastKey;lastKey=key;lastN=n;idx=0;
@@ -783,10 +793,13 @@
       if(n!==lastN){const was=lastN,prevBg=pks[0].style.backgroundImage;if(n>lastN&&lastN>=0)idx=n-1;lastN=n;
         if(n>0&&was===0&&kind!=='photo'&&!turning){prevKind=kind;auto=true;mode='sheet';turnTo('photo');}else if(n>0&&kind==='photo'&&mode!=='sheet'&&was===0)mode='sheet';
         paint();
-        // v290: a photograph just loaded from the computer floats down onto the stack from above the screen (живая бумага)
-        {const L=list(),nw=L[n-1],fall=n>was&&was>=0&&nw&&nw._fall;L.forEach(r=>{if(r&&r._fall)r._fall=false;});const PP=window.OCHERKI_PAPER;
-          if(fall&&PP&&!cardOut){const pk=pks[0];if(was>0&&prevBg)pk.style.backgroundImage=prevBg;else pk.style.visibility='hidden';let bk=0;const back=()=>{if(bk++)return;pk.style.visibility='';paint();};
-            setTimeout(()=>{const r=window.__ocPhotoPile?.();if(!r||!left.classList.contains('ph-sheet')){back();return;}Promise.resolve(PP.fallIn({src:nw.src,rect:r,rot:r.rot,done:back})).catch(back);setTimeout(back,4000);},turning?560:40);}}}
+        // v292: a photograph just added lies down on the stack — no flight: the print settles into the top card in 0.42 s, the
+        // window's light on the card staying where it is (it is the card's own layer, above the print)
+        {const L=list(),nw=L[n-1],bi=window.__ocBackIn,add=n>was&&was>=0&&nw&&!(bi&&L.some(r=>r&&r.id===bi));window.__ocBackIn=null;L.forEach(r=>{if(r&&r._fall)r._fall=false;});
+          if(add&&!cardOut&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const pk=pks[0];
+            setTimeout(()=>{if(!left.classList.contains('ph-sheet'))return;pk.getAnimations().forEach(x=>x.cancel());
+              pk.animate([{opacity:0,transform:'translate(-6px,-16px) rotate(-2deg) scale(1.05)',filter:'drop-shadow(0 14px 12px rgba(40,25,10,.28))'},{opacity:1,offset:.45},{opacity:1,transform:'none',filter:'drop-shadow(0 0 0 rgba(40,25,10,0))'}],{duration:420,easing:'cubic-bezier(.2,.7,.3,1)'});
+              setTimeout(()=>paperFx(.25),330);},turning?560:0);}}}
       // the sheet asked for was already open: the stack still turns to the photograph
       else if(wantPile())paint();},400);
     // a kind chosen by hand is the author's: the stack does not take it back when the sheet changes
