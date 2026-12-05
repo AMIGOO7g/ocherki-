@@ -48,7 +48,7 @@
   const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=SW*dpr;cv.height=VH*dpr;};fit();addEventListener('resize',fit);
   const mode=()=>H.classList.contains('sh-is-night')?2:H.classList.contains('sh-is-evening')?1:0;
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const img=new Image();img.decoding='async';img.src='assets/common/balloon.png?v=20261206-v295';const RATIO=362/280,KNOT=.994;
+  const img=new Image();img.decoding='async';img.src='assets/common/balloon.png?v=20261206-v296';const RATIO=362/280,KNOT=.994;
   const size=()=>Math.round(Math.max(40,Math.min(66,innerWidth*.041)));
   // the balloon as drawn in each light, and its shadow: the balloon's own shape, dark and soft, cast on the wall behind it
   const SK={};
@@ -208,13 +208,13 @@
   // v295: the notes are the laid-out book's — so the book is laid out quietly while the author rests (a pause in the writing), not
   // only when it is opened: the balloon comes in the editor and in «Рукопись» soon after something is amiss (days of writing, then
   // a hundred notes at once in the book)
-  {let lastIn=Date.now(),bgAt=0,bgRun=false;const mark=()=>{lastIn=Date.now();};
+  {let lastIn=0,bgAt=Date.now()+15000,bgRun=false;/* v296: only after the author has done something, and never as the constructor comes up (it stopped for four seconds) */const mark=()=>{lastIn=Date.now();};
     ['keydown','pointerdown','wheel'].forEach(t=>addEventListener(t,mark,true));
     const hookIn=()=>{const f=document.getElementById('v35SheetFrame');if(!f||f.__ocBallIn)return;f.__ocBallIn=1;const on=()=>{try{['keydown','pointerdown','input'].forEach(t=>f.contentDocument.addEventListener(t,mark,true));}catch(_){}};f.addEventListener('load',on);if(f.contentDocument?.readyState==='complete')on();};
     setTimeout(hookIn,1500);setTimeout(hookIn,6000);
     addEventListener('message',e=>{if(e.data?.type==='OCHERKI_STRUCTURE_STATE')mark();});
     setInterval(()=>{if(bgRun||document.visibilityState!=='visible'||!H.classList.contains('oc-shown')||H.classList.contains('bk-on'))return;
-      const now=Date.now();if(now-lastIn<7000||now-bgAt<25000)return;const B=window.__ocherkiBook;if(!B||!window.__ocherkiBookInSteps)return;
+      const now=Date.now();if(!lastIn||now-lastIn<7000||now-bgAt<25000)return;const B=window.__ocherkiBook;if(!B||!window.__ocherkiBookInSteps)return;
       let fresh=0;try{fresh=B.fresh?.()||0;}catch(_){}if(fresh)return;bgRun=true;bgAt=now;
       try{window.__ocherkiBookInSteps(()=>{bgRun=false;bgAt=Date.now();try{window.OCHERKI_BLACKBOX?.note?.('шарик','книга собрана в тишине');}catch(_){}poll();},null,true);}catch(_){bgRun=false;}},2000);}
 

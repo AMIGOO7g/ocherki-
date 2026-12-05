@@ -152,7 +152,7 @@
     paintStrip();}
   // v294: while the book is shut, its little spreads are made in idle moments (only their text: no page is drawn), so that they are
   // there as the strip comes out (they waited for the book to rest: the strip came out white)
-  {let warmAt=0,warmK=0;setInterval(()=>{if(isOpen)return;const at=window.__ocherkiBuiltAt||0;if(!at)return;if(at!==warmAt){warmAt=at;warmK=0;}
+  {let warmAt=0,warmK=0;const born=performance.now();setInterval(()=>{if(isOpen||performance.now()-born<20000)return;/* v296: not while the constructor comes up */const at=window.__ocherkiBuiltAt||0;if(!at)return;if(at!==warmAt){warmAt=at;warmK=0;}
       if(warmK<0)return;(window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>12}),50)))(dl=>{if(isOpen||warmAt!==(window.__ocherkiBuiltAt||0))return;
         try{while(warmK>=0&&dl.timeRemaining()>6){const t=thumbOf(warmK);if(!t){warmK=-1;break;}warmK++;}}catch(_){warmK=-1;}},{timeout:1500});},1200);}
   function fillSome(at){const c0=Number.isInteger(at)?at:cur;if(window.cancelIdleCallback)cancelIdleCallback(fillT);clearTimeout(fillSome.w);const order=[...Array(n).keys()].filter(k=>!filled.has(k)).sort((a,b)=>Math.abs(a-c0)-Math.abs(b-c0));if(!order.length)return;
@@ -443,7 +443,7 @@
   // 5 on a wide one), the arrows leaf the rest
   function vplace(){if(!geo)return;const [pw,ph]=BK()?.size?.()||[1,1],tw=geo.tw,th=Math.round(tw/2*ph/pw),item=th+34;
     // where the column comes near the screen's edge the workshop's name in the corner steps back while the book is open
-    const KITE_H=150,x=geo.left-geo.air-geo.col,hmax=Math.min(Math.max(geo.h,innerHeight-geo.top-150),innerHeight-geo.top-26),fit0=Math.max(1,Math.floor((hmax-150)/item)),fit=hmax-150-fit0*item>=KITE_H||fit0<=3?fit0:fit0-1;/* v290: room at the foot for the boy with the kite — while at least three little spreads stay */H.classList.toggle('bk-edge',x<120);PER=Math.max(1,Math.min(geo.narrow?3:5,fit));vars.classList.toggle('kite-room',hmax-150-Math.min(geo.narrow?3:5,fit)*item>=KITE_H);
+    const KITE_H=150,x=geo.left-geo.air-geo.col,hmax=Math.min(Math.max(geo.h,innerHeight-geo.top-150),innerHeight-geo.top-26),fit0=Math.max(1,Math.floor((hmax-150)/item)),fit=hmax-150-fit0*item>=KITE_H||fit0<=3?fit0:fit0-1;/* v290: room at the foot for the boy with the kite — while at least three little spreads stay */H.classList.toggle('bk-edge',x<120);let per=Math.max(1,Math.min(geo.narrow?3:5,fit));/* v296: the boy always has his room inside the plate (on a lower screen one little spread fewer: he stood outside it) */while(per>2&&hmax-150-per*item<KITE_H)per--;PER=per;vars.classList.toggle('kite-room',hmax-150-per*item>=KITE_H);
     vars.style.setProperty('--tw',tw+'px');vars.style.setProperty('--th',th+'px');
     Object.assign(vars.style,{left:x+'px',top:geo.top+'px',bottom:'',minHeight:Math.min(hmax,geo.h)+'px'});vars.style.setProperty('width',geo.col+'px','important');}
   function vstate(){/* v289: of the spread the plate shows (while a leaf turns it still shows the one it came from: «вернуть как было» went and came back) */const va=vars.dataset.at!==undefined&&vars.dataset.at!==''&&vars.dataset.key?+vars.dataset.at:cur,own=BK()?.own?.(va)||'auto',picking=!!vpick&&vpick!==vnow;vars.classList.toggle('picking',picking);vars.classList.toggle('own',own!=='auto'&&!picking);
@@ -489,7 +489,7 @@
   function vkitePlace(){const on=isOpen&&!vars.hidden&&vars.classList.contains('vbusy')&&!vars.classList.contains('empty');vkite.classList.toggle('on',on);if(!on)return;
     const sp=vars.querySelector('.bkv-load'),R=vars.getBoundingClientRect(),r=sp?.getBoundingClientRect();if(!r)return;
     // where the room for him will be once it has opened (it opens softly): the plate's foot above its keys
-    const w=vkite.offsetWidth||300,foot=r.top+108;vkite.style.left=Math.round(R.left+R.width/2-w*.24)+'px';vkite.style.top=Math.round(foot-w*.863+6)+'px';}
+    const w=vkite.offsetWidth||300,foot=r.top+108;vkite.style.left=Math.round(R.left+R.width/2-w*.76)+'px';/* v296: he is drawn turned (looking left): his feet are at 76% of the picture now */vkite.style.top=Math.round(foot-w*.863+6)+'px';}
   setInterval(()=>{if(vkite.classList.contains('on')||vars.classList.contains('vbusy'))vkitePlace();},300);
   function vfill(){clearTimeout(vT);const key=vars.dataset.key,at=+vars.dataset.at;
     const pend=()=>[...vrow.querySelectorAll('.bkv.wait')];

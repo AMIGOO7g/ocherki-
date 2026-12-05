@@ -425,7 +425,12 @@
   const away=[['.wp-pane',1,false],['.wp-keys',1,true],['.ws-ttl','up',false]];let anims=[];
   function aside(on,ms){anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];
     away.forEach(([s,dx,add])=>document.querySelectorAll(s).forEach(el=>{const to=dx==='up'?'0px -190px':`${dx*42}vw 0px`,o=Math.min(1,+getComputedStyle(el).opacity||0);const kf=on?[{translate:'0px 0px',opacity:o},{translate:to,opacity:0}]:[{translate:to,opacity:0},{translate:'0px 0px',opacity:o}];
-      try{anims.push(el.animate(kf,{duration:ms,easing:on?'cubic-bezier(.4,0,.6,1)':'cubic-bezier(.22,.7,.3,1)',fill:on?'forwards':'none',...(add?{composite:'add'}:{})}));}catch(_){}}));}
+      try{anims.push(el.animate(kf,{duration:ms,easing:on?'cubic-bezier(.4,0,.6,1)':'cubic-bezier(.22,.7,.3,1)',fill:on?'forwards':'none',...(add?{composite:'add'}:{})}));}catch(_){}
+      // v296: the evening window's light on «Так ляжет» stays where it is in the room as the sheet goes and comes (it went with the
+      // sheet, and showed a white edge as it came): the same move backwards, on the compositor, and its follower rests meanwhile
+      if(s==='.wp-pane'){const pg=el.querySelector('.wp-page');if(pg){const x=parseFloat(pg.style.getPropertyValue('--wpx'))||0,y=parseFloat(pg.style.getPropertyValue('--wpy'))||0,D=dx*.42*innerWidth,a0=`${x}px ${y}px`,a1=`${x-D}px ${y}px`;
+        try{anims.push(pg.animate(on?[{backgroundPosition:a0},{backgroundPosition:a1}]:[{backgroundPosition:a1},{backgroundPosition:a0}],{duration:ms,easing:on?'cubic-bezier(.4,0,.6,1)':'cubic-bezier(.22,.7,.3,1)',fill:on?'forwards':'none',pseudoElement:'::before'}));}catch(_){}
+        /* it rests all the while the sheet is away, so it is where it was when the sheet comes back */H.classList.add('oc-wp-still');clearTimeout(aside.t);if(!on)aside.t=setTimeout(()=>H.classList.remove('oc-wp-still'),ms+60);}}}));}
   function setBarTitle(){const t=bar()?.querySelector('.t b');if(!t)return;t._h='';
     // short, so it stands whole in the bar's middle (the plate over the pile says where we are in the chapter)
     // v266: in a chapter the bar also offers the way up to all the chapters, plainly (it was found only by «‹» or the plate): a key
