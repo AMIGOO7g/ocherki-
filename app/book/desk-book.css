@@ -508,11 +508,13 @@ html.sh-shell.sh-is-night .bk-board .bk-vars .bkv.dev{animation-name:bkvPaperN}
 html body .bk-board .bk-vars .bkv-load{position:relative!important;left:auto;right:auto;bottom:auto;display:block!important;flex:none;height:0;margin:0;opacity:1!important;transition:height .5s cubic-bezier(.3,.7,.3,1)!important}
 html body .bk-board .bk-vars.kite-room.vbusy:not(.empty) .bkv-load{height:108px}
 html body .bk-board .bk-vars.kite-room{padding-bottom:16px!important}
-.bkv-kite{position:fixed;left:0;top:0;z-index:2147483090;width:300px;pointer-events:none;opacity:0;transition:opacity .45s ease}
-.bkv-kite.on{opacity:1;transition:opacity .3s ease}
+.bkv-kite{position:fixed;left:0;top:0;z-index:2147483090;width:300px;pointer-events:none;opacity:0;transition:opacity .7s ease}
+.bkv-kite.on{opacity:1;transition:opacity .5s ease}
+/* v295: he looks left, into the plate */
+.bkv-kite img{transform:scaleX(-1)}
 .bkv-kite img{display:block;width:100%;height:auto;filter:brightness(.36) sepia(.5);opacity:.82}
 html.sh-shell.sh-is-night .bkv-kite img{filter:sepia(.3) brightness(1.08);opacity:.72}
-.bkv-kite:not(.on) img{visibility:hidden;transition:visibility 0s linear .45s}
+.bkv-kite:not(.on) img{visibility:hidden;transition:visibility 0s linear .7s}
 html body .bk-board .bk-vars .bkv-ask{display:none;font:italic 15px/1.3 'CormorantCy',Georgia,serif;color:#7a5634;text-align:center;padding:2px 10px 4px}
 html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-ask{color:#d9bf98}
 html body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{display:block}
@@ -527,3 +529,20 @@ html body .bk-kite img{width:min(312px,34vw)!important}
 .bk-board .bk-notes .bkn-pg button:hover{background:rgba(150,110,60,.12)}
 .bk-board .bk-notes .bkn-pg button[disabled]{opacity:.25;cursor:default;background:none}
 html.sh-shell.sh-is-night .bk-board .bk-notes .bkn-pg,html.sh-shell.sh-is-night .bk-board .bk-notes .bkn-pg button{color:#e8d2ae}
+
+/* v295: in the evening «Так ляжет» stands in the dark — the boy over it is light, as at night */
+html.sh-shell.sh-is-evening .bk-kite img{filter:sepia(.3) brightness(1.08) blur(.6px)!important;opacity:.66}
+html.sh-shell.sh-is-evening .bk-kite span{color:#f0dcbc}
+html.sh-shell.sh-is-evening .bk-girl img{filter:invert(1) sepia(.35) brightness(1.05) blur(.7px);opacity:.62}
+html.sh-shell.sh-is-evening .bk-girl span{color:#f0dcbc}
+/* v295: the boy fades and the page comes up under him as softly (it snapped back) */
+.bk-kite:not(.on){transition:opacity .6s ease,visibility 0s linear .6s}
+html.oc-kite-out .shell.wp-on .wp-pane>*{transition:opacity .7s ease!important}
+/* v295: the notes' plate is divided like the keys' plates above it — a fine line between notes and under its head (it read as one block) */
+html body .bk-board .bk-notes .bkn-h{padding-bottom:8px;margin-bottom:0;border-bottom:1px solid rgba(90,60,30,.35)}
+html body .bk-board .bk-notes .bkn{border-left:0!important;padding:9px 2px 9px 0;margin:0}
+html body .bk-board .bk-notes .bkn+.bkn{border-top:1px solid rgba(90,60,30,.35)}
+html.sh-shell.sh-is-night body .bk-board .bk-notes :is(.bkn-h,.bkn+.bkn){border-color:rgba(232,210,174,.22)}
+/* v295: the girl over «Так ляжет» as the book opens from the editor */
+.bk-girl.side img{width:min(300px,26vw)}
+.bk-girl.side span{font-size:20px}

@@ -293,7 +293,7 @@
   // the boy for any thinking of the constructor that is not the book's (another book being opened)
   window.__ocherkiKite=(v,text)=>{if(isOpen||open.wait)return;kite.querySelector('span').textContent=text||'Собирается книга';if(v)placeKite();kite.classList.toggle('on',!!v);};
   // v277: over «Так ляжет» the page under the boy fades back while he is there (he stood over its words)
-  new MutationObserver(()=>document.documentElement.classList.toggle('oc-kite-over',kite.classList.contains('on')&&!!kite.style.left)).observe(kite,{attributes:true,attributeFilter:['class','style']});
+  new MutationObserver(()=>{const R=document.documentElement.classList,was=R.contains('oc-kite-over'),now=kite.classList.contains('on')&&!!kite.style.left;if(was&&!now){R.add('oc-kite-out');clearTimeout(kite.outT);kite.outT=setTimeout(()=>R.remove('oc-kite-out'),900);}R.toggle('oc-kite-over',now);}).observe(kite,{attributes:true,attributeFilter:['class','style']});
   // v285: always over «Так ляжет» — where it lies now, or where it lay last (from «Рукопись» it is not on the desk: he stood in the
   // middle of the screen)
   let kiteRect=null;
@@ -334,10 +334,10 @@
     // v282: the boy comes only when the laying out takes a while, and then stays at least a second (no blink)
     // v287: the book is known to need laying out (it is not fresh): the boy comes on the very first frame, and the laying out starts
     // once he is painted (he came after a second, after .7 s of nothing: three empty seconds, then a blink of him)
-    const kiteAt=performance.now();placeKite();kite.classList.add('on');H.classList.add('oc-kite-keep');/* «Так ляжет» stays dimmed under him until the book has come (it came back between them: a blink) */const kiteT=0;
+    const kiteAt=performance.now();/* v295: the running girl, in the middle — everything of the book is hers (the boy stood at the right of an empty screen) */girl.querySelector('span').textContent='Собирается книга';girl.classList.remove('pdf');{/* from the editor she runs over «Так ляжет» (the sheet lies in the middle); from «Рукопись» in the middle of the emptied desk */const side=!H.classList.contains('rk-on')&&!!document.querySelector('.shell.wp-on .wp-pane .wp-page');girl.classList.toggle('side',side);if(side){placeKite();girl.style.left=kite.style.left;girl.style.top=kite.style.top;}else{girl.style.left='';girl.style.top='';}}girl.classList.add('on');H.classList.add('oc-kite-keep');/* «Так ляжет» stays dimmed under him until the book has come (it came back between them: a blink) */const kiteT=0;
     // v258: the book is laid out in steps behind the boy (it held the page for a long time, up to «страница не отвечает»)
     requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{const go=()=>{const wait=Math.max(0,900-(performance.now()-kiteAt));// v285: the boy goes first (his fading done), then the book comes — not both at once
-      setTimeout(()=>{kite.classList.remove("on");setTimeout(()=>{open.wait=false;open1();setTimeout(()=>H.classList.remove('oc-kite-keep'),1600);},420);},wait);};if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));else go();},Math.max(60,480-(performance.now()-kiteAt)))));}/* v289: the heavy laying-out waits until «Так ляжет» has gone into the dusk (it froze lit, then went dark at once) */
+      setTimeout(()=>{girl.classList.remove('on');setTimeout(()=>girl.classList.remove('side'),500);setTimeout(()=>{open.wait=false;open1();setTimeout(()=>H.classList.remove('oc-kite-keep'),1600);},420);},wait);};if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));else go();},Math.max(60,480-(performance.now()-kiteAt)))));}/* v289: the heavy laying-out waits until «Так ляжет» has gone into the dusk (it froze lit, then went dark at once) */
   function open1(){try{open0();}catch(err){console.warn('book open',err);H.classList.remove('bk-on');board.classList.remove('on');isOpen=false;busy=false;}}
   let fromMs0=false,fromAr0=false,want0=-1,openUid='';
   function open0(){board.classList.remove('bk-rest');
@@ -480,6 +480,7 @@
   const handNear=()=>performance.now()-lastHand<(vHeavy?2200:1300);let vHeavy=0;
   // v292: the compositions are laid out only when asked — the hand comes onto their plate (or presses it). Laid out by themselves
   // after a pause, each took 1–2 s of the page, and the next turn of the leaf fell into it: the spread blinked
+  function vAuto(){if(!isOpen||vars.hidden)return;if(busy||flipping){vAuto.t=setTimeout(vAuto,400);return;}vAsk();}
   let vWant='';const vAsk=()=>{const key=vars.dataset.key;if(!key||vWant===key)return;vWant=key;vars.classList.remove('vask');vfill();};
   {let t=0;vars.addEventListener('pointerenter',()=>{clearTimeout(t);t=setTimeout(vAsk,220);});vars.addEventListener('pointerleave',()=>clearTimeout(t));vars.addEventListener('pointerdown',vAsk,true);vars.addEventListener('focusin',vAsk);}
   // v292: the boy stands inside the plate at its foot (twice as big), his kite flies out past the plate's edge over the desk — he is
@@ -519,7 +520,7 @@
     const key=at+'|'+c.now+'|'+c.list.map(x=>x.id).join(',');if(!vars.hidden&&vars.dataset.key===key){vplace();vstate();if(vrow.querySelector('.bkv.wait'))vfill();return;}
     // v277: laid out only when the leafing has stopped a moment (turning page after page, each spread's variants were laid out)
     const was0=vars.hidden;clearTimeout(syncVars.t);const draw=()=>{if(!isOpen||(i==null&&(flipping||busy||cur!==at)))return;
-      vars.dataset.key=key;vars.dataset.at=at;vnow=c.now;{const d=vdup.get(key);vlist=[...c.list].filter(x=>!d||!d.has(x.id)).sort((a,b)=>(b.id===vnow)-(a.id===vnow));}vpage=0;vpick=null;
+      vars.dataset.key=key;vars.dataset.at=at;vnow=c.now;clearTimeout(vAuto.t);vAuto.t=setTimeout(vAuto,700);{const d=vdup.get(key);vlist=[...c.list].filter(x=>!d||!d.has(x.id)).sort((a,b)=>(b.id===vnow)-(a.id===vnow));}vpage=0;vpick=null;
       const was=vars.hidden;if(was){vars.hidden=false;vplace();vdraw();slideIn(vars,-1,0);}else vroll(()=>{vplace();vdraw();});};if(i!=null)draw();else syncVars.t=setTimeout(draw,was0?0:220);}
   // v289: what the plate holds changes like the bar's name — a drum: the old words and little spreads roll down past the plate's lower
   // edge as the new come from above, as far as the bar's name rolls; the plate itself stands still (it changed at once)

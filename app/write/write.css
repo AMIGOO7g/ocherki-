@@ -1138,7 +1138,7 @@ html.sh-shell.sh-is-evening:not(.sh-is-night) .oc-barcat .eve{opacity:.95}
 html body .master-clock .logo-bob .oc-cat.eve{display:none!important}
 /* v245 — «Так ляжет» in the evening: the far side of the room is dimmer — the page there lies in it too (it was as bright as by day) */
 .wp-page::before{content:"";position:absolute;inset:-2px;z-index:6;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);
-  background:var(--ws-shade-e) var(--wpx,0px) var(--wpy,0px)/100vw 100vh no-repeat}
+  background:var(--ws-shade-e) var(--wpx,0px) var(--wpy,0px)/calc(100vw / var(--wps,1)) calc(100vh / var(--wps,1)) no-repeat}
 /* (the evening's own window light lies on it, laid from where it lies on the desk; the day's even shade fades under it) */
 html.sh-shell.sh-oc-w.sh-is-evening:not(.sh-is-night) .wp-page::before{opacity:1}
 /* v261: the evening lies on the page from the moment it comes back (coming back from the book it faded in over two and a half

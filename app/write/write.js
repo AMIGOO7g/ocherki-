@@ -1092,7 +1092,7 @@
 
 // v246 — «Так ляжет» learns where it lies on the screen (its evening light is the room's picture laid from that place)
 (()=>{let k='';const go=()=>{(window.__ocLoop||requestAnimationFrame)(go);const p=document.querySelector('.wp-pane .wp-page');if(!p)return;const r=p.getBoundingClientRect();
-  const v=Math.round(r.left)+','+Math.round(r.top);if(v===k)return;k=v;p.style.setProperty('--wpx',(2-Math.round(r.left))+'px');p.style.setProperty('--wpy',(2-Math.round(r.top))+'px');};requestAnimationFrame(go);})();
+  /* v295: the page scaled as it goes (to «Рукопись»): the light laid in its own scale, so it stays still in the room (it went with the sheet) */const sc=p.offsetWidth?r.width/p.offsetWidth:1,v=r.left.toFixed(1)+','+r.top.toFixed(1)+','+sc.toFixed(3);if(v===k)return;k=v;p.style.setProperty('--wpx',(2-r.left/sc).toFixed(1)+'px');p.style.setProperty('--wpy',(2-r.top/sc).toFixed(1)+'px');p.style.setProperty('--wps',sc.toFixed(4));};requestAnimationFrame(go);})();
 // v256: the children who wait with the author take turns — the boy with the kite, the girl under the umbrella, the boy on the pier
 window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and the boy on the pier will live elsewhere)
 // v260 — the smoothness meter (Ctrl+Shift+P): frames per second, the longest frame and the long stalls of the last seconds, and
