@@ -1,5 +1,9 @@
 /* v293 — the balloon with the notes (see bell.js) */
 .oc-ball-cv{position:fixed;right:0;top:0;width:320px;height:100vh;z-index:2147483140;pointer-events:none}
+/* v294: the whole drawing swings a little about the balloon's top, on the compositor — it goes on while the page is busy (it stood still) */
+.oc-ball-cv{transform-origin:calc(100% - 45px) 4px;animation:ocBallSway 4.6s ease-in-out infinite alternate;will-change:transform}
+@keyframes ocBallSway{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg)}}
+@media (prefers-reduced-motion:reduce){.oc-ball-cv{animation:none}}
 .oc-ball-hit{all:unset;position:fixed;z-index:2147483145;display:none;cursor:pointer;border-radius:50% 50% 46% 46%;-webkit-tap-highlight-color:transparent}
 .oc-ball-hit:focus-visible{outline:2px solid rgba(160,110,50,.6);outline-offset:3px}
 /* the tag that turns into the notes */

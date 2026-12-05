@@ -145,7 +145,16 @@
   let stripT0=0;
   function buildStrip(){filled=new Set();stripT0=performance.now();setTimeout(()=>{if(!isOpen||!stripT0)return;const v=[...strip.children].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>0&&r.left<innerWidth;}),empty=v.filter(e=>!e.querySelector('.bk-tl')?.children.length).length;if(empty)J('книга','миниатюры: '+empty+' из '+v.length+' видимых пусты через 6 с (заполнено '+filled.size+' из '+n+')',1);},6000);let h='';
     for(let k=0;k<n;k++)h+=`<button type="button" class="bk-th" data-k="${k}"><i class="bk-tl"></i><i class="bk-tr"></i><em></em></button>`;
-    strip.innerHTML=h;const at=window.__ocherkiBuiltAt||0;if(pre.at===at)pre.list.forEach((t,k)=>{const el=strip.children[k];if(t&&el)putThumb(el,k,t);});paintStrip();}
+    strip.innerHTML=h;const at=window.__ocherkiBuiltAt||0;/* v294: the little spreads made beforehand (while the book was shut) are laid at once round the open one; the rest after */if(pre.at===at)pre.list.forEach((t,k)=>{const el=strip.children[k];if(t&&el&&Math.abs(k-cur)<=9)putThumb(el,k,t);});
+    // and the few in sight round the open spread are laid now, before the book comes (the strip is still hidden under it)
+    const near=new Set();for(let k=Math.max(0,cur-4);k<=Math.min(n-1,cur+5);k++)near.add(k);for(let k=0;k<Math.min(n,6);k++)near.add(k);/* the book may come at the cover and turn to the page after: both ends are in sight */
+    for(const k of near){const el=strip.children[k];if(el&&!filled.has(k)){try{const t=thumbOf(k);if(t)putThumb(el,k,t);}catch(_){}}}
+    paintStrip();}
+  // v294: while the book is shut, its little spreads are made in idle moments (only their text: no page is drawn), so that they are
+  // there as the strip comes out (they waited for the book to rest: the strip came out white)
+  {let warmAt=0,warmK=0;setInterval(()=>{if(isOpen)return;const at=window.__ocherkiBuiltAt||0;if(!at)return;if(at!==warmAt){warmAt=at;warmK=0;}
+      if(warmK<0)return;(window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>12}),50)))(dl=>{if(isOpen||warmAt!==(window.__ocherkiBuiltAt||0))return;
+        try{while(warmK>=0&&dl.timeRemaining()>6){const t=thumbOf(warmK);if(!t){warmK=-1;break;}warmK++;}}catch(_){warmK=-1;}},{timeout:1500});},1200);}
   function fillSome(at){const c0=Number.isInteger(at)?at:cur;if(window.cancelIdleCallback)cancelIdleCallback(fillT);clearTimeout(fillSome.w);const order=[...Array(n).keys()].filter(k=>!filled.has(k)).sort((a,b)=>Math.abs(a-c0)-Math.abs(b-c0));if(!order.length)return;
     // v288: never while a leaf turns or the book comes in (two little spreads were drawn and every page measured mid-turn: the leaf
     // stumbled at the end of the first opening); they wait for the book to rest
@@ -495,7 +504,9 @@
       el.classList.remove('wait');el.classList.add('dev');setTimeout(()=>el.classList.remove('dev'),900);
       vT=setTimeout(one,Math.max(320,Math.min(2500,cost*1.5)));};
     // v291: the next spread's variants are no longer laid out ahead (seconds of a page the hand did not ask for)
-    vT=setTimeout(one,0);}
+    // v294: the boy is painted first, then the laying out starts (the first little spread held the page and he came seconds late)
+    if(vkite.classList.contains('on')){const t=++vfill.n;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(t===vfill.n)vT=setTimeout(one,260);}));}else vT=setTimeout(one,0);}
+  vfill.n=0;
   function scaleIn(el){const [pw,ph]=BK()?.size?.()||[1000,1000];el.querySelectorAll('.page-canvas-host').forEach(h=>{const c=h.querySelector(':scope>.page-canvas');if(!c)return;const w=h.clientWidth,hh=h.clientHeight;if(!(w>1&&hh>1))return;
     const k=Math.min(w/pw,hh/ph);Object.assign(c.style,{width:pw+'px',height:ph+'px',transform:`scale(${k})`,left:Math.round((w-pw*k)/2)+'px',top:Math.round((hh-ph*k)/2)+'px'});});}
   // the row follows the open spread (laid anew only when the spread or its compositions change)

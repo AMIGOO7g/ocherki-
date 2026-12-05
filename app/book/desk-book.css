@@ -509,7 +509,7 @@ html body .bk-board .bk-vars .bkv-load{position:relative!important;left:auto;rig
 html body .bk-board .bk-vars.kite-room.vbusy:not(.empty) .bkv-load{height:108px}
 html body .bk-board .bk-vars.kite-room{padding-bottom:16px!important}
 .bkv-kite{position:fixed;left:0;top:0;z-index:2147483090;width:300px;pointer-events:none;opacity:0;transition:opacity .45s ease}
-.bkv-kite.on{opacity:1;transition:opacity .6s ease .35s}
+.bkv-kite.on{opacity:1;transition:opacity .3s ease}
 .bkv-kite img{display:block;width:100%;height:auto;filter:brightness(.36) sepia(.5);opacity:.82}
 html.sh-shell.sh-is-night .bkv-kite img{filter:sepia(.3) brightness(1.08);opacity:.72}
 .bkv-kite:not(.on) img{visibility:hidden;transition:visibility 0s linear .45s}
