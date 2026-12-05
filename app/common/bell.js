@@ -1,38 +1,12 @@
-/* v291 — the bell: a small brass bell on a thread in the top-right corner, a key of its own (the music stays in «Ещё»).
-   It sways a little; it rings when the book gets a note: twice («динь-динь») for a note that asks for something (a photograph too
-   small, an explanation whose word is not in the text), once for one that only tells. «Глава пока короткая» rings once as the
-   author leaves that chapter. A hover or a press brings out the notes with the rung one lit (in the book: the book's own plate).
-   Not more often than once in eight seconds; soft; silent when the sound is off; still when the motion is reduced. */
+/* v293 — the balloon (it took the place of the bell and its strip): when the book gets a note, a small beige balloon rises from below
+   the right edge of the screen, touches the top with its crown and stays there, swaying; a tag with the number of new notes hangs on
+   its string. Another note: another balloon comes to the same place, and the number grows. A press: it pops (rags of its rubber fall),
+   the tag grows and turns over — on its back the notes, as cards. The same in the editor, the manuscript and the book.
+   The notes themselves are the book's (its report), the tips, and what was seen at once (a photograph too small, just put in). */
 (function(){'use strict';
+  if(window.OCHERKI_BELL)return;
   const H=document.documentElement,D=()=>window.OCHERKI_DESKBOOK,BK=()=>window.__ocherkiBook;
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const SVG='<svg viewBox="0 0 60 76" xmlns="http://www.w3.org/2000/svg"> <defs> <linearGradient id="ocbBody" x1="0" x2="1" y1="0" y2="0"> <stop offset="0" stop-color="#4f3212"/><stop offset=".14" stop-color="#8d6127"/><stop offset=".33" stop-color="#e9c983"/> <stop offset=".42" stop-color="#fff1c8"/><stop offset=".52" stop-color="#d9ae63"/><stop offset=".78" stop-color="#8e6026"/><stop offset="1" stop-color="#3f270c"/> </linearGradient> <linearGradient id="ocbShade" x1="0" x2="0" y1="0" y2="1"> <stop offset="0" stop-color="#fff6d8" stop-opacity=".35"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#2a1806" stop-opacity=".38"/> </linearGradient> <linearGradient id="ocbLip" x1="0" x2="1"> <stop offset="0" stop-color="#5a3a14"/><stop offset=".3" stop-color="#d7ad62"/><stop offset=".42" stop-color="#fbe7b4"/><stop offset=".6" stop-color="#b98a45"/><stop offset="1" stop-color="#46290b"/> </linearGradient> <radialGradient id="ocbIn" cx=".5" cy=".2" r=".8"><stop offset="0" stop-color="#1c1006"/><stop offset=".7" stop-color="#3b240c"/><stop offset="1" stop-color="#6b4518"/></radialGradient> <radialGradient id="ocbBall" cx=".36" cy=".32" r=".7"><stop offset="0" stop-color="#fff3cf"/><stop offset=".35" stop-color="#cf9f52"/><stop offset="1" stop-color="#4a2e0f"/></radialGradient> <linearGradient id="ocbRing" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f6dfa6"/><stop offset=".5" stop-color="#a87634"/><stop offset="1" stop-color="#4a2e0f"/></linearGradient> <filter id="ocbSh" x="-40%" y="-30%" width="180%" height="170%"><feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#2a1606" flood-opacity=".45"/></filter> </defs> <g filter="url(#ocbSh)"> <circle cx="30" cy="6.5" r="4.2" fill="none" stroke="url(#ocbRing)" stroke-width="2.4"/> <rect x="26.2" y="9.5" width="7.6" height="5" rx="2" fill="url(#ocbBody)"/> <path d="M30 13.5C19.5 13.5 15.6 21 15.6 31L15.6 43C15.6 49.5 12 53.8 7 57.6C5.6 58.7 6.4 60.6 8.2 60.6L51.8 60.6C53.6 60.6 54.4 58.7 53 57.6C48 53.8 44.4 49.5 44.4 43L44.4 31C44.4 21 40.5 13.5 30 13.5Z" fill="url(#ocbBody)"/> <path d="M30 13.5C19.5 13.5 15.6 21 15.6 31L15.6 43C15.6 49.5 12 53.8 7 57.6C5.6 58.7 6.4 60.6 8.2 60.6L51.8 60.6C53.6 60.6 54.4 58.7 53 57.6C48 53.8 44.4 49.5 44.4 43L44.4 31C44.4 21 40.5 13.5 30 13.5Z" fill="url(#ocbShade)"/> <path d="M16.2 41.5Q30 45 43.8 41.5" fill="none" stroke="#5a3a14" stroke-opacity=".45" stroke-width="1"/> <path d="M16.2 42.6Q30 46.1 43.8 42.6" fill="none" stroke="#fff1c8" stroke-opacity=".35" stroke-width=".8"/> <path d="M23.2 19.5C20.6 23 20 28 20 33L20 44C20 47 19 49.5 17.4 51.6" fill="none" stroke="#fffbe8" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/> <g class="ocb-cl"><ellipse cx="30" cy="62.2" rx="6.2" ry="5.2" fill="url(#ocbBall)"/></g> <ellipse cx="30" cy="59.6" rx="23.4" ry="3.6" fill="url(#ocbIn)"/> <path d="M6.6 59.6C8 62.6 18 64.2 30 64.2S52 62.6 53.4 59.6" fill="none" stroke="url(#ocbLip)" stroke-width="2.6" stroke-linecap="round"/> </g> </svg>';
-  const root=document.createElement('div');root.className='oc-bell';
-  root.innerHTML='<i class="ocb-th"></i><button type="button" class="ocb" aria-label="Заметки к книге" aria-expanded="false"><span class="ocb-sw">'+SVG+'</span><i class="ocb-dot"></i></button><i class="ocb-tag" aria-hidden="true"><b></b></i>'
-    +'<div class="ocb-plate" role="dialog" aria-label="Заметки к книге"><div class="ocb-h">заметки к книге</div><div class="ocb-list"></div><div class="ocb-pg"><button type="button" data-pg="-1" aria-label="Предыдущие заметки">‹</button><span></span><button type="button" data-pg="1" aria-label="Следующие заметки">›</button></div></div>';
-  const key=root.querySelector('.ocb'),sw=root.querySelector('.ocb-sw'),plate=root.querySelector('.ocb-plate'),list=root.querySelector('.ocb-list');
-  const tag=root.querySelector('.ocb-tag'),pgEl=root.querySelector('.ocb-pg');let unseen=0,pgAt=0;
-  // v292 (вариант Б): the strip — one line of the note slides out from under the top bar, stays five seconds, and goes back under
-  // the bar towards the bell; the bell swings once; a small tag hangs under the bell until the notes are looked at
-  const slot=document.createElement('div');slot.className='ocb-slot';slot.innerHTML='<div class="ocb-strip" role="status"><i></i><p></p></div>';
-  const strip=slot.querySelector('.ocb-strip');const putS=()=>{if(!document.body)return setTimeout(putS,50);document.body.appendChild(slot);};putS();
-  const barBottom=()=>{const b=[...document.querySelectorAll('.wc')].map(x=>x.getBoundingClientRect()).filter(r=>r.width>200&&r.height>20&&r.top<160).sort((a,b)=>b.width-a.width)[0];return b?Math.round(b.bottom-8):64;};
-  let stripQ=null,stripOn=false;
-  function tell(text,n,id){const t=String(text||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(!t||still()){swing(n);return;}
-    if(stripOn){stripQ={text:t,n,id};return;}stripOn=true;
-    slot.style.top=barBottom()+'px';strip.querySelector('p').textContent=t;strip.classList.toggle('act',n>1);slot.classList.add('on');
-    strip.getAnimations().forEach(a=>a.cancel());
-    strip.animate([{transform:'translateY(-105%)'},{transform:'translateY(0)'}],{duration:480,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});
-    let left=5000,from=performance.now(),T2=0;const arm=()=>{clearTimeout(T2);from=performance.now();T2=setTimeout(away,left);};arm();
-    strip.onpointerenter=()=>{clearTimeout(T2);left=Math.max(900,left-(performance.now()-from));};strip.onpointerleave=arm;
-    strip.onclick=()=>{clearTimeout(T2);away(true);};
-    function away(open){strip.onpointerenter=strip.onpointerleave=strip.onclick=null;const k=key.getBoundingClientRect(),r=strip.getBoundingClientRect(),dx=Math.max(0,(k.left+k.width/2)-(r.left+r.width/2));
-      const a=strip.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx*.5}px,-30%) scale(.86)`,opacity:1,offset:.45},{transform:`translate(${dx}px,-110%) scale(.5)`,opacity:.2}],{duration:620,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'});
-      a.onfinish=()=>{slot.classList.remove('on');stripOn=false;swing(n);if(open)show(true);if(stripQ){const q=stripQ;stripQ=null;setTimeout(()=>tell(q.text,q.n,q.id),900);}};}}
-  function swing(n){unseen++;tag.querySelector('b').textContent=unseen>9?'9+':String(unseen);root.classList.add('has');
-    for(let k=0;k<Math.min(2,n||1);k++)ding(k*.3,k?1480:1568,.05);
-    if(!still()){sw.classList.remove('ring','ring2');void sw.offsetWidth;sw.classList.add('ring');setTimeout(()=>sw.classList.remove('ring'),1600);}}
-  const put=()=>{if(!document.body)return setTimeout(put,50);document.body.appendChild(root);};put();
   const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const chapterName=t=>String(t||'').replace(/^Глава\s+\d+[.:]?\s*/i,'');
   const okSet=()=>{try{return new Set(JSON.parse(localStorage.getItem('ocherki_report_ok')||'[]'));}catch(_){return new Set();}};
@@ -54,30 +28,163 @@
     const rank=x=>x.act?0:/^PHOTOS_TO_ALBUM/.test(x.id)?1:/^tip:/.test(x.id)?2:3;out.sort((a,b)=>rank(a)-rank(b));
     const fair=out.filter(x=>/^PHOTO_COULD_BE_BETTER/.test(x.id));fair.slice(2).forEach(x=>{x.extra=1;});return out;}
 
-  /* ---------- the sound: a small bell, made of three partials that fade ---------- */
+  /* ---------- sound: the pop (a short crack of noise and a soft low thump), the rubber's small squeak as it touches the top ---------- */
   let ac=null,muted=false;
   addEventListener('message',e=>{const d=e.data||{};if(d.type==='OCHERKI_AUDIO_STATE')muted=!!d.muted;});
-  const wake=()=>{if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(_){ac=null;}};
-  addEventListener('pointerdown',wake,{once:true,capture:true});addEventListener('keydown',wake,{once:true,capture:true});
-  function ding(at,f,g){if(!ac||muted)return;try{if(ac.state==='suspended')ac.resume();const t=ac.currentTime+at;[[1,1,1.7],[2.76,.32,.9],[5.4,.12,.5]].forEach(([m,a,dur])=>{const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=f*m;
-    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g*a,t+.006);v.gain.exponentialRampToValueAtTime(.0004,t+dur);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+dur+.05);});}catch(_){}}
+  const A=()=>{if(muted)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(_){ac=null;}return ac;};
+  addEventListener('pointerdown',()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();}catch(_){}},{once:true,capture:true});
+  function sPop(){const c=A();if(!c)return;try{const t=c.currentTime,n=c.sampleRate*.12|0,bf=c.createBuffer(1,n,c.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,6);
+    const s=c.createBufferSource();s.buffer=bf;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;const v=c.createGain();v.gain.value=.4;s.connect(hp).connect(v).connect(c.destination);s.start(t);
+    const o=c.createOscillator(),ov=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(50,t+.09);ov.gain.setValueAtTime(.25,t);ov.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(ov).connect(c.destination);o.start(t);o.stop(t+.12);}catch(_){}}
+  function sTouch(){const c=A();if(!c)return;try{const t=c.currentTime,o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(300,t+.12);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.02,t+.02);v.gain.exponentialRampToValueAtTime(.0005,t+.18);o.connect(v).connect(c.destination);o.start(t);o.stop(t+.2);}catch(_){}}
 
-  /* ---------- ringing ---------- */
-  let lastRing=0,pend=null,litId='',T=0;
-  function ring(n,id,text){const now=Date.now();if(id)litId=id;
-    if(now-lastRing<8000){pend={n:Math.max(n,pend?.n||0),id:id||pend?.id,text:text||pend?.text};clearTimeout(T);T=setTimeout(()=>{const p=pend;pend=null;if(p)ring(p.n,p.id,p.text);},8000-(now-lastRing));return;}
-    lastRing=now;
-    {let t=text;if(!t&&id){try{t=(collect().find(x=>x.id===id)||{}).text;}catch(_){}}tell(t,n,id);}
-    try{dispatchEvent(new CustomEvent('oc-bell',{detail:{n}}));}catch(_){}
-    try{window.OCHERKI_BLACKBOX?.note?.('колокольчик',n+' · '+(id||''));}catch(_){}}
+  /* ---------- the balloon: rises from below the right edge as a real one does (buoyancy, the air's drag, a little wander), touches
+     the top with its crown and stays there, swaying; its string is a chain of short links that trail and hang; the tag with the number
+     hangs at its end. A strip of canvas at the right edge only, drawn only while a balloon or its rags are there ---------- */
+  const SW=320,cv=document.createElement('canvas');cv.className='oc-ball-cv';cv.setAttribute('aria-hidden','true');
+  const hit=document.createElement('button');hit.type='button';hit.className='oc-ball-hit';hit.setAttribute('aria-label','Заметки к книге');
+  const putB=()=>{if(!document.body)return setTimeout(putB,50);document.body.append(cv,hit);};putB();
+  const g=cv.getContext('2d');let dpr=1,VW=0,VH=0;
+  const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=SW*dpr;cv.height=VH*dpr;};fit();addEventListener('resize',fit);
+  const mode=()=>H.classList.contains('sh-is-night')?2:H.classList.contains('sh-is-evening')?1:0;
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const img=new Image();img.decoding='async';img.src='assets/common/balloon.png?v=20261206-v293';const RATIO=362/280,KNOT=.994;
+  const size=()=>Math.round(Math.max(40,Math.min(66,innerWidth*.041)));
+  // the balloon as drawn in each light, and its shadow: the balloon's own shape, dark and soft, cast on the wall behind it
+  const SK={};
+  function skin(bw,m){const k=bw+':'+m;if(SK[k])return SK[k];if(!img.complete||!img.naturalWidth)return null;const bh=Math.round(bw*RATIO),c=document.createElement('canvas');c.width=bw*2;c.height=bh*2;const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+    if(m){x.globalCompositeOperation='source-atop';x.fillStyle=m===2?'rgba(28,14,4,.36)':'rgba(40,20,6,.12)';x.fillRect(0,0,c.width,c.height);if(m===2){x.fillStyle='rgba(255,150,70,.08)';x.fillRect(0,0,c.width,c.height);}}
+    const sil=document.createElement('canvas');sil.width=c.width;sil.height=c.height;const sx=sil.getContext('2d');sx.drawImage(img,0,0,c.width,c.height);sx.globalCompositeOperation='source-in';sx.fillStyle=m===2?'#0c0602':'#3a2410';sx.fillRect(0,0,c.width,c.height);
+    // soft without a blur filter (Safari has none on a canvas): the shape laid many times round a small circle
+    const P=24,sh=document.createElement('canvas');sh.width=c.width+P*2;sh.height=c.height+P*2;const hx=sh.getContext('2d');const N=16,R=bw*.16;hx.globalAlpha=1/N*1.6;
+    for(let i=0;i<N;i++){const a=i/N*Math.PI*2,r=R*(i%2?.55:1);hx.drawImage(sil,P+Math.cos(a)*r,P+Math.sin(a)*r);}
+    let px=null;try{px=x.getImageData(0,0,c.width,c.height);}catch(_){}
+    return SK[k]={c,sh,P,px,bw,bh};}
+  const balls=[],shreds=[];let card=null,raf=0,last=0,acc=0;const FX=1/120;
+  const restX=b=>VW-b.bw/2-12;
+  function launch(n){const bw=size(),bh=Math.round(bw*RATIO),k=bw/66;
+    const b={bw,bh,k,x:VW-bw/2-12+rnd(8,50)*k,y:VH+bh*.6+rnd(0,30),vx:rnd(-20,10)*k,vy:-rnd(60,120),rot:0,sq:0,n,born:performance.now(),seed:rnd(0,9),state:'fly',touched:false,seg:9*k};
+    b.rope=[];for(let i=0;i<=11;i++){const p={x:b.x,y:b.y+bh/2+i*b.seg};p.px=p.x;p.py=p.y;b.rope.push(p);}
+    if(still()){b.y=4+bh/2;b.x=restX(b);b.vy=0;b.touched=true;b.state='rest';b.rope.forEach((p,i)=>{p.x=p.px=b.x;p.y=p.py=b.y+bh/2+i*b.seg;});balls.forEach(o=>{if(o.state!=='pop')o.fading=performance.now();});}
+    balls.push(b);run();}
+  function step(b,dt,now){if(b.state==='fly'||b.state==='rest'){const t=(now-b.born)/1000;
+      let ax=(restX(b)-b.x)*1.1-b.vx*1.5+(Math.sin(t*1.7+b.seed)*38*(b.touched?.25:1)+Math.sin(t*.75+b.seed)*10)*b.k,ay=-520-b.vy*1.35;
+      b.vx+=ax*dt;b.vy+=ay*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+      const cy=4+b.bh/2;if(b.y<cy){const imp=Math.min(1,Math.abs(b.vy)/420);b.y=cy;if(b.vy<0){if(!b.touched||imp>.08)b.sq=Math.max(b.sq,imp*.13);b.vy=-b.vy*.2;if(!b.touched){b.touched=true;arrived(b);}}}
+      b.sq*=Math.exp(-dt*7);b.rot=b.vx*.0022/b.k+Math.sin(t*.9+b.seed)*.035;if(b.touched&&Math.abs(b.vy)<20)b.state='rest';}
+    // the string: verlet links, the first held at the knot while there is a balloon; the tag at the end is heavier and the air
+    // damps it (it jerked too much as the balloon touched the top)
+    const R=b.rope,G=620,n=R.length;
+    for(let i=b.state==='pop'?0:1;i<n;i++){const p=R[i],dm=i===n-1?.95:.975,vx=(p.x-p.px)*dm,vy=(p.y-p.py)*dm;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+G*dt*dt*(i===n-1?1.6:1);}
+    if(b.state!=='pop'){const q=knot(b);R[0].x=R[0].px=q.x;R[0].y=R[0].py=q.y;}
+    for(let it=0;it<7;it++)for(let i=0;i<n-1;i++){const a=R[i],c=R[i+1],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||1,df=(d-b.seg)/d;
+      let fa=(i===0&&b.state!=='pop')?0:.5;if(i===n-2&&fa)fa=.72;const fc=1-fa;a.x+=dx*df*fa;a.y+=dy*df*fa;c.x-=dx*df*fc;c.y-=dy*df*fc;}}
+  function knot(b){const c=Math.cos(b.rot),s=Math.sin(b.rot),hy=b.bh*(KNOT-.5)*(1-b.sq*.5);return {x:b.x-hy*s,y:b.y+hy*c};}
+  // a new one at the top: the one that was there goes (the newest number stays)
+  function arrived(b){sTouch();const now=performance.now();if(balls.some(o=>o!==b&&o.touched&&o.state!=='pop'&&!o.fading&&o.n>b.n)){b.fading=now;return;}
+    balls.forEach(o=>{if(o!==b&&o.touched&&o.state!=='pop'&&!o.fading&&o.n<b.n)o.fading=now;});}
+  function drawRope(b,a,m){const R=b.rope;g.save();g.globalAlpha=a;g.strokeStyle=m===2?'rgba(238,214,178,.55)':'rgba(92,64,36,.78)';g.lineWidth=1.1;g.lineCap='round';g.beginPath();g.moveTo(R[0].x,R[0].y);
+    for(let i=1;i<R.length-1;i++){const mx=(R[i].x+R[i+1].x)/2,my=(R[i].y+R[i+1].y)/2;g.quadraticCurveTo(R[i].x,R[i].y,mx,my);}g.lineTo(R[R.length-1].x,R[R.length-1].y);g.stroke();
+    const e=R[R.length-1],p=R[R.length-2];g.translate(e.x,e.y);g.rotate(Math.atan2(-(e.x-p.x),e.y-p.y));drawTag(b.n,b.k,m);g.restore();}
+  function drawTag(n,k,m){const TW=30*k,TH=38*k,r=5*k;g.save();g.translate(-TW/2,-3*k);g.beginPath();g.moveTo(r,0);g.lineTo(TW-r,0);g.quadraticCurveTo(TW,0,TW,r);g.lineTo(TW,TH-r);g.quadraticCurveTo(TW,TH,TW-r,TH);g.lineTo(r,TH);g.quadraticCurveTo(0,TH,0,TH-r);g.lineTo(0,r);g.quadraticCurveTo(0,0,r,0);g.closePath();
+    const gr=g.createLinearGradient(0,0,0,TH);if(m===2){gr.addColorStop(0,'#5a4128');gr.addColorStop(1,'#46321f');}else{gr.addColorStop(0,'#f6e7c9');gr.addColorStop(1,'#e2c99a');}
+    g.shadowColor='rgba(40,22,8,.3)';g.shadowBlur=5*k;g.shadowOffsetX=2*k;g.shadowOffsetY=3*k;g.fillStyle=gr;g.fill();g.shadowColor='transparent';g.strokeStyle=m===2?'rgba(232,200,150,.3)':'rgba(150,105,55,.55)';g.lineWidth=1;g.stroke();
+    g.beginPath();g.arc(TW/2,5*k,2*k,0,7);g.fillStyle=m===2?'#2a1d12':'#7a5a36';g.fill();
+    g.fillStyle=m===2?'#f3d9ad':'#6a4319';g.font='600 '+Math.round(17*k)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n>9?'9+':String(n),TW/2,TH/2+4*k);g.restore();}
+  function drawBall(b,a,m){const S=skin(b.bw,m);if(!S)return;g.save();g.globalAlpha=a;g.translate(b.x,b.y);g.rotate(b.rot);g.scale(1+b.sq*.6,1-b.sq);
+    // the shadow on the wall: down and to the right of it, as the window's light falls
+    g.globalAlpha=a*(m===2?.42:.3);const P=S.P/2;g.drawImage(S.sh,-b.bw/2+9*b.k-P,-b.bh/2+13*b.k-P,b.bw+P*2,b.bh+P*2);
+    g.globalAlpha=a;g.drawImage(S.c,-b.bw/2,-b.bh/2,b.bw,b.bh);g.restore();}
+  /* ---------- the pop: the rubber tears from where it was pressed, runs back from the tear in a few hundredths of a second and is
+     left as rags of the balloon's own colour that curl and fall; the string drops with the tag, and the tag turns into the notes ---------- */
+  function pop(b,cx,cy){balls.forEach(o=>{if(o!==b&&o.state!=='pop'&&!o.fading)o.fading=performance.now();});b.n=unseen||b.n;b.state='pop';b.popAt=performance.now();b.tear={x:cx-b.x,y:cy-b.y};sPop();
+    const S=skin(b.bw,mode());
+    if(S&&S.px&&!still())for(let k=0;k<24;k++){const u=Math.random()*Math.PI*2,rr=Math.sqrt(rnd(.15,1)),ex=Math.cos(u)*rr*b.bw*.47,ey=Math.sin(u)*rr*b.bh*.45-2;
+      const ix=Math.max(0,Math.min(S.px.width-1,Math.round((ex+b.bw/2)*2))),iy=Math.max(0,Math.min(S.px.height-1,Math.round((ey+b.bh/2)*2))),o=(iy*S.px.width+ix)*4;if(S.px.data[o+3]<100)continue;
+      const dx=ex-b.tear.x,dy=ey-b.tear.y,dd=Math.hypot(dx,dy)||1,sp=rnd(180,520)*b.k*(1-Math.min(.6,dd/b.bh*.4)),ox=ex/(b.bw*.5),oy=ey/(b.bh*.5);
+      const pts=[],nv=Math.round(rnd(5,8)),rad=rnd(4,10)*b.k;for(let i=0;i<nv;i++){const a=i/nv*Math.PI*2+rnd(-.3,.3),r=rad*rnd(.45,1.15);pts.push([Math.cos(a)*r*rnd(1,1.8),Math.sin(a)*r*rnd(.5,1)]);}
+      shreds.push({x:b.x+ex,y:b.y+ey,vx:dx/dd*sp+ox*rnd(40,140)*b.k,vy:dy/dd*sp+oy*rnd(40,140)*b.k-rnd(30,120)*b.k,r:rnd(0,6),vr:rnd(-14,14),cu:rnd(7,16),c:[S.px.data[o],S.px.data[o+1],S.px.data[o+2]],pts,t0:performance.now(),life:rnd(.9,1.4)});}
+    run();setTimeout(()=>openCard(b),still()?0:260);}
+  function drawTear(b,now,m){const t=(now-b.popAt)/70;if(t>=1||still())return;const S=skin(b.bw,m);if(!S)return;
+    const o=document.createElement('canvas');o.width=S.c.width;o.height=S.c.height;const x=o.getContext('2d');x.drawImage(S.c,0,0);x.globalCompositeOperation='destination-out';
+    const R=Math.pow(t,.7)*b.bh*2.4,cx=(b.tear.x+b.bw/2)*2,cy=(b.tear.y+b.bh/2)*2;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+    for(let k=0;k<7;k++){const a=k/7*6.283+b.seed;x.beginPath();x.arc(cx+Math.cos(a)*R,cy+Math.sin(a)*R,R*.35,0,7);x.fill();}
+    g.save();g.translate(b.x,b.y);g.rotate(b.rot);g.scale(1+.05*t,1+.05*t);g.drawImage(o,-b.bw/2,-b.bh/2,b.bw,b.bh);g.restore();}
+  function drawShreds(now,dt){for(let i=shreds.length-1;i>=0;i--){const s=shreds[i],t=(now-s.t0)/1000;if(t>s.life){shreds.splice(i,1);continue;}
+      s.vy+=760*dt;s.vx*=Math.exp(-2.6*dt);s.vy*=Math.exp(-1.2*dt);s.x+=s.vx*dt;s.y+=s.vy*dt;s.r+=s.vr*dt;
+      const a=t>s.life*.55?1-(t-s.life*.55)/(s.life*.45):1,curl=Math.cos(t*s.cu),sh=.75+.25*curl;
+      g.save();g.globalAlpha=a;g.translate(s.x,s.y);g.rotate(s.r);g.scale(1,Math.max(.18,Math.abs(curl)));g.beginPath();s.pts.forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
+      g.fillStyle=`rgb(${s.c[0]*sh|0},${s.c[1]*sh|0},${s.c[2]*sh|0})`;g.fill();g.strokeStyle='rgba(255,240,210,.35)';g.lineWidth=.8;g.stroke();g.restore();}}
+  /* ---------- the loop: a fixed step of the simulation (the same speed whatever the frame rate); it stops when nothing is left ---------- */
+  function run(){if(raf)return;last=performance.now();acc=0;raf=requestAnimationFrame(frame);}
+  function frame(now){raf=0;const dt=Math.min(.1,(now-last)/1000);last=now;const OX=VW-SW,m=mode();
+    acc+=dt;let k=0;while(acc>=FX&&k<14){balls.forEach(b=>step(b,FX,now));acc-=FX;k++;}if(k>=14)acc=0;
+    g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,SW,VH);g.translate(-OX,0);
+    let top=null;
+    for(let i=balls.length-1;i>=0;i--){const b=balls[i];let a=1;
+      if(b.fading){a=1-(now-b.fading)/450;if(a<=0){balls.splice(i,1);continue;}}
+      if(b.state==='pop'){const t=(now-b.popAt)/1000;if(b.gone){a=Math.max(0,1-t*3);if(a<=0){balls.splice(i,1);continue;}}drawRope(b,b.gone?a:1,m);drawTear(b,now,m);continue;}
+      drawRope(b,a,m);drawBall(b,a,m);if(!b.fading&&(!top||b.n>top.n))top=b;}
+    drawShreds(now,Math.min(dt,.05));
+    // the button over the balloon (the sheet's frame lies under it: a press on the balloon reaches it here)
+    if(top){Object.assign(hit.style,{left:(top.x-top.bw/2)+'px',top:(top.y-top.bh/2)+'px',width:top.bw+'px',height:top.bh+'px',display:'block'});hit._b=top;hit.setAttribute('aria-label','Заметки к книге: '+top.n);}else{hit.style.display='none';hit._b=null;}
+    if(balls.length||shreds.length)raf=requestAnimationFrame(frame);else g.clearRect(0,0,SW,VH);}
+  hit.addEventListener('click',e=>{e.stopPropagation();const b=hit._b;if(!b||b.state==='pop')return;const r=hit.getBoundingClientRect();pop(b,e.detail?e.clientX:r.left+r.width/2-4,e.detail?e.clientY:r.top+r.height/2-6);});
+
+  /* ---------- the card: the tag grows, comes forward and turns over; on its back the notes, as cards, as many as the screen holds
+     (the rest by ‹ ›) ---------- */
+  let litId='',pgAt=0,unseen=0;
+  const perPage=()=>Math.max(2,Math.min(5,Math.floor((innerHeight-64-150)/112)));
+  function draw(anim){if(!card)return;const list=card.list,pgEl=card.pg,L=collect();if(litId){const i=L.findIndex(x=>x.id===litId);if(i>=0)pgAt=Math.floor(i/perPage());}
+    const per=perPage(),pages=Math.max(1,Math.ceil(L.length/per));pgAt=Math.max(0,Math.min(pages-1,pgAt));const part=L.slice(pgAt*per,pgAt*per+per);
+    const h=part.map(x=>'<div class="ocn'+(x.act?' act':'')+(x.id===litId?' lit':'')+'" data-id="'+esc(x.id)+'"><p>'+x.text+'</p><span>'+x.acts.map(([a,l])=>'<button type="button" data-a="'+a+'">'+l+'</button>').join('')+'</span></div>').join('')
+      ||((window.__ocherkiSpreads||[]).length?'<div class="ocn-none">Заметок нет — книга в порядке</div>':'<div class="ocn-none">Заметки появятся, когда книга соберётся</div>');
+    pgEl.classList.toggle('on',pages>1);pgEl.querySelector('span').textContent=L.length?(pgAt*per+1)+'–'+(pgAt*per+part.length)+' из '+L.length:'';
+    pgEl.querySelector('[data-pg="-1"]').disabled=pgAt<=0;pgEl.querySelector('[data-pg="1"]').disabled=pgAt>=pages-1;
+    if(list.dataset.h!==h){list.dataset.h=h;list.innerHTML=h;anim=true;}list._L=L;
+    if(anim&&!still())[...list.children].forEach((c,k)=>c.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:320,delay:(card.fresh?560:40)+k*75,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));card.fresh=false;}
+  function openCard(b){if(card)closeCard(true);const n=b?b.n:unseen;const c=document.createElement('div');c.className='oc-ncard';c.setAttribute('role','dialog');c.setAttribute('aria-label','Заметки к книге');
+    c.innerHTML='<div class="fl"><div class="fa fr" aria-hidden="true"><b>'+(n>9?'9+':(n||''))+'</b></div><div class="fa bk"><button type="button" class="x" aria-label="Закрыть">×</button><h3>заметки к книге</h3><div class="ls"></div><div class="pg"><button type="button" data-pg="-1" aria-label="Предыдущие заметки">‹</button><span></span><button type="button" data-pg="1" aria-label="Следующие заметки">›</button></div></div></div>';
+    document.body.appendChild(c);card={el:c,list:c.querySelector('.ls'),pg:c.querySelector('.pg'),fresh:true};draw(false);
+    const fw=Math.min(360,innerWidth-24),bk=c.querySelector('.bk');c.style.cssText='left:-9999px;top:0;width:'+fw+'px';bk.style.position='relative';const fh=Math.min(innerHeight-80,bk.offsetHeight+2);bk.style.position='';
+    const x1=innerWidth-fw-14,y1=58;Object.assign(c.style,{left:x1+'px',top:y1+'px',width:fw+'px',height:fh+'px'});
+    const fl=c.querySelector('.fl'),done=()=>{if(card&&card.el===c){c.classList.add('open');c.style.height='auto';}};
+    if(b&&!still()){b.gone=true;const R=b.rope,e=R[R.length-1],TW=30*b.k,TH=38*b.k,x0=e.x-TW/2,y0=e.y-3*b.k;
+      c.animate([{transform:`translate(${x0-x1}px,${y0-y1}px) scale(${TW/fw},${TH/fh})`},{transform:`translate(${(x0-x1)*.35}px,${(y0-y1)*.2+18}px) scale(.62)`,offset:.5},{transform:'none'}],{duration:820,easing:'cubic-bezier(.3,.7,.2,1)',fill:'both'});
+      fl.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(0deg)',offset:.2},{transform:'rotateY(180deg)'}],{duration:820,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'}).onfinish=done;}
+    else{if(b)b.gone=true;fl.style.transform='rotateY(180deg)';c.animate([{opacity:0},{opacity:1}],{duration:200});done();}
+    c.querySelector('.x').onclick=e=>{e.stopPropagation();closeCard();};
+    c.addEventListener('pointerdown',e=>e.stopPropagation());
+    card.pg.addEventListener('click',e=>{e.stopPropagation();const bt=e.target.closest('[data-pg]');if(!bt||bt.disabled)return;pgAt+= +bt.dataset.pg;litId='';draw(true);});
+    card.list.addEventListener('click',e=>{e.stopPropagation();const bt=e.target.closest('button[data-a]'),nt=e.target.closest('.ocn');if(!bt||!nt)return;const x=(card.list._L||[]).find(y=>y.id===nt.dataset.id);if(!x)return;
+      if(/^new:/.test(x.id)){const i=local.indexOf(x);if(i>=0)local.splice(i,1);nt.classList.add('gone');setTimeout(()=>draw(true),380);return;}
+      try{D()?.noteDo?.(bt.dataset.a,x.d);}catch(_){}
+      if(bt.dataset.a==='keep'){if(!D()?.noteDo){const s=okSet();s.add(x.d.p);try{localStorage.setItem('ocherki_report_ok',JSON.stringify([...s]));}catch(_){}}nt.classList.add('gone');setTimeout(()=>draw(true),380);}else closeCard();});
+    unseen=0;}
+  function closeCard(now){if(!card)return;const c=card.el;card=null;litId='';pgAt=0;if(now||still()){c.remove();return;}
+    const a=c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-14px) scale(.96)'}],{duration:320,easing:'ease-in',fill:'forwards'});a.onfinish=()=>c.remove();}
+  addEventListener('pointerdown',e=>{if(card&&!card.el.contains(e.target))closeCard();});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&card)closeCard();});
+  // a press in the sheet's frame closes it too
+  {const hookF=()=>{const f=document.getElementById('v35SheetFrame');if(!f||f.__ocBall)return;f.__ocBall=1;const on=()=>{try{f.contentDocument.addEventListener('pointerdown',()=>{if(card)closeCard();},true);}catch(_){}};f.addEventListener('load',on);if(f.contentDocument?.readyState==='complete')on();};
+    setTimeout(hookF,1500);setTimeout(hookF,5000);}
+
+  /* ---------- a new note: a balloon comes ---------- */
+  let lastRing=0,pend=0,T=0;
+  function ring(k,id){k=Math.max(1,k|0);const now=Date.now();if(id)litId=id;
+    if(now-lastRing<5000){pend+=k;clearTimeout(T);T=setTimeout(()=>{const p=pend;pend=0;if(p)ring(p);},5000-(now-lastRing));return;}
+    lastRing=now;unseen+=k;if(card){draw(true);return;}launch(unseen);
+    try{dispatchEvent(new CustomEvent('oc-bell',{detail:{n:k}}));}catch(_){}
+    try{window.OCHERKI_BLACKBOX?.note?.('шарик',unseen+' · '+(id||''));}catch(_){}}
+
   const SEEN='ocherki_bell_seen';let seen=null;
   const loadSeen=()=>{try{const a=JSON.parse(localStorage.getItem(SEEN)||'null');return Array.isArray(a)?new Set(a):null;}catch(_){return null;}};
   const saveSeen=()=>{try{localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-200)));}catch(_){}};
   function poll(){if(!H.classList.contains('oc-shown'))return;const L=collect();
     if(!seen){seen=loadSeen();if(!seen){seen=new Set(L.map(x=>x.id));saveSeen();return;}}
-    const fresh=L.filter(x=>!x.short&&!seen.has(x.id));if(fresh.length){fresh.forEach(x=>seen.add(x.id));saveSeen();const a=fresh.find(x=>x.act);ring(a?2:1,(a||fresh[0]).id);}
+    const fresh=L.filter(x=>!x.short&&!seen.has(x.id));if(fresh.length){fresh.forEach(x=>seen.add(x.id));saveSeen();const a=fresh.find(x=>x.act);ring(fresh.length,(a||fresh[0]).id);}
     L.filter(x=>x.short).forEach(x=>seen.add(x.id));
-    if(plate.classList.contains('on'))draw();}
+    if(card)draw();}
   setInterval(()=>{if(document.visibilityState==='visible')poll();},2500);
   // «Глава пока короткая»: rung once as the author leaves that chapter (not oftener than once in ten minutes for one chapter)
   let secNow='';const leftAt={};
@@ -85,36 +192,7 @@
     if(!id||id===secNow)return;const was=secNow;secNow=id;if(!was)return;
     const t=collect().find(x=>x.short&&x.d.sec===was);if(t&&Date.now()-(leftAt[was]||0)>6e5){leftAt[was]=Date.now();setTimeout(()=>ring(1,t.id),700);}});
 
-  /* ---------- the plate ---------- */
-  // v292: separate cards, as many as the screen holds (no scrolling), the rest by ‹ ›; they come in as a cascade
-  function draw(anim){const L=collect();if(litId){const i=L.findIndex(x=>x.id===litId);if(i>=0)pgAt=Math.floor(i/perPage());}
-    const per=perPage(),pages=Math.max(1,Math.ceil(L.length/per));pgAt=Math.max(0,Math.min(pages-1,pgAt));const part=L.slice(pgAt*per,pgAt*per+per);
-    const h=part.map(x=>'<div class="ocb-n'+(x.act?'':' q')+(x.id===litId?' lit':'')+'" data-id="'+esc(x.id)+'"><p>'+x.text+'</p><span>'+x.acts.map(([a,l])=>'<button type="button" data-a="'+a+'">'+l+'</button>').join('')+'</span></div>').join('')
-      ||((window.__ocherkiSpreads||[]).length?'<div class="ocb-none">Заметок нет — книга в порядке</div>':'<div class="ocb-none">Заметки появятся, когда книга соберётся</div>');
-    pgEl.classList.toggle('on',pages>1);pgEl.querySelector('span').textContent=L.length?(pgAt*per+1)+'–'+(pgAt*per+part.length)+' из '+L.length:'';
-    pgEl.querySelector('[data-pg="-1"]').disabled=pgAt<=0;pgEl.querySelector('[data-pg="1"]').disabled=pgAt>=pages-1;
-    if(list.dataset.h!==h){list.dataset.h=h;list.innerHTML=h;anim=true;}list._L=L;
-    if(anim&&!still())[...list.children].forEach((c,k)=>c.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:320,delay:60+k*70,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));}
-  const perPage=()=>Math.max(2,Math.min(6,Math.floor((innerHeight-92-110)/112)));
-  pgEl.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-pg]');if(!b||b.disabled)return;pgAt+= +b.dataset.pg;litId='';draw(true);});
-  let pinned=false,hideT=0,showT=0;
-  function show(pin){clearTimeout(hideT);if(pin)pinned=true;root.classList.remove('has');unseen=0;
-    // in the book its own plate of notes is there: the rung note is lit in it
-    const Dk=D();if(Dk?.isOpen?.()&&(litId?Dk.noteLit?.(litId):Dk.noteOpen?.())){litId='';return;}
-    const was=plate.classList.contains('on');if(!litId&&!was)pgAt=0;draw(!was);plate.classList.add('on');key.setAttribute('aria-expanded','true');}
-  function hide(){pinned=false;plate.classList.remove('on');key.setAttribute('aria-expanded','false');litId='';}
-  key.addEventListener('pointerenter',()=>{clearTimeout(hideT);showT=setTimeout(()=>show(false),140);});
-  root.addEventListener('pointerleave',()=>{clearTimeout(showT);if(!pinned)hideT=setTimeout(hide,420);});
-  plate.addEventListener('pointerenter',()=>clearTimeout(hideT));
-  key.addEventListener('click',e=>{e.stopPropagation();if(plate.classList.contains('on')&&pinned)hide();else show(true);});
-  addEventListener('click',e=>{if(!root.contains(e.target))hide();});addEventListener('blur',()=>{if(pinned)hide();});
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&plate.classList.contains('on'))hide();});
-  plate.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button[data-a]'),n=e.target.closest('.ocb-n');if(!b||!n)return;const x=(list._L||[]).find(y=>y.id===n.dataset.id);if(!x)return;
-    if(/^new:/.test(x.id)){const i=local.indexOf(x);if(i>=0)local.splice(i,1);n.classList.add('gone');setTimeout(()=>draw(true),380);return;}
-    try{D()?.noteDo?.(b.dataset.a,x.d);}catch(_){}
-    if(b.dataset.a==='keep'){if(!D()?.noteDo){const s=okSet();s.add(x.d.p);try{localStorage.setItem('ocherki_report_ok',JSON.stringify([...s]));}catch(_){}}n.classList.add('gone');setTimeout(()=>draw(true),380);}else hide();});
-  window.OCHERKI_BELL={ring,show,hide,collect};
-  // v292: a photograph just put on a sheet is looked at at once: too small for a page, the bell says so (the book's own note comes later)
+  window.OCHERKI_BELL={ring,show:()=>openCard(null),hide:()=>closeCard(),collect};
   addEventListener('oc-photo-in',e=>{const d=e.detail||{},px=Math.max(d.w||0,d.h||0);if(!px||px>=900)return;
-    const id='new:'+Date.now(),text='Новое фото маловато для целой страницы — '+px+' пикс.';local.push({id,t:Date.now(),act:1,d:{p:id,s:-1},text:text+'. Его можно оставить или заменить фото покрупнее.',acts:[['keep','понятно']]});try{seen?.add(id);}catch(_){}litId=id;ring(2,id,text);});
+    const id='new:'+Date.now(),text='Новое фото маловато для целой страницы — '+px+' пикс.';local.push({id,t:Date.now(),act:1,d:{p:id,s:-1},text:text+'. Его можно оставить или заменить фото покрупнее.',acts:[['keep','понятно']]});try{seen?.add(id);}catch(_){}litId=id;ring(1,id);});
 })();

@@ -1,74 +1,42 @@
-/* v291 — the bell in the top-right corner (see bell.js) */
-.oc-bell{position:fixed;right:14px;top:0;width:44px;height:0;z-index:2147483300;pointer-events:none;--th1:rgba(87,65,47,.64);opacity:0;transition:opacity 1.2s ease .6s}
-html.oc-shown .oc-bell{opacity:1}
-html.sh-is-night .oc-bell{--th1:rgba(245,225,198,.40)}
-.oc-bell .ocb-th{position:absolute;left:22px;top:0;width:1px;height:31px;background:var(--th1);-webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.42));mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.42));transition:background-color 2.45s cubic-bezier(.37,0,.63,1)}
-.oc-bell .ocb{all:unset;position:absolute;left:2px;top:30px;width:40px;height:51px;pointer-events:auto;cursor:pointer;transform-origin:50% 0;animation:ocbSway 5.2s ease-in-out infinite}
-.oc-bell .ocb:focus-visible{outline:2px solid rgba(160,110,50,.6);outline-offset:3px;border-radius:8px}
-.oc-bell .ocb-sw{display:block;width:40px;height:51px;transform-origin:50% 4px}
-.oc-bell .ocb svg{display:block;width:40px;height:51px;overflow:visible;transition:filter 2.45s cubic-bezier(.37,0,.63,1)}
-.oc-bell .ocb:hover svg{filter:brightness(1.06)}
-html.sh-is-evening .oc-bell .ocb svg{filter:brightness(.88) saturate(1.05)}
-html.sh-is-night .oc-bell .ocb svg{filter:brightness(.82) sepia(.2) drop-shadow(0 0 6px rgba(255,170,90,.28))}
-.oc-bell .ocb-cl{transform-box:fill-box;transform-origin:50% -300%}
-.oc-bell .ocb-sw.ring{animation:ocbRing 1.5s cubic-bezier(.3,.6,.4,1)}
-.oc-bell .ocb-sw.ring2{animation:ocbRing2 2s cubic-bezier(.3,.6,.4,1)}
-.oc-bell .ocb-sw.ring .ocb-cl,.oc-bell .ocb-sw.ring2 .ocb-cl{animation:ocbClap .3s ease-in-out 4 alternate}
-@keyframes ocbSway{0%,100%{rotate:-1.6deg}50%{rotate:1.6deg}}
-@keyframes ocbRing{0%{rotate:0deg}12%{rotate:13deg}30%{rotate:-9deg}48%{rotate:5deg}66%{rotate:-2.5deg}84%{rotate:1deg}100%{rotate:0deg}}
-@keyframes ocbRing2{0%{rotate:0deg}9%{rotate:13deg}22%{rotate:-11deg}36%{rotate:12deg}50%{rotate:-7deg}66%{rotate:4deg}82%{rotate:-1.5deg}100%{rotate:0deg}}
-@keyframes ocbClap{from{transform:translateX(-2.6px)}to{transform:translateX(2.6px)}}
-/* a rung note not yet looked at: a small warm glint under the bell's lip */
-.oc-bell .ocb-dot{position:absolute;left:50%;top:47px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:radial-gradient(circle,#fff3cf,#e2a85a 60%,rgba(226,168,90,0));opacity:0;transition:opacity .6s ease}
-.oc-bell.has .ocb-dot{opacity:1;animation:ocbGlint 2.4s ease-in-out infinite}
-@keyframes ocbGlint{0%,100%{opacity:.55}50%{opacity:1}}
-/* the plate: slides out from under the bell */
-.oc-bell .ocb-plate{position:absolute;right:0;top:92px;width:320px;box-sizing:border-box;padding:16px 14px 10px;border-radius:16px;pointer-events:none;
-  background:linear-gradient(180deg,#f6ecdb,#ecdcc0);box-shadow:inset 0 0 0 1px rgba(150,105,55,.32),0 10px 28px rgba(60,35,12,.22),0 2px 6px rgba(60,35,12,.14);color:#4e3722;
-  opacity:0;translate:0 -10px;scale:.98;transform-origin:100% 0;transition:opacity .32s ease,translate .42s cubic-bezier(.22,.7,.25,1),scale .42s cubic-bezier(.22,.7,.25,1)}
-.oc-bell .ocb-plate.on{opacity:1;translate:0 0;scale:1;pointer-events:auto}
-html.sh-is-night .oc-bell .ocb-plate{background:linear-gradient(180deg,#3a2a1c,#2c1f14);color:#ecd9b8;box-shadow:inset 0 0 0 1px rgba(232,200,150,.2),0 10px 30px rgba(0,0,0,.5)}
-.oc-bell .ocb-h{font:500 13px/1.3 'CormorantCy',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;margin-bottom:10px;opacity:.85}
-.oc-bell .ocb-n{padding:9px 10px 8px;border-radius:10px;margin:0 -6px 4px;transition:background .5s ease,opacity .35s ease,translate .35s ease}
-.oc-bell .ocb-n p{margin:0 0 6px;font:16px/1.3 'CormorantCy',Georgia,serif}
-.oc-bell .ocb-n.q p{opacity:.82}
-.oc-bell .ocb-n span{display:flex;flex-wrap:wrap;gap:4px 14px}
-.oc-bell .ocb-n button{all:unset;cursor:pointer;font:italic 15px 'CormorantCy',Georgia,serif;color:#7a4416;text-decoration:underline dotted;text-underline-offset:4px}
-html.sh-is-night .oc-bell .ocb-n button{color:#f0c98e}
-.oc-bell .ocb-n button:focus-visible{outline:2px solid rgba(160,110,50,.6);outline-offset:2px;border-radius:4px}
-.oc-bell .ocb-n.lit{background:rgba(226,168,90,.14);animation:ocbLit 2.4s ease-out}
-html.sh-is-night .oc-bell .ocb-n.lit{background:rgba(255,190,110,.13)}
-@keyframes ocbLit{0%{background:rgba(226,168,90,.42)}100%{}}
-.oc-bell .ocb-n.gone{opacity:0;translate:14px 0}
-.oc-bell :is(.ocb-none,.ocb-more){font:italic 15px/1.35 'CormorantCy',Georgia,serif;opacity:.75;text-align:center;padding:4px 0 6px}
-@media (prefers-reduced-motion:reduce){.oc-bell .ocb,.oc-bell .ocb-sw,.oc-bell .ocb-cl,.oc-bell.has .ocb-dot{animation:none!important}.oc-bell .ocb-plate{transition:opacity .2s ease}}
-/* the note the bell lit, in the book's own plate */
+/* v293 — the balloon with the notes (see bell.js) */
+.oc-ball-cv{position:fixed;right:0;top:0;width:320px;height:100vh;z-index:2147483140;pointer-events:none}
+.oc-ball-hit{all:unset;position:fixed;z-index:2147483145;display:none;cursor:pointer;border-radius:50% 50% 46% 46%;-webkit-tap-highlight-color:transparent}
+.oc-ball-hit:focus-visible{outline:2px solid rgba(160,110,50,.6);outline-offset:3px}
+/* the tag that turns into the notes */
+.oc-ncard{position:fixed;z-index:2147483300;perspective:1400px;transform-origin:0 0;color:#4e3722}
+.oc-ncard .fl{position:absolute;inset:0;transform-style:preserve-3d}
+.oc-ncard .fa{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;box-sizing:border-box}
+.oc-ncard .fr{background:linear-gradient(180deg,#f6e7c9,#e2c99a);box-shadow:inset 0 0 0 1.5px rgba(150,105,55,.5),0 4px 10px rgba(60,35,12,.25);display:flex;align-items:center;justify-content:center}
+.oc-ncard .fr b{font:600 48px Georgia,serif;color:#6a4319}
+.oc-ncard .fr::before{content:"";position:absolute;left:50%;top:9%;width:9%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:#7a5a36;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.oc-ncard .bk{transform:rotateY(180deg);background:linear-gradient(180deg,#f6ecdb,#ecdcc0);box-shadow:inset 0 0 0 1px rgba(150,105,55,.32),0 14px 34px rgba(60,35,12,.28),0 2px 6px rgba(60,35,12,.14);padding:16px 14px 10px;overflow:hidden}
+.oc-ncard.open .fl,.oc-ncard.open .bk{position:relative;inset:auto}
+.oc-ncard.open .fr{display:none}
+html.sh-is-night .oc-ncard{color:#ecd9b8}
+html.sh-is-night .oc-ncard .bk{background:linear-gradient(180deg,#3a2a1c,#2c1f14);box-shadow:inset 0 0 0 1px rgba(232,200,150,.2),0 14px 34px rgba(0,0,0,.55)}
+html.sh-is-night .oc-ncard .fr{filter:brightness(.8) sepia(.2)}
+.oc-ncard h3{margin:0 0 10px;font:500 13px/1.3 'CormorantCy',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;opacity:.85}
+.oc-ncard .x{all:unset;position:absolute;right:10px;top:8px;width:26px;height:26px;border-radius:50%;text-align:center;line-height:26px;font-size:20px;cursor:pointer;opacity:.6}
+.oc-ncard .x:hover,.oc-ncard .x:focus-visible{opacity:1}
+.oc-ncard .ls{display:flex;flex-direction:column;gap:8px}
+.oc-ncard .ocn{padding:10px 12px 9px;border-radius:10px;background:rgba(255,250,240,.55);box-shadow:inset 0 0 0 1px rgba(150,105,55,.2);transition:opacity .35s ease,translate .35s ease}
+.oc-ncard .ocn.act{box-shadow:inset 3px 0 0 #c2662a,inset 0 0 0 1px rgba(150,105,55,.2)}
+.oc-ncard .ocn.lit{animation:ocnLit 2.4s ease-out}
+@keyframes ocnLit{0%{background:rgba(226,168,90,.42)}}
+html.sh-is-night .oc-ncard .ocn{background:rgba(255,235,200,.05);box-shadow:inset 0 0 0 1px rgba(232,200,150,.14)}
+html.sh-is-night .oc-ncard .ocn.act{box-shadow:inset 3px 0 0 #d8844a,inset 0 0 0 1px rgba(232,200,150,.14)}
+.oc-ncard .ocn.gone{opacity:0;translate:14px 0}
+.oc-ncard .ocn p{margin:0 0 6px;font:16px/1.3 'CormorantCy',Georgia,serif}
+.oc-ncard .ocn span{display:flex;flex-wrap:wrap;gap:4px 14px}
+.oc-ncard .ocn button{all:unset;cursor:pointer;font:italic 15px 'CormorantCy',Georgia,serif;color:#7a4416;text-decoration:underline dotted;text-underline-offset:4px}
+html.sh-is-night .oc-ncard .ocn button{color:#f0c98e}
+.oc-ncard button:focus-visible{outline:2px solid rgba(160,110,50,.6);outline-offset:2px;border-radius:4px}
+.oc-ncard .ocn-none{font:italic 15px/1.35 'CormorantCy',Georgia,serif;opacity:.75;text-align:center;padding:8px 0}
+.oc-ncard .pg{display:none;align-items:center;justify-content:center;gap:14px;margin-top:8px;font:italic 14px 'CormorantCy',Georgia,serif;opacity:.85}
+.oc-ncard .pg.on{display:flex}
+.oc-ncard .pg button{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;text-align:center;line-height:24px;font-size:19px;color:#7a4416}
+.oc-ncard .pg button:disabled{opacity:.3;cursor:default}
+html.sh-is-night .oc-ncard .pg button{color:#f0c98e}
+/* the note the balloon lit, in the book's own plate */
 .bk-board .bk-notes .bkn.lit{animation:bknLit 2.4s ease-out}
 @keyframes bknLit{0%{background:rgba(226,168,90,.45)}100%{background:rgba(226,168,90,0)}}
-
-/* v292 — вариант Б: the strip from under the top bar, the tag under the bell, the notes as cards (no scrolling) */
-.ocb-slot{position:fixed;right:64px;top:64px;width:min(460px,calc(100vw - 140px));overflow:hidden;z-index:2147483140;pointer-events:none;visibility:hidden;padding:0 10px 14px}
-.ocb-slot.on{visibility:visible}
-.ocb-strip{position:relative;display:flex;align-items:center;gap:10px;margin-left:auto;width:max-content;max-width:100%;box-sizing:border-box;padding:9px 16px 10px 14px;border-radius:0 0 14px 14px;pointer-events:auto;cursor:pointer;
-  background:linear-gradient(180deg,#efe0c3,#f7eddc);color:#4e3722;box-shadow:inset 0 0 0 1px rgba(150,105,55,.3),0 8px 18px rgba(60,35,12,.18);transform:translateY(-105%)}
-.ocb-strip p{margin:0;font:16px/1.3 'CormorantCy',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ocb-strip i{flex:none;width:7px;height:7px;border-radius:50%;background:#c99a55}
-.ocb-strip.act i{background:#c2662a;box-shadow:0 0 0 3px rgba(194,102,42,.18)}
-html.sh-is-night .ocb-strip{background:linear-gradient(180deg,#2e2116,#3a2a1c);color:#ecd9b8;box-shadow:inset 0 0 0 1px rgba(232,200,150,.2),0 8px 20px rgba(0,0,0,.45)}
-.oc-bell .ocb-dot{display:none}
-.oc-bell .ocb-tag{position:absolute;left:22px;top:80px;width:1px;height:12px;background:var(--th1);opacity:0;transform-origin:50% 0;transition:opacity .5s ease;pointer-events:none}
-.oc-bell .ocb-tag b{position:absolute;top:11px;left:50%;translate:-50% 0;min-width:16px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:3px 3px 5px 5px;background:linear-gradient(180deg,#f6e7c9,#e4cc9f);
-  box-shadow:inset 0 0 0 1px rgba(150,105,55,.45),0 2px 4px rgba(60,35,12,.2);font:600 11px/18px Georgia,serif;color:#6a4319;text-align:center}
-html.sh-is-night .oc-bell .ocb-tag b{background:linear-gradient(180deg,#5a4128,#46321f);color:#f3d9ad}
-.oc-bell.has .ocb-tag{opacity:1;animation:ocbTag 4.6s ease-in-out infinite}
-@keyframes ocbTag{0%,100%{rotate:-3deg}50%{rotate:3deg}}
-.oc-bell .ocb-list{display:flex;flex-direction:column;gap:8px}
-.oc-bell .ocb-n{margin:0;padding:10px 12px 9px;border-radius:10px;background:rgba(255,250,240,.55);box-shadow:inset 0 0 0 1px rgba(150,105,55,.2),0 1px 3px rgba(60,35,12,.08)}
-.oc-bell .ocb-n:not(.q){box-shadow:inset 3px 0 0 #c2662a,inset 0 0 0 1px rgba(150,105,55,.2),0 1px 3px rgba(60,35,12,.08)}
-html.sh-is-night .oc-bell .ocb-n{background:rgba(255,235,200,.05);box-shadow:inset 0 0 0 1px rgba(232,200,150,.14)}
-.oc-bell .ocb-pg{display:none;align-items:center;justify-content:center;gap:14px;margin-top:8px;font:italic 14px 'CormorantCy',Georgia,serif;opacity:.85}
-.oc-bell .ocb-pg.on{display:flex}
-.oc-bell .ocb-pg button{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;text-align:center;line-height:24px;font-size:19px;color:#7a4416}
-.oc-bell .ocb-pg button:disabled{opacity:.3;cursor:default}
-html.sh-is-night .oc-bell .ocb-pg button{color:#f0c98e}
-@media (prefers-reduced-motion:reduce){.oc-bell.has .ocb-tag{animation:none}}
