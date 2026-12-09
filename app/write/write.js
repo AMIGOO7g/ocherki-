@@ -726,7 +726,7 @@
   // away with a tilt, with the paper's sound); a press opens its card (it turns over: its back to be written); «разложить все»
   // lays them all out over the desk and «собрать в стопку» brings them back here. On a sheet with photographs the stack opens
   // on them by itself; «фото семьи» shows the family's album as before.
-  {const pbar=document.createElement('div');pbar.className='ws-pbar';pbar.innerHTML='<i class="nf"></i><button type="button" data-g="-1" aria-label="Предыдущее фото">‹</button><span class="ws-pn"></span><button type="button" data-g="1" aria-label="Следующее фото">›</button><button type="button" class="ws-sol">разложить все</button><button type="button" class="ws-fam">все фото</button><button type="button" class="ws-back">‹ фото этого листа</button>';
+  {const pbar=document.createElement('div');pbar.className='ws-pbar';pbar.innerHTML='<i class="nf"></i><button type="button" data-g="-1" aria-label="Предыдущее фото">‹</button><span class="ws-pn"></span><button type="button" data-g="1" aria-label="Следующее фото">›</button><button type="button" class="ws-sol">разложить все</button><button type="button" class="ws-fam">все фото</button><button type="button" class="ws-back">‹ фото этого листа</button><span class="ws-ord"><button type="button" data-mv="-1" title="Это фото пойдёт в книге на одно место раньше">‹ раньше</button><i>место в книге</i><button type="button" data-mv="1" title="Это фото пойдёт в книге на одно место позже">позже ›</button></span>';
     left.appendChild(pbar);const pn=pbar.querySelector('.ws-pn'),mine=left.querySelector('.ws-mine');
     const pks=[top,left.querySelector('.ws-s2'),left.querySelector('.ws-s3')].map(x=>x.querySelector('.ws-pk'));
     let mode='sheet',idx=0,auto=false,prevKind='page',lastKey='',lastN=-1,flying=false,cardOut=false;
@@ -749,7 +749,7 @@
       left.classList.toggle('ph-n1',n===1);left.classList.toggle('ph-n2',n===2);slideSides(on?Math.min(2,n-1):0);
       if(!n){pks.forEach(x=>x.style.backgroundImage='');return;}idx=Math.max(0,Math.min(n-1,idx));
       pks.forEach((x,k)=>{const r=L[(idx+k)%n];const v=k&&n<=k?'':url(r);if(x.style.backgroundImage!==v)x.style.backgroundImage=v;});
-      pn.innerHTML=`<b>${idx+1}</b> из ${n}`;pbar.classList.toggle('one',n<2);};
+      pn.innerHTML=`<b>${idx+1}</b> из ${n}`;{const o=pbar.querySelector('.ws-ord');if(o){o.querySelector('[data-mv="-1"]').disabled=idx===0;o.querySelector('[data-mv="1"]').disabled=idx===n-1;}}pbar.classList.toggle('one',n<2);};
     // the place of the top print on the screen (the card flies from and back to it; the solitaire deals out of it)
     window.__ocPhotoPile=()=>{if(kind!=='photo'||!shell.classList.contains('oc-ws'))return null;const r=top.getBoundingClientRect(),w=top.offsetWidth||r.width,h=top.offsetHeight||r.height;let rot=0;try{const m=new DOMMatrix(getComputedStyle(top).transform);rot=Math.atan2(m.b,m.a)*180/Math.PI;}catch(_){}/* v287: its own size and tilt (the box around the tilted card was larger) */return {left:r.left+r.width/2-w/2,top:r.top+r.height/2-h/2,width:w,height:h,rot,src:String((list()[idx]||{}).src||''),shade:(()=>{/* v287: where the window's light on the top print has its origin on the screen, and its scale (the card coming home brings the same light) */const lt=top.querySelector('.ws-lt');if(!lt)return null;const cs=getComputedStyle(lt),ox=parseFloat(cs.getPropertyValue('--ox'))||0,oy=parseFloat(cs.getPropertyValue('--oy'))||0,k=r.width/Math.max(1,w)>1.05?1:r.width/Math.max(1,w),cx=r.left+r.width/2,cy=r.top+r.height/2;return {x:cx-w/2*k+ox*k,y:cy-h/2*k+oy*k,k};})()};};
     // v285: the top print slides aside, the one under it rises into its place, and the print that was on top goes under the stack
@@ -776,6 +776,7 @@
           if(n>=3)s2.animate([{transform:S2},{transform:S2,offset:.45},{transform:S3}],{duration:T,easing:E});}catch(_){}
         fl.animate([{transform:S3,zIndex:-1,opacity:0},{transform:S3,zIndex:-1,opacity:1,offset:.1},{transform:OUT,zIndex:-1,offset:.52},{transform:OUT,zIndex:3,offset:.52},{transform:TOP,zIndex:3}],{duration:T,easing:E,fill:'forwards'}).finished.then(()=>{idx=to;paint();end();},()=>{idx=to;paint();end();});}};
     pbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+      if(b.dataset.mv){const L=list(),r=L[idx];if(!r||flying)return;const j=OC()?.movePhoto?.(r.id,+b.dataset.mv);if(j>=0){idx=j;setTimeout(paint,30);}return;}
       if(b.dataset.g)go(+b.dataset.g);
       else if(b.classList.contains('ws-sol')){if(!cardOut)FW2()?.__ocSolitaire?.();}
       else if(b.classList.contains('ws-fam'))turnTo('photo',k=>{mode='family';setKind(k);paint();});
@@ -1209,7 +1210,7 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   async function fill(){let books=[];try{books=await S()?.list()||[];}catch(_){}const cur=active();
     if(!books.some(b=>b.id===cur))books.unshift({id:cur,title:'Эта книга',savedAt:Date.now()});
     books.sort((a,b)=>(b.id===cur)-(a.id===cur)||(b.savedAt||0)-(a.savedAt||0));
-    box.innerHTML='<div class="sh-h"><b>Мои книги</b><span class="sh-file"><button type="button" class="op" data-export>Сохранить книгу в файл</button><button type="button" class="op" data-import>Открыть книгу из файла</button><input type="file" accept=".json,.ocherki,application/json" hidden></span><button type="button" class="sh-x" aria-label="Закрыть">×</button></div><div class="sh-fnote" hidden></div><div class="sh-row">'+
+    box.innerHTML='<div class="sh-h"><b>Мои книги</b><span class="sh-file"><button type="button" class="op" data-export>Сохранить книгу в файл</button><button type="button" class="op" data-export-light title="Фото уменьшены — файл небольшой, его можно прислать для проверки">Лёгкая копия для проверки</button><button type="button" class="op" data-import>Открыть книгу из файла</button><input type="file" accept=".json,.ocherki,application/json" hidden></span><button type="button" class="sh-x" aria-label="Закрыть">×</button></div><div class="sh-fnote" hidden></div><div class="sh-row">'+
       '<div class="sh-bk sh-new"><button type="button" class="sh-cov" data-new><span>+</span><em>Новая книга</em></button><form class="sh-ask" hidden><input type="text" maxlength="80" placeholder="Название книги" aria-label="Название новой книги"><div><button type="submit" class="op">Начать</button><button type="button" class="op" data-cancel>Отмена</button></div></form></div>'+
       books.map(b=>`<div class="sh-bk${b.id===cur?' cur':''}" data-id="${esc(b.id)}"><button type="button" class="sh-cov" data-open="${esc(b.id)}"><strong>${esc(b.title||'Книга без названия')}</strong></button>
         <div class="sh-tag">${b.id===cur?'<em>открыта сейчас</em>':`сохранена ${esc(when(b.savedAt)||'—')}`}${b.pages?` · ${b.pages} стр.`:''}</div>
@@ -1219,6 +1220,7 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   box.addEventListener('click',async e=>{const t=e.target;
     if(t.closest('.sh-x')){close();return;}
     // v306: the open book as one file (text and every photo) — a spare copy, and the way to send the book to be looked at
+    if(t.closest('[data-export-light]')){exportBook(true);return;}
     if(t.closest('[data-export]')){exportBook();return;}
     if(t.closest('[data-import]')){box.querySelector('.sh-file input')?.click();return;}
     if(t.closest('[data-new]')){const f=box.querySelector('.sh-ask');f.hidden=false;box.querySelector('[data-new]').hidden=true;f.querySelector('input').focus();return;}
@@ -1231,12 +1233,12 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
     // the new book is born with its name on the cover and the title page (the constructor's own way of starting a book)
     try{localStorage.setItem('ocherkiLifeProjectDraft',JSON.stringify({setupId:'shelf-'+id,title,subtitle:'',author:''}));}catch(_){}go(id);});
   const note=(m,ok)=>{const n=box.querySelector('.sh-fnote');if(!n)return;n.hidden=!m;n.textContent=m||'';n.classList.toggle('bad',ok===false);};
-  async function exportBook(){const id=active();note('Собираю книгу в файл…');
+  async function exportBook(light){const id=active();note(light?'Уменьшаю фото и собираю лёгкую копию…':'Собираю книгу в файл…');
     try{await document.getElementById('v35SheetFrame')?.contentWindow?.__ocherkiPersistNow?.();}catch(_){}
-    try{const rec=await S()?.load(id);if(!rec)throw 0;
+    try{let rec=await S()?.load(id);if(!rec)throw 0;if(light&&window.OcScreen)rec=await window.OcScreen.lighten(rec);
       const title=String(rec.book?.title||'книга').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'книга',d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       const blob=new Blob([JSON.stringify({ocherkiBook:1,exportedAt:Date.now(),id,record:rec})],{type:'application/json'});
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title+' '+day+'.ocherki.json';document.body.append(a);a.click();
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title+' '+day+(light?' лёгкая':'')+'.ocherki.json';document.body.append(a);a.click();
       setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);note('Файл сохранён в «Загрузки»: '+a.download+' · '+Math.max(1,Math.round(blob.size/1048576))+' МБ',true);
     }catch(_){note('Не удалось собрать файл книги',false);}}
   box.addEventListener('change',e=>{const inp=e.target.closest('.sh-file input');if(!inp?.files?.[0])return;const f=inp.files[0];inp.value='';note('Открываю «'+f.name+'»…');

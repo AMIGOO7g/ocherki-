@@ -737,7 +737,10 @@
       <div class="qe-b"><button type="button" class="qe-go">поставить</button><button type="button" class="qe-del">убрать цитату</button><button type="button" class="qe-back">как было</button></div>`;
     document.body.append(box);const r=q.getBoundingClientRect(),w=Math.min(380,innerWidth-32);box.style.width=w+'px';
     box.style.left=Math.max(16,Math.min(innerWidth-w-16,r.left+r.width/2-w/2))+'px';box.style.top=Math.max(16,Math.min(innerHeight-box.offsetHeight-16,r.bottom+10))+'px';
-    const set=t=>{F()?.__ocQuoteChoice?.(sec,key(orig),t);close();};
+    const set=t=>{F()?.__ocQuoteChoice?.(sec,key(orig),t);close();
+      /* v307: the book shows the new words at once (they were kept but the book was not laid out again) */
+      try{const s2=(window.__ocherkiLastStructure?.sections||[]).find(x=>x.id===sec);if(s2){const m=s2.quoteChoices&&typeof s2.quoteChoices==='object'?s2.quoteChoices:(s2.quoteChoices={});const k=key(orig);if(t===null)delete m[k];else m[k]=String(t||'');}
+        window.__ocherkiRebuildComposition?.('Ставлю цитату…');}catch(_){}};
     box.addEventListener('click',ev=>{ev.stopPropagation();const t=ev.target;if(t.closest('.x'))return close();
       const o=t.closest('.qe-o');if(o)return set(o.dataset.t);
       if(t.closest('.qe-go')){const v=box.querySelector('textarea').value.trim();if(v)set(v);return;}

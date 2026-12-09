@@ -1556,3 +1556,10 @@ html.sh-shell.sh-is-night .ws-left.ph-sheet .ws-s,html.sh-shell.sh-is-night .ws-
 .oc-shelf .sh-file .op{font:13px Georgia,serif}
 .oc-shelf .sh-fnote{margin:6px 0 2px;font:italic 13px Georgia,serif;color:#6d5640;text-align:right}
 .oc-shelf .sh-fnote.bad{color:#9a4a32}
+
+/* v307: the place of the top photo in the book — under the plank of the stack */
+.ws-left .ws-pbar>.ws-ord{position:absolute;left:50%;top:calc(100% + 8px);translate:-50% 0;display:flex;align-items:center;gap:12px;font-size:.86em;white-space:nowrap;padding:3px 14px;border-radius:999px;background:rgba(246,239,226,.92);box-shadow:0 2px 6px rgba(60,40,20,.18);color:#5e4126}
+html.sh-shell.sh-is-night .ws-left .ws-pbar>.ws-ord{background:rgba(33,30,27,.92);color:#d9c3a0}
+.ws-left .ws-pbar>.ws-ord i{opacity:.6;font-size:.92em}
+.ws-left .ws-pbar>.ws-ord button[disabled]{opacity:.3;cursor:default}
+.ws-left .ws-pbar.one>.ws-ord{display:none}

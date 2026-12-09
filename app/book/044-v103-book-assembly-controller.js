@@ -294,7 +294,7 @@
     for(const pg of [sp.left,sp.right]){if(!pg)continue;const uid=photoSheetOf(pg)||pg.sourcePageUid||'';if(uid&&pg.sectionId)return {sectionId:pg.sectionId,pageUid:uid};}
     // v257: the book's own pages (cover, title, endpaper, dedication, epigraph, contents…) lead to their own sheet — from the cover
     // in the book one comes to the cover's sheet in the manuscript and the editor (it went back to the last sheet written)
-    {const KIND={cover:'cover','half-title':'title',title:'title',dedication:'dedication',epigraph:'epigraph',contents:'contents','contents-left':'contents','contents-right':'contents',colophon:'colophon','back-cover':'back-cover'};
+    {const KIND={cover:'cover','half-title':'title',title:'title',dedication:'dedication',epigraph:'epigraph',contents:'contents','contents-left':'contents','contents-right':'contents',colophon:'colophon','back-cover':'back-cover',about:'about',intro:'intro','author-note':'author',thanks:'thanks',afterword:'afterword',epilogue:'afterword',sources:'sources',final:'final'}; /* v307: «Об этой книге», «От автора», «Благодарность»… led back to the title */
       for(const pg of [sp.right,sp.left]){if(!pg)continue;const k=pg.type||pg.kind;let sid=pg.sectionId||KIND[k]||'';if(k==='endpaper')sid=i<3?'endpaper':'back-endpaper';
         const sec=sid&&(structure?.sections||[]).find(x=>x.id===sid);const p0=sec?.pages?.[0];if(p0)return {sectionId:sec.id,pageUid:p0.uid||p0.id};}}
     return null;}
@@ -1237,7 +1237,7 @@
       // A word longer than a line (a link, or letters typed without spaces)
       // gets invisible break points, so the page can still be set.
       const longWord=/[^\s\u200b]{24,}/gu,breakLong=t=>typeof t==='string'&&/[^\s\u200b]{24,}/u.test(t)?t.replace(longWord,w=>w.replace(/([^\s]{7})(?=[^\s])/gu,'$1\u200b')):t;
-      const structureForBook=JSON.parse(JSON.stringify(structure||{}));(structureForBook.sections||[]).forEach(sec=>(sec.pages||[]).forEach(pg=>{pg.text=breakLong(pg.text);if(pg.semanticHtml&&/[^\s<>\u200b]{24,}/.test(pg.semanticHtml))delete pg.semanticHtml;}));
+      const structureForBook=window.OcScreen&&!window.__ocFullPhotos?window.OcScreen.swap(structure):JSON.parse(JSON.stringify(structure||{})); /* v307: the book on the screen uses screen copies of the photos */(structureForBook.sections||[]).forEach(sec=>(sec.pages||[]).forEach(pg=>{pg.text=breakLong(pg.text);if(pg.semanticHtml&&/[^\s<>\u200b]{24,}/.test(pg.semanticHtml))delete pg.semanticHtml;}));
       const external=window.OcherkiLayoutPagination.build(structureForBook,Object.assign({},window.OCHERKI_BOOK_META||{},{format:activeFormat}));
       window.__ocherkiLastWarnings=(external.layout?.warnings||external.warnings||[]);
       // v275: the director's report for the author (photos sent to the album, photos too small for their place)
@@ -2628,6 +2628,7 @@
     compositions(i){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return null;const own=String(ref.photo.layoutPreference||'auto').toLowerCase();
       // v276: the hero's portrait tells which of its two pages it lies on now
       if(sp.beat==='p01'){const v=String([sp.left,sp.right].find(p=>p?.p01Variant)?.p01Variant||'C');return {now:v==='A'?'hero-light':'hero-dark',list:compositionChoices(sp).map(x=>({id:x.id,label:x.label}))};}
+      if(sp.beat==='episode')return {now:own==='episode-large'?'episode-large':'episode-small',list:compositionChoices(sp).map(x=>({id:x.id,label:x.label}))};
       return {now:own!=='auto'?own:String(sp.beat||'auto'),list:compositionChoices(sp).filter(x=>x.ok&&x.id!=='auto').map(x=>({id:x.id,label:x.label}))};},
     // a spread laid out in another composition: its photo keeps the choice (the sheet is told too), the book is laid out anew; the
     // spread that holds the photo now is given back
@@ -2944,6 +2945,8 @@
     h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return t.length+':'+(h1>>>0).toString(36)+(h2>>>0).toString(36);}
   function compositionChoices(sp){
     // The hero's portrait has its own two choices: on a dark or on a light page.
+    // v307: an episode's photo — small with a handwritten line, or on the whole page
+    if(sp?.beat==='episode'){const cur=[sp.left,sp.right].some(p=>p?.kind==='large-photo')?'episode-large':'episode-small';return [{id:'episode-small',label:'Маленькое фото и подпись от руки'},{id:'episode-large',label:'Фото на всю страницу'}].map(x=>({...x,ok:true,current:x.id===cur}));}
     if(sp?.beat==='p01'){const cur=String([sp.left,sp.right].find(p=>p?.p01Variant)?.p01Variant||'C');return [{id:'hero-dark',label:'Портрет героя на тёмном',ok:cur!=='C'},{id:'hero-light',label:'Портрет героя на светлом',ok:cur!=='A'}].map(x=>({...x,ok:true,current:(x.id==='hero-dark')===(cur==='C')}));}
     // Only what can really show this spread's photo (a panorama needs a wide
     // one…); older books without the per-photo list use the spread's list.
@@ -3015,6 +3018,7 @@
     window.OCHERKI_SHOW_TOAST?.('Возвращаю как было');
     rebuildComposition('Возвращаю как было…');
   }
+  window.__ocherkiRebuildComposition=label=>{try{rebuildComposition(label||'Обновляю…');}catch(_){}}; /* v307: a quote changed in the book is laid at once */
   function changePreviewComposition(direction=1,chosen){
     if(!built||!bookSpreads.length)return;
     // One change at a time: a press while the book is being rebuilt is ignored
@@ -3026,6 +3030,11 @@
     const photo=ref?.photo;
     const photoIndex=ref?.photoIndex;
     if(!page||!photo||!Number.isInteger(photoIndex))return;
+    if(sp.beat==='episode'){
+      const cur=[sp.left,sp.right].some(p=>p?.kind==='large-photo')?'episode-large':'episode-small';const want=chosen==='episode-large'||chosen==='episode-small'?chosen:(cur==='episode-large'?'episode-small':'episode-large');if(want===cur&&chosen)return;
+      const val=want==='episode-large'?'episode-large':'auto';for(const ph of framePhotos(String(photo.id||'')))ph.layoutPreference=val;
+      try{document.getElementById('v35SheetFrame')?.contentWindow?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'setPhotoProps',photoId:String(photo.id||''),props:{layoutPreference:val}},'*');}catch(_){}
+      rebuildComposition(want==='episode-large'?'Фото на всю страницу…':'Маленькое фото…');return;}
     if(sp.beat==='p01'){
       const cur=String([sp.left,sp.right].find(p=>p?.p01Variant)?.p01Variant||'C');
       const want=chosen==='hero-light'?'A':chosen==='hero-dark'?'C':(cur==='C'?'A':'C');if(want===cur&&chosen)return;
@@ -3166,7 +3175,9 @@
   }
   function closePdfExport(){const el=pdfElements();el.modal?.classList.remove('open');el.modal?.setAttribute('aria-hidden','true');}
   function standalonePrintHtml(){return standalonePrintHtmlForMode(pdfExportMode);}
-  function standalonePrintHtmlForMode(mode=pdfExportMode){
+  /* v307: print and PDF take the original photos */
+  function standalonePrintHtmlForMode(mode=pdfExportMode){const h=standalonePrintHtmlRaw(mode);return window.OcScreen?window.OcScreen.full(h):h;}
+  function standalonePrintHtmlRaw(mode=pdfExportMode){
     const size=activePdfSize();
     const printScale=Math.min(size[0],size[1])/280*1.0582677165;
     const spreadMode=mode==='spreads';
@@ -3191,7 +3202,7 @@
     const sheetWidth=spreadMode?size[0]*2:size[0];
     // Page mode keeps the canonical rule: @page{size:${size[0]}mm ${size[1]}mm;margin:0}
     const [,pageHeight]=currentPageSize();
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261206-v306"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261206-v307"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
 .book-preview-spread.is-cover::after,.book-preview-spread.is-cover::before{display:none!important}
 .book-preview-spread>.book-preview-half.is-ghost{visibility:hidden!important;background:none!important;box-shadow:none!important;pointer-events:none}
 </style>
@@ -3508,7 +3519,7 @@
     const nextFingerprint=contentFingerprint(d.payload);
     const contentChanged=nextFingerprint!==directorContentFingerprint;
     directorContentFingerprint=nextFingerprint;
-    structure=d.payload;
+    structure=d.payload;try{window.OcScreen?.scan(structure);}catch(_){}
     // Do not silently rebuild. Only a previously requested Build may continue
     // now that the structure has arrived. Preview never triggers this path.
     if(!built)renderRightPanel();

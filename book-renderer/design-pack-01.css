@@ -3298,3 +3298,19 @@ body .dpk-page .dpk-part-sign{color:var(--dpk-muted,#6f6558)!important;opacity:.
    list only a soft lighter pool without edges, so the lines read */
 body .dpk-page .dpk-toc-veil.is-left{background:rgba(244,238,228,.4)!important}
 body .dpk-page .dpk-toc-veil.is-right{background:radial-gradient(ellipse 72% 78% at 52% 46%,rgba(244,238,228,.8) 0,rgba(244,238,228,.62) 45%,rgba(244,238,228,.4) 100%)!important}
+
+/* v307: contents on a dark photo — white words, no shadow, a quiet dark veil instead of the paper one */
+body .dpk-page.dpk-toc-dark .dpk-toc-veil.is-left,body .dpk-page.dpk-toc-dark .dpk-toc-veil.is-right{background:rgba(18,14,10,.32)!important}
+body .dpk-page.dpk-toc-dark,body .dpk-page.dpk-toc-dark :is(.dpk-kicker,.dpk-contents,.dpk-content-row,.dpk-content-row span,.dpk-content-row b,.dpk-folio,.dpk-running){color:#fff!important;text-shadow:none!important}
+body .dpk-page.dpk-toc-dark .dpk-content-row i{border-color:rgba(255,255,255,.45)!important}
+
+/* v307: a short front page stands in the middle of the leaf (it hung at the top with the leaf empty under it); «От автора» is set
+   as the book's own text — one upright justified column — so it does not look like «Об этой книге» beside it */
+body .dpk-page.dpk-final .dpk-centered.dpk-final-copy:not(.dpk-long):not(.dpk-xlong):not(.dpk-author),
+body .dpk-page.dpk-epigraph .dpk-centered:not(.dpk-long):not(.dpk-xlong),body .dpk-page.dpk-dedication .dpk-centered:not(.dpk-long):not(.dpk-xlong){top:50%!important;transform:translateY(-54%)!important}
+body .dpk-page.dpk-final .dpk-final-copy.dpk-author{left:96px!important;right:96px!important;text-align:left!important}
+body .dpk-page.dpk-final .dpk-final-copy.dpk-author h2{text-align:center!important}
+body .dpk-page.dpk-final .dpk-final-copy.dpk-author p{font:400 14.5px/1.62 'PTSerifCy',Georgia,serif!important;font-style:normal!important;text-align:justify!important;text-indent:1.4em!important;hyphens:auto!important;margin:0!important}
+body .dpk-page.dpk-final .dpk-final-copy.dpk-author p:first-of-type{text-indent:0!important}
+/* v307: a note paragraph a little darker, between two thin lines of its own colour; the text goes on under the lower one */
+body .dpk-page .dpk-note-inline{display:block!important;color:#5d5348!important;border-top:1px solid rgba(93,83,72,.42)!important;border-bottom:1px solid rgba(93,83,72,.42)!important;padding:.32em 0 .38em!important;margin:.45em 0 .5em!important}

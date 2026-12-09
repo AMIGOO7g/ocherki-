@@ -594,7 +594,14 @@ html.sh-shell.sh-is-evening:not(.sh-is-night) body .bk-girl span{color:#4a3018!i
 [data-oc-quote]{position:relative;cursor:pointer}
 [data-oc-quote]::after{content:"";position:absolute;right:-26px;top:-4px;width:18px;height:18px;opacity:0;transition:opacity .25s;
   background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a5c3a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4L16 5l3 3L8 19z'/%3E%3Cpath d='M14 7l3 3'/%3E%3C/svg%3E")}
-[data-oc-quote]:hover::after{opacity:.75}
+[data-oc-quote]::after{opacity:.38}
+[data-oc-quote]:hover::after{opacity:.8}
+/* v307: the margin notes and handwritten lines that can be changed carry the same pencil, faint from the start */
+.bk-spread [data-editorial-accent]{position:relative}
+.bk-spread [data-editorial-accent]::after{content:"";position:absolute;right:-22px;top:-2px;width:15px;height:15px;opacity:.34;transition:opacity .25s;pointer-events:none;
+  background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a5c3a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4L16 5l3 3L8 19z'/%3E%3Cpath d='M14 7l3 3'/%3E%3C/svg%3E")}
+.bk-spread [data-editorial-accent]:hover::after{opacity:.8}
+@media print{.bk-spread [data-editorial-accent]::after{display:none!important}}
 @media print{[data-oc-quote]::after{display:none!important}}
 .oc-qedit{position:fixed;z-index:2147483300;padding:16px 16px 12px;border-radius:14px;background:linear-gradient(180deg,#f6ecdb,#ecdcc0);box-shadow:inset 0 0 0 1px rgba(150,105,55,.32),0 14px 34px rgba(60,35,12,.28);font:14px/1.4 Georgia,serif;color:#3b2a1c;box-sizing:border-box;max-height:80vh;overflow:auto}
 .oc-qedit b{display:block;margin:0 24px 8px 0;font-weight:600}
@@ -607,3 +614,4 @@ html.sh-shell.sh-is-evening:not(.sh-is-night) body .bk-girl span{color:#4a3018!i
 .oc-qedit .qe-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .oc-qedit .qe-b button{font:13px Georgia,serif;padding:6px 12px;border-radius:10px;border:1px solid rgba(150,105,55,.4);background:rgba(255,255,255,.5);cursor:pointer;color:#3b2a1c}
 html.sh-is-night .oc-qedit{background:linear-gradient(180deg,#3a2a1c,#2c1f14);color:#ead7b6}
+.bk-stripv [data-oc-quote]::after,.bk-stripv [data-editorial-accent]::after{display:none!important}

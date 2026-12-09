@@ -97,6 +97,8 @@
   // set in the middle: the name larger, who the person is smaller under it
   // v306: the author can change a quote the book picked, right in the book (a pencil over it, never printed): the chapter keeps the
   // choice under the picked quote's key; '' leaves the place without a quote
+  // v307: a dark photo under the contents: the words are white on it (dark words were lost on it)
+  const tocDark = page => { const ph = page?.tocSource?.photos?.[0]; const br = Number(ph?.inferred?.brightness); return ph?.inferred?.tone === 'dark' || (Number.isFinite(br) && br < .45); };
   const quoteKey = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 90);
   const quoteFix = (source, value) => { const map = source?.quoteChoices; const key = quoteKey(value); return map && key && Object.prototype.hasOwnProperty.call(map, key) ? String(map[key] || '') : value; };
   const quoteAttrs = (page, value) => ` data-oc-quote="${escapeHtml(String(value || ''))}" data-oc-sec="${escapeHtml(String(page?.sectionId || ''))}"`;
@@ -686,13 +688,13 @@
     // v305: «Часть» — a half-title between the chapters: a large sign in an old face (a century, a year, a word), the part's name,
     // a few quiet lines about the time
     if (role === 'part') { const sign = String(page.partSign || '').trim(), long = sign.length > 6; const lines = paragraphs(page.partText || '').split('\n').filter(Boolean).map(line => `<p>${esc(line)}</p>`).join(''); return article('D01-PART', `<div class="dpk-part">${sign ? `<div class="dpk-part-sign${long ? ' is-word' : ''}">${esc(sign)}</div>` : ''}${page.partTitle ? `<h2 class="dpk-part-title">${esc(page.partTitle)}</h2>` : ''}<div class="dpk-short-rule"></div>${lines ? `<div class="dpk-part-text">${lines}</div>` : ''}</div>${folio}`, 'dpk-part-page'); }
-    if (role === 'contents-photo') { const tocImg = page.tocSource && ctx.image ? ctx.image(page.tocSource, 0) : ''; return article('D01-CONTENTS-PHOTO', tocImg ? `<div class="dpk-toc-bg is-left" aria-hidden="true"><img src="${esc(tocImg)}" alt="" decoding="async"></div><div class="dpk-toc-veil is-left" aria-hidden="true"></div>` : '', 'dpk-toc-on-photo'); }
+    if (role === 'contents-photo') { const tocImg = page.tocSource && ctx.image ? ctx.image(page.tocSource, 0) : ''; return article('D01-CONTENTS-PHOTO', tocImg ? `<div class="dpk-toc-bg is-left" aria-hidden="true"><img src="${esc(tocImg)}" alt="" decoding="async"></div><div class="dpk-toc-veil is-left" aria-hidden="true"></div>` : '', 'dpk-toc-on-photo'+(tocDark(page)?' dpk-toc-dark':'')); }
     if (role === 'contents') {
       const items = (page.items || []).map((item, index) => `<div class="dpk-content-row${item.part ? ' dpk-content-part' : ''}"><span>${esc(item.title || `Глава ${index + 1}`)}</span><i></i><b>${esc(item.page || '')}</b></div>`).join('');
       // v305: the photo the author laid on the contents' sheet lies across both pages of the spread under a soft paper veil
       const tocImg = page.tocSource && ctx.image ? ctx.image(page.tocSource, 0) : '';
       const tocBg = tocImg ? `<div class="dpk-toc-bg is-right" aria-hidden="true"><img src="${esc(tocImg)}" alt="" decoding="async"></div><div class="dpk-toc-veil is-right" aria-hidden="true"></div>` : '';
-      return article('D01-CONTENTS', `${tocBg}<div class="dpk-kicker">Содержание</div><div class="dpk-contents">${items}</div>${folio}`, tocImg ? 'dpk-toc-on-photo' : '');
+      return article('D01-CONTENTS', `${tocBg}<div class="dpk-kicker">Содержание</div><div class="dpk-contents">${items}</div>${folio}`, tocImg ? 'dpk-toc-on-photo'+(tocDark(page)?' dpk-toc-dark':'') : '');
     }
     if (page.measuredFlow) {
       const flow=page.measuredFlow,mode=flow.mode;
@@ -730,7 +732,7 @@
       const t10=page.t10?t10Layer(page.t10):'';
       // Episode opening: title in one line in the heading colour, a long
       // horizontal handwritten line, air, then the shared text flow.
-      const episodeHead=page.episodeOpening?`<div class="dpk-episode-head">${page.episodeOpening.no>1?`<div class="dpk-episode-kicker">Эпизод ${page.episodeOpening.no}</div>`:''}<h2${String(page.episodeOpening.title||'').length>30?' class="dpk-episode-long"':''}>${esc(page.episodeOpening.title||'')}</h2>${page.episodeOpening.line?`<p class="dpk-episode-line" style="font-size:${(()=>{const n=String(page.episodeOpening.line).length;return n<=40?28:n<=52?24:n<=64?21:18;})()}px">${esc(page.episodeOpening.line)}</p>`:''}</div>`:'';
+      const episodeHead=page.episodeOpening?`<div class="dpk-episode-head"><div class="dpk-episode-kicker">${page.episodeOpening.chapterNo?`Глава ${page.episodeOpening.chapterNo} · `:''}Эпизод ${page.episodeOpening.no}</div><h2${String(page.episodeOpening.title||'').length>30?' class="dpk-episode-long"':''}>${esc(page.episodeOpening.title||'')}</h2>${page.episodeOpening.line?`<p class="dpk-episode-line" style="font-size:${(()=>{const n=String(page.episodeOpening.line).length;return n<=40?28:n<=52?24:n<=64?21:18;})()}px">${esc(page.episodeOpening.line)}</p>`:''}</div>`:'';
       const photoCaption=page.topPhoto&&pageSide==='left'?captionLine([page.topPhoto.photoIndex]):pair?captionLine(page.topPair.photoIndices):page.spinePhoto?captionLine([page.spinePhoto.photoIndex]):page.railPhoto?captionLine([page.railPhoto.photoIndex]):page.bottomPhotos?captionLine(page.bottomPhotos.photoIndices):'';
       const endMark=page.chapterEndMark?'<div class="dpk-end-mark" aria-hidden="true"><i></i><span>✦</span><i></i></div>':'';
       return article(page.master,`${bg}${sidePhoto}${bottomPhotos}${smallHead}${topPhoto}${railPhoto}${spinePhoto}${t10}${episodeHead}${chapterHeader}${margin}<div class="dpk-measured-flow dpk-flow-mode-${mode}">${content}${endMark}</div>${photoCaption}${folio}`,`dpk-dom-paginated${page.topPhoto?' dpk-hspread':pair?' dpk-t06-text':spinePhoto?' dpk-t08-text':railPhoto?' dpk-x-rail-text':t10?' dpk-t10 dpk-t10-text':episodeHead?' dpk-episode-open':''}${page.darkFlow?' dpk-dark dpk-x-dark-flow':''}${xClass}`)
@@ -1257,7 +1259,7 @@
       // v305: the page's own heading only — a second one above it («От автора» over «Благодарность») is gone; paragraphs and names kept
       const sameHead=page.album||!!String(page.title||'').trim();
       const fm=matterHtml(own(page,'text')?page.text:source.text||'',page.kind==='thanks'||page.kind==='author-note');
-      return article(masters[page.kind] || 'D01-FINAL', `<div class="dpk-running">${esc(meta.title || 'Семейная хроника')}</div><div class="dpk-centered dpk-final-copy${fm.size}${page.kind==='about'?' dpk-about':''}">${sameHead?'':`<div class="dpk-kicker">${label}</div>`}<h2>${title || esc(meta.title || '')}</h2><div class="dpk-short-rule"></div>${fm.body?`<div class="dpk-final-text">${fm.body}</div>`:''}${fm.list}</div>${folio}`); /* v306: no signature put in by itself («Александр · 2026») — the author signs in the text */
+      return article(masters[page.kind] || 'D01-FINAL', `<div class="dpk-running">${esc(meta.title || 'Семейная хроника')}</div><div class="dpk-centered dpk-final-copy${fm.size}${page.kind==='about'?' dpk-about':''}${page.kind==='author-note'?' dpk-author':''}">${sameHead?'':`<div class="dpk-kicker">${label}</div>`}<h2>${title || esc(meta.title || '')}</h2><div class="dpk-short-rule"></div>${fm.body?`<div class="dpk-final-text">${fm.body}</div>`:''}${fm.list}</div>${folio}`); /* v306: no signature put in by itself («Александр · 2026») — the author signs in the text */
     }
     if (role === 'colophon') {
       const rows = (page.rows || []).filter(row => row.value).map(row => `<div class="dpk-colophon-row"><b>${esc(row.label)}</b><span>${esc(row.value)}</span></div>`).join('');

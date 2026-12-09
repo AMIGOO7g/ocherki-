@@ -1296,8 +1296,8 @@ body.lt-now :is(.lt-em,.lt-es,.lt-dm){transition:none!important}
 .editor[data-section-id="dedication"],.editor[data-page-type="dedication"]{padding-top:72px!important}
 .editor[data-section-id="epigraph"],.editor[data-page-type="epigraph"]{padding-top:72px!important}
 /* v306: the camera on a sheet that takes a photo */
-#activeSheet>.oc-cam{all:unset;position:absolute;right:18px;top:16px;width:26px;height:26px;color:#7a5c3a;opacity:0;pointer-events:none;cursor:pointer;transition:opacity .3s;z-index:4}
-#activeSheet.oc-can-photo>.oc-cam{opacity:.3;pointer-events:auto}
+#activeSheet>.oc-cam{all:unset;position:absolute;right:20px;bottom:18px;width:26px;height:26px;color:#7a5c3a;opacity:0;pointer-events:none;cursor:pointer;transition:opacity .3s;z-index:4}
+#activeSheet.oc-can-photo>.oc-cam{opacity:.45;pointer-events:auto}
 #activeSheet.oc-can-photo>.oc-cam:hover{opacity:.75}
 #activeSheet>.oc-cam svg{width:100%;height:100%}
 html.is-night #activeSheet>.oc-cam,body.is-night #activeSheet>.oc-cam{color:#d9c3a0}

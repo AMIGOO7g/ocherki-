@@ -1034,7 +1034,7 @@
         const photo=photoPosition>=0?chapter.photos[photoPosition]:null,story=String(photo?.story||'').trim().match(/^[^.!?…]+[.!?…]?/u)?.[0]||'';
         if(photo)photo._episodeOpening=true;
         return {offset:run.start+(run.text.length-String(run.page.text).length),photoPosition,opened:false,pageIndex:chapter.pages.indexOf(run.page),
-          title:String(run.page.episode||run.page.title||'').replace(/^\u042d\u043f\u0438\u0437\u043e\u0434\s+\d+[.:]?\s*/iu,'').trim()||String(run.page.title||'').trim(),
+          title:(t=>/^новый эпизод$/iu.test(t)?'':t)(String(run.page.episode||run.page.title||'').replace(/^\u042d\u043f\u0438\u0437\u043e\u0434\s+\d+[.:]?\s*/iu,'').trim()||String(run.page.title||'').trim()),
           line:String(run.page.episodeLine||'').trim()||(story.length<=90?story:'')||episodeLineFrom(run.page.text),caption:photo?[String(photo.caption||'').trim()||String(photo.people||'').trim(),String(photo.year||'').trim()].filter(Boolean).join(', '):'',
           // v273: the quote facing an episode's first page comes from further on, not from the lines printed right beside it
           quote:photo?'':(sentenceQuote((t=>{const tail=t.slice(Math.min(700,Math.floor(t.length/3)));return tail.replace(/^[^.!?…]*[.!?…]+\s*/u,'');})(String(run.page.text||'')),new Set())||sentenceQuote(run.page.text,new Set())||'')};
@@ -1319,10 +1319,19 @@
             const large=position=>P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:mark(position),title:chapter.title});
             const last=spreads[spreads.length-1];
             if(before.length&&last&&last.sectionId===chapter.sectionId&&last.left&&!last.right&&!isPortraitHero(chapter.photos[before[0]]))last.right=large(before.shift());
+            // v307: these spreads have their choices too (a long photo may take the whole spread), and a wide photo alone on a
+            // spread breaks the run of pairs (all the spreads looked alike)
+            const longPhoto=position=>photoAspect(chapter.photos[position])>=1.3,pref=position=>String(chapter.photos[position]?.layoutPreference||'');
+            const optsFor=list=>{const by={};list.forEach(q=>{const id=chapter.photos[q]?.id;if(id)by[id]=longPhoto(q)?['pair','panorama']:['pair'];});return by;};
+            let lastWide=false;
             while(before.length){const position=before.shift();
               if(isPortraitHero(chapter.photos[position])){mark(position);placePortrait(position);continue;}
-              const next=before.length&&!isPortraitHero(chapter.photos[before[0]])?before.shift():null;
-              spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:large(position),right:next!=null?large(next):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'v306-order'});}}
+              if(longPhoto(position)&&pref(position)!=='pair'&&(pref(position)==='panorama'||(!lastWide&&photoAspect(chapter.photos[position])>=1.45))){mark(position);lastWide=true;
+                const base={layout:'panorama',master:'D01-PANORAMA',sectionId:chapter.sectionId,source:chapter,photoIndex:position,panorama:true,title:chapter.title};
+                spreads.push({master:'D01-SPREAD-PANORAMA',sectionId:chapter.sectionId,left:P('photo',{...base,panoramaSide:'left'}),right:P('photo',{...base,panoramaSide:'right',hideCaption:true}),fixedRhythm:true,beat:'panorama',beatOptions:['pair','panorama'],beatOptionsByPhoto:optsFor([position])});continue;}
+              lastWide=false;
+              const next=before.length&&!isPortraitHero(chapter.photos[before[0]])&&!(pref(before[0])==='panorama'&&longPhoto(before[0]))?before.shift():null;
+              spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:large(position),right:next!=null?large(next):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'pair',beatOptions:['pair','panorama'],beatOptionsByPhoto:optsFor([position,next].filter(q=>q!=null))});}}
           episode.opened=true;
           const photoIndex=episode.photoPosition;
           let photoPage;
@@ -1337,10 +1346,12 @@
               photoPage=P('episode-photo',{layout:'episode-photo',master:'D01-EPISODE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:position,handCaption:[String(photo.caption||'').trim(),String(photo.year||'').trim()].filter(Boolean).join(', '),title:chapter.title,pageFormat:meta.format||'square'});}
             else photoPage=P('quote',{layout:'quote',master:'D01-QUOTE',sectionId:chapter.sectionId,source:chapter,quote:episode.quote||episode.line||episode.title,quoteTone:'light'});
           }
+          // v307: the author may give the episode's photo the whole page (a map, a large picture) instead of the small one
+          if(photoPage?.kind==='episode-photo'&&String(chapter.photos[photoPage.photoIndex]?.layoutPreference||'')==='episode-large')photoPage=P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:photoPage.photoIndex,title:chapter.title});
           lastOpeningQuote=photoPage.kind==='quote';
-          const opening=nextTextPage('right',{episodeOpening:{title:episode.title,line:episode.line,no:episodes.indexOf(episode)+2},rhythmSide:'opening'});
+          const opening=nextTextPage('right',{episodeOpening:{title:episode.title,line:episode.line,no:episodes.indexOf(episode)+1,chapterNo:chapterNoOf(chapter.sectionId)},rhythmSide:'opening'});
           segmentSpreadStart=spreads.length;
-          spreads.push({master:'D01-SPREAD-EPISODE-OPENING',sectionId:chapter.sectionId,left:photoPage,right:opening,fixedRhythm:true});
+          spreads.push({master:'D01-SPREAD-EPISODE-OPENING',sectionId:chapter.sectionId,left:photoPage,right:opening,fixedRhythm:true,beat:photoPage.photoIndex!=null&&photoPage.kind!=='quote'?'episode':undefined});
           textSpreadStreak=0;
           continue;
         }
