@@ -180,6 +180,8 @@ html.sh-shell.sh-is-night .bk-kite img{filter:sepia(.3) brightness(1.08) blur(.6
 /* v285: the sheets gather and go down as they fade (they only went out, like a light) */
 /* v287: «Рукопись» no longer fades out whole on the way to the book (rukopis.js gather / slideAway) */
 /* and the editor's things it had put away stay away meanwhile (shown for a frame as «Рукопись» closed, before their hiding began) */
+/* v298: from «все главы» the left plate stays hidden while the book comes */
+html.rk-allgo .ws-left .ws-tabs{opacity:0!important;transition:none!important}
 html.rk-leaving :is(.ws-ttl,.wp-keys,#writingPrompt,#editorPaperWrap .editor-paper,.ws-left>:not(.ws-tabs)){opacity:0!important}
 .pdf-export-modal.is-making{opacity:0!important;pointer-events:none!important;transition:opacity .3s ease!important}
 

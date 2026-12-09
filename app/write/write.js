@@ -278,7 +278,7 @@
       new MutationObserver(()=>{const on=H.classList.contains('rk-on'),h=H.classList.contains('rk-hide'),tabs=()=>[...document.querySelectorAll('.ws-left .ws-tabs button')],pl=document.querySelector('.rk-plate');
         if(on&&hid&&!h&&!H.classList.contains('rk-out')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-out');if(pl)out([...pl.children]);setTimeout(()=>{if(!H.classList.contains('rk-out'))return;H.classList.add('rk-out2');inn(tabs(),0);},200);}
         hid=h;if(on===was)return;was=on;if(pl)window.__ocDrum(pl);
-        if(on){H.classList.remove('rk-out','rk-out2');out(tabs());if(pl)inn([...pl.children],140);}else if(H.classList.contains('rk-out'))H.classList.remove('rk-out','rk-out2');else inn(tabs(),140);}).observe(H,{attributes:true,attributeFilter:['class']});}
+        if(on){H.classList.remove('rk-out','rk-out2');out(tabs());if(pl)inn([...pl.children],140);}else if(H.classList.contains('rk-out'))H.classList.remove('rk-out','rk-out2');else if(!H.classList.contains('bk-on')&&!H.classList.contains('rk-leaving'))inn(tabs(),140);}).observe(H,{attributes:true,attributeFilter:['class']});}
   }
   // v204: the music's key on the bar: play ▸ / pause ‖ as the music goes
   addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OCHERKI_AUDIO_STATE')return;const on=d.state==='playing'&&!d.muted;const k=wc.querySelector('[data-c="music"]');if(!k)return;
@@ -690,7 +690,7 @@
     const sig=all.length+'|'+pgN+'|'+all.map(r=>r.id||r.src.slice(-24)).join(',');if(sig===lastSig)return;lastSig=sig;
     const part=all.slice(pgN*per,pgN*per+per);
     grid.innerHTML=part.map((r,i)=>`<i class="ws-ph" data-i="${pgN*per+i}" style="background-image:url('${String(r.src).replace(/'/g,'%27')}')"></i>`).join('')+(pgN===pages-1&&part.length<per?'<button type="button" class="ws-add">+ добавить<br>фото</button>':'');
-    pc.textContent=`фото семьи · ${pgN+1} из ${pages}`;left.querySelector('.ws-pnav').classList.toggle('one',pages<2);grid._all=all;grid._pages=pages;};
+    pc.textContent=`все фото · ${pgN+1} из ${pages}`;left.querySelector('.ws-pnav').classList.toggle('one',pages<2);grid._all=all;grid._pages=pages;};
   // v213: a new clean sheet slides onto the stack and settles (as the open sheets in the middle do); the contact sheet's pages the same
   const KINDS=['page','episode','document','photo','fn'];let turning=false;
   const setKind=k=>{kind=k;left.querySelectorAll('.ws-tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===k));left.dataset.kind=k;if(k==='photo'){lastSig='';fillGrid();}window.__ocPaintPile?.();};
@@ -713,8 +713,8 @@
     const up=ev=>{if(!on)return;on=false;grid._drag=false;{const w2=wrapEl()?.getBoundingClientRect();if(ev&&ev.type==='pointerup'&&w2)over=ev.clientX>w2.left&&ev.clientX<w2.right&&ev.clientY>w2.top&&ev.clientY<w2.bottom;}removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);
       // v212: a press without a pull opens the photograph's card (it turns over: its back to be written; back to the album or onto the sheet)
       if(ev&&ev.type==='pointerup'&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<6){pr.remove();const f=document.getElementById('v35SheetFrame'),fr=f.getBoundingClientRect(),cr=c.getBoundingClientRect();
-        const W=f.contentWindow;if(W?.__ocAlbumCard){c.style.visibility='hidden';paperFx(.3);W.__ocAlbumCard(rec,{left:cr.left-fr.left,top:cr.top-fr.top,width:cr.width,height:cr.height},how=>{c.style.visibility='';if(how==='laid'){lastSig='';fillGrid();}});}return;}
-      if(over&&OC()?.addPhotoCopy(rec)){pr.classList.add('laid');paperFx(.25);setTimeout(()=>pr.remove(),420);}
+        const W=f.contentWindow;if(W?.__ocAlbumCard){c.style.visibility='hidden';paperFx(.3);W.__ocAlbumCard(rec,{left:cr.left-fr.left,top:cr.top-fr.top,width:cr.width,height:cr.height},how=>{c.style.visibility='';if(how==='laid'){lastSig='';fillGrid();setTimeout(()=>window.__ocShowSheetPhoto?.(),300);}});}return;}
+      if(over&&OC()?.addPhotoCopy(rec)){pr.classList.add('laid');paperFx(.25);setTimeout(()=>pr.remove(),420);/* v298: the stack goes back to this sheet's photographs, the new one on top (it stayed on all the photographs: the new one was not seen) */setTimeout(()=>window.__ocShowSheetPhoto?.(),460);}
       else{pr.classList.add('back');pr.style.transform='none';setTimeout(()=>pr.remove(),380);}};
     /* v297: the hand is followed on the window (the print's place in the grid can be laid anew under it: it lost the pointer, the photograph never came onto the sheet) */
     grid._drag=true;try{c.setPointerCapture(e.pointerId);}catch(_){}addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);});
@@ -723,7 +723,7 @@
   // away with a tilt, with the paper's sound); a press opens its card (it turns over: its back to be written); «разложить все»
   // lays them all out over the desk and «собрать в стопку» brings them back here. On a sheet with photographs the stack opens
   // on them by itself; «фото семьи» shows the family's album as before.
-  {const pbar=document.createElement('div');pbar.className='ws-pbar';pbar.innerHTML='<i class="nf"></i><button type="button" data-g="-1" aria-label="Предыдущее фото">‹</button><span class="ws-pn"></span><button type="button" data-g="1" aria-label="Следующее фото">›</button><button type="button" class="ws-sol">разложить все</button><button type="button" class="ws-fam">фото семьи</button><button type="button" class="ws-back">‹ фото этого листа</button>';
+  {const pbar=document.createElement('div');pbar.className='ws-pbar';pbar.innerHTML='<i class="nf"></i><button type="button" data-g="-1" aria-label="Предыдущее фото">‹</button><span class="ws-pn"></span><button type="button" data-g="1" aria-label="Следующее фото">›</button><button type="button" class="ws-sol">разложить все</button><button type="button" class="ws-fam">все фото</button><button type="button" class="ws-back">‹ фото этого листа</button>';
     left.appendChild(pbar);const pn=pbar.querySelector('.ws-pn'),mine=left.querySelector('.ws-mine');
     const pks=[top,left.querySelector('.ws-s2'),left.querySelector('.ws-s3')].map(x=>x.querySelector('.ws-pk'));
     let mode='sheet',idx=0,auto=false,prevKind='page',lastKey='',lastN=-1,flying=false,cardOut=false;
@@ -736,9 +736,11 @@
       sides.forEach((el,k)=>{if(!el)return;const at=getComputedStyle(el).transform;
         if(k>=from&&k<to){el.getAnimations().forEach(a=>a.cancel());el.animate([{transform:HOME},{transform:k?'translate(-12px,9px) rotate(-2.2deg)':'translate(7px,4px) rotate(1.5deg)'}],{duration:620,delay:(k-from)*110+(from?0:140),easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'});}
         else if(k>=to&&k<from){el.getAnimations().forEach(a=>a.cancel());el.animate([{transform:at==='none'?'':at},{transform:HOME}],{duration:320,easing:'cubic-bezier(.4,0,.6,1)'});}});};
-    let pN=0;const settle=el=>{if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{el.animate([{transform:'translate(14px,-30px) rotate(-3.4deg) scale(1.04)',opacity:0},{opacity:1,offset:.3},{transform:'rotate(-.5deg)'}],{duration:640,easing:'cubic-bezier(.2,.75,.25,1)'});}catch(_){}};
+    window.__ocShowSheetPhoto=()=>{const n=list().length;if(!n)return;turnTo('photo',k=>{mode='sheet';setKind(k);idx=n-1;paint();});};
+    window.__ocPbarIn=(x,delay)=>{if(!x||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{x.animate([{opacity:0,translate:'-50% -46px',zIndex:-1},{opacity:1,translate:'-50% 0px',zIndex:-1,offset:.96},{opacity:1,translate:'-50% 0px',zIndex:'auto'}],{duration:760,delay:delay||0,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'});}catch(_){}};
+    const H0=document.documentElement;let pN=0;const settle=el=>{if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{el.animate([{transform:'translate(14px,-30px) rotate(-3.4deg) scale(1.04)',opacity:0},{opacity:1,offset:.3},{transform:'rotate(-.5deg)'}],{duration:640,easing:'cubic-bezier(.2,.75,.25,1)'});}catch(_){}};
     const paint=()=>{const L=list(),n=L.length,on=kind==='photo'&&mode==='sheet'&&n>0,was=left.classList.contains('ph-sheet');left.classList.toggle('ph-sheet',on);
-      /* v297: the top print comes down onto the stack softly (as a sheet settles in the middle), not at once */if(on&&!flying&&(!was||n>pN))settle(top);pN=on?n:0;left.classList.toggle('ph-has',n>0);
+      /* v297: the top print comes down onto the stack softly (as a sheet settles in the middle), not at once */if(on&&!flying&&(!was||n>pN))settle(top);if(on&&!was&&H0.classList.contains('oc-shown'))window.__ocPbarIn(pbar,380);pN=on?n:0;left.classList.toggle('ph-has',n>0);
       left.classList.toggle('ph-fam',kind==='photo'&&mode==='family'&&n>0);
       // v286: as many prints in the stack as the sheet has photographs, three at most (the empty ones lay under them as grey paper)
       left.classList.toggle('ph-n1',n===1);left.classList.toggle('ph-n2',n===2);slideSides(on?Math.min(2,n-1):0);
@@ -1089,7 +1091,8 @@
       // the stack: its plate drops with the others, its sheets slide out from under it
       if(c.includes('ws-left')){fade(el,to,T.plates+80,300);el.querySelectorAll(':scope>.ws-tabs').forEach(x=>drop(x,T.plates+80));// v277: its sheets come out from behind the left edge of the screen and lie down under the plate (as «Так ляжет» comes in on
         // the right) — they slid down from under it, fading, and seemed only to appear
-        {const r=el.getBoundingClientRect(),dx=-Math.round(r.right+40);el.querySelectorAll(':scope>.ws-s').forEach((x,k)=>{fade(x,+getComputedStyle(x).opacity||1,T.sheets+k*60,260);slide(x,dx+'px 0px',T.sheets+k*60,1250);});}return;}
+        {const r=el.getBoundingClientRect(),dx=-Math.round(r.right+40);el.querySelectorAll(':scope>.ws-s').forEach((x,k)=>{fade(x,+getComputedStyle(x).opacity||1,T.sheets+k*60,260);slide(x,dx+'px 0px',T.sheets+k*60,1250);});}
+          /* v298: the photographs' bar comes out from under the stack once its prints lie there (it was there at once) */el.querySelectorAll(':scope>.ws-pbar').forEach(x=>window.__ocPbarIn?.(x,T.sheets+1100));return;}
       // «Так ляжет» slides out from under the book's name, the writing sheet from under the bar
       if(c.includes('wp-pane')){fade(el,to,T.sheets,300);el.querySelectorAll(':scope>.wp-page').forEach(x=>under(x,T.sheets+80));return;}
       if(c.includes('editor-stage')){fade(el,to,T.sheets,520);slide(el,'0px -80px',T.sheets,1150);return;}

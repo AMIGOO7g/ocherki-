@@ -302,8 +302,8 @@
   // them is not dimmed any more (they no longer stand over it)
   const plateEl=()=>{const pl=document.querySelector('.ws-ttl.on');if(!pl||H.classList.contains('rk-on')||H.classList.contains('bk-on'))return null;const r=pl.getBoundingClientRect();return r.width>60&&r.top>20?pl:null;};
   function onPlate(el,on,text){const pl=plateEl();if(!on||!pl){el.classList.remove('plate');if(!document.querySelector('.bk-kite.on.plate,.bk-girl.on.plate')){const q=document.querySelector('.ws-ttl.oc-busy');if(q){q.classList.remove('oc-busy');}}return false;}
-    const r=pl.getBoundingClientRect(),img=el.querySelector('img'),W=300,boy=el===kite,fx=boy?.76:.52,ar=boy?428/496:273/420,fy=boy?.863:.985;
-    el.classList.add('plate');el.style.left=Math.round(r.left+r.width*(boy?.62:.5)-W*fx)+'px';el.style.top=Math.round(r.top-W*ar*fy+(boy?8:4))+'px';
+    const r=pl.getBoundingClientRect(),img=el.querySelector('img'),W=300,boy=el===kite,fx=boy?.80:.52,ar=boy?428/496:273/420,fy=boy?.946:.985;/* v298: his soles (row 405 of 428, 80% across turned) on the plate's top edge */
+    el.classList.add('plate');el.style.left=Math.round(r.left+r.width*(boy?.62:.5)-W*fx)+'px';el.style.top=Math.round(r.top-W*ar*fy+(boy?1:3))+'px';
     pl.dataset.busy=text||'Собирается книга';let bt=pl.querySelector('.oc-bt');if(!bt){bt=document.createElement('em');bt.className='oc-bt';pl.appendChild(bt);}bt.textContent=pl.dataset.busy;pl.classList.add('oc-busy');return true;}
   window.addEventListener('resize',()=>{[kite,girl].forEach(el=>{if(el.classList.contains('plate')&&el.classList.contains('on'))onPlate(el,true,document.querySelector('.ws-ttl')?.dataset.busy);});});
   function placeKite(){const pn=document.querySelector('.shell.wp-on .wp-pane .wp-page'),r0=!H.classList.contains('rk-on')&&pn?.getBoundingClientRect();
@@ -321,18 +321,18 @@
     if(flipping&&!fl0)fl0=now;else if(!flipping&&fl0){const d=Math.round(now-fl0);if(d>1400)J('книга','листание '+d+' мс',1);fl0=0;}
     if(openT0&&isOpen&&!busy){J('книга','открылась за '+Math.round(now-openT0)+' мс');openT0=0;}
     if(since&&now-since>30000&&!document.hidden){J('сторож','книга была занята '+Math.round((now-since)/1000)+' с ('+(busy?'busy ':'')+(open.wait?'wait ':'')+(flipping?'flip ':'')+was+') — сброшено',2);
-      busy=false;open.wait=false;flipping=false;since=0;openT0=0;try{kite.classList.remove('on');H.classList.remove('oc-kite-keep','rk-leaving');girl.classList.remove('on');onPlate(girl,false);onPlate(kite,false);}catch(_){}}
+      busy=false;open.wait=false;flipping=false;since=0;openT0=0;try{kite.classList.remove('on');H.classList.remove('oc-kite-keep','rk-leaving','rk-allgo');girl.classList.remove('on');onPlate(girl,false);onPlate(kite,false);}catch(_){}}
     if(flipping&&fl0&&now-fl0>12000){J('сторож','листание зависло — сброшено',2);flipping=false;fl0=0;}},500);}
   function open(){if(isOpen||busy||open.wait){J('книга','«Книга» нажата, но не открылась: '+(isOpen?'уже открыта':busy?'занята ('+why+')':'ждёт ('+why+')'),isOpen?0:1);return;}
     if(!openT0)openT0=performance.now();why='открытие';
     // from «Рукопись» its sheets go away first (the book came in over them while they were still there)
     // v287: the fan gathers under the middle sheet and the chapters' plates fold away; the middle sheet stays (the boy over it, if the
     // book is being laid out) and goes off to the left as the book comes in (it all faded out at once, the sheet blinking)
-    if(H.classList.contains('rk-on')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-leaving');open.wait=true;let gw=0;
+    if(H.classList.contains('rk-on')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-leaving');if(H.classList.contains('rk-all-on'))H.classList.add('rk-allgo');open.wait=true;let gw=0;
       /* v291: the writing desk's left plate (under the manuscript) goes at once — it stood there a moment as the book came in */
       {const wl=[...document.querySelectorAll('.ws-left .ws-tabs,.ws-left .ws-pbar')];const an=wl.map(e=>{try{return e.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'});}catch(_){return null;}}).filter(Boolean);
         if(an.length){const t0=performance.now();const chk=()=>{if(['rk-leaving','rk-on','bk-on'].some(c=>H.classList.contains(c))&&performance.now()-t0<600000){setTimeout(chk,400);return;}an.forEach(a=>{try{a.cancel();}catch(_){}});};setTimeout(chk,1500);}}try{gw=+window.OCHERKI_MANUSCRIPT?.gather?.()||0;}catch(_){}/* v290: the stacks of all the chapters gathering take longer */setTimeout(()=>{open.wait=false;open();
-      const back=()=>{if(isOpen)setTimeout(()=>H.classList.remove('rk-leaving'),1200);else if(open.wait||busy)setTimeout(back,200);else{J('книга','листы Рукописи собрались, но книга не открылась — вернулись на место',2);H.classList.remove('rk-leaving');try{window.OCHERKI_MANUSCRIPT?.ungather?.();}catch(_){}}};setTimeout(back,400);},Math.max(420,gw));return;}
+      const back=()=>{if(isOpen)setTimeout(()=>H.classList.remove('rk-leaving','rk-allgo'),1200);else if(open.wait||busy)setTimeout(back,200);else{J('книга','листы Рукописи собрались, но книга не открылась — вернулись на место',2);H.classList.remove('rk-leaving','rk-allgo');try{window.OCHERKI_MANUSCRIPT?.ungather?.();}catch(_){}}};setTimeout(back,400);},Math.max(420,gw));return;}
     let fresh=0;try{fresh=BK()?.fresh?.()||0;}catch(_){}
     // v262: the boy comes even when the book is ready (laying its spreads on the desk takes a few seconds too, with nothing seen)
     // v282: a book that is ready comes without the boy (shown for a moment he only blinked in the middle)
@@ -384,13 +384,14 @@
     else{// from the editor: the desk goes off to the left, «Так ляжет» fades, the book comes in closed from the right (its cover up)
       // and, once it lies, opens — one leaf, straight on the spread of the sheet being written
       aside(true,760);const p=pane(),target=want0;// v287: the spread the book opens on, kept before the cover is laid (v286 lost it: every book opened on its cover)
-      if(p){paneFade=p.animate([{opacity:1},{opacity:0}],{duration:380,easing:'ease-out',fill:'forwards'});}
+      /* v298: «Так ляжет» goes off to the right whole, not fading, before the book comes in over its place */
+      if(p){const w=p.getBoundingClientRect();paneFade=p.animate([{translate:'0px 0px'},{translate:`${Math.max(0,innerWidth-w.left)+40}px 0px`}],{duration:520,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards',composite:'add'});}
       if(target>0)show(0);
       // v286: the book comes whole (not see-through) from beyond the screen's edge, a moment after the desk has begun to go — it came
       // half way in, faint, over the writing sheet still there (the sheet's words showed through it)
       board.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>board.style.transition=''));
       const come=board.animate([{translate:'100vw 0px'},{translate:'0px 0px'}],{duration:980,delay:260,easing:'cubic-bezier(.22,.68,.25,1)',fill:'backwards'});
-      clearTimeout(paneT);paneT=setTimeout(()=>{if(isOpen)H.classList.add('bk-paneoff');},400);
+      clearTimeout(paneT);const pf=paneFade;paneT=setTimeout(()=>{const off=()=>{if(isOpen&&paneFade===pf)H.classList.add('bk-paneoff');};pf?pf.finished.then(off,()=>{}):off();},300);
       // the spread it opens on is made ready while the book comes in (its photographs decoded), so the leaf turns without a stumble
       let ready=Promise.resolve();if(target>0)try{const sp=BK().spread(target),tmp=document.createElement('div');
         tmp.style.cssText='position:fixed;left:-99999px;top:0;width:600px;height:600px;overflow:hidden;visibility:hidden;pointer-events:none';tmp.innerHTML=(sp?.left||'')+(sp?.right||'');document.body.appendChild(tmp);
