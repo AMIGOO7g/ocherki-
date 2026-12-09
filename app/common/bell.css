@@ -44,3 +44,13 @@ html.sh-is-night .oc-ncard .pg button{color:#f0c98e}
 /* the note the balloon lit, in the book's own plate */
 .bk-board .bk-notes .bkn.lit{animation:bknLit 2.4s ease-out}
 @keyframes bknLit{0%{background:rgba(226,168,90,.45)}100%{background:rgba(226,168,90,0)}}
+/* v297: the one-time word beside the first balloon */
+.oc-ball-hint{position:fixed;z-index:2147483140;pointer-events:none;font:italic 19px 'CormorantCy',Georgia,serif;color:#5a3b1c;opacity:0;transition:opacity .6s ease;white-space:nowrap;text-shadow:0 1px 0 rgba(255,250,240,.6)}
+.oc-ball-hint.on{opacity:.9}
+.oc-ball-hint::after{content:"";display:inline-block;width:26px;height:1px;background:currentColor;vertical-align:middle;margin-left:8px;opacity:.6}
+html.sh-is-evening .oc-ball-hint,html.sh-is-night .oc-ball-hint{color:#f0dcbc;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+/* letters and edits: the card grows out of the envelope or the quill */
+.oc-ncard .fr.att{background:center/contain no-repeat;box-shadow:none}
+.oc-ncard .fr.att::before{display:none}
+.oc-ncard.k-letter .ocn{border-left:3px solid #8fa3b2}
+.oc-ncard.k-pen .ocn{border-left:3px solid #9aa384}

@@ -634,7 +634,10 @@
   const OUT_E=col=>{const g=Array.isArray(col)?`<linearGradient id="r" x1="0" x2="1" y1="0" y2="0"><stop offset=".42" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></linearGradient>`:'';
     return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="none"><defs>${FALL}${BLUR}${g}<mask id="m"><rect width="1920" height="1080" fill="#fff"/><g mask="url(#fm)"><g filter="url(#b)" fill="#000" transform="${SKEW}">${PANES_E()}</g></g></mask></defs><rect width="1920" height="1080" fill="${g?'url(#r)':col}" mask="url(#m)"/></svg>`);};
   const SHADE_E=OUT_E(['rgb(212,184,154)','rgb(164,130,100)']);
-  {const R=document.documentElement.style;R.setProperty('--ws-sun-e',SUN_E);R.setProperty('--ws-shade-e',SHADE_E);R.setProperty('--ws-veil-e',OUT_E('rgb(166,128,94)'));
+  // v297: the same, with the room's far tone carried on past the screen's right edge (for a page that comes in from there) — the tone
+  // lies only outside the window's picture (v296 laid it as a colour under the whole layer, it filled the window's light: the evening turned inside out)
+  const SHADE_E_WIDE=SHADE_E.replace('viewBox%3D%220%200%201920%201080%22','viewBox%3D%220%200%203840%201080%22').replace(/%3C%2Fsvg%3E"\)$/,'%3Crect%20x%3D%221920%22%20width%3D%221920%22%20height%3D%221080%22%20fill%3D%22rgb(164%2C130%2C100)%22%2F%3E%3C%2Fsvg%3E")');
+  {const R=document.documentElement.style;R.setProperty('--ws-sun-e',SUN_E);R.setProperty('--ws-shade-e',SHADE_E);R.setProperty('--ws-shade-ew',SHADE_E_WIDE);R.setProperty('--ws-veil-e',OUT_E('rgb(166,128,94)'));
     // the desk's own evening layer, over the day's desk (it fades in over it)
     const dd=document.querySelector('.desk-day');if(dd&&!document.querySelector('.desk-eve')){const de=document.createElement('i');de.className='desk-eve';dd.after(de);}}
   // v213: the same shade as a veil (for what lies in its own 3D layer, where a multiplied shade cannot reach: the photograph's card)
@@ -683,7 +686,7 @@
   // the contact sheet: eight photographs a page and a cell to bring more from the computer
   const grid=left.querySelector('.ws-grid'),pc=left.querySelector('.ws-pc');let pgN=0,lastSig='';
   // v211: nine photographs a sheet; «+ добавить фото» only on the last sheet (a new sheet holds it when the last one is full)
-  const fillGrid=()=>{const o=OC();const all=o?(o.freePhotos?o.freePhotos():o.allPhotos()):[];const per=9,pages=Math.max(1,Math.ceil((all.length+1)/per));pgN=Math.min(pgN,pages-1);
+  const fillGrid=()=>{if(grid._drag)return;/* v297: never while a print is in the hand (the grid laid anew under it took its pointer away: the photograph never came onto the sheet) */const o=OC();const all=o?(o.freePhotos?o.freePhotos():o.allPhotos()):[];const per=9,pages=Math.max(1,Math.ceil((all.length+1)/per));pgN=Math.min(pgN,pages-1);
     const sig=all.length+'|'+pgN+'|'+all.map(r=>r.id||r.src.slice(-24)).join(',');if(sig===lastSig)return;lastSig=sig;
     const part=all.slice(pgN*per,pgN*per+per);
     grid.innerHTML=part.map((r,i)=>`<i class="ws-ph" data-i="${pgN*per+i}" style="background-image:url('${String(r.src).replace(/'/g,'%27')}')"></i>`).join('')+(pgN===pages-1&&part.length<per?'<button type="button" class="ws-add">+ добавить<br>фото</button>':'');
@@ -707,13 +710,14 @@
     const wr=wrapEl()?.getBoundingClientRect();let tx=0,ty=0,cx=0,cy=0,on=true,over=false;const x0=e.clientX,y0=e.clientY;
     const fr=()=>{if(!on)return;requestAnimationFrame(fr);cx+=(tx-cx)*.45;cy+=(ty-cy)*.45;pr.style.transform=`translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotate(${Math.max(-6,Math.min(6,(tx-cx)/12)).toFixed(2)}deg) scale(1.6)`;};requestAnimationFrame(fr);
     const mv=ev=>{tx=ev.clientX-x0;ty=ev.clientY-y0;over=!!wr&&ev.clientX>wr.left&&ev.clientX<wr.right&&ev.clientY>wr.top&&ev.clientY<wr.bottom;pr.classList.toggle('over',over);};
-    const up=ev=>{on=false;c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',up);c.removeEventListener('pointercancel',up);
+    const up=ev=>{if(!on)return;on=false;grid._drag=false;{const w2=wrapEl()?.getBoundingClientRect();if(ev&&ev.type==='pointerup'&&w2)over=ev.clientX>w2.left&&ev.clientX<w2.right&&ev.clientY>w2.top&&ev.clientY<w2.bottom;}removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);
       // v212: a press without a pull opens the photograph's card (it turns over: its back to be written; back to the album or onto the sheet)
       if(ev&&ev.type==='pointerup'&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<6){pr.remove();const f=document.getElementById('v35SheetFrame'),fr=f.getBoundingClientRect(),cr=c.getBoundingClientRect();
         const W=f.contentWindow;if(W?.__ocAlbumCard){c.style.visibility='hidden';paperFx(.3);W.__ocAlbumCard(rec,{left:cr.left-fr.left,top:cr.top-fr.top,width:cr.width,height:cr.height},how=>{c.style.visibility='';if(how==='laid'){lastSig='';fillGrid();}});}return;}
       if(over&&OC()?.addPhotoCopy(rec)){pr.classList.add('laid');paperFx(.25);setTimeout(()=>pr.remove(),420);}
       else{pr.classList.add('back');pr.style.transform='none';setTimeout(()=>pr.remove(),380);}};
-    try{c.setPointerCapture(e.pointerId);}catch(_){}c.addEventListener('pointermove',mv);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);});
+    /* v297: the hand is followed on the window (the print's place in the grid can be laid anew under it: it lost the pointer, the photograph never came onto the sheet) */
+    grid._drag=true;try{c.setPointerCapture(e.pointerId);}catch(_){}addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);});
   // v282 — the open sheet's own photographs lie in the stack (the pile over the sheet is gone): sheet-shaped prints, the picture
   // to the edges, the next two showing their edges under the top one. ‹ › and the wheel go through them (the top print slides
   // away with a tilt, with the paper's sound); a press opens its card (it turns over: its back to be written); «разложить все»
@@ -732,7 +736,9 @@
       sides.forEach((el,k)=>{if(!el)return;const at=getComputedStyle(el).transform;
         if(k>=from&&k<to){el.getAnimations().forEach(a=>a.cancel());el.animate([{transform:HOME},{transform:k?'translate(-12px,9px) rotate(-2.2deg)':'translate(7px,4px) rotate(1.5deg)'}],{duration:620,delay:(k-from)*110+(from?0:140),easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'});}
         else if(k>=to&&k<from){el.getAnimations().forEach(a=>a.cancel());el.animate([{transform:at==='none'?'':at},{transform:HOME}],{duration:320,easing:'cubic-bezier(.4,0,.6,1)'});}});};
-    const paint=()=>{const L=list(),n=L.length,on=kind==='photo'&&mode==='sheet'&&n>0;left.classList.toggle('ph-sheet',on);left.classList.toggle('ph-has',n>0);
+    let pN=0;const settle=el=>{if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{el.animate([{transform:'translate(14px,-30px) rotate(-3.4deg) scale(1.04)',opacity:0},{opacity:1,offset:.3},{transform:'rotate(-.5deg)'}],{duration:640,easing:'cubic-bezier(.2,.75,.25,1)'});}catch(_){}};
+    const paint=()=>{const L=list(),n=L.length,on=kind==='photo'&&mode==='sheet'&&n>0,was=left.classList.contains('ph-sheet');left.classList.toggle('ph-sheet',on);
+      /* v297: the top print comes down onto the stack softly (as a sheet settles in the middle), not at once */if(on&&!flying&&(!was||n>pN))settle(top);pN=on?n:0;left.classList.toggle('ph-has',n>0);
       left.classList.toggle('ph-fam',kind==='photo'&&mode==='family'&&n>0);
       // v286: as many prints in the stack as the sheet has photographs, three at most (the empty ones lay under them as grey paper)
       left.classList.toggle('ph-n1',n===1);left.classList.toggle('ph-n2',n===2);slideSides(on?Math.min(2,n-1):0);
@@ -744,9 +750,15 @@
     // v285: the top print slides aside, the one under it rises into its place, and the print that was on top goes under the stack
     // (back: the lowest comes out from under the stack, aside, and lies on top)
     const go=d=>{const L=list(),n=L.length;if(n<2||flying||cardOut)return;const to=(idx+d+n)%n;flying=true;paperFx(.3);
-      const fl=document.createElement('div');fl.className='ws-s ws-pkfly2';fl.innerHTML='<i class="ws-pk"></i>';top.after(fl);
+      const fl=document.createElement('div');fl.className='ws-s ws-pkfly2';fl.innerHTML='<i class="ws-pk"></i>';{/* v297: the flying print has the window's light on it too (it went clean, the light blinked off) */const lt=top.querySelector(':scope>.ws-lt');if(lt){const c=lt.cloneNode(true);fl.appendChild(c);}}top.after(fl);
+      // v297: the light stays where the window throws it: while the prints move, each one's light is moved back by as much as the print
+      // moved (it rode on the prints, and stood again only once they had come to rest)
+      const pin=(()=>{const cards=[top,left.querySelector('.ws-s2'),left.querySelector('.ws-s3'),fl].filter(Boolean),rest=cards.map(c=>{const r=c.getBoundingClientRect(),lt=c.querySelector(':scope>.ws-lt');return {c,lt,x:r.left+r.width/2,y:r.top+r.height/2,ox:lt?.style.getPropertyValue('--ox')||'',oy:lt?.style.getPropertyValue('--oy')||''};});
+        const tl=top.querySelector(':scope>.ws-lt');rest[rest.length-1].ox=tl?.style.getPropertyValue('--ox')||'';rest[rest.length-1].oy=tl?.style.getPropertyValue('--oy')||'';{const r=top.getBoundingClientRect();rest[rest.length-1].x=r.left+r.width/2;rest[rest.length-1].y=r.top+r.height/2;}
+        let on=true;const tick=()=>{if(!on)return;rest.forEach(o=>{if(!o.lt||!o.ox)return;const r=o.c.getBoundingClientRect();if(!r.width)return;const dx=r.left+r.width/2-o.x,dy=r.top+r.height/2-o.y;o.lt.style.setProperty('--ox',(parseFloat(o.ox)-dx).toFixed(1)+'px');o.lt.style.setProperty('--oy',(parseFloat(o.oy)-dy).toFixed(1)+'px');});requestAnimationFrame(tick);};requestAnimationFrame(tick);
+        return ()=>{on=false;rest.forEach(o=>{if(o.lt&&o.ox&&o.c!==fl){o.lt.style.setProperty('--ox',o.ox);o.lt.style.setProperty('--oy',o.oy);}});};})();
       const TOP='rotate(-.5deg)',S2='translate(7px,4px) rotate(1.5deg)',S3='translate(-12px,9px) rotate(-2.2deg)',OUT='translate(-58%,-3%) rotate(-10deg)',E='cubic-bezier(.45,.05,.3,1)',T=500;// v286: quicker (it was 720)
-      const end=()=>{fl.remove();flying=false;};
+      const end=()=>{pin();fl.remove();flying=false;};
       if(d>0){fl.firstChild.style.backgroundImage=url(L[idx]);idx=to;paint();
         try{top.animate([{transform:S2},{transform:S2,offset:.25},{transform:TOP}],{duration:T*.8,easing:'cubic-bezier(.3,.7,.3,1)'});}catch(_){}
         fl.animate([{transform:TOP,zIndex:3},{transform:OUT,zIndex:3,offset:.48},{transform:OUT,zIndex:-1,offset:.48},{transform:S3,zIndex:-1,opacity:1,offset:.9},{transform:S3,zIndex:-1,opacity:0}],{duration:T,easing:E,fill:'forwards'}).finished.then(end,end);}
@@ -1081,8 +1093,13 @@
       // «Так ляжет» slides out from under the book's name, the writing sheet from under the bar
       if(c.includes('wp-pane')){fade(el,to,T.sheets,300);el.querySelectorAll(':scope>.wp-page').forEach(x=>under(x,T.sheets+80));return;}
       if(c.includes('editor-stage')){fade(el,to,T.sheets,520);slide(el,'0px -80px',T.sheets,1150);return;}
-      // the rest — the clock, the small keys — last, from below
+      // v297: the clock last of all, coming up from below the screen's edge (as the keys come down from above)
+      if(el.querySelector?.(':scope .master-clock')||c.includes('master-clock')){const r=el.getBoundingClientRect(),dy=Math.max(60,Math.round(innerHeight-r.top+24));fade(el,to,T.rest+600,380);slide(el,'0px '+dy+'px',T.rest+600,1500);return;}
+      // the rest — the small keys — last, from below
       fade(el,to,T.rest,700);slide(el,'0px 30px',T.rest,1000);});
+    // v297: the clock itself, last of all, up from below the screen's edge (its corner is not among the things above: it showed at once)
+    {const mc=document.querySelector('.bottom-left .master-clock');if(mc){const r=mc.getBoundingClientRect(),dy=Math.max(80,Math.round(innerHeight-r.top+30));
+      try{mc.animate([{opacity:0},{opacity:1}],{duration:420,delay:T.rest+600,easing:'ease-out',fill:'backwards'});mc.animate([{translate:'0px '+dy+'px'},{translate:'0px 0px'}],{duration:1500,delay:T.rest+600,easing:ease,fill:'backwards',composite:'add'});}catch(_){}}}
     // the photographs on the sheet come last of all, softly, once everything lies in its place
     setTimeout(()=>{try{document.getElementById('v35SheetFrame')?.contentDocument?.body?.classList.add('oc-photos-in');}catch(_){}},T.rest+700);};
   const show=()=>{H.classList.add('oc-verse-out');setTimeout(bringIn,1900);setTimeout(()=>document.getElementById('ocVerse')?.remove(),4200);};

@@ -4397,3 +4397,30 @@ window.OC_SHEET={
 
 // the sheet loaded anew into a desk that is already there (another book opened): its photographs need not wait for the desk
 try{if(window.parent!==window&&window.parent.document.documentElement.classList.contains('oc-shown'))document.body.classList.add('oc-photos-in');}catch(_){}
+
+/* v297 — how to begin is said on the sheet itself: on the cover still holding its grey samples, in a hand «Нажмите на строку и
+   впишите своё…»; on an empty sheet «Нажмите сюда и начните писать…» with a pale example line. Gone with the first letter. And as
+   the constructor comes up the caret already waits in the sheet (one can type at once, no click) */
+(()=>{if(!editor)return;const wrap=editor.parentElement;if(!wrap)return;
+  const hint=document.createElement('div');hint.className='oc-whint';hint.setAttribute('aria-hidden','true');hint.innerHTML='<b></b><i></i>';
+  (document.body||document.documentElement).appendChild(hint);
+  const ex='Например: «Я родилась в 1938 году, в большом доме у реки…»';
+  const upd=()=>{const r=editor.getBoundingClientRect();if(!r.width||!r.height||editor.offsetParent===null||getComputedStyle(editor).display==='none'){hint.classList.remove('on');return;}
+    const multi=isMultiFieldPageType(editor.dataset.pageType),ps=[...editor.querySelectorAll('p')];let say='',sub='',y=0;
+    if(multi){if(ps.length&&ps.every(p=>p.hasAttribute('data-sample'))){say='Нажмите на строку<br>и впишите своё…';y=Math.max(r.top-6,(ps[0]?.getBoundingClientRect().top||r.top)-96);}}
+    else if(!editorShowsSample()&&editor.textContent.trim()===''&&!editor.querySelector('img,.photo-card')){const p0=ps[0]?.getBoundingClientRect();say='Нажмите сюда<br>и начните писать…';sub=ex;y=(p0&&p0.height?p0.top:r.top)+4;}
+    if(!say){hint.classList.remove('on');return;}
+    const b=hint.querySelector('b'),i=hint.querySelector('i');if(b.innerHTML!==say)b.innerHTML=say;i.textContent=sub;hint.classList.toggle('sub',!!sub);
+    Object.assign(hint.style,{left:Math.round(r.left)+'px',top:Math.round(y)+'px',width:Math.round(r.width)+'px'});hint.classList.add('on');};
+  let raf=0;const q=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;upd();});};
+  ['input','focus','blur','keyup','mouseup'].forEach(t=>editor.addEventListener(t,q));addEventListener('resize',q);setInterval(upd,700);
+  new MutationObserver(q).observe(editor,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-page-type','style','class']});
+  // the caret waits in the sheet once the constructor has come up (only if nothing else has the keys)
+  let tries=0;const ready=()=>{let P=null;try{P=parent!==window?parent.document.documentElement:null;}catch(_){}
+    if(P&&(!P.classList.contains('oc-shown')||P.classList.contains('rk-on')||P.classList.contains('bk-on'))){if(++tries<60)setTimeout(ready,500);return;}
+    setTimeout(()=>{try{const ae=(P?parent.document.activeElement:null);if(document.activeElement&&document.activeElement!==document.body&&document.activeElement!==editor)return;if(ae&&ae!==parent.document.body&&ae.tagName!=='IFRAME')return;
+      if(isMultiFieldPageType(editor.dataset.pageType)){const p=editor.querySelector('p.sample-lead[data-sample]')||editor.querySelector('p[data-sample]');editor.focus({preventScroll:true});if(p)placeCaretInParagraph(p);}
+      else{editor.focus({preventScroll:true});if(!editorShowsSample())placeCaretEnd(editor);}upd();}catch(_){}},1400);};
+  setTimeout(ready,800);
+  // the book and «Рукопись» have the keys (the arrows turn their pages): the caret leaves the sheet when they open
+  try{const P=parent!==window?parent.document.documentElement:null;if(P)new MutationObserver(()=>{if((P.classList.contains('bk-on')||P.classList.contains('rk-on'))&&document.activeElement===editor){try{editor.blur();getSelection().removeAllRanges();parent.focus();}catch(_){}}}).observe(P,{attributes:true,attributeFilter:['class']});}catch(_){}})();

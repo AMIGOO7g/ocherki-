@@ -193,7 +193,12 @@
   function renderPlate(){if(!G)return;const pl=desk.plate;Object.assign(plate.style,{left:pl.left+'px',top:pl.top+'px',width:pl.width+'px',height:pl.height+'px'});
     const h=`<b>${esc(G.word)}</b>${G.name?`<i>${esc(G.name)}</i>`:''}<span class="rk-mv">${order.length>1?`<button type="button" data-mv="-1" title="Переложить этот лист на место раньше"${center<=0?' disabled':''}>‹</button>`:''}${center+1} из ${order.length}${order.length>1?`<button type="button" data-mv="1" title="Переложить этот лист на место позже"${center>=order.length-1?' disabled':''}>›</button>`:''}</span><button type="button" class="rk-del" data-del title="Убрать этот лист (его можно вернуть)">×</button>`;if(plate._h!==h){plate._h=h;plate.innerHTML=h;}}
   function renderTabs(){const gs=groups();{const tp=desk.bar?desk.bar.bottom+24:140;Object.assign(tabs.style,{left:desk.tabs.left+'px',width:desk.tabs.width+'px',top:tp+'px',maxHeight:Math.max(200,innerHeight-tp-36)+'px'});}
-    tabs.innerHTML='<div class="rk-tab rk-taball" role="button"><b>все главы</b></div>'+gs.map(g=>`<div class="rk-tab${g.key===G?.key?' cur':''}${g.kind==='chapter'?' ch':''}${g.key===litTab?' lit':''}" data-g="${esc(g.key)}"><b>${esc(g.word)}<span> · ${g.sheets.length}</span></b>${g.name?`<i>${esc(g.name)}</i>`:''}</div>`).join('')+'<div class="rk-tab rk-tabnew" role="button">+ глава</div>';fadeTabs();if(tabsCascade){tabsCascade=false;cascadeTabs();}}
+    /* v297: from chapter to chapter the plates stay where they are — only the lit one changes, smoothly (they were laid anew and
+       cascaded in again: they went away with the middle sheet) */
+    const base=gs.map(g=>g.key+'|'+g.kind+'|'+g.word+'|'+g.sheets.length+'|'+(g.name||'')).join('\n');
+    if(!tabsCascade&&tabs._base===base&&tabs.children.length===gs.length+2){[...tabs.querySelectorAll('.rk-tab[data-g]')].forEach(t=>{t.classList.toggle('cur',t.dataset.g===G?.key);t.classList.toggle('lit',t.dataset.g===litTab);});}
+    else{tabs._base=base;
+    tabs.innerHTML='<div class="rk-tab rk-taball" role="button"><b>все главы</b></div>'+gs.map(g=>`<div class="rk-tab${g.key===G?.key?' cur':''}${g.kind==='chapter'?' ch':''}${g.key===litTab?' lit':''}" data-g="${esc(g.key)}"><b>${esc(g.word)}<span> · ${g.sheets.length}</span></b>${g.name?`<i>${esc(g.name)}</i>`:''}</div>`).join('')+'<div class="rk-tab rk-tabnew" role="button">+ глава</div>';}fadeTabs();if(tabsCascade){tabsCascade=false;cascadeTabs();}}
   // v256: the chapters' plates unfold one under another when the manuscript opens; the list fades out at its foot (and at its head
   // once scrolled) so that the plates below the screen's edge are seen to go on, not cut
   let tabsCascade=false;
@@ -256,7 +261,7 @@
   // back to all chapters: they go back under the middle and fade, and the stacks come
   // a stack's place as a sheet's place (the stack is a small sheet)
   const stackSlot=q=>({x:q.left,y:q.top,s:q.width/desk.paper.width,r:0,z:60,o:1});
-  function openChapter(key,focus){tabsCascade=true;const st=all.querySelector(`.rk-st[data-g="${CSS.escape(key)}"]`),q=all.classList.contains('on')&&st?st.getBoundingClientRect():null;
+  function openChapter(key,focus){tabsCascade=!chEl.classList.contains('on');const st=all.querySelector(`.rk-st[data-g="${CSS.escape(key)}"]`),q=all.classList.contains('on')&&st?st.getBoundingClientRect():null;
     view={key,focus};
     if(!q){all.classList.remove('on');chEl.classList.add('on');renderFan(false,true);rustle();return;}
     // from all the chapters: the stack's top sheet grows into the middle sheet, the others come out from under it
@@ -481,7 +486,7 @@
     document.body.appendChild(gLayer);
     const T1=still?0:680,gap=still?0:60,hold=still?0:520,T2=still?0:1050;let k=0;const items=[];
     st.forEach((el,n)=>{if(el.classList.contains('rk-new'))return;const r=R[n],c=el.cloneNode(true);c.classList.add('rk-gcl');
-      Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0',transform:'none',translate:'none',zIndex:String(200-k)});gLayer.appendChild(c);items.push([c,r,k++]);el.style.visibility='hidden';});
+      Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0',transform:'none',translate:'none',zIndex:String(200-k)});/* v297: its evening light read from where it lay (the copy is out of the stacks' room: it took the screen's corner, bright) */{const cs=getComputedStyle(el);['--ox','--oy','--ax','--ay'].forEach(v=>{const x=cs.getPropertyValue(v);if(x)c.style.setProperty(v,x.trim());});}gLayer.appendChild(c);items.push([c,r,k++]);el.style.visibility='hidden';});
     try{allGone.push(all.animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-in',fill:'forwards'}));}catch(_){}
     const n=items.length,T=T1+gap*Math.max(0,n-1)+hold+T2;
     items.forEach(([c,r,i])=>{const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),rot=((i*37)%7-3)*.7,ey=t-r.height*.5-60-(r.top+r.height/2);

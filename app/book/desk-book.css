@@ -546,3 +546,19 @@ html.sh-shell.sh-is-night body .bk-board .bk-notes :is(.bkn-h,.bkn+.bkn){border-
 /* v295: the girl over «Так ляжет» as the book opens from the editor */
 .bk-girl.side img{width:min(300px,26vw)}
 .bk-girl.side span{font-size:20px}
+/* v297: the boy and the girl on the brass plate over «Так ляжет» (in the editor), at the size of the boy on the compositions' plate;
+   the plate says what is being made in place of the book's name */
+html body .bk-kite.plate,html body .bk-girl.plate{translate:none;padding:0;gap:0}
+.bk-kite.plate span,.bk-girl.plate span{display:none}
+html body .bk-kite.plate img{width:300px!important;transform:scaleX(-1);filter:brightness(.36) sepia(.5)!important;opacity:.82;transition:opacity .5s ease}
+html.sh-shell:is(.sh-is-evening,.sh-is-night) body .bk-kite.plate img{filter:sepia(.3) brightness(1.08)!important;opacity:.72}
+html body .bk-girl.plate img{width:300px!important;filter:brightness(.36) sepia(.5)!important;opacity:.82}
+html.sh-shell:is(.sh-is-evening,.sh-is-night) body .bk-girl.plate img{filter:invert(1) sepia(.35) brightness(1.05)!important;opacity:.68}
+.ws-ttl .oc-bt{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font:italic 500 clamp(14px,calc(var(--ws-w,320px)*.058),22px)/1.3 'CormorantCy',Georgia,serif;color:#3a2614;letter-spacing:.02em;opacity:0;pointer-events:none;transition:opacity .5s ease}
+html.sh-shell.sh-is-night .ws-ttl .oc-bt{color:#e8d2ae}
+.ws-ttl.oc-busy .oc-bt{opacity:1;animation:bkKiteT 1.8s ease-in-out .5s infinite}
+.ws-ttl b,.ws-ttl span{transition:color 2.45s cubic-bezier(.37,0,.63,1),opacity .5s ease}
+.ws-ttl.oc-busy b,.ws-ttl.oc-busy span{opacity:0!important}
+/* v297: the girl in the evening: dark in the middle of the room (light she was hardly seen there) */
+html.sh-shell.sh-is-evening:not(.sh-is-night) .bk-girl:not(.plate) img{filter:brightness(.36) sepia(.5) blur(.7px)!important;opacity:.78}
+html.sh-shell.sh-is-evening:not(.sh-is-night) .bk-girl:not(.plate) span{color:#4a3018}

@@ -48,29 +48,45 @@
   const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=SW*dpr;cv.height=VH*dpr;};fit();addEventListener('resize',fit);
   const mode=()=>H.classList.contains('sh-is-night')?2:H.classList.contains('sh-is-evening')?1:0;
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const img=new Image();img.decoding='async';img.src='assets/common/balloon.png?v=20261206-v296';const RATIO=362/280,KNOT=.994;
+  const V='?v=20261206-v297';
+  // v297: three kinds side by side — the notes (beige, a numbered tag), letters (grey-blue, an envelope, its number in ink on its corner),
+  // edits from the family (sage, a quill and a small round tag). The letters and the edits come by OCHERKI_BELL.send(kind,items)
+  const KIND={note:{src:'assets/common/balloon.png',ratio:362/280,knot:.994,title:'заметки к книге'},
+    letter:{src:'assets/common/balloon-letter.png',ratio:405/280,knot:.985,att:'assets/common/envelope.png',ar:136/140,ax:.292,title:'письма'},
+    pen:{src:'assets/common/balloon-pen.png',ratio:409/280,knot:.985,att:'assets/common/feather.png',ar:151/140,ax:.12,title:'правки от близких'}};
+  const loadK=k=>{const K=KIND[k];if(K.img)return;K.img=new Image();K.img.decoding='async';K.img.src=K.src+V;if(K.att){K.aimg=new Image();K.aimg.decoding='async';K.aimg.src=K.att+V;}};loadK('note');
+  const img=KIND.note.img,RATIO=362/280;
   const size=()=>Math.round(Math.max(40,Math.min(66,innerWidth*.041)));
   // the balloon as drawn in each light, and its shadow: the balloon's own shape, dark and soft, cast on the wall behind it
   const SK={};
-  function skin(bw,m){const k=bw+':'+m;if(SK[k])return SK[k];if(!img.complete||!img.naturalWidth)return null;const bh=Math.round(bw*RATIO),c=document.createElement('canvas');c.width=bw*2;c.height=bh*2;const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+  function skin(bw,m,kind){kind=kind||'note';const K=KIND[kind],img=K.img,k=kind+bw+':'+m;if(SK[k])return SK[k];if(!img||!img.complete||!img.naturalWidth)return null;const bh=Math.round(bw*K.ratio),c=document.createElement('canvas');c.width=bw*2;c.height=bh*2;const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
     if(m){x.globalCompositeOperation='source-atop';x.fillStyle=m===2?'rgba(28,14,4,.36)':'rgba(40,20,6,.12)';x.fillRect(0,0,c.width,c.height);if(m===2){x.fillStyle='rgba(255,150,70,.08)';x.fillRect(0,0,c.width,c.height);}}
     const sil=document.createElement('canvas');sil.width=c.width;sil.height=c.height;const sx=sil.getContext('2d');sx.drawImage(img,0,0,c.width,c.height);sx.globalCompositeOperation='source-in';sx.fillStyle=m===2?'#0c0602':'#3a2410';sx.fillRect(0,0,c.width,c.height);
     // soft without a blur filter (Safari has none on a canvas): the shape laid many times round a small circle
     const P=24,sh=document.createElement('canvas');sh.width=c.width+P*2;sh.height=c.height+P*2;const hx=sh.getContext('2d');const N=16,R=bw*.16;hx.globalAlpha=1/N*1.6;
     for(let i=0;i<N;i++){const a=i/N*Math.PI*2,r=R*(i%2?.55:1);hx.drawImage(sil,P+Math.cos(a)*r,P+Math.sin(a)*r);}
     let px=null;try{px=x.getImageData(0,0,c.width,c.height);}catch(_){}
-    return SK[k]={c,sh,P,px,bw,bh};}
+    // what hangs on the string (the envelope, the quill), lit the same way, with its own soft shadow
+    let at=null;if(K.aimg&&K.aimg.complete&&K.aimg.naturalWidth){const aw=Math.round(bw*.72),ah=Math.round(aw*K.ar),ac2=document.createElement('canvas');ac2.width=aw*2;ac2.height=ah*2;const ax=ac2.getContext('2d');ax.drawImage(K.aimg,0,0,ac2.width,ac2.height);
+      if(m){ax.globalCompositeOperation='source-atop';ax.fillStyle=m===2?'rgba(28,14,4,.36)':'rgba(40,20,6,.12)';ax.fillRect(0,0,ac2.width,ac2.height);}
+      const as=document.createElement('canvas');as.width=ac2.width;as.height=ac2.height;const sx2=as.getContext('2d');sx2.drawImage(K.aimg,0,0,as.width,as.height);sx2.globalCompositeOperation='source-in';sx2.fillStyle=m===2?'#0c0602':'#3a2410';sx2.fillRect(0,0,as.width,as.height);
+      const P2=16,ash=document.createElement('canvas');ash.width=as.width+P2*2;ash.height=as.height+P2*2;const hx2=ash.getContext('2d');hx2.globalAlpha=1/16*1.6;for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=aw*.12*(i%2?.55:1);hx2.drawImage(as,P2+Math.cos(a)*r,P2+Math.sin(a)*r);}
+      at={c:ac2,sh:ash,P:P2,aw,ah};}
+    return SK[k]={c,sh,P,px,bw,bh,at};}
   const balls=[],shreds=[];let card=null,raf=0,last=0,acc=0;const FX=1/120;
-  const restX=b=>VW-b.bw/2-12;
-  function launch(n){const bw=size(),bh=Math.round(bw*RATIO),k=bw/66;cv.style.transformOrigin=(SW-bw/2-12)+'px 4px';
-    const b={bw,bh,k,x:VW-bw/2-12+rnd(8,50)*k,y:VH+bh*.6+rnd(0,30),vx:rnd(-20,10)*k,vy:-rnd(60,120),rot:0,sq:0,n,born:performance.now(),seed:rnd(0,9),state:'fly',touched:false,seg:9*k};
-    b.rope=[];for(let i=0;i<=11;i++){const p={x:b.x,y:b.y+bh/2+i*b.seg};p.px=p.x;p.py=p.y;b.rope.push(p);}
-    if(still()){b.y=4+bh/2;b.x=restX(b);b.vy=0;b.touched=true;b.state='rest';b.rope.forEach((p,i)=>{p.x=p.px=b.x;p.y=p.py=b.y+bh/2+i*b.seg;});balls.forEach(o=>{if(o.state!=='pop')o.fading=performance.now();});}
+  let order=[];const alive=o=>!o.fading&&o.state!=='pop';
+  const slotOf=b=>{const ks=order.filter(k=>balls.some(o=>o.kind===k&&alive(o)));const i=ks.indexOf(b.kind);return i<0?0:i;};
+  const restX=b=>VW-b.bw/2-12-slotOf(b)*b.bw*.82;const restTop=b=>4+slotOf(b)*7;
+  function launch(n,kind){kind=kind||'note';loadK(kind);if(!order.includes(kind))order.push(kind);const K=KIND[kind],bw=size(),bh=Math.round(bw*K.ratio),k=bw/66;cv.style.transformOrigin=(SW-bw/2-12)+'px 4px';
+    const b={kind,ang:0,av:0,bw,bh,k,x:VW-bw/2-12+rnd(8,50)*k,y:VH+bh*.6+rnd(0,30),vx:rnd(-20,10)*k,vy:-rnd(60,120),rot:0,sq:0,n,born:performance.now(),seed:rnd(0,9),state:'fly',touched:false,seg:9*k};
+    b.rope=[];for(let i=0,N=kind==='note'?11:7;i<=N;i++){const p={x:b.x,y:b.y+bh/2+i*b.seg};p.px=p.x;p.py=p.y;b.rope.push(p);}
+    if(still()){b.y=4+bh/2;b.x=restX(b);b.vy=0;b.touched=true;b.state='rest';b.rope.forEach((p,i)=>{p.x=p.px=b.x;p.y=p.py=b.y+bh/2+i*b.seg;});balls.forEach(o=>{if(o.state!=='pop'&&o.kind===kind)o.fading=performance.now();});}
     balls.push(b);run();}
   function step(b,dt,now){if(b.state==='fly'||b.state==='rest'){const t=(now-b.born)/1000;
       let ax=(restX(b)-b.x)*1.1-b.vx*1.5+(b.touched?Math.sin(t*1.25+b.seed)*16:Math.sin(t*1.7+b.seed)*38)*b.k,ay=-520-b.vy*1.35;
+      if(b.nod){const u=(now-b.nod)/1000;if(u<1.2)ay+=Math.sin(u*Math.PI*2.5)*900*(1-u/1.2);else b.nod=0;}
       b.vx+=ax*dt;b.vy+=ay*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
-      const cy=4+b.bh/2;if(b.y<cy){const imp=Math.min(1,Math.abs(b.vy)/420);b.y=cy;if(b.vy<0){if(!b.touched||imp>.08)b.sq=Math.max(b.sq,imp*.13);b.vy=-b.vy*.2;if(!b.touched){b.touched=true;arrived(b);}}}
+      const cy=restTop(b)+b.bh/2;if(b.y<cy){const imp=Math.min(1,Math.abs(b.vy)/420);b.y=cy;if(b.vy<0){if(!b.touched||imp>.08)b.sq=Math.max(b.sq,imp*.13);b.vy=-b.vy*.2;if(!b.touched){b.touched=true;arrived(b);}}}
       b.sq*=Math.exp(-dt*7);b.rot=b.vx*.0022/b.k+Math.sin(t*.9+b.seed)*.035;if(b.touched&&Math.abs(b.vy)<20)b.state='rest';}
     // the string: verlet links, the first held at the knot while there is a balloon; the tag at the end is heavier and the air
     // damps it (it jerked too much as the balloon touched the top)
@@ -78,16 +94,27 @@
     for(let i=b.state==='pop'?0:1;i<n;i++){const p=R[i],dm=i===n-1?.95:.975,vx=(p.x-p.px)*dm,vy=(p.y-p.py)*dm;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+G*dt*dt*(i===n-1?1.6:1);}
     if(b.state!=='pop'){const q=knot(b);R[0].x=R[0].px=q.x;R[0].y=R[0].py=q.y;}
     for(let it=0;it<7;it++)for(let i=0;i<n-1;i++){const a=R[i],c=R[i+1],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||1,df=(d-b.seg)/d;
-      let fa=(i===0&&b.state!=='pop')?0:.5;if(i===n-2&&fa)fa=.72;const fc=1-fa;a.x+=dx*df*fa;a.y+=dy*df*fa;c.x-=dx*df*fc;c.y-=dy*df*fc;}}
-  function knot(b){const c=Math.cos(b.rot),s=Math.sin(b.rot),hy=b.bh*(KNOT-.5)*(1-b.sq*.5);return {x:b.x-hy*s,y:b.y+hy*c};}
+      let fa=(i===0&&b.state!=='pop')?0:.5;if(i===n-2&&fa)fa=.72;const fc=1-fa;a.x+=dx*df*fa;a.y+=dy*df*fa;c.x-=dx*df*fc;c.y-=dy*df*fc;}
+    // v297: what hangs at the end turns as a small weight does — after the string, with a lag, settling as the string settles (it
+    // followed the last link's every tremble: needless little jerks after the balloon touched the top)
+    {const e=R[n-1],p=R[n-2],tg=Math.atan2(-(e.x-p.x),e.y-p.y);b.av+=((tg-b.ang)*70-b.av*10)*dt;b.ang+=b.av*dt;}}
+  function knot(b){const c=Math.cos(b.rot),s=Math.sin(b.rot),hy=b.bh*(KIND[b.kind].knot-.5)*(1-b.sq*.5);return {x:b.x-hy*s,y:b.y+hy*c};}
   // a new one at the top: the one that was there goes (the newest number stays)
-  function arrived(b){sTouch();const now=performance.now();if(balls.some(o=>o!==b&&o.touched&&o.state!=='pop'&&!o.fading&&o.n>b.n)){b.fading=now;return;}
-    balls.forEach(o=>{if(o!==b&&o.touched&&o.state!=='pop'&&!o.fading&&o.n<b.n)o.fading=now;});}
+  function arrived(b){sTouch();const now=performance.now();if(balls.some(o=>o!==b&&o.kind===b.kind&&o.touched&&o.state!=='pop'&&!o.fading&&o.n>b.n)){b.fading=now;return;}
+    balls.forEach(o=>{if(o!==b&&o.kind===b.kind&&o.touched&&o.state!=='pop'&&!o.fading&&o.n<b.n)o.fading=now;});
+    // the first balloon ever: it nods once and a quiet word beside it says what to do
+    if(!hintDone()){setTimeout(()=>{if(b.state==='pop'||b.fading)return;b.nod=performance.now();showHint(b);},900);}}
   // v294: sh — the shadow of the string and the tag on the wall, as far down and right as the balloon's own
   let SH='';
   function drawRope(b,a,m,sh){const R=b.rope;g.save();if(sh){SH=m===2?'rgba(0,0,0,.34)':'rgba(48,28,10,.17)';g.translate(9*b.k,13*b.k);}g.globalAlpha=a;g.strokeStyle=sh?SH:m===2?'rgba(238,214,178,.55)':'rgba(92,64,36,.78)';g.lineWidth=sh?1.5:1.1;g.lineCap='round';g.beginPath();g.moveTo(R[0].x,R[0].y);
     for(let i=1;i<R.length-1;i++){const mx=(R[i].x+R[i+1].x)/2,my=(R[i].y+R[i+1].y)/2;g.quadraticCurveTo(R[i].x,R[i].y,mx,my);}g.lineTo(R[R.length-1].x,R[R.length-1].y);g.stroke();
-    const e=R[R.length-1],p=R[R.length-2];g.translate(e.x,e.y);g.rotate(Math.atan2(-(e.x-p.x),e.y-p.y));drawTag(b.n,b.k,m);g.restore();SH='';}
+    const e=R[R.length-1];g.translate(e.x,e.y);g.rotate(b.ang);if(b.kind==='note')drawTag(b.n,b.k,m);else drawAtt(b,m);g.restore();SH='';}
+  function drawAtt(b,m){const S=skin(b.bw,m,b.kind);if(!S||!S.at)return;const T=S.at,K=KIND[b.kind],k=b.k,x0=-T.aw*K.ax,y0=-2*k;
+    if(SH){g.globalAlpha*=m===2?.5:.38;g.drawImage(T.sh,x0-T.P/2,y0-T.P/2,T.aw+T.P,T.ah+T.P);return;}
+    g.drawImage(T.c,x0,y0,T.aw,T.ah);const n=b.n>9?'9+':String(b.n);
+    if(b.kind==='letter'){g.save();g.translate(x0+T.aw*.74,y0+T.ah*.66);g.rotate(-.18);g.fillStyle='#3b2412';g.font='italic 700 '+Math.round(15*k)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,0,0);g.restore();}
+    else{const r=9*k,cx=x0+T.aw*.62,cy=y0+T.ah*.78;g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle=m===2?'#5a4128':'#f3e4c6';g.fill();g.strokeStyle=m===2?'rgba(232,200,150,.35)':'rgba(150,105,55,.6)';g.lineWidth=1;g.stroke();
+      g.fillStyle=m===2?'#f3d9ad':'#6a4319';g.font='600 '+Math.round(12*k)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,cx,cy+.5*k);}}
   function drawTag(n,k,m){const TW=30*k,TH=38*k,r=5*k;g.save();g.translate(-TW/2,-3*k);g.beginPath();g.moveTo(r,0);g.lineTo(TW-r,0);g.quadraticCurveTo(TW,0,TW,r);g.lineTo(TW,TH-r);g.quadraticCurveTo(TW,TH,TW-r,TH);g.lineTo(r,TH);g.quadraticCurveTo(0,TH,0,TH-r);g.lineTo(0,r);g.quadraticCurveTo(0,0,r,0);g.closePath();
     // its shadow is soft like the balloon's: the shape laid a few times round about, faintly (no canvas filter in Safari)
     if(SH){const pth=new Path2D();pth.roundRect?pth.roundRect(0,0,TW,TH,r):pth.rect(0,0,TW,TH);g.globalAlpha*=.3;g.fillStyle=SH;for(let i=0;i<8;i++){const a=i/8*6.283,d=(i%2?1.6:3)*k;g.save();g.translate(Math.cos(a)*d,Math.sin(a)*d);g.fill(pth);g.restore();}g.restore();return;}
@@ -95,21 +122,21 @@
     g.fillStyle=gr;g.fill();g.strokeStyle=m===2?'rgba(232,200,150,.3)':'rgba(150,105,55,.55)';g.lineWidth=1;g.stroke();
     g.beginPath();g.arc(TW/2,5*k,2*k,0,7);g.fillStyle=m===2?'#2a1d12':'#7a5a36';g.fill();
     g.fillStyle=m===2?'#f3d9ad':'#6a4319';g.font='600 '+Math.round(17*k)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n>9?'9+':String(n),TW/2,TH/2+4*k);g.restore();}
-  function drawBall(b,a,m,sh){const S=skin(b.bw,m);if(!S)return;g.save();g.globalAlpha=a;g.translate(b.x,b.y);g.rotate(b.rot);g.scale(1+b.sq*.6,1-b.sq);
+  function drawBall(b,a,m,sh){const S=skin(b.bw,m,b.kind);if(!S)return;g.save();g.globalAlpha=a;g.translate(b.x,b.y);g.rotate(b.rot);g.scale(1+b.sq*.6,1-b.sq);
     // the shadow on the wall: down and to the right of it, as the window's light falls (drawn first, under the string)
     if(sh){g.globalAlpha=a*(m===2?.42:.3);const P=S.P/2;g.drawImage(S.sh,-b.bw/2+9*b.k-P,-b.bh/2+13*b.k-P,b.bw+P*2,b.bh+P*2);}
     else g.drawImage(S.c,-b.bw/2,-b.bh/2,b.bw,b.bh);g.restore();}
   /* ---------- the pop: the rubber tears from where it was pressed, runs back from the tear in a few hundredths of a second and is
      left as rags of the balloon's own colour that curl and fall; the string drops with the tag, and the tag turns into the notes ---------- */
-  function pop(b,cx,cy){balls.forEach(o=>{if(o!==b&&o.state!=='pop'&&!o.fading)o.fading=performance.now();});b.n=unseen||b.n;b.state='pop';b.popAt=performance.now();b.tear={x:cx-b.x,y:cy-b.y};sPop();
-    const S=skin(b.bw,mode());
+  function pop(b,cx,cy){hideHint();balls.forEach(o=>{if(o!==b&&o.kind===b.kind&&o.state!=='pop'&&!o.fading)o.fading=performance.now();});if(b.kind==='note')b.n=unseen||b.n;b.state='pop';b.popAt=performance.now();b.tear={x:cx-b.x,y:cy-b.y};sPop();
+    const S=skin(b.bw,mode(),b.kind);
     if(S&&S.px&&!still())for(let k=0;k<24;k++){const u=Math.random()*Math.PI*2,rr=Math.sqrt(rnd(.15,1)),ex=Math.cos(u)*rr*b.bw*.47,ey=Math.sin(u)*rr*b.bh*.45-2;
       const ix=Math.max(0,Math.min(S.px.width-1,Math.round((ex+b.bw/2)*2))),iy=Math.max(0,Math.min(S.px.height-1,Math.round((ey+b.bh/2)*2))),o=(iy*S.px.width+ix)*4;if(S.px.data[o+3]<100)continue;
       const dx=ex-b.tear.x,dy=ey-b.tear.y,dd=Math.hypot(dx,dy)||1,sp=rnd(180,520)*b.k*(1-Math.min(.6,dd/b.bh*.4)),ox=ex/(b.bw*.5),oy=ey/(b.bh*.5);
       const pts=[],nv=Math.round(rnd(5,8)),rad=rnd(4,10)*b.k;for(let i=0;i<nv;i++){const a=i/nv*Math.PI*2+rnd(-.3,.3),r=rad*rnd(.45,1.15);pts.push([Math.cos(a)*r*rnd(1,1.8),Math.sin(a)*r*rnd(.5,1)]);}
       shreds.push({x:b.x+ex,y:b.y+ey,vx:dx/dd*sp+ox*rnd(40,140)*b.k,vy:dy/dd*sp+oy*rnd(40,140)*b.k-rnd(30,120)*b.k,r:rnd(0,6),vr:rnd(-14,14),cu:rnd(7,16),c:[S.px.data[o],S.px.data[o+1],S.px.data[o+2]],pts,t0:performance.now(),life:rnd(.9,1.4)});}
     run();setTimeout(()=>openCard(b),still()?0:260);}
-  function drawTear(b,now,m){const t=(now-b.popAt)/70;if(t>=1||still())return;const S=skin(b.bw,m);if(!S)return;
+  function drawTear(b,now,m){const t=(now-b.popAt)/70;if(t>=1||still())return;const S=skin(b.bw,m,b.kind);if(!S)return;
     const o=document.createElement('canvas');o.width=S.c.width;o.height=S.c.height;const x=o.getContext('2d');x.drawImage(S.c,0,0);x.globalCompositeOperation='destination-out';
     const R=Math.pow(t,.7)*b.bh*2.4,cx=(b.tear.x+b.bw/2)*2,cy=(b.tear.y+b.bh/2)*2;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
     for(let k=0;k<7;k++){const a=k/7*6.283+b.seed;x.beginPath();x.arc(cx+Math.cos(a)*R,cy+Math.sin(a)*R,R*.35,0,7);x.fill();}
@@ -128,18 +155,29 @@
     for(let i=balls.length-1;i>=0;i--){const b=balls[i];let a=1;
       if(b.fading){a=1-(now-b.fading)/450;if(a<=0){balls.splice(i,1);continue;}}
       if(b.state==='pop'){const t=(now-b.popAt)/1000;if(b.gone){a=Math.max(0,1-t*3);if(a<=0){balls.splice(i,1);continue;}}drawRope(b,b.gone?a:1,m,1);drawRope(b,b.gone?a:1,m);drawTear(b,now,m);continue;}
-      drawBall(b,a,m,1);drawRope(b,a,m,1);drawRope(b,a,m);drawBall(b,a,m);if(!b.fading&&(!top||b.n>top.n))top=b;}
+      drawBall(b,a,m,1);drawRope(b,a,m,1);drawRope(b,a,m);drawBall(b,a,m);}
     drawShreds(now,Math.min(dt,.05));
     // the button over the balloon (the sheet's frame lies under it: a press on the balloon reaches it here)
-    if(top){Object.assign(hit.style,{left:(top.x-top.bw/2)+'px',top:(top.y-top.bh/2)+'px',width:top.bw+'px',height:top.bh+'px',display:'block'});hit._b=top;hit.setAttribute('aria-label','Заметки к книге: '+top.n);}else{hit.style.display='none';hit._b=null;}
+    // v297: a press anywhere on it pops it — on the balloon, its string or what hangs (people did not know to press the balloon itself)
+    for(const kd in KIND){const b=balls.find(o=>o.kind===kd&&alive(o)),h=hitOf(kd);if(!b){h.style.display='none';h._b=null;continue;}
+      const e=b.rope[b.rope.length-1],xs=[b.x-b.bw/2,b.x+b.bw/2,e.x-22*b.k,e.x+22*b.k],l=Math.min(...xs),r=Math.max(...xs),t0=b.y-b.bh/2,bot=e.y+(kd==='note'?40:62)*b.k;
+      Object.assign(h.style,{left:l+'px',top:t0+'px',width:(r-l)+'px',height:(bot-t0)+'px',display:'block'});h._b=b;h.setAttribute('aria-label',KIND[kd].title+': '+b.n);}
+    if(hintB&&hintEl.classList.contains('on')){const lx=Math.min(...balls.filter(alive).map(o=>o.x-o.bw/2));hintEl.style.left=Math.round(lx-14-hintEl.offsetWidth)+'px';hintEl.style.top=Math.round(hintB.y+hintB.bh*.1)+'px';}
     if(balls.length||shreds.length)raf=requestAnimationFrame(frame);else g.clearRect(0,0,SW,VH);}
-  hit.addEventListener('click',e=>{e.stopPropagation();const b=hit._b;if(!b||b.state==='pop')return;const r=hit.getBoundingClientRect();pop(b,e.detail?e.clientX:r.left+r.width/2-4,e.detail?e.clientY:r.top+r.height/2-6);});
+  const hits={note:hit};function hitOf(kd){if(hits[kd])return hits[kd];const h=document.createElement('button');h.type='button';h.className='oc-ball-hit';document.body.appendChild(h);wireHit(h);return hits[kd]=h;}
+  function wireHit(h){h.addEventListener('click',e=>{e.stopPropagation();const b=h._b;if(!b||b.state==='pop')return;const r=h.getBoundingClientRect();pop(b,e.detail?e.clientX:b.x,e.detail?Math.min(b.y+b.bh*.3,e.clientY):b.y);});}wireHit(hit);
+  /* the one-time word: «нажмите на шарик» */
+  const HINT='ocherki_ball_hint';const hintDone=()=>{try{return localStorage.getItem(HINT)==='1';}catch(_){return true;}};
+  const hintEl=document.createElement('div');hintEl.className='oc-ball-hint';hintEl.setAttribute('aria-hidden','true');hintEl.textContent='нажмите на шарик';let hintB=null;
+  const putH=()=>{if(!document.body)return setTimeout(putH,50);document.body.appendChild(hintEl);};putH();
+  function showHint(b){try{localStorage.setItem(HINT,'1');}catch(_){}hintB=b;hintEl.classList.add('on');run();setTimeout(hideHint,5200);}
+  function hideHint(){hintEl.classList.remove('on');}
 
   /* ---------- the card: the tag grows, comes forward and turns over; on its back the notes, as cards, as many as the screen holds
      (the rest by ‹ ›) ---------- */
   let litId='',pgAt=0,unseen=0,newIds=[];
   const perPage=()=>Math.max(2,Math.min(5,Math.floor((innerHeight-64-150)/112)));
-  function draw(anim){if(!card)return;const list=card.list,pgEl=card.pg,A0=collect(),only=card.only||[];let L=A0;
+  function draw(anim){if(!card)return;const list=card.list,pgEl=card.pg,A0=card.other?card.other.items:collect(),only=card.other?[]:(card.only||[]);let L=A0;
     // v294: opened from the balloon: only the notes it brought, in the order they came (the tag said 1, the card held six)
     if(only.length){const by=new Map(A0.map(x=>[x.id,x]));L=only.map(id=>by.get(id)).filter(Boolean);if(!L.length)L=A0;}if(litId){const i=L.findIndex(x=>x.id===litId);if(i>=0)pgAt=Math.floor(i/perPage());}
     const per=perPage(),pages=Math.max(1,Math.ceil(L.length/per));pgAt=Math.max(0,Math.min(pages-1,pgAt));const part=L.slice(pgAt*per,pgAt*per+per);
@@ -149,13 +187,14 @@
     pgEl.querySelector('[data-pg="-1"]').disabled=pgAt<=0;pgEl.querySelector('[data-pg="1"]').disabled=pgAt>=pages-1;
     if(list.dataset.h!==h){list.dataset.h=h;list.innerHTML=h;anim=true;}list._L=L;
     if(anim&&!still())[...list.children].forEach((c,k)=>c.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:320,delay:(card.fresh?560:40)+k*75,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));card.fresh=false;}
-  function openCard(b){if(card)closeCard(true);const n=b?b.n:unseen;const c=document.createElement('div');c.className='oc-ncard';c.setAttribute('role','dialog');c.setAttribute('aria-label','Заметки к книге');
-    c.innerHTML='<div class="fl"><div class="fa fr" aria-hidden="true"><b>'+(n>9?'9+':(n||''))+'</b></div><div class="fa bk"><button type="button" class="x" aria-label="Закрыть">×</button><h3>заметки к книге</h3><div class="ls"></div><div class="pg"><button type="button" data-pg="-1" aria-label="Предыдущие заметки">‹</button><span></span><button type="button" data-pg="1" aria-label="Следующие заметки">›</button></div></div></div>';
-    document.body.appendChild(c);card={el:c,list:c.querySelector('.ls'),pg:c.querySelector('.pg'),fresh:true,only:newIds.slice(),tag:b?{k:b.k,x:b.rope[b.rope.length-1].x,y:b.rope[b.rope.length-1].y}:null};if(newIds.length)litId=newIds[newIds.length-1];draw(false);
+  function openCard(b){if(card)closeCard(true);const n=b?b.n:unseen,other=b&&b.kind!=='note'?b:null,K=KIND[b?b.kind:'note'];const c=document.createElement('div');c.className='oc-ncard'+(other?' k-'+b.kind:'');c.setAttribute('role','dialog');c.setAttribute('aria-label',K.title);
+    c.innerHTML='<div class="fl">'+(other?'<div class="fa fr att" aria-hidden="true" style="background-image:url('+K.att+V+')"></div>':'<div class="fa fr" aria-hidden="true"><b>'+(n>9?'9+':(n||''))+'</b></div>')+'<div class="fa bk"><button type="button" class="x" aria-label="Закрыть">×</button><h3>'+K.title+'</h3><div class="ls"></div><div class="pg"><button type="button" data-pg="-1" aria-label="Предыдущие заметки">‹</button><span></span><button type="button" data-pg="1" aria-label="Следующие заметки">›</button></div></div></div>';
+    const S0=b&&other?skin(b.bw,mode(),b.kind):null,TWa=S0&&S0.at?S0.at.aw:30*(b?b.k:1),THa=S0&&S0.at?S0.at.ah:38*(b?b.k:1),AX=other?TWa*KIND[b.kind].ax:TWa/2;
+    document.body.appendChild(c);card={el:c,list:c.querySelector('.ls'),pg:c.querySelector('.pg'),fresh:true,other:other?{kind:b.kind,items:(b.items||[]).slice()}:null,only:other?[]:newIds.slice(),tag:b?{k:b.k,x:b.rope[b.rope.length-1].x,y:b.rope[b.rope.length-1].y,w:TWa,h:THa,ax:AX}:null};if(!other&&newIds.length)litId=newIds[newIds.length-1];if(other&&card.other.items.length)litId=card.other.items[card.other.items.length-1].id;draw(false);
     const fw=Math.min(360,innerWidth-24),bk=c.querySelector('.bk');c.style.cssText='left:-9999px;top:0;width:'+fw+'px';bk.style.position='relative';const fh=Math.min(innerHeight-80,bk.offsetHeight+2);bk.style.position='';
     const x1=innerWidth-fw-14,y1=58;Object.assign(c.style,{left:x1+'px',top:y1+'px',width:fw+'px',height:fh+'px'});
     const fl=c.querySelector('.fl'),done=()=>{if(card&&card.el===c){c.classList.add('open');c.style.height='auto';}};
-    if(b&&!still()){b.gone=true;const R=b.rope,e=R[R.length-1],TW=30*b.k,TH=38*b.k,x0=e.x-TW/2,y0=e.y-3*b.k;
+    if(b&&!still()){b.gone=true;const R=b.rope,e=R[R.length-1],TW=card.tag.w,TH=card.tag.h,x0=e.x-card.tag.ax,y0=e.y-3*b.k;
       c.animate([{transform:`translate(${x0-x1}px,${y0-y1}px) scale(${TW/fw},${TH/fh})`},{transform:`translate(${(x0-x1)*.35}px,${(y0-y1)*.2+18}px) scale(.62)`,offset:.5},{transform:'none'}],{duration:820,easing:'cubic-bezier(.3,.7,.2,1)',fill:'both'});
       fl.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(0deg)',offset:.2},{transform:'rotateY(180deg)'}],{duration:820,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'}).onfinish=done;}
     else{if(b)b.gone=true;fl.style.transform='rotateY(180deg)';c.animate([{opacity:0},{opacity:1}],{duration:200});done();}
@@ -163,15 +202,16 @@
     c.addEventListener('pointerdown',e=>e.stopPropagation());
     card.pg.addEventListener('click',e=>{e.stopPropagation();const bt=e.target.closest('[data-pg]');if(!bt||bt.disabled)return;pgAt+= +bt.dataset.pg;litId='';draw(true);});
     card.list.addEventListener('click',e=>{e.stopPropagation();const bt=e.target.closest('button[data-a]'),nt=e.target.closest('.ocn');if(!bt||!nt)return;const x=(card.list._L||[]).find(y=>y.id===nt.dataset.id);if(!x)return;
+      if(card.other){try{x.on?.(bt.dataset.a);}catch(_){}const q=others[card.other.kind]||[],i=q.indexOf(x);if(i>=0)q.splice(i,1);const j=card.other.items.indexOf(x);if(j>=0)card.other.items.splice(j,1);if(bt.dataset.a==='keep'||bt.dataset.a==='later'){nt.classList.add('gone');setTimeout(()=>draw(true),380);}else closeCard();return;}
       if(/^new:/.test(x.id)){const i=local.indexOf(x);if(i>=0)local.splice(i,1);nt.classList.add('gone');setTimeout(()=>draw(true),380);return;}
       try{D()?.noteDo?.(bt.dataset.a,x.d);}catch(_){}
       if(bt.dataset.a==='keep'){if(!D()?.noteDo){const s=okSet();s.add(x.d.p);try{localStorage.setItem('ocherki_report_ok',JSON.stringify([...s]));}catch(_){}}nt.classList.add('gone');setTimeout(()=>draw(true),380);}else closeCard();});
-    unseen=0;}
-  function closeCard(now){if(!card)return;const c=card.el,tg=card.tag;card=null;litId='';pgAt=0;newIds=[];unseen=0;if(now||still()){c.remove();return;}
+    if(!other)unseen=0;}
+  function closeCard(now){if(!card)return;const c=card.el,tg=card.tag,wasOther=!!card.other;card=null;litId='';pgAt=0;if(!wasOther){newIds=[];unseen=0;}if(now||still()){c.remove();return;}
     // v294: it turns back over to the tag, which goes small to where it hung and fades (it only faded away)
     c.style.pointerEvents='none';const r=c.getBoundingClientRect(),fl=c.querySelector('.fl');c.getAnimations({subtree:true}).forEach(x=>x.cancel());
     c.classList.remove('open');Object.assign(c.style,{height:r.height+'px'});fl.style.transform='rotateY(180deg)';
-    const k=tg?.k||size()/66,TW=30*k,TH=38*k,x0=tg?tg.x-TW/2:innerWidth-size()/2-12-TW/2,y0=tg?tg.y-3*k:Math.round(size()*RATIO)+70*k;
+    const k=tg?.k||size()/66,TW=tg?.w||30*k,TH=tg?.h||38*k,x0=tg?tg.x-(tg.ax??TW/2):innerWidth-size()/2-12-TW/2,y0=tg?tg.y-3*k:Math.round(size()*RATIO)+70*k;
     const dx=x0-r.left,dy=y0-r.top;
     fl.animate([{transform:'rotateY(180deg)'},{transform:'rotateY(0deg)',offset:.55},{transform:'rotateY(0deg)'}],{duration:760,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'});
     const a=c.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.35}px,${dy*.2+18}px) scale(.62)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${TW/r.width},${TH/r.height})`,opacity:1,offset:.82},{transform:`translate(${dx}px,${dy-10*k}px) scale(${TW/r.width},${TH/r.height})`,opacity:0}],{duration:760,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});a.onfinish=()=>c.remove();}
@@ -185,18 +225,21 @@
   let lastRing=0,pend=0,T=0;
   function ring(k,id,ids){k=Math.max(1,k|0);const now=Date.now();if(id)litId=id;(ids||(id?[id]:[])).forEach(x=>{if(!newIds.includes(x))newIds.push(x);});if(card&&newIds.length)card.only=newIds.slice();
     if(now-lastRing<5000){pend+=k;clearTimeout(T);T=setTimeout(()=>{const p=pend;pend=0;if(p)ring(p);},5000-(now-lastRing));return;}
-    lastRing=now;unseen=newIds.length||unseen+k;if(card){card.only=newIds.slice();draw(true);return;}launch(unseen);
+    lastRing=now;ringAt=now;unseen=newIds.length||unseen+k;if(card&&!card.other){card.only=newIds.slice();draw(true);return;}launch(unseen,'note');
     try{dispatchEvent(new CustomEvent('oc-bell',{detail:{n:k}}));}catch(_){}
     try{window.OCHERKI_BLACKBOX?.note?.('шарик',unseen+' · '+(id||''));}catch(_){}}
 
   const SEEN='ocherki_bell_seen';let seen=null;
   const loadSeen=()=>{try{const a=JSON.parse(localStorage.getItem(SEEN)||'null');return Array.isArray(a)?new Set(a):null;}catch(_){return null;}};
   const saveSeen=()=>{try{localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-200)));}catch(_){}};
+  let ringAt=0,goneN=0;
   function poll(){if(!H.classList.contains('oc-shown'))return;const L=collect();
     if(!seen){seen=loadSeen();if(!seen){seen=new Set(L.map(x=>x.id));saveSeen();return;}}
     const fresh=L.filter(x=>!x.short&&!seen.has(x.id));if(fresh.length){fresh.forEach(x=>seen.add(x.id));saveSeen();const a=fresh.find(x=>x.act);ring(fresh.length,(a||fresh[0]).id,fresh.map(x=>x.id));}
     L.filter(x=>x.short).forEach(x=>seen.add(x.id));
-    if(!card&&newIds.length&&window.__ocherkiBuiltAt&&!newIds.some(id=>L.some(x=>x.id===id))&&!newIds.some(id=>/^new:/.test(id))){newIds=[];unseen=0;balls.forEach(b=>{if(b.state!=='pop'&&!b.fading)b.fading=performance.now();});run();}
+    /* v297: a balloon goes away by itself only when its notes are gone from a book built after it came, seen so twice, and never while the book is open (a change of format there rebuilds it: the balloon went away though nothing was put right) */
+    const gone=!card&&newIds.length&&!H.classList.contains('bk-on')&&(window.__ocherkiBuiltAt||0)>ringAt+1500&&!newIds.some(id=>L.some(x=>x.id===id))&&!newIds.some(id=>/^new:/.test(id));goneN=gone?goneN+1:0;
+    if(gone&&goneN>=2){goneN=0;newIds=[];unseen=0;balls.forEach(b=>{if(b.kind==='note'&&b.state!=='pop'&&!b.fading)b.fading=performance.now();});run();}
     if(card)draw();}
   setInterval(()=>{if(document.visibilityState==='visible')poll();},2500);
   // «Глава пока короткая»: rung once as the author leaves that chapter (not oftener than once in ten minutes for one chapter)
@@ -218,7 +261,12 @@
       let fresh=0;try{fresh=B.fresh?.()||0;}catch(_){}if(fresh)return;bgRun=true;bgAt=now;
       try{window.__ocherkiBookInSteps(()=>{bgRun=false;bgAt=Date.now();try{window.OCHERKI_BLACKBOX?.note?.('шарик','книга собрана в тишине');}catch(_){}poll();},null,true);}catch(_){bgRun=false;}},2000);}
 
-  window.OCHERKI_BELL={ring,show:()=>openCard(null),hide:()=>closeCard(),collect};
+  // v297: letters and edits from the family come as their own balloons: OCHERKI_BELL.send('letter'|'pen',[{text,acts:[[a,label]],on(a)}])
+  const others={letter:[],pen:[]};
+  function send(kind,items){if(!others[kind])return;(items||[]).forEach((x,i)=>{others[kind].push(Object.assign({id:kind+':'+Date.now()+':'+i,act:1,acts:[['open','прочитать'],['later','позже']]},x));});
+    const b0=balls.find(o=>o.kind===kind&&alive(o));const n=others[kind].length;if(!n)return;const go=()=>{launch(n,kind);const b=balls[balls.length-1];b.items=others[kind].slice();};
+    if(card&&card.other&&card.other.kind===kind){card.other.items=others[kind].slice();draw(true);return;}go();void b0;}
+  window.OCHERKI_BELL={ring,send,show:()=>openCard(null),hide:()=>closeCard(),collect};
   addEventListener('oc-photo-in',e=>{const d=e.detail||{},px=Math.max(d.w||0,d.h||0);if(!px||px>=900)return;
     const id='new:'+Date.now(),text='Новое фото маловато для целой страницы — '+px+' пикс.';local.push({id,t:Date.now(),act:1,d:{p:id,s:-1},text:text+'. Его можно оставить или заменить фото покрупнее.',acts:[['keep','понятно']]});try{seen?.add(id);}catch(_){}litId=id;ring(1,id,[id]);});
 })();

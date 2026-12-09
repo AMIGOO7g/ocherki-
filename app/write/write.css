@@ -1138,7 +1138,7 @@ html.sh-shell.sh-is-evening:not(.sh-is-night) .oc-barcat .eve{opacity:.95}
 html body .master-clock .logo-bob .oc-cat.eve{display:none!important}
 /* v245 — «Так ляжет» in the evening: the far side of the room is dimmer — the page there lies in it too (it was as bright as by day) */
 .wp-page::before{content:"";position:absolute;inset:-2px;z-index:6;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);
-  background:var(--ws-shade-e) var(--wpx,0px) var(--wpy,0px)/100vw 100vh no-repeat rgb(164,130,100)}/* v296: past the screen's edge the room's far tone (a sheet coming in from the right showed a white edge) */
+  background:var(--ws-shade-ew,var(--ws-shade-e)) var(--wpx,0px) var(--wpy,0px)/200vw 100vh no-repeat}/* v297: past the screen's right edge the room's far tone, drawn into the picture itself (v296's colour under the layer inverted the window) */
 /* (the evening's own window light lies on it, laid from where it lies on the desk; the day's even shade fades under it) */
 html.sh-shell.sh-oc-w.sh-is-evening:not(.sh-is-night) .wp-page::before{opacity:1}
 /* v261: the evening lies on the page from the moment it comes back (coming back from the book it faded in over two and a half
@@ -1541,3 +1541,8 @@ html body .oc-barcat .oc-catw.alert .ck-t{animation:ckTailF .9s ease-in-out}
 /* v292: «заменить фото» asked for by a note */
 .ph .ph-rep.ph-rep-want{animation:phRepWant 1.3s ease-in-out 4;border-radius:999px}
 @keyframes phRepWant{0%,100%{box-shadow:0 0 0 0 rgba(214,150,60,0)}50%{box-shadow:0 0 0 5px rgba(214,150,60,.55);background:rgba(240,206,150,.55)}}
+/* v297: the clock is not there before the desk comes in (it showed at once, before everything, over the verse) — it comes last */
+html:not(.oc-shown) body .shell .bottom-left.bottom-left.bottom-left.bottom-left .master-clock.master-clock{opacity:0!important}
+html:not(.oc-shown) body .shell .bottom-left .master-clock.oc-clk-in{animation:none!important}
+/* v297: the flying print's light is there at once (a copy's light came in over two and a half seconds: it went clean) */
+.ws-left .ws-pkfly2 .ws-lt::before,.ws-left .ws-pkfly2 .ws-lt::after,.ws-left .ws-pkfly2 .ws-lt .ws-e{transition:none!important}

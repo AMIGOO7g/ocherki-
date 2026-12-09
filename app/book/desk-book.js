@@ -210,7 +210,7 @@
     // v277: the notes to the book go too (they stayed on the toile, in the old book's place, while the girl ran)
     // v287: the plates and the notes stay where they are (they went and slid in anew: they blinked); they only move, smoothly, if the
     // book's new size moves them
-    const dim=[spreadEl,$('.bk-stripv')].map(el=>el.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out',fill:'forwards'}));girl.classList.add('on');spreadEl.style.pointerEvents='none';
+    const dim=[spreadEl,$('.bk-stripv')].map(el=>el.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out',fill:'forwards'}));/* v297: in the middle of the book (she kept the place she had over «Так ляжет»: at the right, by the plates) */girl.classList.remove('side','plate');girl.style.left='';girl.style.top='';girl.querySelector('span').textContent='Собирается книга';girl.classList.add('on');spreadEl.style.pointerEvents='none';
     requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
       try{if(k==='format')B.setFormat(key,true);else if(k==='album'){window.OCHERKI_BOOK_META.albumMode=key;try{localStorage.setItem('ocherki_album_mode',key);}catch(_){}window.__ocherkiPeekSig='';}else B.setPhotoMode(key,true);}catch(err){console.warn('book relayout',err);}
       const done=()=>{try{n=B.ready();const pk=keep&&window.__ocherkiPeekPage?.(keep.pageUid,-1);cur=Math.max(0,Math.min(n-1,pk?pk.spread:cur));
@@ -291,12 +291,21 @@
   // the boy means «the constructor is thinking: the book is being made» — from «Писать» he stands over «Так ляжет» (the book comes
   // from there), from anywhere else in the middle of the desk
   // the boy for any thinking of the constructor that is not the book's (another book being opened)
-  window.__ocherkiKite=(v,text)=>{if(isOpen||open.wait)return;kite.querySelector('span').textContent=text||'Собирается книга';if(v)placeKite();kite.classList.toggle('on',!!v);};
+  window.__ocherkiKite=(v,text)=>{if(isOpen||open.wait)return;kite.querySelector('span').textContent=text||'Собирается книга';if(v&&!onPlate(kite,true,'Собирается книга'))placeKite();kite.classList.toggle('on',!!v);if(!v)setTimeout(()=>{if(!kite.classList.contains('on'))onPlate(kite,false);},450);};
   // v277: over «Так ляжет» the page under the boy fades back while he is there (he stood over its words)
-  new MutationObserver(()=>{const R=document.documentElement.classList,was=R.contains('oc-kite-over'),now=kite.classList.contains('on')&&!!kite.style.left;if(was&&!now){R.add('oc-kite-out');clearTimeout(kite.outT);kite.outT=setTimeout(()=>R.remove('oc-kite-out'),900);}R.toggle('oc-kite-over',now);}).observe(kite,{attributes:true,attributeFilter:['class','style']});
+  new MutationObserver(()=>{const R=document.documentElement.classList,was=R.contains('oc-kite-over'),now=kite.classList.contains('on')&&!!kite.style.left&&!kite.classList.contains('plate');if(was&&!now){R.add('oc-kite-out');clearTimeout(kite.outT);kite.outT=setTimeout(()=>R.remove('oc-kite-out'),900);}R.toggle('oc-kite-over',now);}).observe(kite,{attributes:true,attributeFilter:['class','style']});
   // v285: always over «Так ляжет» — where it lies now, or where it lay last (from «Рукопись» it is not on the desk: he stood in the
   // middle of the screen)
   let kiteRect=null;
+  // v297: in the editor the boy (a page being made) and the girl (the book being made) stand on the brass plate over «Так ляжет», at
+  // the size of the boy on the compositions' plate, and the plate says «Собирается книга» in place of the book's name; the page under
+  // them is not dimmed any more (they no longer stand over it)
+  const plateEl=()=>{const pl=document.querySelector('.ws-ttl.on');if(!pl||H.classList.contains('rk-on')||H.classList.contains('bk-on'))return null;const r=pl.getBoundingClientRect();return r.width>60&&r.top>20?pl:null;};
+  function onPlate(el,on,text){const pl=plateEl();if(!on||!pl){el.classList.remove('plate');if(!document.querySelector('.bk-kite.on.plate,.bk-girl.on.plate')){const q=document.querySelector('.ws-ttl.oc-busy');if(q){q.classList.remove('oc-busy');}}return false;}
+    const r=pl.getBoundingClientRect(),img=el.querySelector('img'),W=300,boy=el===kite,fx=boy?.76:.52,ar=boy?428/496:273/420,fy=boy?.863:.985;
+    el.classList.add('plate');el.style.left=Math.round(r.left+r.width*(boy?.62:.5)-W*fx)+'px';el.style.top=Math.round(r.top-W*ar*fy+(boy?8:4))+'px';
+    pl.dataset.busy=text||'Собирается книга';let bt=pl.querySelector('.oc-bt');if(!bt){bt=document.createElement('em');bt.className='oc-bt';pl.appendChild(bt);}bt.textContent=pl.dataset.busy;pl.classList.add('oc-busy');return true;}
+  window.addEventListener('resize',()=>{[kite,girl].forEach(el=>{if(el.classList.contains('plate')&&el.classList.contains('on'))onPlate(el,true,document.querySelector('.ws-ttl')?.dataset.busy);});});
   function placeKite(){const pn=document.querySelector('.shell.wp-on .wp-pane .wp-page'),r0=!H.classList.contains('rk-on')&&pn?.getBoundingClientRect();
     if(r0&&r0.width>100)kiteRect={x:r0.left+r0.width/2,y:r0.top+r0.height/2,vw:innerWidth,vh:innerHeight};
     // v288: he always stands at the right, where «Так ляжет» stands — from «Рукопись» too, and with «Так ляжет» closed (in the middle
@@ -312,7 +321,7 @@
     if(flipping&&!fl0)fl0=now;else if(!flipping&&fl0){const d=Math.round(now-fl0);if(d>1400)J('книга','листание '+d+' мс',1);fl0=0;}
     if(openT0&&isOpen&&!busy){J('книга','открылась за '+Math.round(now-openT0)+' мс');openT0=0;}
     if(since&&now-since>30000&&!document.hidden){J('сторож','книга была занята '+Math.round((now-since)/1000)+' с ('+(busy?'busy ':'')+(open.wait?'wait ':'')+(flipping?'flip ':'')+was+') — сброшено',2);
-      busy=false;open.wait=false;flipping=false;since=0;openT0=0;try{kite.classList.remove('on');H.classList.remove('oc-kite-keep','rk-leaving');girl.classList.remove('on');}catch(_){}}
+      busy=false;open.wait=false;flipping=false;since=0;openT0=0;try{kite.classList.remove('on');H.classList.remove('oc-kite-keep','rk-leaving');girl.classList.remove('on');onPlate(girl,false);onPlate(kite,false);}catch(_){}}
     if(flipping&&fl0&&now-fl0>12000){J('сторож','листание зависло — сброшено',2);flipping=false;fl0=0;}},500);}
   function open(){if(isOpen||busy||open.wait){J('книга','«Книга» нажата, но не открылась: '+(isOpen?'уже открыта':busy?'занята ('+why+')':'ждёт ('+why+')'),isOpen?0:1);return;}
     if(!openT0)openT0=performance.now();why='открытие';
@@ -334,10 +343,10 @@
     // v282: the boy comes only when the laying out takes a while, and then stays at least a second (no blink)
     // v287: the book is known to need laying out (it is not fresh): the boy comes on the very first frame, and the laying out starts
     // once he is painted (he came after a second, after .7 s of nothing: three empty seconds, then a blink of him)
-    const kiteAt=performance.now();/* v295: the running girl, in the middle — everything of the book is hers (the boy stood at the right of an empty screen) */girl.querySelector('span').textContent='Собирается книга';girl.classList.remove('pdf');{/* from the editor she runs over «Так ляжет» (the sheet lies in the middle); from «Рукопись» in the middle of the emptied desk */const side=!H.classList.contains('rk-on')&&!!document.querySelector('.shell.wp-on .wp-pane .wp-page');girl.classList.toggle('side',side);if(side){placeKite();girl.style.left=kite.style.left;girl.style.top=kite.style.top;}else{girl.style.left='';girl.style.top='';}}girl.classList.add('on');H.classList.add('oc-kite-keep');/* «Так ляжет» stays dimmed under him until the book has come (it came back between them: a blink) */const kiteT=0;
+    const kiteAt=performance.now();/* v295: the running girl, in the middle — everything of the book is hers (the boy stood at the right of an empty screen) */girl.querySelector('span').textContent='Собирается книга';girl.classList.remove('pdf');{/* from the editor she runs over «Так ляжет» (the sheet lies in the middle); from «Рукопись» in the middle of the emptied desk */girl.classList.remove('side');girl.style.left='';girl.style.top='';const onP=onPlate(girl,true,'Собирается книга');}girl.classList.add('on');if(!girl.classList.contains('plate'))H.classList.add('oc-kite-keep');/* «Так ляжет» stays dimmed under him until the book has come (it came back between them: a blink) */const kiteT=0;
     // v258: the book is laid out in steps behind the boy (it held the page for a long time, up to «страница не отвечает»)
     requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{const go=()=>{const wait=Math.max(0,900-(performance.now()-kiteAt));// v285: the boy goes first (his fading done), then the book comes — not both at once
-      setTimeout(()=>{girl.classList.remove('on');setTimeout(()=>girl.classList.remove('side'),500);setTimeout(()=>{open.wait=false;open1();setTimeout(()=>H.classList.remove('oc-kite-keep'),1600);},420);},wait);};if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));else go();},Math.max(60,480-(performance.now()-kiteAt)))));}/* v289: the heavy laying-out waits until «Так ляжет» has gone into the dusk (it froze lit, then went dark at once) */
+      setTimeout(()=>{girl.classList.remove('on');setTimeout(()=>{girl.classList.remove('side');onPlate(girl,false);},500);setTimeout(()=>{open.wait=false;open1();setTimeout(()=>H.classList.remove('oc-kite-keep'),1600);},420);},wait);};if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));else go();},Math.max(60,480-(performance.now()-kiteAt)))));}/* v289: the heavy laying-out waits until «Так ляжет» has gone into the dusk (it froze lit, then went dark at once) */
   function open1(){try{open0();}catch(err){console.warn('book open',err);H.classList.remove('bk-on');board.classList.remove('on');isOpen=false;busy=false;}}
   let fromMs0=false,fromAr0=false,want0=-1,openUid='';
   function open0(){board.classList.remove('bk-rest');

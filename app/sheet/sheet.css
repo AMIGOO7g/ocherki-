@@ -1279,3 +1279,10 @@ html.oc-pile-out .photo-stack,html.oc-pile-out .photo-stack *{visibility:hidden!
 .episode-row::after{order:2}
 .episode-row .episode-sub{order:3;flex:0 0 100%;margin:2px 0 0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .episode-row::before,.episode-row::after{flex:1 1 30px!important;max-width:160px;min-width:24px}
+/* v297 — the hand that says how to begin (on the cover, on an empty sheet) */
+.oc-whint{position:fixed;z-index:40;pointer-events:none;text-align:center;opacity:0;transition:opacity .5s ease;color:rgba(90,59,28,.72)}
+.oc-whint.on{opacity:1}
+.oc-whint b{display:block;font:400 34px/1.05 "SignThatS",cursive;transform:rotate(-2deg)}
+.oc-whint i{display:block;margin-top:0;padding-left:8px;font:italic 17px/1.5 Georgia,serif;color:rgba(90,63,38,.42);text-align:left}
+.oc-whint.sub{display:flex;flex-direction:column-reverse}
+.oc-whint.sub b{margin-top:34px}
