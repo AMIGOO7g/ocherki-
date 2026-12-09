@@ -4405,7 +4405,14 @@ try{if(window.parent!==window&&window.parent.document.documentElement.classList.
   const hint=document.createElement('div');hint.className='oc-whint';hint.setAttribute('aria-hidden','true');hint.innerHTML='<b></b><i></i>';
   (document.body||document.documentElement).appendChild(hint);
   const ex='Например: «Я родилась в 1938 году, в большом доме у реки…»';
-  const upd=()=>{const r=editor.getBoundingClientRect();if(!r.width||!r.height||editor.offsetParent===null||getComputedStyle(editor).display==='none'){hint.classList.remove('on');return;}
+  // v299: said once — to someone opening the constructor for the first time; never again once they have written (nor to a book that
+  // already holds writing: it was said on every empty sheet)
+  let done=false;try{done=localStorage.getItem('ocherki_whint')==='1';}catch(_){}
+  const seal=()=>{done=true;hint.classList.remove('on');try{localStorage.setItem('ocherki_whint','1');}catch(_){}};
+  const txt=p=>String(p?.text||'').replace(/<[^>]*>/g,'').trim();/* the template's own texts (intro, afterword, a sample chapter) are not writing */
+  const written=()=>{try{return sections.some(s=>(s.pages||[]).some(p=>(p.photos||[]).length||(p.blocks||[]).some(b=>b.src)||(s.id==='cover'&&txt(p))||(/^chapter/.test(s.id)&&txt(p)&&!/^ТЕКСТ-ОБРАЗЕЦ/.test(txt(p)))));}catch(_){return false;}};
+  editor.addEventListener('input',()=>{if(!done&&editor.textContent.trim())seal();});
+  const upd=()=>{if(done){hint.classList.remove('on');return;}if(written()){seal();return;}const r=editor.getBoundingClientRect();if(!r.width||!r.height||editor.offsetParent===null||getComputedStyle(editor).display==='none'){hint.classList.remove('on');return;}
     const multi=isMultiFieldPageType(editor.dataset.pageType),ps=[...editor.querySelectorAll('p')];let say='',sub='',y=0;
     if(multi){if(ps.length&&ps.every(p=>p.hasAttribute('data-sample'))){say='Нажмите на строку<br>и впишите своё…';y=Math.max(r.top-6,(ps[0]?.getBoundingClientRect().top||r.top)-96);}}
     else if(!editorShowsSample()&&editor.textContent.trim()===''&&!editor.querySelector('img,.photo-card')){const p0=ps[0]?.getBoundingClientRect();say='Нажмите сюда<br>и начните писать…';sub=ex;y=(p0&&p0.height?p0.top:r.top)+4;}

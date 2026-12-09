@@ -300,11 +300,13 @@
   // v297: in the editor the boy (a page being made) and the girl (the book being made) stand on the brass plate over «Так ляжет», at
   // the size of the boy on the compositions' plate, and the plate says «Собирается книга» in place of the book's name; the page under
   // them is not dimmed any more (they no longer stand over it)
-  const plateEl=()=>{const pl=document.querySelector('.ws-ttl.on');if(!pl||H.classList.contains('rk-on')||H.classList.contains('bk-on'))return null;const r=pl.getBoundingClientRect();return r.width>60&&r.top>20?pl:null;};
-  function onPlate(el,on,text){const pl=plateEl();if(!on||!pl){el.classList.remove('plate');if(!document.querySelector('.bk-kite.on.plate,.bk-girl.on.plate')){const q=document.querySelector('.ws-ttl.oc-busy');if(q){q.classList.remove('oc-busy');}}return false;}
-    const r=pl.getBoundingClientRect(),img=el.querySelector('img'),W=300,boy=el===kite,fx=boy?.80:.52,ar=boy?428/496:273/420,fy=boy?.946:.985;/* v298: his soles (row 405 of 428, 80% across turned) on the plate's top edge */
-    el.classList.add('plate');el.style.left=Math.round(r.left+r.width*(boy?.62:.5)-W*fx)+'px';el.style.top=Math.round(r.top-W*ar*fy+(boy?1:3))+'px';
-    pl.dataset.busy=text||'Собирается книга';let bt=pl.querySelector('.oc-bt');if(!bt){bt=document.createElement('em');bt.className='oc-bt';pl.appendChild(bt);}bt.textContent=pl.dataset.busy;pl.classList.add('oc-busy');return true;}
+  // v299: from «Рукопись» they stand on its plate at the top left (over the chapter's sheets) — the girl ran in the middle of the screen
+  const seen=(el,fading)=>{for(let e=el;e&&e.nodeType===1;e=e.parentElement){const c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||(!fading&&+c.opacity<.3))return false;}return true;};
+  const plateEl=()=>{if(H.classList.contains('bk-on'))return null;const pl=H.classList.contains('rk-on')?document.querySelector('.rk-plate'):document.querySelector('.ws-ttl.on');if(!pl)return null;const r=pl.getBoundingClientRect();const rk=H.classList.contains('rk-on');return r.width>60&&r.top>20&&seen(pl,rk&&pl.closest('.rk-ch.on'))?pl:null;};/* «Рукопись»'s plate may be fading as its sheets gather: it is held (desk-book.css) while she runs on it */
+  function onPlate(el,on,text){const pl=plateEl();if(!on||!pl){el.classList.remove('plate');if(!document.querySelector('.bk-kite.on.plate,.bk-girl.on.plate')){document.querySelectorAll('.oc-busy').forEach(q=>q.classList.remove('oc-busy'));}return false;}
+    const r=pl.getBoundingClientRect(),img=el.querySelector('img'),W=300,boy=el===kite,fx=boy?.80:.52,ar=boy?428/496:273/420,fy=boy?.972:.79;/* v299: his soles are at row 416 of 428; her feet at row 215 of 273 (below them her puddle, now cut off) *//* v298: his soles (row 405 of 428, 80% across turned) on the plate's top edge */
+    el.classList.add('plate');el.style.left=Math.round(r.left+r.width*(boy?.62:.5)-W*fx)+'px';el.style.top=Math.round(r.top-W*ar*fy+1)+'px';
+    pl.dataset.busy=text||'Собирается книга';let bt=pl.querySelector('.oc-bt');if(!bt){bt=document.createElement('em');bt.className='oc-bt';pl.appendChild(bt);}bt.textContent=pl.dataset.busy;pl.classList.add('oc-busy');if(pl.matches('.rk-plate'))document.querySelector('.ws-left .ws-tabs')?.classList.add('oc-busy');return true;}
   window.addEventListener('resize',()=>{[kite,girl].forEach(el=>{if(el.classList.contains('plate')&&el.classList.contains('on'))onPlate(el,true,document.querySelector('.ws-ttl')?.dataset.busy);});});
   function placeKite(){const pn=document.querySelector('.shell.wp-on .wp-pane .wp-page'),r0=!H.classList.contains('rk-on')&&pn?.getBoundingClientRect();
     if(r0&&r0.width>100)kiteRect={x:r0.left+r0.width/2,y:r0.top+r0.height/2,vw:innerWidth,vh:innerHeight};
@@ -487,19 +489,23 @@
   // (the little spreads did not lift under it)
   // v291: a variant can take a second or two of the page (a whole chapter laid out anew): it starts only when the hand has rested
   // longer, and after a heavy one the next waits in proportion — a leaf turned meanwhile waited for it and stuttered (a blink)
-  const handNear=()=>performance.now()-lastHand<(vHeavy?2200:1300);let vHeavy=0;
+  /* v299: laid out by themselves (no hand on the plate) they wait for a longer rest — the leaf turned into one of them stumbled again */
+  let vByHand=false;const handNear=()=>performance.now()-lastHand<(vByHand?(vHeavy?2200:1300):(vHeavy?4500:2500));let vHeavy=0;
   // v292: the compositions are laid out only when asked — the hand comes onto their plate (or presses it). Laid out by themselves
   // after a pause, each took 1–2 s of the page, and the next turn of the leaf fell into it: the spread blinked
-  function vAuto(){if(!isOpen||vars.hidden)return;if(busy||flipping){vAuto.t=setTimeout(vAuto,400);return;}vAsk();}
-  let vWant='';const vAsk=()=>{const key=vars.dataset.key;if(!key||vWant===key)return;vWant=key;vars.classList.remove('vask');vfill();};
+  function vAuto(){if(!isOpen||vars.hidden)return;if(busy||flipping){vAuto.t=setTimeout(vAuto,400);return;}vAsk(false);}
+  let vWant='';const vAsk=(h)=>{if(h!==false)vByHand=true;const key=vars.dataset.key;if(!key||vWant===key)return;if(h===false)vByHand=false;vWant=key;vars.classList.remove('vask');vfill();};
   {let t=0;vars.addEventListener('pointerenter',()=>{clearTimeout(t);t=setTimeout(vAsk,220);});vars.addEventListener('pointerleave',()=>clearTimeout(t));vars.addEventListener('pointerdown',vAsk,true);vars.addEventListener('focusin',vAsk);}
   // v292: the boy stands inside the plate at its foot (twice as big), his kite flies out past the plate's edge over the desk — he is
   // drawn outside the plate (it clips what it holds) over the room kept for him in it, and only while the compositions are laid out
   const vkite=document.createElement('div');vkite.className='bkv-kite';vkite.setAttribute('aria-hidden','true');vkite.innerHTML='<img src="assets/book/kite.webp" alt="" draggable="false">';document.body.appendChild(vkite);
-  function vkitePlace(){const on=isOpen&&!vars.hidden&&vars.classList.contains('vbusy')&&!vars.classList.contains('empty');vkite.classList.toggle('on',on);if(!on)return;
+  function vkitePlace(){const on=isOpen&&!vars.hidden&&vars.classList.contains('vbusy')&&!vars.classList.contains('empty');if(!on){vkite.classList.remove('on');vkitePlace.k='';return;}
     const sp=vars.querySelector('.bkv-load'),R=vars.getBoundingClientRect(),r=sp?.getBoundingClientRect();if(!r)return;
+    // v299: he comes only once the plate stands still where it will stay (he was set after it as it slid in: here, there, then on it)
+    const k=Math.round(R.left)+','+Math.round(R.top)+','+Math.round(r.top);if(!vkite.classList.contains('on')){if(vkitePlace.k!==k||vars.getAnimations().some(a=>a.playState==='running')){vkitePlace.k=k;cancelAnimationFrame(vkitePlace.f);vkitePlace.f=requestAnimationFrame(()=>setTimeout(vkitePlace,60));return;}}
+    vkitePlace.k=k;
     // where the room for him will be once it has opened (it opens softly): the plate's foot above its keys
-    const w=vkite.offsetWidth||300,foot=r.top+108;vkite.style.left=Math.round(R.left+R.width/2-w*.76)+'px';/* v296: he is drawn turned (looking left): his feet are at 76% of the picture now */vkite.style.top=Math.round(foot-w*.863+6)+'px';}
+    const w=vkite.offsetWidth||300,foot=r.top+108;vkite.style.left=Math.round(R.left+R.width/2-w*.76)+'px';/* v296: he is drawn turned (looking left): his feet are at 76% of the picture now */vkite.style.top=Math.round(foot-w*.863+6)+'px';if(!vkite.classList.contains('on')){vkite.getBoundingClientRect();vkite.classList.add('on');vkite.onAt=performance.now();}}
   setInterval(()=>{if(vkite.classList.contains('on')||vars.classList.contains('vbusy'))vkitePlace();},300);
   function vfill(){clearTimeout(vT);const key=vars.dataset.key,at=+vars.dataset.at;
     const pend=()=>[...vrow.querySelectorAll('.bkv.wait')];
@@ -508,6 +514,7 @@
     vars.classList.toggle('vbusy',pend().length>0);vkitePlace();
     const one=()=>{if(!isOpen||vars.hidden||vars.dataset.key!==key)return;if(at!==cur||busy||flipping||handNear()){vT=setTimeout(one,250);return;}
       const el=pend()[0];if(!el){vars.classList.remove('vbusy');vkitePlace();return;}
+      /* v299: the boy is painted before the first one starts (he now waits for the plate to stand still) */if(!vkite.classList.contains('on')||performance.now()-(vkite.onAt||0)<380){if((one.w=(one.w||0)+1)<25){vT=setTimeout(one,120);return;}}one.w=0;
       let v=null;const t0=performance.now();try{v=BK()?.variant?.(cur,el.dataset.id);}catch(_){v=null;}const cost=performance.now()-t0;vHeavy=cost>300?1:0;
       // v277: each little spread is scaled by itself (scaling every page of the desk for each one made the whole book blink)
       if(v&&v.look){const seen=seenOf(key);if(!seen.size){try{const n=BK()?.lookNow?.(cur);if(n)seen.add(n);}catch(_){}}if(seen.has(v.look)){vdrop(el);return;}seen.add(v.look);}

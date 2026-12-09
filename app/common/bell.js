@@ -48,12 +48,12 @@
   const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=SW*dpr;cv.height=VH*dpr;};fit();addEventListener('resize',fit);
   const mode=()=>H.classList.contains('sh-is-night')?2:H.classList.contains('sh-is-evening')?1:0;
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const V='?v=20261206-v298';
+  const V='?v=20261206-v299';
   // v297: three kinds side by side — the notes (beige, a numbered tag), letters (grey-blue, an envelope, its number in ink on its corner),
   // edits from the family (sage, a quill and a small round tag). The letters and the edits come by OCHERKI_BELL.send(kind,items)
   const KIND={note:{src:'assets/common/balloon.png',ratio:362/280,knot:.994,title:'заметки к книге'},
-    letter:{src:'assets/common/balloon-letter.png',ratio:405/280,knot:.985,att:'assets/common/envelope.png',ar:136/140,ax:.292,title:'письма'},
-    pen:{src:'assets/common/balloon-pen.png',ratio:409/280,knot:.985,att:'assets/common/feather.png',ar:151/140,ax:.12,title:'правки от близких'}};
+    letter:{src:'assets/common/balloon-letter.png',ratio:405/280,knot:.985,att:'assets/common/envelope.png',ar:136/140,ax:.292,cx:.497,cy:.534,title:'письма'},
+    pen:{src:'assets/common/balloon-pen.png',ratio:409/280,knot:.985,att:'assets/common/feather.png',ar:151/140,ax:.12,cx:.474,cy:.58,title:'правки от близких'}};
   const loadK=k=>{const K=KIND[k];if(K.img)return;K.img=new Image();K.img.decoding='async';K.img.src=K.src+V;if(K.att){K.aimg=new Image();K.aimg.decoding='async';K.aimg.src=K.att+V;}};loadK('note');
   const img=KIND.note.img,RATIO=362/280;
   const size=()=>Math.round(Math.max(40,Math.min(66,innerWidth*.041)));
@@ -76,7 +76,7 @@
   const balls=[],shreds=[];let card=null,raf=0,last=0,acc=0;const FX=1/120;
   let order=[];const alive=o=>!o.fading&&o.state!=='pop';
   const slotOf=b=>{const ks=order.filter(k=>balls.some(o=>o.kind===k&&alive(o)));const i=ks.indexOf(b.kind);return i<0?0:i;};
-  const restX=b=>VW-b.bw/2-12-slotOf(b)*b.bw*.82;const restTop=b=>4+slotOf(b)*7;
+  const restX=b=>VW-b.bw/2-12-slotOf(b)*b.bw*.82;const restTop=b=>4;/* v299: all touch the top (each next stood 7 px lower: they seemed to drop back from it) */
   function launch(n,kind){kind=kind||'note';loadK(kind);if(!order.includes(kind))order.push(kind);const K=KIND[kind],bw=size(),bh=Math.round(bw*K.ratio),k=bw/66;cv.style.transformOrigin=(SW-bw/2-12)+'px 4px';
     const b={kind,ang:0,av:0,bw,bh,k,x:VW-bw/2-12+rnd(8,50)*k,y:VH+bh*.6+rnd(0,30),vx:rnd(-20,10)*k,vy:-rnd(60,120),rot:0,sq:0,n,born:performance.now(),seed:rnd(0,9),state:'fly',touched:false,seg:9*k};
     b.rope=[];for(let i=0,N=kind==='note'?11:7;i<=N;i++){const p={x:b.x,y:b.y+bh/2+i*b.seg};p.px=p.x;p.py=p.y;b.rope.push(p);}
@@ -110,6 +110,8 @@
     for(let i=1;i<R.length-1;i++){const mx=(R[i].x+R[i+1].x)/2,my=(R[i].y+R[i+1].y)/2;g.quadraticCurveTo(R[i].x,R[i].y,mx,my);}g.lineTo(R[R.length-1].x,R[R.length-1].y);g.stroke();
     const e=R[R.length-1];g.translate(e.x,e.y);g.rotate(b.ang);if(b.kind==='note')drawTag(b.n,b.k,m);else drawAtt(b,m);g.restore();SH='';}
   function drawAtt(b,m){const S=skin(b.bw,m,b.kind);if(!S||!S.at)return;const T=S.at,K=KIND[b.kind],k=b.k,x0=-T.aw*K.ax,y0=-2*k;
+    // v299: it hangs under its weight — turned so that its middle is straight below where the string holds it (it hung sideways)
+    g.rotate(Math.atan2(T.aw*((K.cx||.5)-K.ax),T.ah*(K.cy||.5)+2*k));
     if(SH){g.globalAlpha*=m===2?.5:.38;g.drawImage(T.sh,x0-T.P/2,y0-T.P/2,T.aw+T.P,T.ah+T.P);return;}
     g.drawImage(T.c,x0,y0,T.aw,T.ah);const n=b.n>9?'9+':String(b.n);
     if(b.kind==='letter'){g.save();g.translate(x0+T.aw*.74,y0+T.ah*.66);g.rotate(-.18);g.fillStyle='#3b2412';g.font='italic 700 '+Math.round(15*k)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,0,0);g.restore();}
