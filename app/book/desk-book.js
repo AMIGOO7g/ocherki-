@@ -277,8 +277,10 @@
       try{anims.push(el.animate(mv,Object.assign({composite:'add'},o)),el.animate(op,o));}catch(_){}}));}
   // v300: the light is always the top layer and stays where the window throws it — the book comes in under it (it came in lit, its
   // light riding on it). Its own light layers are held still on the screen while the board slides
-  function ltPin(o){board.querySelectorAll('.bk-lt:not(.bk-rl)').forEach(el=>{try{const bp=getComputedStyle(el).backgroundPosition.split(',')[0].trim().split(/\s+/);if(bp.length<2)return;
-    el.animate([{backgroundPosition:`calc(${bp[0]} - 100vw) ${bp[1]}`},{backgroundPosition:`${bp[0]} ${bp[1]}`}],o);}catch(_){}});}
+  // v301: the light is pinned by an added offset, not by a copied end value — the page's light is laid out anew while the book comes
+  // in (scale, place), and the copied end value stood a few pixels off it: the window's pattern jumped as the book came to rest
+  function ltPin(o){board.querySelectorAll('.bk-lt:not(.bk-rl)').forEach(el=>{try{const n=Math.max(1,getComputedStyle(el).backgroundPosition.split(',').length),rep=v=>Array(n).fill(v).join(', ');
+    el.animate([{backgroundPosition:rep('-100vw 0px')},{backgroundPosition:rep('0px 0px')}],{...o,composite:'add'});}catch(_){}});}
   const pane=()=>document.querySelector('.wp-pane');let paneFade=null,paneT=0;
   function setTitle(){const t=bar()?.querySelector('.t b');if(!t)return;t._h='';const name=String(window.OCHERKI_BOOK_META?.title||'').trim();
     const h=/^Глава/.test(capText)?capText:`<span class="up">Книга</span> · ${capText||(name?`<i>${esc(name)}</i>`:'')}`;if(window.__ocFadeHtml)window.__ocFadeHtml(t,h);else if(t.innerHTML!==h)t.innerHTML=h;}
@@ -561,7 +563,7 @@
     const parts=()=>[...vars.children].filter(k=>!k.matches('.bkv-kick,.bkv-done,.bkv-gh')&&k.getClientRects().length);
     // the old words and little spreads, as they lie, in a still layer inside the plate (its own edge clips them as it changes height)
     const R=vars.getBoundingClientRect(),bw=vars.clientLeft,bt=vars.clientTop,g=document.createElement('div');g.className='bkv-gh';g.setAttribute('aria-hidden','true');g.inert=true;
-    parts().forEach(k=>{const r=k.getBoundingClientRect(),c=k.cloneNode(true);Object.assign(c.style,{position:'absolute',left:(r.left-R.left-bw)+'px',top:(r.top-R.top-bt)+'px',width:r.width+'px',height:r.height+'px',margin:'0',translate:'none'});g.appendChild(c);});
+    parts().forEach(k=>{const r=k.getBoundingClientRect(),c=k.cloneNode(true);/* v301: what is hidden on the plate stays out of its copy (the places of variants not yet loaded showed in the copy for a moment, rolling down) */{const os=[...k.querySelectorAll('*')],cs=[...c.querySelectorAll('*')];for(let j=os.length-1;j>=0;j--)if(cs[j]&&getComputedStyle(os[j]).display==='none')cs[j].remove();}Object.assign(c.style,{position:'absolute',left:(r.left-R.left-bw)+'px',top:(r.top-R.top-bt)+'px',width:r.width+'px',height:r.height+'px',margin:'0',translate:'none'});g.appendChild(c);});
     const h0=R.height;try{vars.getAnimations().forEach(x=>{if(x.effect?.getKeyframes?.().some(f=>'height' in f))x.cancel();});}catch(_){}
     apply();vars.appendChild(g);const h1=vars.getBoundingClientRect().height;
     const A=Math.max(30,Math.round(bar()?.querySelector('.t b')?.parentElement?.getBoundingClientRect().height||44)),DUR=460,EASE='cubic-bezier(.45,.05,.3,1)';

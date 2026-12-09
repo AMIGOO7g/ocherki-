@@ -584,3 +584,5 @@ html body .bk-board .bk-vars.vask .bkv.wait:not(.now){display:none!important}
 html body .bk-board .bk-vars.vask .bkv-arr,html body .bk-board .bk-vars.vask .bkv-cnt{visibility:hidden}
 /* v300: the chosen little spread lifted under the hand kept its frame's top (the strip's edge cut it) */
 html body .bk-stripv{height:200px;margin-top:-10px}html body .bk-strip{top:24px}
+/* v301 — the load button keeps an air from the plate's edges (it touched them) */
+html body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{max-width:calc(100% - 44px);box-sizing:border-box;margin-left:auto;margin-right:auto;font-size:14px;padding:8px 14px}

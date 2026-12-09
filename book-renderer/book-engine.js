@@ -1428,7 +1428,9 @@
             const main=mainRatio>=1.2
               // v282: on an upright page a wide main photo grows to the page's height (up to the text column's free edge): it
               // stood at the square page's size with a third of the page empty under it
-              ?(()=>{const w=meta.format==='portrait'?Math.min(1400,Math.max(1250,Math.round((pageH-2*pad-60)*mainRatio))):1250,h=Math.min(pageH-2*pad-60,Math.round(w/mainRatio));return {x:1930-w,y:pad,w,h};})()
+              ?(()=>{// v301: one text column across the book (414px, ends at 484) and a fixed 76px gap: the photo starts at 560 in every format
+              // and grows as large as the page allows (in portrait it ran into the column, in square it left wide empty bands)
+              let w=1370,h=Math.min(pageH-2*pad-60,Math.round(w/mainRatio));if(h<Math.round(w/mainRatio))w=Math.round(h*mainRatio);return {x:1930-w,y:pad,w,h};})()
               // A vertical main photo stands in the middle of the right page, a
               // little towards its outer edge, never across the fold.
               :(()=>{const h=pageH-2*pad,w=Math.min(760,Math.round(h*mainRatio));return {x:Math.min(1930-w,1000+Math.round((1000-w)/2)+60),y:pad,w,h};})();
@@ -1444,7 +1446,7 @@
             if(mainRatio>=1.2)main.y=Math.max(pad,Math.round((pageH-groupH)/2));
             // With a vertical main photo the card overlaps its lower-left corner
             // and stays on the right page.
-            const card={x:mainRatio>=1.2?Math.max(560,Math.round(1000-.6*cw)):Math.max(1036,Math.round(main.x-.45*cw)),y:Math.min(pageH-60-ch,Math.round(main.y+main.h-ch*.82)),w:cw,h:ch,angle};
+            const card={x:mainRatio>=1.2?Math.max(584,Math.round(1000-.6*cw)):Math.max(1036,Math.round(main.x-.45*cw)),y:Math.min(pageH-60-ch,Math.round(main.y+main.h-ch*.82)),w:cw,h:ch,angle};
             const layout={main:{index:take(t10Main),...main},card:{index:take(t10Card),...card}};
             const textPage=nextTextPage('left',{t10:layout,forceRhythm:'plain'});
             const photoPage=P('t10-photos',{layout:'t10-photos',master:'D01-T10-PHOTOS',sectionId:chapter.sectionId,source:chapter,t10:layout,title:chapter.title});

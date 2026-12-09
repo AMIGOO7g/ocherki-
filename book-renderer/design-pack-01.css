@@ -3179,8 +3179,10 @@ body .dpk-page.dpk-document-comment .dpk-document-transcript.dpk-document-ruled:
 body .dpk-page.dpk-document-comment .dpk-document-ruled .dpk-document-source{position:absolute!important;top:auto!important;bottom:-46px!important;font:italic 400 13px/1 'PTSerifCy',Georgia,serif!important;color:var(--dpk-muted,#8a7f72)!important}
 /* v300 — on the screen the book is shown small: a rule of 1 px fell between the screen's pixels and whole lines vanished; there
    the rule is drawn 2.4 px wide and lighter (the printed page keeps its fine line) */
+html.sh-shell .dpk-page.dpk-document-comment .dpk-document-ruled .dpk-document-hand,
 .bk-board .dpk-page.dpk-document-comment .dpk-document-ruled .dpk-document-hand{
   background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--dpk-rule) * .55 + 5.3px),rgba(110,91,70,.17) calc(var(--dpk-rule) * .55 + 5.3px),rgba(110,91,70,.17) calc(var(--dpk-rule) * .55 + 7.7px),transparent calc(var(--dpk-rule) * .55 + 7.7px),transparent var(--dpk-rule))!important}
+html.sh-shell .dpk-page.dpk-document.dpk-document-text-page .dpk-document-transcript>p,
 .bk-board .dpk-page.dpk-document.dpk-document-text-page .dpk-document-transcript>p{
   background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--dpk-rule,40px) * .55 + 5.3px),rgba(110,91,70,.16) calc(var(--dpk-rule,40px) * .55 + 5.3px),rgba(110,91,70,.16) calc(var(--dpk-rule,40px) * .55 + 7.7px),transparent calc(var(--dpk-rule,40px) * .55 + 7.7px),transparent var(--dpk-rule,40px))!important}
 /* v300 — the dark vignette: no spotlight. The photograph sinks into the black sheet the way the hero's portrait on dark does — every
@@ -3211,3 +3213,17 @@ body .dpk-page.left .dpk-x-echo img{left:0!important}
 /* v300 — the echo is a tone, not a second picture: the photograph's own light, blurred out, at the fold */
 body .dpk-page .dpk-x-echo{opacity:.5!important}
 body .dpk-page .dpk-x-echo img{filter:grayscale(.3) contrast(.8) blur(34px)!important;transform:scale(1.15)!important}
+/* v301 — the hero's photograph on dark when it is wide: it sinks into the black on every side over a long soft run (its top and
+   bottom edges stood as a hard light line across the page, and it ran to the page's edge and the fold) */
+body .dpk-page.dpk-p01-c.dpk-p01-wide .dpk-p01-portrait::after{inset:-3px!important;
+  background:linear-gradient(to right,#121110 0,#121110 3%,rgba(18,17,16,.66) 12%,rgba(18,17,16,.22) 23%,rgba(18,17,16,0) 32%,rgba(18,17,16,0) 68%,rgba(18,17,16,.22) 77%,rgba(18,17,16,.66) 88%,#121110 97%,#121110 100%),
+    linear-gradient(to bottom,#121110 0,#121110 4%,rgba(18,17,16,.7) 14%,rgba(18,17,16,.26) 26%,rgba(18,17,16,0) 36%,rgba(18,17,16,0) 64%,rgba(18,17,16,.26) 74%,rgba(18,17,16,.7) 86%,#121110 96%,#121110 100%)!important}
+/* v301 — the photograph's outermost pixels never reach its frame's edge on a dark page: the frame is clipped there, and at a
+   scaled size the last row of the picture showed through the clip as a thin light line (the dark that covers it ends at the same
+   edge); the picture keeps 3 px of the dark round it, under the part that is dark anyway */
+body .dpk-page.dpk-p01-c .dpk-p01-portrait img,
+body .dpk-page.dpk-x-vignette .dpk-x-vignette-photo img,
+body .dpk-page.dpk-x-fade-dark .dpk-x-fade-photo img{clip-path:inset(3px)!important}
+/* v301: one text column width beside photos, as in two-column pages (414px) */
+body .dpk-page.dpk-dom-paginated.dpk-t10-text .dpk-measured-flow,body .dpk-page.dpk-dom-paginated.dpk-t10-text .dpk-end-mark,body .dpk-page.dpk-t10-text .dpk-running{right:516px!important}
+body .dpk-page.dpk-dom-paginated.dpk-x-rail-text .dpk-measured-flow{left:516px!important}

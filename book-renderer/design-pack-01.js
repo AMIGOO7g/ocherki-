@@ -1082,7 +1082,7 @@
       if(role==='p01-portrait'){
         const formatH=(page.pageFormat||meta.format)==='portrait'?1196:1000,ratio=photoRatio(page.photoIndex||0);
         const boxW=variant==='A'?860:1000,boxH=formatH-(variant==='A'?120:30),width=Math.round(Math.min(boxW,boxH*ratio)),height=Math.round(width/ratio);
-        return article('D01-P01-PORTRAIT',`<figure class="dpk-p01-portrait" style="width:${width}px;height:${height}px;--dpk-p01-h:${height}px">${image(page.photoIndex||0).replace('loading="lazy"','loading="eager"')}</figure>${variant==='A'?folio:''}`,`dpk-p01 dpk-p01-${variant.toLowerCase()}${dark}`);
+        return article('D01-P01-PORTRAIT',`<figure class="dpk-p01-portrait" style="width:${width}px;height:${height}px;--dpk-p01-h:${height}px">${image(page.photoIndex||0).replace('loading="lazy"','loading="eager"')}</figure>${variant==='A'?folio:''}`,`dpk-p01 dpk-p01-${variant.toLowerCase()}${dark}${ratio>1.05?" dpk-p01-wide":""}`);
       }
       const lines=[page.heroName?`<h2 class="dpk-p01-name">${esc(page.heroName)}</h2>`:'',page.heroYears?`<div class="dpk-p01-years">${esc(page.heroYears)}</div>`:'',page.heroRole?`<div class="dpk-p01-role">${esc(page.heroRole)}</div>`:''].join('');
       return article('D01-P01-TEXT',`<div class="dpk-p01-block">${lines}</div>`,`dpk-p01 dpk-p01-${variant.toLowerCase()}${dark}`);
@@ -1196,7 +1196,7 @@
       // v271: the letter's hand is sized by its length, by the same measure as the ruled sheet of a scanned document
       const letter = own(page, 'text') ? page.text : source.text || '';
       // v277: one size of hand for the whole letter (by its whole length) — a page that continues it was set larger by its own shortness
-      const letterAll = Math.max(letter.length, String(source.text || '').length), letterSize = Array.isArray(page.letterSize) ? page.letterSize : letterAll <= 250 ? [30, 46] : letterAll <= 550 ? [26, 40] : [22, 34];
+      const letterAll = Math.max(letter.length, String(source.text || '').length), letterSize = Array.isArray(page.letterSize) ? page.letterSize : [22, 34]; void letterAll; // v300: one hand for every document
       return article('D01-DOCUMENT', `<div class="dpk-document-transcript" style="--dpk-hand-size:${letterSize[0]}px;--dpk-rule:${letterSize[1]}px"><div class="dpk-document-transcript-head"><span>Документ</span><strong>${title || 'Архивный документ'}</strong></div><p>${paragraphsHtml(letter, esc, cleanText)}</p><div class="dpk-document-source">Из семейного архива${inferred.date ? ` · ${esc(inferred.date)}` : ''}</div></div>${folio}`, 'dpk-document-text-page');
     }
     if (role === 'document-comment') {
@@ -1213,7 +1213,7 @@
       if(!transcript&&page.handChunk==null&&clean(page.text||'')){
         return article('D01-DOCUMENT-COMMENT', `<div class="dpk-document-aside">${documentDate?`<div class="dpk-document-date">${documentDate}</div>`:''}<div class="dpk-kicker">Из семейного архива</div><p>${esc(clean(page.text||''))}</p></div>${folio}`, 'dpk-document-aside-page');
       }
-      const size=Array.isArray(page.handSize)?page.handSize:hand.length<=250?[30,46]:hand.length<=550?[26,40]:[22,34];
+      const size=Array.isArray(page.handSize)?page.handSize:[22,34]; // v301: one hand for every document, short or long
       return article('D01-DOCUMENT-COMMENT', `<div class="dpk-document-transcript dpk-document-ruled${page.handContinuation?' dpk-hand-more':''}" style="--dpk-hand-size:${size[0]}px;--dpk-rule:${size[1]}px">${documentDate&&!page.handContinuation?`<div class="dpk-document-date">${documentDate}</div>`:''}<p class="dpk-document-hand">${hand?paragraphsHtml(hand,esc):''}</p>${note?`<div class="dpk-document-note">${esc(note)}</div>`:''}${documentSource&&!page.handContinuation?`<div class="dpk-document-source">— ${documentSource}</div>`:''}</div>${folio}`);
     }
     if (role === 'timeline') {
