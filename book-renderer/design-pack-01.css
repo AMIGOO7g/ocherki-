@@ -3304,13 +3304,28 @@ body .dpk-page.dpk-toc-dark .dpk-toc-veil.is-left,body .dpk-page.dpk-toc-dark .d
 body .dpk-page.dpk-toc-dark,body .dpk-page.dpk-toc-dark :is(.dpk-kicker,.dpk-contents,.dpk-content-row,.dpk-content-row span,.dpk-content-row b,.dpk-folio,.dpk-running){color:#fff!important;text-shadow:none!important}
 body .dpk-page.dpk-toc-dark .dpk-content-row i{border-color:rgba(255,255,255,.45)!important}
 
-/* v307: a short front page stands in the middle of the leaf (it hung at the top with the leaf empty under it); «От автора» is set
-   as the book's own text — one upright justified column — so it does not look like «Об этой книге» beside it */
-body .dpk-page.dpk-final .dpk-centered.dpk-final-copy:not(.dpk-long):not(.dpk-xlong):not(.dpk-author),
-body .dpk-page.dpk-epigraph .dpk-centered:not(.dpk-long):not(.dpk-xlong),body .dpk-page.dpk-dedication .dpk-centered:not(.dpk-long):not(.dpk-xlong){top:50%!important;transform:translateY(-54%)!important}
-body .dpk-page.dpk-final .dpk-final-copy.dpk-author{left:96px!important;right:96px!important;text-align:left!important}
-body .dpk-page.dpk-final .dpk-final-copy.dpk-author h2{text-align:center!important}
-body .dpk-page.dpk-final .dpk-final-copy.dpk-author p{font:400 14.5px/1.62 'PTSerifCy',Georgia,serif!important;font-style:normal!important;text-align:justify!important;text-indent:1.4em!important;hyphens:auto!important;margin:0!important}
-body .dpk-page.dpk-final .dpk-final-copy.dpk-author p:first-of-type{text-indent:0!important}
+/* v308: front pages alternate. «Об этой книге» — centered italic; «От автора» — one narrow column on the right, as a chapter
+   column, upright; «Благодарность» — one narrow column in the middle, the text and then the names. A short page stands in the middle
+   of its leaf; when the page beside it is long (dpk-top) both begin at the top, so the two headings stand at one height */
+body .dpk-page.dpk-final .dpk-centered.dpk-final-copy:not(.dpk-top),
+body .dpk-page.dpk-epigraph .dpk-centered:not(.dpk-top),body .dpk-page.dpk-dedication .dpk-centered:not(.dpk-top){top:50%!important;transform:translateY(-54%)!important}
+body .dpk-page.dpk-final .dpk-centered.dpk-final-copy.dpk-top{top:150px!important;transform:none!important}
+body .dpk-page.dpk-final .dpk-final-copy:is(.dpk-author,.dpk-thanks-col){width:calc((100% - 172px)/2 + 24px)!important;max-width:none!important;margin:0!important}
+body .dpk-page.dpk-final .dpk-final-copy.dpk-author{left:auto!important;right:70px!important;text-align:left!important}
+body .dpk-page.dpk-final .dpk-final-copy.dpk-thanks-col{left:calc((100% - ((100% - 172px)/2 + 24px))/2)!important;right:auto!important;text-align:left!important}
+body .dpk-page.dpk-final .dpk-final-copy:is(.dpk-author,.dpk-thanks-col) h2{text-align:left!important}
+body .dpk-page.dpk-final .dpk-final-copy:is(.dpk-author,.dpk-thanks-col) .dpk-short-rule{margin-left:0!important;margin-right:auto!important}
+body .dpk-page.dpk-final .dpk-final-copy:is(.dpk-author,.dpk-thanks-col) p{font:400 13.5px/1.6 'PTSerifCy',Georgia,serif!important;font-style:normal!important;text-align:justify!important;text-indent:1.4em!important;hyphens:auto!important;margin:0!important}
+body .dpk-page.dpk-final .dpk-final-copy:is(.dpk-author,.dpk-thanks-col) p:first-of-type{text-indent:0!important}
+body .dpk-page.dpk-final .dpk-final-copy.dpk-thanks-col .dpk-names{align-items:flex-start!important;text-align:left!important;margin-top:20px!important;gap:8px!important}
+body .dpk-page.dpk-final .dpk-final-copy.dpk-thanks-col .dpk-name{display:block!important;font-size:13.5px!important}
 /* v307: a note paragraph a little darker, between two thin lines of its own colour; the text goes on under the lower one */
 body .dpk-page .dpk-note-inline{display:block!important;color:#5d5348!important;border-top:1px solid rgba(93,83,72,.42)!important;border-bottom:1px solid rgba(93,83,72,.42)!important;padding:.32em 0 .38em!important;margin:.45em 0 .5em!important}
+body .dpk-page .dpk-note-inline.dpk-note-more{border-bottom:0!important;padding-bottom:.1em!important;margin-bottom:0!important}
+body .dpk-page .dpk-note-inline.dpk-note-cont{border-top:0!important;padding-top:.1em!important;margin-top:0!important}
+/* v308: on a dark contents photo every word is plain white — no gold, no cream, no shadow */
+body .dpk-page.dpk-toc-dark *:not(img){color:#fff!important;text-shadow:none!important;-webkit-text-fill-color:#fff!important}
+/* v308: the hero on dark sinks into the dark on all four sides alike — a light photograph showed its top and bottom as lines */
+body .dpk-page.dpk-p01-c .dpk-p01-portrait{
+  -webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.35) 9%,#000 26%,#000 74%,rgba(0,0,0,.35) 91%,transparent 100%),linear-gradient(to bottom,transparent 0,rgba(0,0,0,.35) 8%,#000 24%,#000 76%,rgba(0,0,0,.35) 92%,transparent 100%)!important;
+  mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.35) 9%,#000 26%,#000 74%,rgba(0,0,0,.35) 91%,transparent 100%),linear-gradient(to bottom,transparent 0,rgba(0,0,0,.35) 8%,#000 24%,#000 76%,rgba(0,0,0,.35) 92%,transparent 100%)!important}

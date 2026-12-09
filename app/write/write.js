@@ -726,8 +726,10 @@
   // away with a tilt, with the paper's sound); a press opens its card (it turns over: its back to be written); «разложить все»
   // lays them all out over the desk and «собрать в стопку» brings them back here. On a sheet with photographs the stack opens
   // on them by itself; «фото семьи» shows the family's album as before.
-  {const pbar=document.createElement('div');pbar.className='ws-pbar';pbar.innerHTML='<i class="nf"></i><button type="button" data-g="-1" aria-label="Предыдущее фото">‹</button><span class="ws-pn"></span><button type="button" data-g="1" aria-label="Следующее фото">›</button><button type="button" class="ws-sol">разложить все</button><button type="button" class="ws-fam">все фото</button><button type="button" class="ws-back">‹ фото этого листа</button><span class="ws-ord"><button type="button" data-mv="-1" title="Это фото пойдёт в книге на одно место раньше">‹ раньше</button><i>место в книге</i><button type="button" data-mv="1" title="Это фото пойдёт в книге на одно место позже">позже ›</button></span>';
-    left.appendChild(pbar);const pn=pbar.querySelector('.ws-pn'),mine=left.querySelector('.ws-mine');
+  {const pbar=document.createElement('div');pbar.className='ws-pbar';pbar.innerHTML='<i class="nf"></i><button type="button" data-g="-1" aria-label="Предыдущее фото">‹</button><span class="ws-pn"></span><button type="button" data-g="1" aria-label="Следующее фото">›</button><button type="button" class="ws-sol">разложить все</button><button type="button" class="ws-fam">все фото</button><button type="button" class="ws-back">‹ фото этого листа</button>';
+    /* v308: the order of the photographs in the book — a plank of its own under «разложить все», the same brass, the same night */
+    const obar=document.createElement('div');obar.className='ws-pbar ws-obar';obar.innerHTML='<i class="nf"></i><button type="button" data-mv="-1" title="Это фото встанет в книге на одно место раньше">‹ фото раньше в книге</button><i class="ws-od"></i><button type="button" data-mv="1" title="Это фото встанет в книге на одно место позже">позже ›</button>';
+    left.appendChild(pbar);left.appendChild(obar);const pn=pbar.querySelector('.ws-pn'),mine=left.querySelector('.ws-mine');
     const pks=[top,left.querySelector('.ws-s2'),left.querySelector('.ws-s3')].map(x=>x.querySelector('.ws-pk'));
     let mode='sheet',idx=0,auto=false,prevKind='page',lastKey='',lastN=-1,flying=false,cardOut=false;
     const list=()=>OC()?.sheetPhotos?.()||[];
@@ -749,7 +751,7 @@
       left.classList.toggle('ph-n1',n===1);left.classList.toggle('ph-n2',n===2);slideSides(on?Math.min(2,n-1):0);
       if(!n){pks.forEach(x=>x.style.backgroundImage='');return;}idx=Math.max(0,Math.min(n-1,idx));
       pks.forEach((x,k)=>{const r=L[(idx+k)%n];const v=k&&n<=k?'':url(r);if(x.style.backgroundImage!==v)x.style.backgroundImage=v;});
-      pn.innerHTML=`<b>${idx+1}</b> из ${n}`;{const o=pbar.querySelector('.ws-ord');if(o){o.querySelector('[data-mv="-1"]').disabled=idx===0;o.querySelector('[data-mv="1"]').disabled=idx===n-1;}}pbar.classList.toggle('one',n<2);};
+      pn.innerHTML=`<b>${idx+1}</b> из ${n}`;obar.querySelector('[data-mv="-1"]').disabled=idx===0;obar.querySelector('[data-mv="1"]').disabled=idx===n-1;pbar.classList.toggle('one',n<2);obar.classList.toggle('one',n<2);};
     // the place of the top print on the screen (the card flies from and back to it; the solitaire deals out of it)
     window.__ocPhotoPile=()=>{if(kind!=='photo'||!shell.classList.contains('oc-ws'))return null;const r=top.getBoundingClientRect(),w=top.offsetWidth||r.width,h=top.offsetHeight||r.height;let rot=0;try{const m=new DOMMatrix(getComputedStyle(top).transform);rot=Math.atan2(m.b,m.a)*180/Math.PI;}catch(_){}/* v287: its own size and tilt (the box around the tilted card was larger) */return {left:r.left+r.width/2-w/2,top:r.top+r.height/2-h/2,width:w,height:h,rot,src:String((list()[idx]||{}).src||''),shade:(()=>{/* v287: where the window's light on the top print has its origin on the screen, and its scale (the card coming home brings the same light) */const lt=top.querySelector('.ws-lt');if(!lt)return null;const cs=getComputedStyle(lt),ox=parseFloat(cs.getPropertyValue('--ox'))||0,oy=parseFloat(cs.getPropertyValue('--oy'))||0,k=r.width/Math.max(1,w)>1.05?1:r.width/Math.max(1,w),cx=r.left+r.width/2,cy=r.top+r.height/2;return {x:cx-w/2*k+ox*k,y:cy-h/2*k+oy*k,k};})()};};
     // v285: the top print slides aside, the one under it rises into its place, and the print that was on top goes under the stack
@@ -775,6 +777,7 @@
           top.animate([{transform:TOP},{transform:TOP,offset:.45},{transform:S2}],{duration:T,easing:E});
           if(n>=3)s2.animate([{transform:S2},{transform:S2,offset:.45},{transform:S3}],{duration:T,easing:E});}catch(_){}
         fl.animate([{transform:S3,zIndex:-1,opacity:0},{transform:S3,zIndex:-1,opacity:1,offset:.1},{transform:OUT,zIndex:-1,offset:.52},{transform:OUT,zIndex:3,offset:.52},{transform:TOP,zIndex:3}],{duration:T,easing:E,fill:'forwards'}).finished.then(()=>{idx=to;paint();end();},()=>{idx=to;paint();end();});}};
+    obar.addEventListener('click',e=>{const b=e.target.closest('button[data-mv]');if(!b||b.disabled)return;e.stopPropagation();const L=list(),r=L[idx];if(!r||flying)return;const j=OC()?.movePhoto?.(r.id,+b.dataset.mv);if(j>=0){idx=j;setTimeout(paint,30);}});
     pbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
       if(b.dataset.mv){const L=list(),r=L[idx];if(!r||flying)return;const j=OC()?.movePhoto?.(r.id,+b.dataset.mv);if(j>=0){idx=j;setTimeout(paint,30);}return;}
       if(b.dataset.g)go(+b.dataset.g);
@@ -1096,7 +1099,7 @@
       if(c.includes('ws-left')){fade(el,to,T.plates+80,300);el.querySelectorAll(':scope>.ws-tabs').forEach(x=>drop(x,T.plates+80));// v277: its sheets come out from behind the left edge of the screen and lie down under the plate (as «Так ляжет» comes in on
         // the right) — they slid down from under it, fading, and seemed only to appear
         {const r=el.getBoundingClientRect(),dx=-Math.round(r.right+40);el.querySelectorAll(':scope>.ws-s').forEach((x,k)=>{fade(x,+getComputedStyle(x).opacity||1,T.sheets+k*60,260);slide(x,dx+'px 0px',T.sheets+k*60,1250);});/* v304: the ribbons come in with the sheets they lie under (they showed first, on an empty desk) */el.querySelectorAll(':scope>.ws-rib').forEach(x=>{fade(x,1,T.sheets,260);slide(x,dx+'px 0px',T.sheets,1250);});}
-          /* v298: the photographs' bar comes out from under the stack once its prints lie there (it was there at once) */el.querySelectorAll(':scope>.ws-pbar').forEach(x=>{/* v304: only if the stack has its prints already — else it came out, went, and came out again once they lay there */if(el.matches('.ph-sheet,.ph-fam'))window.__ocPbarIn?.(x,T.sheets+1100);});return;}
+          /* v298: the photographs' bar comes out from under the stack once its prints lie there (it was there at once) */el.querySelectorAll(':scope>.ws-pbar').forEach(x=>{/* v304: only if the stack has its prints already — else it came out, went, and came out again once they lay there */if(el.matches('.ph-sheet,.ph-fam'))window.__ocPbarIn?.(x,T.sheets+1100+(x.classList.contains('ws-obar')?520:0));});return;}
       // «Так ляжет» slides out from under the book's name, the writing sheet from under the bar
       if(c.includes('wp-pane')){fade(el,to,T.sheets,300);el.querySelectorAll(':scope>.wp-page').forEach(x=>under(x,T.sheets+80));return;}
       if(c.includes('editor-stage')){fade(el,to,T.sheets,520);slide(el,'0px -80px',T.sheets,1150);return;}
@@ -1112,7 +1115,7 @@
   const show=()=>{H.classList.add('oc-verse-out');setTimeout(bringIn,1900);setTimeout(()=>document.getElementById('ocVerse')?.remove(),4200);};
   // the veil goes as soon as the desk lies in its light (its toile loaded, the day or the night set)
   const bg=()=>{if(H.classList.contains('oc-bg'))return;if((H.classList.contains('oc-desk')&&sh?.classList.contains('oc-ready'))||performance.now()>4000){H.classList.add('oc-bg');return;}requestAnimationFrame(bg);};bg();
-  let tDesk=0;const go=()=>{if(H.classList.contains('oc-verse-out'))return;if(!tDesk&&H.classList.contains('oc-desk'))tDesk=performance.now();const el=tDesk?performance.now()-tDesk:0;if((ready()&&el>8800)||performance.now()>15000){show();return;}requestAnimationFrame(go);};go();})();/* v255: the quatrain on the boot is given time to be read */
+  let tDesk=0;const go=()=>{if(H.classList.contains('oc-verse-out'))return;/* v308: the verse's time counts from when the man has turned the light on */const hold=H.classList.contains('oc-sw-hold');if(!tDesk&&!hold&&H.classList.contains('oc-desk'))tDesk=Math.max(performance.now(),0);const el=tDesk?performance.now()-tDesk:0;if((ready()&&el>8800)||(!hold&&performance.now()-Math.max(0,window.__ocSwEnd||0)>15000)){show();return;}requestAnimationFrame(go);};go();})();/* v255: the quatrain on the boot is given time to be read */
 
 // v246 — «Так ляжет» learns where it lies on the screen (its evening light is the room's picture laid from that place)
 (()=>{let k='';const go=()=>{(window.__ocLoop||requestAnimationFrame)(go);const p=document.querySelector('.wp-pane .wp-page');if(!p||document.documentElement.classList.contains('oc-wp-still'))return;const r=p.getBoundingClientRect();
@@ -1239,7 +1242,7 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
       const title=String(rec.book?.title||'книга').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'книга',d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       const blob=new Blob([JSON.stringify({ocherkiBook:1,exportedAt:Date.now(),id,record:rec})],{type:'application/json'});
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title+' '+day+(light?' лёгкая':'')+'.ocherki.json';document.body.append(a);a.click();
-      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);note('Файл сохранён в «Загрузки»: '+a.download+' · '+Math.max(1,Math.round(blob.size/1048576))+' МБ',true);
+      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);note('Файл сохранён в «Загрузки»: '+a.download+' · '+Math.max(1,Math.round(blob.size/1048576))+' МБ'+(light&&window.OcScreen?.lastLight?' · фото уменьшено: '+window.OcScreen.lastLight.photos+(window.OcScreen.lastLight.dropped?' · музыка и видео не вошли: '+window.OcScreen.lastLight.dropped:''):''),true);
     }catch(_){note('Не удалось собрать файл книги',false);}}
   box.addEventListener('change',e=>{const inp=e.target.closest('.sh-file input');if(!inp?.files?.[0])return;const f=inp.files[0];inp.value='';note('Открываю «'+f.name+'»…');
     f.text().then(async txt=>{const data=JSON.parse(txt),rec=data?.record||data;if(!rec||!Array.isArray(rec.sections)||!rec.sections.length)throw 0;

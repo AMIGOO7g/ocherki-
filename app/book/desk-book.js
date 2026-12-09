@@ -442,6 +442,7 @@
   // where it lies and stays on the spread of that photo
   const cmenu=document.createElement('div');cmenu.className='bk-cmenu';cmenu.hidden=true;document.body.appendChild(cmenu);
   function syncComp(){const c=BK()?.compositions?.(cur),w=bar();if(!w)return;w.querySelectorAll('.bkc').forEach(b=>b.classList.toggle('off',!c||!c.list.length));}
+  window.__ocDeskRelayout=()=>{if(busy||flipping)return false;busy=true;try{BK().relayout?.();n=BK().ready();cur=Math.max(0,Math.min(n-1,cur));buildStrip();show(cur);plates();spreadEl.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});}catch(_){}busy=false;return true;};
   function compose(id){if(!id||busy||flipping)return;why='композиция';if(!vars.hidden)vclose(false);window.__ocherkiHideFrameTools?.();busy=true;rustle();const at=BK().compose(cur,id);n=BK().ready();cur=Math.max(0,Math.min(n-1,at));
     buildStrip();show(cur);plates();busy=false;spreadEl.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
     const lab=id==='auto'?'Как выберет книга':BK().compositions(cur)?.list.find(x=>x.id===id)?.label;if(lab)window.OCHERKI_SHOW_TOAST?.(lab);syncVTab();}
@@ -740,7 +741,7 @@
     const set=t=>{F()?.__ocQuoteChoice?.(sec,key(orig),t);close();
       /* v307: the book shows the new words at once (they were kept but the book was not laid out again) */
       try{const s2=(window.__ocherkiLastStructure?.sections||[]).find(x=>x.id===sec);if(s2){const m=s2.quoteChoices&&typeof s2.quoteChoices==='object'?s2.quoteChoices:(s2.quoteChoices={});const k=key(orig);if(t===null)delete m[k];else m[k]=String(t||'');}
-        window.__ocherkiRebuildComposition?.('Ставлю цитату…');}catch(_){}};
+        if(!window.__ocDeskRelayout?.())window.__ocherkiRebuildComposition?.('Ставлю цитату…');}catch(_){}};
     box.addEventListener('click',ev=>{ev.stopPropagation();const t=ev.target;if(t.closest('.x'))return close();
       const o=t.closest('.qe-o');if(o)return set(o.dataset.t);
       if(t.closest('.qe-go')){const v=box.querySelector('textarea').value.trim();if(v)set(v);return;}

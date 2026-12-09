@@ -1214,7 +1214,8 @@
         // dark: a light studio background would turn into a grey haze.
         // A photo not yet measured (edgeTone empty) keeps the old rotation.
         const edgeTone=String(photo.edgeTone||'');
-        let variant=String(photo.heroVariant||(edgeTone==='light'||edgeTone==='mid'?'A':edgeTone==='dark'?'C':['A','C'][portraitCount++%2])).toUpperCase()==='C'?'C':'A';
+        const veryLight=Number(photo?.inferred?.brightness)>.6; /* v308: a very light photograph stands on the light page unless the author chose the dark */
+        let variant=String(photo.heroVariant||(veryLight||edgeTone==='light'||edgeTone==='mid'?'A':edgeTone==='dark'?'C':['A','C'][portraitCount++%2])).toUpperCase()==='C'?'C':'A';
         if(variant==='C')(chapterAccents.dark++,lastDarkAt=spreads.length);
         const shared={sectionId:chapter.sectionId,source:chapter,photoIndex,p01Variant:variant,pageFormat:meta.format||'square',title:chapter.title};
         const heroName=String(photo.heroName||photo.people||photo.caption||'').trim(),heroYears=String(photo.heroYears||photo.year||'').trim(),heroRole=String(photo.heroRole||'').trim(),heroNote=String(photo.heroNote||'').trim();

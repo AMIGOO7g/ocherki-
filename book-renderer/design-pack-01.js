@@ -98,7 +98,8 @@
   // v306: the author can change a quote the book picked, right in the book (a pencil over it, never printed): the chapter keeps the
   // choice under the picked quote's key; '' leaves the place without a quote
   // v307: a dark photo under the contents: the words are white on it (dark words were lost on it)
-  const tocDark = page => { const ph = page?.tocSource?.photos?.[0]; const br = Number(ph?.inferred?.brightness); return ph?.inferred?.tone === 'dark' || (Number.isFinite(br) && br < .45); };
+  // v308: measured where the list stands (the right half of the photo, as the page shows it); until it is measured, the photo's own tone
+  const tocDark = (page, img) => { try { const t = img && window.OcScreen?.tone?.(img); if (t != null) return t < .5; } catch (_) {} const ph = page?.tocSource?.photos?.[0]; const br = Number(ph?.inferred?.brightness); return ph?.inferred?.tone === 'dark' || (Number.isFinite(br) && br < .45); };
   const quoteKey = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 90);
   const quoteFix = (source, value) => { const map = source?.quoteChoices; const key = quoteKey(value); return map && key && Object.prototype.hasOwnProperty.call(map, key) ? String(map[key] || '') : value; };
   const quoteAttrs = (page, value) => ` data-oc-quote="${escapeHtml(String(value || ''))}" data-oc-sec="${escapeHtml(String(page?.sectionId || ''))}"`;
@@ -688,13 +689,13 @@
     // v305: «Часть» — a half-title between the chapters: a large sign in an old face (a century, a year, a word), the part's name,
     // a few quiet lines about the time
     if (role === 'part') { const sign = String(page.partSign || '').trim(), long = sign.length > 6; const lines = paragraphs(page.partText || '').split('\n').filter(Boolean).map(line => `<p>${esc(line)}</p>`).join(''); return article('D01-PART', `<div class="dpk-part">${sign ? `<div class="dpk-part-sign${long ? ' is-word' : ''}">${esc(sign)}</div>` : ''}${page.partTitle ? `<h2 class="dpk-part-title">${esc(page.partTitle)}</h2>` : ''}<div class="dpk-short-rule"></div>${lines ? `<div class="dpk-part-text">${lines}</div>` : ''}</div>${folio}`, 'dpk-part-page'); }
-    if (role === 'contents-photo') { const tocImg = page.tocSource && ctx.image ? ctx.image(page.tocSource, 0) : ''; return article('D01-CONTENTS-PHOTO', tocImg ? `<div class="dpk-toc-bg is-left" aria-hidden="true"><img src="${esc(tocImg)}" alt="" decoding="async"></div><div class="dpk-toc-veil is-left" aria-hidden="true"></div>` : '', 'dpk-toc-on-photo'+(tocDark(page)?' dpk-toc-dark':'')); }
+    if (role === 'contents-photo') { const tocImg = page.tocSource && ctx.image ? ctx.image(page.tocSource, 0) : ''; return article('D01-CONTENTS-PHOTO', tocImg ? `<div class="dpk-toc-bg is-left" aria-hidden="true"><img src="${esc(tocImg)}" alt="" decoding="async"></div><div class="dpk-toc-veil is-left" aria-hidden="true"></div>` : '', 'dpk-toc-on-photo'+(tocDark(page,tocImg)?' dpk-toc-dark':'')); }
     if (role === 'contents') {
       const items = (page.items || []).map((item, index) => `<div class="dpk-content-row${item.part ? ' dpk-content-part' : ''}"><span>${esc(item.title || `Глава ${index + 1}`)}</span><i></i><b>${esc(item.page || '')}</b></div>`).join('');
       // v305: the photo the author laid on the contents' sheet lies across both pages of the spread under a soft paper veil
       const tocImg = page.tocSource && ctx.image ? ctx.image(page.tocSource, 0) : '';
       const tocBg = tocImg ? `<div class="dpk-toc-bg is-right" aria-hidden="true"><img src="${esc(tocImg)}" alt="" decoding="async"></div><div class="dpk-toc-veil is-right" aria-hidden="true"></div>` : '';
-      return article('D01-CONTENTS', `${tocBg}<div class="dpk-kicker">Содержание</div><div class="dpk-contents">${items}</div>${folio}`, tocImg ? 'dpk-toc-on-photo'+(tocDark(page)?' dpk-toc-dark':'') : '');
+      return article('D01-CONTENTS', `${tocBg}<div class="dpk-kicker">Содержание</div><div class="dpk-contents">${items}</div>${folio}`, tocImg ? 'dpk-toc-on-photo'+(tocDark(page,tocImg)?' dpk-toc-dark':'') : '');
     }
     if (page.measuredFlow) {
       const flow=page.measuredFlow,mode=flow.mode;
@@ -1258,8 +1259,11 @@
       // v256: the kicker only when the heading says something else (it read «Вступление / Вступление»); the running head is the book's own name
       // v305: the page's own heading only — a second one above it («От автора» over «Благодарность») is gone; paragraphs and names kept
       const sameHead=page.album||!!String(page.title||'').trim();
-      const fm=matterHtml(own(page,'text')?page.text:source.text||'',page.kind==='thanks'||page.kind==='author-note');
-      return article(masters[page.kind] || 'D01-FINAL', `<div class="dpk-running">${esc(meta.title || 'Семейная хроника')}</div><div class="dpk-centered dpk-final-copy${fm.size}${page.kind==='about'?' dpk-about':''}${page.kind==='author-note'?' dpk-author':''}">${sameHead?'':`<div class="dpk-kicker">${label}</div>`}<h2>${title || esc(meta.title || '')}</h2><div class="dpk-short-rule"></div>${fm.body?`<div class="dpk-final-text">${fm.body}</div>`:''}${fm.list}</div>${folio}`); /* v306: no signature put in by itself («Александр · 2026») — the author signs in the text */
+      const ownNames=String(source.names||page.names||'').trim();
+      const fm=matterHtml(own(page,'text')?page.text:source.text||'',!ownNames&&(page.kind==='thanks'||page.kind==='author-note'));
+      if(ownNames){const nl=ownNames.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(line=>{const m=line.match(/^(.+?)\s+[—–-]\s+(.+)$/);return `<div class="dpk-name">${m?`<b>${esc(m[1])}</b><span>${esc(m[2])}</span>`:`<b>${esc(line)}</b>`}</div>`;}).join('');fm.list=nl?`<div class="dpk-names">${nl}</div>`:'';}
+      const lay=page.kind==='author-note'?' dpk-author':page.kind==='thanks'?' dpk-thanks-col':'';
+      return article(masters[page.kind] || 'D01-FINAL', `<div class="dpk-running">${esc(meta.title || 'Семейная хроника')}</div><div class="dpk-centered dpk-final-copy${fm.size}${page.kind==='about'?' dpk-about':''}${lay}${page.frontTop?' dpk-top':''}">${sameHead?'':`<div class="dpk-kicker">${label}</div>`}<h2>${title || esc(meta.title || '')}</h2><div class="dpk-short-rule"></div>${fm.body?`<div class="dpk-final-text">${fm.body}</div>`:''}${fm.list}</div>${folio}`); /* v306: no signature put in by itself («Александр · 2026») — the author signs in the text */
     }
     if (role === 'colophon') {
       const rows = (page.rows || []).filter(row => row.value).map(row => `<div class="dpk-colophon-row"><b>${esc(row.label)}</b><span>${esc(row.value)}</span></div>`).join('');
@@ -1310,7 +1314,10 @@
     // note that runs on to the next page keeps its look there
     const noteStart=new Set(),noteEnd=new Set();
     {let from=0;const cuts=[...value.matchAll(/\r?\n[ \t]*\r?\n(?:[ \t]*\r?\n)*/gu)].map(m=>[m.index,m.index+m[0].length]);cuts.push([value.length,value.length]);
-      for(const [a,b] of cuts){if(a>from&&value.slice(from,a).includes('\u2062')){noteStart.add(from);noteEnd.add(a);}from=b;}}
+      for(const [a,b] of cuts){if(a>from&&value.slice(from,a).includes('\u2062')&&value.slice(from,a).replace(/[\s\u2062]/gu,'')){noteStart.add(from);noteEnd.add(a);}from=b;}}
+    // v308: notes that follow one another make one note — one line above the first, one under the last (each had its own two)
+    const noteCls=new Map();{const list=[...noteStart].sort((x,y)=>x-y),ends=[...noteEnd].sort((x,y)=>x-y);
+      for(let k=1;k<list.length;k++){if(!value.slice(ends[k-1],list[k]).replace(/[\s\u2062]/gu,'')){noteCls.set(list[k-1],(noteCls.get(list[k-1])||'')+' dpk-note-more');noteCls.set(list[k],(noteCls.get(list[k])||'')+' dpk-note-cont');}}}
     // A column or page that opens with a new paragraph is indented too.
     if(startsParagraph&&value&&!/^[ \t]*\r?\n/u.test(value))pieces.push('<span class="dpk-paragraph-indent" aria-hidden="true"></span>');
     let inHead=false;
@@ -1323,7 +1330,7 @@
       if(opens.has(offset))for(const item of opens.get(offset))pieces.push(`<span class="dpk-inline-handwritten${item.editable?' dpk-inline-handwritten-editable':''}"${item.zone?` data-accent-zone="${escapeSource(item.zone)}"`:''}${item.editable?item.attrs||'':''}>`);
       if(noteEnd.has(offset))pieces.push('</span>');
       if(paragraphStarts.has(offset))pieces.push('<span class="dpk-paragraph-separator">');
-      if(noteStart.has(offset))pieces.push('<span class="dpk-note-inline">');
+      if(noteStart.has(offset))pieces.push(`<span class="dpk-note-inline${noteCls.get(offset)||''}">`);
       if(suppressTerminalWhitespace&&terminal<value.length&&offset===terminal)pieces.push('<span class="dpk-flow-separator">');
       if(character==='\u2063'){pieces.push(inHead?'\u2063</span>':'<span class="dpk-episode-inline">\u2063');inHead=!inHead;}else pieces.push(escapeSource(character));offset+=character.length;
     }

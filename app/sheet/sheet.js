@@ -62,6 +62,12 @@ function toggleNoteParagraph(){
   else{const np=document.createElement('p');np.className='oc-note oc-note-empty';np.appendChild(document.createTextNode(NOTE_MARK+NOTE_MARK));if(p&&!p.textContent.trim())p.replaceWith(np);else if(p)p.after(np);else editor.appendChild(np);p=np;}
   tidyNotes();editor.focus();try{const tn=[...p.childNodes].find(x=>x.nodeType===3);const r=document.createRange();if(tn){r.setStart(tn,Math.max(0,Math.min(tn.data.length,tn.data.lastIndexOf(NOTE_MARK)>0?tn.data.lastIndexOf(NOTE_MARK):1)));}else{r.selectNodeContents(p);r.collapse(false);}r.collapse(true);sel.removeAllRanges();sel.addRange(r);}catch(_){}
   const pg=currentPage();if(pg){pg.text=textFromEditor();pg.userEdited=true;syncSemanticHtml(pg);}persistSoon?.();window.__OCHERKI_EMIT_STRUCTURE?.();}
+// v308: «Благодарность» has a line of its own for the names — each on its own line, «Имя — кто это»; it goes to the book as a list
+function ocNamesBox(paper,p){let box=paper.querySelector(':scope>.oc-names');const on=!!p&&currentSection()?.id==='thanks'&&!pageUsesForm(p);
+  paper.classList.toggle('has-names',on);if(!on){if(box)box.hidden=true;return;}
+  if(!box){box=document.createElement('div');box.className='oc-names';box.innerHTML='<div class="oc-names-l">Имена — каждое с новой строки, через тире кто это</div><div class="oc-names-t" contenteditable="true" spellcheck="true" data-ph="Мария Ивановна — за письма и фотографии"></div>';paper.appendChild(box);
+    const t=box.querySelector('.oc-names-t');t.addEventListener('input',()=>{const pg=currentPage();if(!pg)return;pg.names=t.innerText.replace(/\n{2,}/g,'\n').trim();pg.userEdited=true;t.classList.toggle('is-empty',!pg.names);persistSoon?.();try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}});}
+  box.hidden=false;const t=box.querySelector('.oc-names-t');if(document.activeElement!==t){t.innerText=String(p.names||'');}t.classList.toggle('is-empty',!String(p.names||'').trim());}
 function isMultiFieldPageType(t){ return Object.prototype.hasOwnProperty.call(MULTI_FIELD_PLACEHOLDERS,t); }
 const initialParas=[
 `История семьи чаще всего начинается не с громких событий, а с едва уловимых подробностей: с дороги, по которой когда-то шли пешком, с дома, где по вечерам зажигали лампу, с имени, которое в детстве звучало особенно тепло. Эти маленькие детали переживают годы и становятся тем, из чего складывается память рода.`,
@@ -343,6 +349,18 @@ function getChapterEpisodes(sec){
 const chapterLabel=document.querySelector('.chapter');
 const episodeRow=document.querySelector('.episode-row');
 const episodeLabel=document.querySelector('.episode');
+// v308: on the left margin, beside the paragraph the caret stands in, a faint sign: a press makes the paragraph a note (italic, between
+// two thin lines) or a plain paragraph again — the way to it was only through «+»
+const noteTg=(()=>{const wrap=document.querySelector('#activeSheet .paper');if(!wrap)return null;const b=document.createElement('button');b.type='button';b.className='oc-note-tg';b.hidden=true;
+  b.title='Сделать примечанием — курсив между линиями';b.setAttribute('aria-label',b.title);
+  b.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3 4.5h14M3 15.5h14"/><path d="M11.5 7 8.5 13"/></svg>';
+  b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleNoteParagraph();setTimeout(placeNoteTg,0);});wrap.appendChild(b);return b;})();
+function placeNoteTg(){if(!noteTg)return;try{const pg=currentPage();if(!pg||isMultiFieldPageType(editor.dataset.pageType)||pageUsesForm(pg)||editor.dataset.pageType==='contents'||document.activeElement!==editor){noteTg.hidden=true;return;}
+  const sel=getSelection();const n=sel&&sel.anchorNode;const p=n&&(n.nodeType===1?n:n.parentElement)?.closest?.('p');if(!p||!editor.contains(p)){noteTg.hidden=true;return;}
+  const pr=noteTg.parentElement.getBoundingClientRect(),wr=document.querySelector('.editor-wrap').getBoundingClientRect(),r=p.getBoundingClientRect();if(r.bottom<wr.top||r.top>wr.bottom){noteTg.hidden=true;return;}
+  const k=pr.width/(noteTg.parentElement.offsetWidth||pr.width)||1;noteTg.style.top=((r.top-pr.top)/k+1)+'px';const on=p.classList.contains('oc-note');noteTg.classList.toggle('is-on',on);noteTg.title=on?'Снова обычный абзац':'Сделать примечанием — курсив между линиями';noteTg.hidden=false;}catch(_){noteTg.hidden=true;}}
+document.addEventListener('selectionchange',()=>{if(noteTg)requestAnimationFrame(placeNoteTg);});
+editor.addEventListener('blur',()=>setTimeout(()=>{if(noteTg&&document.activeElement!==editor)noteTg.hidden=true;},150));
 const addPhotoBtn=document.getElementById('addPhotoBtn');
 const pageIncludeWrap=document.getElementById('pageIncludeWrap');
 const pageIncludeState=document.getElementById('pageIncludeState');
@@ -1003,11 +1021,12 @@ function render(){
   const p=currentPage();
   if(window.LifeBookCompositionEngine) window.LifeBookCompositionEngine.update(p);
   // v306: a sheet that takes a photo says so — a pale camera in its corner (a press adds a photo; never printed)
-  {const sh=document.getElementById('activeSheet');if(sh){let cam=sh.querySelector(':scope>.oc-cam');
+  {const sh0=document.getElementById('activeSheet'),sh=sh0?.querySelector(':scope>.paper')||sh0;if(sh){let cam=sh.querySelector(':scope>.oc-cam');
     if(!cam){cam=document.createElement('button');cam.type='button';cam.className='oc-cam';cam.setAttribute('aria-label','Добавить фото на этот лист');cam.title='На этот лист можно положить фото — перетащите его из стопки или нажмите здесь';
       cam.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
       cam.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();(document.getElementById('addPhotoBtn')||photoInput)?.click();});sh.appendChild(cam);}
-    let can=false;try{can=!!p&&canHavePhotos(p);}catch(_){}sh.classList.toggle('oc-can-photo',can);}}
+    let can=false;try{can=!!p&&canHavePhotos(p);}catch(_){}sh0.classList.toggle('oc-can-photo',can);
+    try{ocNamesBox(sh,p);}catch(_){}}}
 
   chapterLabel.textContent=p.title||currentSection().title||'Страница';
   chapterLabel.setAttribute('contenteditable','true');
@@ -1025,11 +1044,15 @@ function render(){
   // v306: the chapter's own sheets show its subtitle (never «Эпизод 1. Новый эпизод»); an episode's first sheet says «Эпизод N. …»;
   // a plain sheet inside an episode shows only the episode's name
   if(isChapter){const base=chapterBaseEpisode(currentSection()),k=String(p.episode||''),bare=k.replace(EP_RX,'').trim();
-    episodeLabel.textContent=isDoc?(String(p.title||'').trim()||'Архивный документ'):(k===base?(bare==='Новый эпизод'?'':bare):(p.isEpisodeStart?k:bare));}
+    episodeLabel.textContent=isDoc?(String(p.title||'').trim()||'Архивный документ'):(k===base?(bare==='Новый эпизод'?'':bare):(bare==='Новый эпизод'?'':bare));}
+  // v308: an episode's first sheet says above its name where it stands — «Глава 1 · Эпизод 2» (the name line holds only the name)
+  {let kk=episodeRow?.querySelector(':scope>.episode-kicker');if(!kk&&episodeRow){kk=document.createElement('div');kk.className='episode-kicker';episodeRow.prepend(kk);}
+    const sec=currentSection(),eps=(sec?.pages||[]).filter((q,j)=>j>0&&q&&q.isEpisodeStart===true&&q.type!=='document'&&q.bookRole!=='document'),no=eps.indexOf(p)+1,on=isChapter&&!isDoc&&no>0;
+    if(kk){kk.textContent=on?`Глава ${chapterNumberFor(sec)} · Эпизод ${no}`:'';kk.hidden=!on;}episodeRow?.classList.toggle('has-kicker',on);}
   // the first sheet's episode name is the chapter's subtitle in the book (printed under the chapter's name): when it is empty, the line
   // says so, to be written in
   {const sec=currentSection(),first=(sec?.pages||[]).find(q=>q&&q.type!=='document'&&q.bookRole!=='document');
-    episodeLabel.dataset.ph=isChapter&&first===p?'подзаголовок главы — его напечатают под названием':'название эпизода';}
+    episodeLabel.dataset.ph=isChapter&&first===p?'подзаголовок главы — его напечатают под названием':'Название эпизода';}
   // v211: under an episode's name, its «когда · где» (the line the book prints under it)
   {let el=episodeLabel.nextElementSibling;if(!el||!el.classList.contains('episode-sub')){el=document.createElement('div');el.className='episode-sub';episodeLabel.after(el);}
     el.textContent=isChapter&&p.isEpisodeStart?String(p.episodeLine||'').trim():'';
@@ -3361,6 +3384,7 @@ window.addEventListener('message',e=>{
           // justified line does not stretch around one long «word».
           text: String(page.text || '').replace(/([а-яё][.!?…»])(?=[А-ЯЁ])/gu, '$1 '),
           semanticHtml: String(page.semanticHtml || ''),
+          names: String(page.names || ''),
           quote: String(page.quote || ''),
           eraDate: String(page.eraDate || ''),
           dateLabel: String(page.eraDate || page.dateLabel || ''),

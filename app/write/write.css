@@ -1558,8 +1558,8 @@ html.sh-shell.sh-is-night .ws-left.ph-sheet .ws-s,html.sh-shell.sh-is-night .ws-
 .oc-shelf .sh-fnote.bad{color:#9a4a32}
 
 /* v307: the place of the top photo in the book — under the plank of the stack */
-.ws-left .ws-pbar>.ws-ord{position:absolute;left:50%;top:calc(100% + 8px);translate:-50% 0;display:flex;align-items:center;gap:12px;font-size:.86em;white-space:nowrap;padding:3px 14px;border-radius:999px;background:rgba(246,239,226,.92);box-shadow:0 2px 6px rgba(60,40,20,.18);color:#5e4126}
-html.sh-shell.sh-is-night .ws-left .ws-pbar>.ws-ord{background:rgba(33,30,27,.92);color:#d9c3a0}
-.ws-left .ws-pbar>.ws-ord i{opacity:.6;font-size:.92em}
-.ws-left .ws-pbar>.ws-ord button[disabled]{opacity:.3;cursor:default}
-.ws-left .ws-pbar.one>.ws-ord{display:none}
+/* v308: the order plank — under «разложить все», the same brass plank and the same night colour */
+.ws-left .ws-pbar.ws-obar{top:calc(100% + 16px + clamp(28px,calc(var(--ws-w,320px)*.11),36px) + 10px);font-style:italic}
+.ws-left .ws-pbar.ws-obar .ws-od{width:1px;height:50%;background:currentColor;opacity:.35}
+.ws-left .ws-pbar.ws-obar button[disabled]{opacity:.32;cursor:default}
+.ws-left .ws-pbar.ws-obar.one,.ws-left.ph-fam .ws-pbar.ws-obar{opacity:0!important;pointer-events:none!important}

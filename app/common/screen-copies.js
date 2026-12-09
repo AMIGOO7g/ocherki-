@@ -5,7 +5,7 @@
   if(window.OcScreen)return;
   const LONG=1600,Q=.86,MIN=900*1024;
   const keyOf=s=>s.length+':'+s.slice(30,94)+':'+s.slice(s.length>>1,(s.length>>1)+48)+':'+s.slice(-48);
-  const byKey=new Map(),back=new Map(),queue=[],queued=new Set();let busy=false,db=null;
+  const byKey=new Map(),back=new Map(),queue=[],queued=new Set();let busy=false,db=null;const tones=new Map();let toneT=0;
   const open=()=>db||(db=new Promise(res=>{try{const r=indexedDB.open('ocherki-screen',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(_){res(null);}}));
   const idbGet=k=>open().then(d=>d&&new Promise(res=>{try{const q=d.transaction('c').objectStore('c').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);}catch(_){res(null);}}));
   const idbPut=(k,v)=>open().then(d=>{try{d&&d.transaction('c','readwrite').objectStore('c').put(v,k);}catch(_){}});
@@ -34,7 +34,22 @@
     full(html){html=String(html||'');for(const [copy,full] of back)if(html.includes(copy))html=html.split(copy).join(full);return html;},
     // the copy itself, made now when it is not ready (for a light copy of the book)
     async ensure(src){if(!big(src))return src;let c=OcScreen.get(src);if(!c){try{await make(src);}catch(_){}c=OcScreen.get(src);}return c||src;},
-    async lighten(value){const out=await (async function walk(v){if(typeof v==='string')return big(v)?await OcScreen.ensure(v):v;if(Array.isArray(v)){const r=[];for(const x of v)r.push(await walk(x));return r;}if(v&&typeof v==='object'){const o={};for(const [k,x] of Object.entries(v))o[k]=await walk(x);return o;}return v;})(value);return out;},
+    // v308: a light copy of the book — every photo as a JPEG at most 1200 px long, sounds and films left out
+    async lighten(value){const memo=new Map(),info={photos:0,dropped:0};
+      async function small(src){if(memo.has(src))return memo.get(src);let out=src;
+        try{const blob=await (await fetch(clean(src))).blob();let bmp=await createImageBitmap(blob);const w=bmp.width,h=bmp.height,s=Math.min(1,1200/Math.max(w,h));
+          const W=Math.max(1,Math.round(w*s)),H=Math.max(1,Math.round(h*s));if(s<1){bmp.close?.();bmp=await createImageBitmap(blob,{resizeWidth:W,resizeHeight:H,resizeQuality:'high'});}
+          const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(bmp,0,0);bmp.close?.();
+          const j=c.toDataURL('image/jpeg',.8);c.width=c.height=0;if(j.length<src.length)out=j;info.photos++;}catch(_){}
+        memo.set(src,out);return out;}
+      const out=await (async function walk(v){if(typeof v==='string'){if(/^data:(audio|video)\//.test(v)){info.dropped++;return '';}return v.startsWith('data:image/')&&v.length>60*1024&&!v.startsWith('data:image/svg')?await small(v):v;}
+        if(Array.isArray(v)){const r=[];for(const x of v)r.push(await walk(x));return r;}if(v&&typeof v==='object'){const o={};for(const [k,x] of Object.entries(v))o[k]=await walk(x);return o;}return v;})(value);
+      OcScreen.lastLight=info;return out;},
+    // v308: how dark the right half of a photo is (0 black … 1 white) — the contents list stands there; measured once, then the book is laid anew
+    tone(src){src=String(src||'').replace(/&amp;/g,'&');if(!src)return null;const k=src.length>200?keyOf(src):src;if(tones.has(k))return tones.get(k);tones.set(k,null);
+      const im=new Image();im.decoding='async';im.onload=()=>{try{const c=document.createElement('canvas');c.width=24;c.height=24;const g=c.getContext('2d',{willReadFrequently:true});const w=im.naturalWidth,h=im.naturalHeight;
+        g.drawImage(im,w*.5,h*.08,w*.5,h*.84,0,0,24,24);const d=g.getImageData(0,0,24,24).data;let s=0,n=0;for(let i=0;i<d.length;i+=4){s+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;n++;}tones.set(k,n?s/n:null);
+        clearTimeout(toneT);toneT=setTimeout(()=>{try{if(document.documentElement.classList.contains('bk-on')&&window.__ocDeskRelayout)window.__ocDeskRelayout();else window.__ocherkiPeekSig='';}catch(_){}},60);}catch(_){}};im.src=src;return null;},
     stats(){return {ready:[...byKey.values()].filter(Boolean).length,queued:queue.length};}
   };
   window.OcScreen=OcScreen;

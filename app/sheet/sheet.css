@@ -1296,12 +1296,34 @@ body.lt-now :is(.lt-em,.lt-es,.lt-dm){transition:none!important}
 .editor[data-section-id="dedication"],.editor[data-page-type="dedication"]{padding-top:72px!important}
 .editor[data-section-id="epigraph"],.editor[data-page-type="epigraph"]{padding-top:72px!important}
 /* v306: the camera on a sheet that takes a photo */
-#activeSheet>.oc-cam{all:unset;position:absolute;right:20px;bottom:18px;width:26px;height:26px;color:#7a5c3a;opacity:0;pointer-events:none;cursor:pointer;transition:opacity .3s;z-index:4}
-#activeSheet.oc-can-photo>.oc-cam{opacity:.45;pointer-events:auto}
-#activeSheet.oc-can-photo>.oc-cam:hover{opacity:.75}
-#activeSheet>.oc-cam svg{width:100%;height:100%}
-html.is-night #activeSheet>.oc-cam,body.is-night #activeSheet>.oc-cam{color:#d9c3a0}
-@media print{#activeSheet>.oc-cam{display:none!important}}
+#activeSheet .paper>.oc-cam{all:unset;position:absolute;left:58px;bottom:17px;width:22px;height:22px;color:#4a3628;opacity:0;pointer-events:none;cursor:pointer;transition:opacity .3s;z-index:4}
+#activeSheet.oc-can-photo .paper>.oc-cam{opacity:1;pointer-events:auto}
+#activeSheet.oc-can-photo .paper>.oc-cam:hover{color:#4a3628}
+#activeSheet .paper>.oc-cam svg{width:100%;height:100%;display:block}
+#activeSheet.oc-can-photo .paper .footer .ns-book{margin-left:34px}
+html.is-night #activeSheet .paper>.oc-cam,body.is-night #activeSheet .paper>.oc-cam,.host-night #activeSheet .paper>.oc-cam{color:#d8c19f}
+@media print{#activeSheet .oc-cam{display:none!important}}
 /* v306: a long footnote being written keeps the card's size (it grew past the bottom of the screen): the text scrolls inside */
 .fn-card .fn-lines{max-height:min(42vh,340px)!important;overflow-y:auto!important}
 .fn-card .fn-pv div{max-height:min(22vh,180px);overflow-y:auto}
+
+/* v308: «Благодарность» — the names on a line of their own under the text */
+.paper.has-names .editor-wrap{bottom:212px!important}
+.paper>.oc-names{position:absolute;left:58px;right:58px;bottom:92px;height:108px;z-index:15;border-top:1px dashed rgba(127,107,91,.35);padding-top:8px;box-sizing:border-box}
+.paper>.oc-names .oc-names-l{font:11px Arial,sans-serif;color:#9a8878;margin-bottom:4px}
+.paper>.oc-names .oc-names-t{font:italic 14px/1.4 'PTSerifCy',Georgia,serif;color:#3b2a20;outline:none;height:78px;overflow:auto;white-space:pre-wrap}
+.paper>.oc-names .oc-names-t.is-empty:before{content:attr(data-ph);color:#b5a593;pointer-events:none}
+.host-night .paper>.oc-names .oc-names-t{color:#e9dcc6}
+/* v308: «Глава 1 · Эпизод 2» above an episode's name on its first sheet */
+.episode-row{position:relative}
+.episode-row>.episode-kicker{position:absolute;left:0;right:0;top:-15px;text-align:center;font:italic 11.5px/1 'CormorantCy',Georgia,serif;letter-spacing:.06em;color:#9a8878;pointer-events:none}
+.episode-row>.episode-kicker[hidden]{display:none}
+.host-night .episode-row>.episode-kicker{color:#b8a284}
+/* v308: the note sign on the left margin */
+#activeSheet .paper>.oc-note-tg{all:unset;position:absolute;left:30px;width:20px;height:20px;color:#7f6b5b;opacity:.38;cursor:pointer;z-index:3;transition:opacity .25s,top .18s ease}
+#activeSheet .paper>.oc-note-tg:hover{opacity:.85}
+#activeSheet .paper>.oc-note-tg.is-on{opacity:.75;color:#8a4a16}
+#activeSheet .paper>.oc-note-tg[hidden]{display:none}
+#activeSheet .paper>.oc-note-tg svg{width:100%;height:100%;display:block}
+.host-night #activeSheet .paper>.oc-note-tg{color:#d8c19f}
+@media print{.oc-note-tg{display:none!important}}
