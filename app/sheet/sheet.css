@@ -1286,3 +1286,5 @@ html.oc-pile-out .photo-stack,html.oc-pile-out .photo-stack *{visibility:hidden!
 .oc-whint i{display:block;margin-top:0;padding-left:8px;font:italic 17px/1.5 Georgia,serif;color:rgba(90,63,38,.42);text-align:left}
 .oc-whint.sub{display:flex;flex-direction:column-reverse}
 .oc-whint.sub b{margin-top:34px}
+/* v304: the opening light lies at once (see sheet.js) */
+body.lt-now :is(.lt-em,.lt-es,.lt-dm){transition:none!important}

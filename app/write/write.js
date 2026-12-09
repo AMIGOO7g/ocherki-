@@ -385,8 +385,8 @@
   const wakeLamp=()=>{busyTill=Math.max(busyTill,performance.now()+2200);if(!running){running=true;requestAnimationFrame(loop);}};
   function loop(t){const k=keyNow();if(k!==lampKey||kick){lampKey=k;kick=false;busyTill=t+2200;}lamp();if(t<busyTill)requestAnimationFrame(loop);else running=false;}
   new MutationObserver(()=>{kick=true;wakeLamp();}).observe(shell,{attributes:true,attributeFilter:['class']});
-  ['transitionrun','animationstart'].forEach(e=>addEventListener(e,ev=>{if(ev.target?.closest?.('.power-dock,.power-swing,.bottom-left,.oc-years,.okh-dot,.bk-kite'))return;wakeLamp();},{passive:true,capture:true}));addEventListener('resize',wakeLamp,{passive:true});
-  setInterval(()=>{if(running)return;const k=keyNow();if(k!==lampKey)wakeLamp();},250);
+  ['transitionrun','animationstart'].forEach(e=>addEventListener(e,ev=>{if(ev.target?.closest?.('.power-dock,.power-swing,.bottom-left,.oc-years,.okh-dot,.bk-kite,.bk-board,.bq-curl,.bkv-kite,.bk-girl,.bk-cmenu'))return;/* v304: the book's own movements (a leaf turning, its strip, the boy) never wake the desk's light: it measured the page every frame while the book was read */if(document.documentElement.classList.contains('bk-on')&&!ev.target?.closest?.('.ws-left,.wp-page,.wc,.shell'))return;wakeLamp();},{passive:true,capture:true}));addEventListener('resize',wakeLamp,{passive:true});
+  setInterval(()=>{if(running||document.documentElement.classList.contains('bk-on'))return;const k=keyNow();if(k!==lampKey)wakeLamp();},250);
   wakeLamp();
   // what it says: where we are, «до книги», saved
   // v211: the name over the sheet — the name written for a document or an episode; without one, «Эпизод N · документ» (the
@@ -405,7 +405,9 @@
       // v288: a chapter's sheet always says its chapter — «Глава 6 · Пока в доме идут часы» (an episode's own name, or «Новый эпизод»,
       // stood there instead)
       const sec=W?.currentSection?.();if(sec&&sec.type==='chapter'){const k=+W.chapterNumberFor?.(sec)||0;
-        const name=String(sec.title||'').replace(/^Глава\s*\d+[.:]?\s*/i,'').trim();if(k>0)return `Глава ${k}${name?'. '+name:''}`;}
+        const name=String(sec.title||'').replace(/^Глава\s*\d+[.:]?\s*/i,'').trim();if(k>0){/* v304: a sheet inside an episode says so — «Глава 4 · Эпизод 2 · лист 5 из 12» (a plain sheet added there read as a new episode) */
+          if(ep&&!pg.isEpisodeStart&&pg.type!=='document')return `Глава ${k} · ${ep}`;
+          return `Глава ${k}${name?'. '+name:''}`;}}
       if(t==='Новый эпизод')return ep||raw;}catch(_){}return raw;};
   // the bar follows day and night everywhere it stands (in «Рукопись» too); the rest only while writing
   const tick=()=>{wc.classList.toggle('night',shell.classList.contains('is-night'));if(!isWrite())return;wc.querySelector('[data-c="peek"]')?.classList.toggle('on',shell.classList.contains('wp-on'));const d=FD();
@@ -737,7 +739,7 @@
         if(k>=from&&k<to){el.getAnimations().forEach(a=>a.cancel());el.animate([{transform:HOME},{transform:k?'translate(-12px,9px) rotate(-2.2deg)':'translate(7px,4px) rotate(1.5deg)'}],{duration:620,delay:(k-from)*110+(from?0:140),easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'});}
         else if(k>=to&&k<from){el.getAnimations().forEach(a=>a.cancel());el.animate([{transform:at==='none'?'':at},{transform:HOME}],{duration:320,easing:'cubic-bezier(.4,0,.6,1)'});}});};
     window.__ocShowSheetPhoto=()=>{const n=list().length;if(!n)return;turnTo('photo',k=>{mode='sheet';setKind(k);idx=n-1;paint();});};
-    window.__ocPbarIn=(x,delay)=>{if(!x||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{x.animate([{opacity:0,translate:'-50% -46px',zIndex:-1},{opacity:1,translate:'-50% 0px',zIndex:-1,offset:.96},{opacity:1,translate:'-50% 0px',zIndex:'auto'}],{duration:760,delay:delay||0,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'});}catch(_){}};
+    window.__ocPbarIn=(x,delay)=>{if(!x||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(performance.now()<(x.__pinTill||0))return;x.__pinTill=performance.now()+(delay||0)+760;try{x.animate([{opacity:0,translate:'-50% -46px',zIndex:-1},{opacity:1,translate:'-50% 0px',zIndex:-1,offset:.96},{opacity:1,translate:'-50% 0px',zIndex:'auto'}],{duration:760,delay:delay||0,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'});}catch(_){}};
     const H0=document.documentElement;let pN=0,pS=[];const settle=el=>{if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{el.animate([{transform:'translate(14px,-30px) rotate(-3.4deg) scale(1.04)',opacity:0},{opacity:1,offset:.3},{transform:'rotate(-.5deg)'}],{duration:640,easing:'cubic-bezier(.2,.75,.25,1)'});}catch(_){}};
     const paint=()=>{const L=list(),n=L.length,on=kind==='photo'&&mode==='sheet'&&n>0,was=left.classList.contains('ph-sheet');left.classList.toggle('ph-sheet',on);
       /* v297: the top print comes down onto the stack softly (as a sheet settles in the middle), not at once *//* v301: another sheet's photographs (none of these lay here a moment ago): its top print settles too (it stood there at once) */const sig=L.map(x=>String(x?.id||x?.src||'').slice(-80)),other=was&&pS.length&&sig.length&&!sig.some(x=>pS.includes(x));if(on&&!flying&&(!was||n>pN||other))settle(top);pS=on?sig:[];if(on&&!was&&H0.classList.contains('oc-shown'))window.__ocPbarIn(pbar,380);pN=on?n:0;left.classList.toggle('ph-has',n>0);
@@ -1091,8 +1093,8 @@
       // the stack: its plate drops with the others, its sheets slide out from under it
       if(c.includes('ws-left')){fade(el,to,T.plates+80,300);el.querySelectorAll(':scope>.ws-tabs').forEach(x=>drop(x,T.plates+80));// v277: its sheets come out from behind the left edge of the screen and lie down under the plate (as «Так ляжет» comes in on
         // the right) — they slid down from under it, fading, and seemed only to appear
-        {const r=el.getBoundingClientRect(),dx=-Math.round(r.right+40);el.querySelectorAll(':scope>.ws-s').forEach((x,k)=>{fade(x,+getComputedStyle(x).opacity||1,T.sheets+k*60,260);slide(x,dx+'px 0px',T.sheets+k*60,1250);});}
-          /* v298: the photographs' bar comes out from under the stack once its prints lie there (it was there at once) */el.querySelectorAll(':scope>.ws-pbar').forEach(x=>window.__ocPbarIn?.(x,T.sheets+1100));return;}
+        {const r=el.getBoundingClientRect(),dx=-Math.round(r.right+40);el.querySelectorAll(':scope>.ws-s').forEach((x,k)=>{fade(x,+getComputedStyle(x).opacity||1,T.sheets+k*60,260);slide(x,dx+'px 0px',T.sheets+k*60,1250);});/* v304: the ribbons come in with the sheets they lie under (they showed first, on an empty desk) */el.querySelectorAll(':scope>.ws-rib').forEach(x=>{fade(x,1,T.sheets,260);slide(x,dx+'px 0px',T.sheets,1250);});}
+          /* v298: the photographs' bar comes out from under the stack once its prints lie there (it was there at once) */el.querySelectorAll(':scope>.ws-pbar').forEach(x=>{/* v304: only if the stack has its prints already — else it came out, went, and came out again once they lay there */if(el.matches('.ph-sheet,.ph-fam'))window.__ocPbarIn?.(x,T.sheets+1100);});return;}
       // «Так ляжет» slides out from under the book's name, the writing sheet from under the bar
       if(c.includes('wp-pane')){fade(el,to,T.sheets,300);el.querySelectorAll(':scope>.wp-page').forEach(x=>under(x,T.sheets+80));return;}
       if(c.includes('editor-stage')){fade(el,to,T.sheets,520);slide(el,'0px -80px',T.sheets,1150);return;}

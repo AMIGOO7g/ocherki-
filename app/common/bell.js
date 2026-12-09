@@ -48,7 +48,7 @@
   const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=SW*dpr;cv.height=VH*dpr;};fit();addEventListener('resize',fit);
   const mode=()=>H.classList.contains('sh-is-night')?2:H.classList.contains('sh-is-evening')?1:0;
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const V='?v=20261206-v303';
+  const V='?v=20261206-v304';
   // v297: three kinds side by side — the notes (beige, a numbered tag), letters (grey-blue, an envelope, its number in ink on its corner),
   // edits from the family (sage, a quill and a small round tag). The letters and the edits come by OCHERKI_BELL.send(kind,items)
   const KIND={note:{src:'assets/common/balloon.png',ratio:362/280,knot:.994,title:'заметки к книге'},
@@ -117,7 +117,13 @@
     if(b.kind==='letter'){g.save();g.translate(x0+T.aw*.74,y0+T.ah*.66);g.rotate(-.18);g.fillStyle='#3b2412';g.font='italic 700 '+Math.round(15*k)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,0,0);g.restore();}
     else{const r=9*k,cx=x0+T.aw*.62,cy=y0+T.ah*.78;g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle=m===2?'#5a4128':'#f3e4c6';g.fill();g.strokeStyle=m===2?'rgba(232,200,150,.35)':'rgba(150,105,55,.6)';g.lineWidth=1;g.stroke();
       g.fillStyle=m===2?'#f3d9ad':'#6a4319';g.font='600 '+Math.round(12*k)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,cx,cy+.5*k);}}
-  function drawTag(n,k,m){const TW=30*k,TH=38*k,r=5*k;g.save();g.translate(-TW/2,-3*k);g.beginPath();g.moveTo(r,0);g.lineTo(TW-r,0);g.quadraticCurveTo(TW,0,TW,r);g.lineTo(TW,TH-r);g.quadraticCurveTo(TW,TH,TW-r,TH);g.lineTo(r,TH);g.quadraticCurveTo(0,TH,0,TH-r);g.lineTo(0,r);g.quadraticCurveTo(0,0,r,0);g.closePath();
+  /* v304: the tag is drawn once into a picture of its own and laid each frame (drawing its words and shape every frame cost
+     about 4 % of the page's time, all the while the balloon hung) */
+  const tagCache=new Map();
+  function drawTag(n,k,m){const key=n+'|'+k.toFixed(3)+'|'+m+'|'+SH;let c=tagCache.get(key);const TW=30*k,TH=38*k,pad=5*k,D=Math.max(1,Math.min(3,devicePixelRatio||1));
+    if(!c){if(tagCache.size>24)tagCache.clear();c=document.createElement('canvas');c.width=Math.ceil((TW+2*pad)*D);c.height=Math.ceil((TH+2*pad)*D);const x=c.getContext('2d');x.scale(D,D);x.translate(pad+TW/2,pad+3*k);drawTagRaw(x,n,k,m,SH);tagCache.set(key,c);}
+    g.drawImage(c,-TW/2-pad,-3*k-pad,TW+2*pad,TH+2*pad);}
+  function drawTagRaw(g,n,k,m,SH){const TW=30*k,TH=38*k,r=5*k;g.save();g.translate(-TW/2,-3*k);g.beginPath();g.moveTo(r,0);g.lineTo(TW-r,0);g.quadraticCurveTo(TW,0,TW,r);g.lineTo(TW,TH-r);g.quadraticCurveTo(TW,TH,TW-r,TH);g.lineTo(r,TH);g.quadraticCurveTo(0,TH,0,TH-r);g.lineTo(0,r);g.quadraticCurveTo(0,0,r,0);g.closePath();
     // its shadow is soft like the balloon's: the shape laid a few times round about, faintly (no canvas filter in Safari)
     if(SH){const pth=new Path2D();pth.roundRect?pth.roundRect(0,0,TW,TH,r):pth.rect(0,0,TW,TH);g.globalAlpha*=.3;g.fillStyle=SH;for(let i=0;i<8;i++){const a=i/8*6.283,d=(i%2?1.6:3)*k;g.save();g.translate(Math.cos(a)*d,Math.sin(a)*d);g.fill(pth);g.restore();}g.restore();return;}
     const gr=g.createLinearGradient(0,0,0,TH);if(m===2){gr.addColorStop(0,'#5a4128');gr.addColorStop(1,'#46321f');}else{gr.addColorStop(0,'#f6e7c9');gr.addColorStop(1,'#e2c99a');}

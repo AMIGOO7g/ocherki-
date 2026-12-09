@@ -586,3 +586,7 @@ html body .bk-board .bk-vars.vask .bkv-arr,html body .bk-board .bk-vars.vask .bk
 html body .bk-stripv{height:200px;margin-top:-10px}html body .bk-strip{top:24px}
 /* v301 — the load button keeps an air from the plate's edges (it touched them) */
 html body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{max-width:calc(100% - 44px);box-sizing:border-box;margin-left:auto;margin-right:auto;font-size:14px;padding:8px 14px}
+/* v304: in the evening the running girl is dark wherever she runs (over a plate, in the middle, in the book) — light she was lost on the
+   evening's light paper; at night she stays light */
+html.sh-shell.sh-is-evening:not(.sh-is-night) body .bk-girl img{filter:brightness(.36) sepia(.5) blur(.6px)!important;opacity:.74!important}
+html.sh-shell.sh-is-evening:not(.sh-is-night) body .bk-girl span{color:#4a3018!important}

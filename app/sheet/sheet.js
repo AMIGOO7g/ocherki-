@@ -3232,6 +3232,9 @@ window.addEventListener('keyup',e=>{
 window.addEventListener('message',e=>{
   const d=e.data||{};
   if(d.type!=='OCHERKI_HOST_MODE')return;
+  /* v304: the light the constructor opens in lies on the sheet at once — the evening's panes came pale and darkened over two seconds
+     (they faded in over the day's); later changes of the light keep their slow fade */
+  {const B=document.body,boot=!window.__ocLtSettled&&performance.now()<12000;if(boot){if(d.mode!=='night')window.__ocLtSettled=1;B.classList.add('lt-now');clearTimeout(B.__ltNow);B.__ltNow=setTimeout(()=>B.classList.remove('lt-now'),120);}}
   document.body.classList.toggle('host-night',d.mode==='night');
   document.body.classList.toggle('host-day',d.mode==='day'||d.mode==='evening');
   document.body.classList.toggle('host-eve',d.mode==='evening');
