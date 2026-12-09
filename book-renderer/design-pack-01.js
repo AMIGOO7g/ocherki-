@@ -95,6 +95,11 @@
   const paragraphsHtml = (value, escape, tidy = x => x) => paragraphs(value).split('\n').filter(Boolean).map(line => escape(tidy(line))).join('<br>&emsp;&emsp;');
   // v305: a front page's own words keep their paragraphs; the short lines at its end («Мария Ивановна — внучка») are a list of names,
   // set in the middle: the name larger, who the person is smaller under it
+  // v306: the author can change a quote the book picked, right in the book (a pencil over it, never printed): the chapter keeps the
+  // choice under the picked quote's key; '' leaves the place without a quote
+  const quoteKey = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 90);
+  const quoteFix = (source, value) => { const map = source?.quoteChoices; const key = quoteKey(value); return map && key && Object.prototype.hasOwnProperty.call(map, key) ? String(map[key] || '') : value; };
+  const quoteAttrs = (page, value) => ` data-oc-quote="${escapeHtml(String(value || ''))}" data-oc-sec="${escapeHtml(String(page?.sectionId || ''))}"`;
   const matterHtml = (value, names) => { const esc = escapeHtml;
     const lines = paragraphs(value).split('\n').filter(Boolean);
     const isName = line => line.length <= 64 && !/[.!?…:;]$/.test(line);
@@ -677,7 +682,7 @@
     if (role === 'half-title') return article('D01-HALF-TITLE', `<div class="dpk-kicker">${esc(meta.halfKicker || 'Очерки жизни')}</div><h1>${esc(meta.title || 'Семейная хроника')}</h1><div class="dpk-half-meta">${esc(meta.subtitle || '')}</div>${folio}`);
     if (role === 'title') return article('D01-TITLE', `${meta.author?`<div class="dpk-title-author">${esc(meta.author)}</div>`:''}<div class="dpk-title-wrap"><div class="dpk-kicker">${esc(meta.titleKicker || 'Семейная история')}</div><h1>${esc(meta.title || '')}</h1><div class="dpk-short-rule"></div><p>${esc(meta.subtitle || '')}</p></div>${meta.titleCity||meta.titleYear?`<div class="dpk-title-imprint">${[meta.titleCity,meta.titleYear].filter(Boolean).map(esc).join(' · ')}</div>`:''}`);
     if (role === 'epigraph') return article('D01-EPIGRAPH', `<div class="dpk-centered"><div class="dpk-kicker">Эпиграф</div><blockquote>${esc(page.epigraphText || text)}</blockquote>${page.epigraphSource ? `<div class="dpk-source">${/^\s*[—–©-]/.test(page.epigraphSource)?'':'— '}${esc(page.epigraphSource)}</div>` : ''}</div>${folio}`);
-    if (role === 'dedication') { const m = matterHtml(page.dedicationText || page.text || '', true); return article('D01-EPIGRAPH', `<div class="dpk-centered dpk-dedication${m.size}"><div class="dpk-kicker">Посвящение</div>${m.body ? `<blockquote>${m.body}</blockquote>` : ''}${m.list}${page.dedicationSign ? `<div class="dpk-source">${esc(page.dedicationSign)}</div>` : ''}</div>${folio}`); }
+    if (role === 'dedication') { const m = matterHtml(page.dedicationText || page.text || '', !String(page.dedicationNames || '').trim()); /* v306: the names of their own field */ if (String(page.dedicationNames || '').trim()) { const n = matterHtml(page.dedicationNames, true); m.list += n.list || (n.body ? `<div class="dpk-names">${n.body}</div>` : ''); } return article('D01-EPIGRAPH', `<div class="dpk-centered dpk-dedication${m.size}"><div class="dpk-kicker">Посвящение</div>${m.body ? `<blockquote>${m.body}</blockquote>` : ''}${m.list}${page.dedicationSign ? `<div class="dpk-source">${esc(page.dedicationSign)}</div>` : ''}</div>${folio}`); }
     // v305: «Часть» — a half-title between the chapters: a large sign in an old face (a century, a year, a word), the part's name,
     // a few quiet lines about the time
     if (role === 'part') { const sign = String(page.partSign || '').trim(), long = sign.length > 6; const lines = paragraphs(page.partText || '').split('\n').filter(Boolean).map(line => `<p>${esc(line)}</p>`).join(''); return article('D01-PART', `<div class="dpk-part">${sign ? `<div class="dpk-part-sign${long ? ' is-word' : ''}">${esc(sign)}</div>` : ''}${page.partTitle ? `<h2 class="dpk-part-title">${esc(page.partTitle)}</h2>` : ''}<div class="dpk-short-rule"></div>${lines ? `<div class="dpk-part-text">${lines}</div>` : ''}</div>${folio}`, 'dpk-part-page'); }
@@ -1081,18 +1086,18 @@
       // Two photographs under one gold line from the text just read; the
       // line sits on the left page, the right page keeps the same top air.
       const index=page.photoIndex||0,used=page.avoidAccents||[];
-      const quote=page.bandSide==='left'?(page.pauseQuote||((freshPhrases(page.quoteSource||'',used).find(item=>item.text.length<=120&&item.text.length>=18)||{}).text)||''):'';
-      return article('D01-X-QUOTE-BAND',`<div class="dpk-x-band">${quote?`<p>«${esc(quote.replace(/[.…]+$/u,''))}»</p>`:''}</div><figure class="dpk-x-band-photo">${image(index)}</figure>${caption(index)?`<div class="dpk-caption">${caption(index)}</div>`:''}${folio}`,`dpk-x-quote-band dpk-x-band-${page.bandSide==='right'?'right':'left'}`);
+      const picked=page.bandSide==='left'?(page.pauseQuote||((freshPhrases(page.quoteSource||'',used).find(item=>item.text.length<=120&&item.text.length>=18)||{}).text)||''):'';const quote=quoteFix(source,picked);
+      return article('D01-X-QUOTE-BAND',`<div class="dpk-x-band">${quote?`<p${quoteAttrs(page,picked)}>«${esc(quote.replace(/[.…]+$/u,''))}»</p>`:''}</div><figure class="dpk-x-band-photo">${image(index)}</figure>${caption(index)?`<div class="dpk-caption">${caption(index)}</div>`:''}${folio}`,`dpk-x-quote-band dpk-x-band-${page.bandSide==='right'?'right':'left'}`);
     }
     if (role === 't08-pause') {
       // T08 right page: a quiet pause with one short quote from the facing
       // text, larger than body text, in the chapter heading colour.
       const used=page.avoidAccents||[];
-      const quote=page.pauseQuote||((freshPhrases(page.quoteSource||'',used).find(item=>item.text.length<=110&&item.text.length>=18)||{}).text)||'';
+      const picked=page.pauseQuote||((freshPhrases(page.quoteSource||'',used).find(item=>item.text.length<=110&&item.text.length>=18)||{}).text)||'';const quote=quoteFix(source,picked);
       // v275: a pause lying on the second half of a spread-wide photograph
       const bg=page.bgPhoto?`<figure class="dpk-x-bg">${image(page.bgPhoto.photoIndex).replace('loading="lazy"','loading="eager"')}</figure><i class="dpk-x-bg-veil" aria-hidden="true"></i>`:''+(page.echoPhoto&&!page.bgPhoto?`<figure class="dpk-x-echo" aria-hidden="true">${image(page.echoPhoto.photoIndex).replace('loading="lazy"','loading="eager"')}</figure>`:'');
       const bgClass=page.bgPhoto?` dpk-x-bg-page dpk-x-bg-${page.bgPhoto.tone==='light'?'light':'dark'} dpk-x-bg-span-${page.bgPhoto.span==='spread'?'spread':'page'} dpk-t08-on-photo`:'';
-      return article('D01-T08-PAUSE',`${bg}${quote?`<div class="dpk-t08-quote"><p>«${esc(quote.replace(/[.…]+$/u,''))}»</p><i></i></div>`:''}${folio}`,'dpk-t08'+bgClass);
+      return article('D01-T08-PAUSE',`${bg}${quote?`<div class="dpk-t08-quote"><p${quoteAttrs(page,picked)}>«${esc(quote.replace(/[.…]+$/u,''))}»</p><i></i></div>`:''}${folio}`,'dpk-t08'+bgClass);
     }
     if (role === 'p01-portrait' || role === 'p01-text') {
       // P01 portrait accent: a large portrait on the left, a short restrained
@@ -1210,7 +1215,8 @@
     }
     if (role === 'quote') {
       const tone = String(page.quoteTone || '').toLowerCase() === 'light' ? 'dpk-light-quote' : 'dpk-dark';
-      return article('D01-QUOTE', `<div class="dpk-centered"><div class="dpk-quote-mark">“</div><blockquote>${quote || title}</blockquote></div>${folio}`, tone);
+      const pickedQ = page.quote || (ctx.quoteFrom ? ctx.quoteFrom(source) : '') || '', ownQ = quoteFix(source, pickedQ);
+      return article('D01-QUOTE', `<div class="dpk-centered">${ownQ || !pickedQ ? `<div class="dpk-quote-mark">“</div><blockquote${pickedQ ? quoteAttrs(page, pickedQ) : ''}>${pickedQ ? esc(ownQ) : (quote || title)}</blockquote>` : ''}</div>${folio}`, tone);
     }
     if (role === 'document') {
       const documentImage = ctx.image ? ctx.image(source, page.photoIndex || 0) : '';
@@ -1251,7 +1257,7 @@
       // v305: the page's own heading only — a second one above it («От автора» over «Благодарность») is gone; paragraphs and names kept
       const sameHead=page.album||!!String(page.title||'').trim();
       const fm=matterHtml(own(page,'text')?page.text:source.text||'',page.kind==='thanks'||page.kind==='author-note');
-      return article(masters[page.kind] || 'D01-FINAL', `<div class="dpk-running">${esc(meta.title || 'Семейная хроника')}</div><div class="dpk-centered dpk-final-copy${fm.size}${page.kind==='about'?' dpk-about':''}">${sameHead?'':`<div class="dpk-kicker">${label}</div>`}<h2>${title || esc(meta.title || '')}</h2><div class="dpk-short-rule"></div>${fm.body?`<div class="dpk-final-text">${fm.body}</div>`:''}${fm.list}</div>${meta.author||meta.year?`<div class="dpk-final-sign">${esc([meta.author,meta.year].filter(Boolean).join(' · '))}</div>`:''}${folio}`);
+      return article(masters[page.kind] || 'D01-FINAL', `<div class="dpk-running">${esc(meta.title || 'Семейная хроника')}</div><div class="dpk-centered dpk-final-copy${fm.size}${page.kind==='about'?' dpk-about':''}">${sameHead?'':`<div class="dpk-kicker">${label}</div>`}<h2>${title || esc(meta.title || '')}</h2><div class="dpk-short-rule"></div>${fm.body?`<div class="dpk-final-text">${fm.body}</div>`:''}${fm.list}</div>${folio}`); /* v306: no signature put in by itself («Александр · 2026») — the author signs in the text */
     }
     if (role === 'colophon') {
       const rows = (page.rows || []).filter(row => row.value).map(row => `<div class="dpk-colophon-row"><b>${esc(row.label)}</b><span>${esc(row.value)}</span></div>`).join('');
@@ -1451,6 +1457,8 @@
     const words=text=>(text.match(/\p{L}+/gu)||[]).length;
     const candidates=[];let order=0;
     // v243: a footnote's number («[37]») is no part of a quote, nor the dash that opens a line of dialogue
+    // v306: a short line without an ending (a heading of the author's own — «Рассказывает Константин Георгиевич») is no quote
+    value=String(value??'').split('\n').filter(line=>{const t=line.trim();return !t||t.length>70||/[.!?…»"”]$/u.test(t);}).join('\n');
     for(const sentence of new Intl.Segmenter('ru',{granularity:'sentence'}).segment(String(value??'').replace(/\s*\[\d+\]/g,''))){
       const whole=clean(sentence.segment).replace(/^[–—-]\s*/u,'');if(!whole||!/\p{L}/u.test(whole))continue;
       // A page may start in the middle of a sentence; that tail is not a quote.

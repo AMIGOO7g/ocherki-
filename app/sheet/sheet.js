@@ -26,25 +26,25 @@ const MULTI_FIELD_PLACEHOLDERS={
   cover:['Название книги','Короткий подзаголовок','Имя автора','Нижняя подпись на обложке (необязательно)','Семейная хроника','Год (необязательно)'],
   'back-cover':['Текст на задней обложке','Нижняя подпись (необязательно)'],
   title:['Название книги','Подзаголовок книги','Строка вверху — автор, годы или пусто','Семейная история','Город','Год','Очерки жизни'],
-  dedication:['Текст посвящения','От кого (необязательно)'],
+  dedication:['Текст посвящения','От кого (необязательно)','Наталья — супруга'],
   part:['XIX','Название части','Несколько строк о времени (необязательно)'],
   epigraph:['Текст цитаты','Источник или автор (необязательно)'],
   colophon:['Составитель','Дизайн и вёрстка','Год издания','Место издания']
 };
 // v255: the fields in the order they stand on the page, and a quiet note above each saying what the line is
-const MULTI_FIELD_ORDER={cover:[4,5,2,0,1,3],title:[2,3,0,1,4,5,6]};
+const MULTI_FIELD_ORDER={cover:[4,5,2,0,1,3],title:[2,3,0,1,4,5,6],dedication:[0,2,1]};
 const MULTI_FIELD_LABELS={
   cover:['Название','Подзаголовок','Автор — над названием, как в книгах','Подпись внизу обложки','Надпись вверху слева','Год — вверху справа'],
   'back-cover':['Текст задней обложки','Подпись внизу'],
   title:['Название','Подзаголовок','Надзаголовок — строка вверху титула (необязательно)','Надпись над названием','Город — внизу титула','Год издания','Шмуцтитул (страница слева) — надпись вверху'],
-  dedication:['Посвящение','Подпись'],
+  dedication:['Посвящение','Подпись','Имена — каждое с новой строки, через тире кто это (необязательно)'],
   part:['Знак — век, год или слово: XIX, 1941, Детство','Название части','О времени — несколько строк'],
   epigraph:['Цитата','Источник'],
   colophon:['Составитель','Дизайн и вёрстка','Год издания','Место издания']
 };
 function multiFieldOrder(t){const n=(MULTI_FIELD_PLACEHOLDERS[t]||[]).length;return MULTI_FIELD_ORDER[t]||Array.from({length:n},(_,i)=>i);}
 // v305: these fields keep their paragraphs (a dedication or an epigraph can be several lines); the others stay one line
-const MULTI_LINE_FIELDS={part:[2],dedication:[0],epigraph:[0],'back-cover':[0]};
+const MULTI_LINE_FIELDS={part:[2],dedication:[0,2],epigraph:[0],'back-cover':[0]};
 function MULTI_LINE_FIELD(t,i){return !!(MULTI_LINE_FIELDS[t]||[]).includes(i);}
 // v305: a note paragraph is kept between two invisible marks (U+2062) in the page's own text, so it goes into the book as it is
 const NOTE_MARK='\u2062';
@@ -173,6 +173,15 @@ const sections=[
   pages:[{type:'epigraph',title:'Эпиграф',episode:'',sample:true,text:'',photos:[],photoOffset:0}]
  },
  {
+  // v306: «Часть» stands in the stack before the first chapter from the start (it could only be added with «+»); empty, it is not
+  // printed, and it can be switched off like the other front pages
+  id:'part-1',
+  title:'Часть',
+  type:'part',
+  active:0,
+  pages:[{type:'part',title:'Часть',episode:'',sample:true,text:'',photos:[],photoOffset:0}]
+ },
+ {
   id:'chapter-1',
   title:'Глава 1. Начало',
   type:'chapter',
@@ -280,7 +289,7 @@ const sections=[
 // v283: the endpapers are coloured paper the binder pastes in — the book has no sheets for them (nor for the inside of the back cover)
 const NO_SHEET_IDS=['endpaper','back-endpaper','inside-back-cover'];NO_SHEET_IDS.forEach(id=>{const i=sections.findIndex(s=>s.id===id);if(i>=0)sections.splice(i,1);});
 
-const OPTIONAL_AUTO_IDS=new Set(['endpaper','title','about','dedication','epigraph','contents','intro','author','timeline','family-tree','voices','recipes','interview','final','afterword','thanks','sources','colophon','back-endpaper','inside-back-cover','back-cover']);
+const OPTIONAL_AUTO_IDS=new Set(['part-1','endpaper','title','about','dedication','epigraph','contents','intro','author','timeline','family-tree','voices','recipes','interview','final','afterword','thanks','sources','colophon','back-endpaper','inside-back-cover','back-cover']);
 sections.forEach(s=>{
   // V10: complete book by default. Only genuinely optional matter can later
   // be switched off by the author; mandatory structure never gets a toggle.
@@ -319,6 +328,13 @@ function normalizeBookHierarchy(){
     });
   });
 }
+// v306: episodes are numbered by where they stand in the chapter (they were numbered by how many there were, so a new one
+// in the middle read «Эпизод 3» before «Эпизод 2»); the chapter's own sheets before its first episode are no episode at all
+const EP_RX=/^Эпизод\s*\d+\.?\s*/i;
+function chapterBaseEpisode(sec){const f=(sec?.pages||[]).find(q=>q&&q.type!=='document'&&q.bookRole!=='document');return String(f?.episode||'');}
+function renumberEpisodes(sec){if(!sec||sec.type!=='chapter')return;const base=chapterBaseEpisode(sec),map=new Map();let n=0;
+  (sec.pages||[]).forEach(pg=>{const k=String(pg.episode||'');if(!k||k===base||map.has(k))return;n++;const rest=k.replace(EP_RX,'').trim()||'Новый эпизод';map.set(k,`Эпизод ${n}. ${rest}`);});
+  (sec.pages||[]).forEach(pg=>{const k=String(pg.episode||'');if(map.has(k)&&map.get(k)!==k)pg.episode=map.get(k);});}
 function getChapterEpisodes(sec){
   normalizeBookHierarchy();
   return Object.values(sec.episodes||{});
@@ -769,7 +785,7 @@ function canHavePhotos(page){
   const sid=currentSection()?.id;
   const autoPhotoIds=new Set(['cover','title','contents','about','dedication','epigraph','intro','author','afterword','thanks','back-cover','final','recipes']);
   if(autoPhotoIds.has(sid))return true;
-  return ['chapter','intro','text','photo','document','map','recipes','endpaper'].includes(page.type);
+  return ['chapter','intro','text','photo','document','map','recipes','endpaper','part'].includes(page.type); // v306: a part takes a photo (left of its page)
 }
 
 function normalizeCurrentSection(){
@@ -986,6 +1002,12 @@ function render(){
 
   const p=currentPage();
   if(window.LifeBookCompositionEngine) window.LifeBookCompositionEngine.update(p);
+  // v306: a sheet that takes a photo says so — a pale camera in its corner (a press adds a photo; never printed)
+  {const sh=document.getElementById('activeSheet');if(sh){let cam=sh.querySelector(':scope>.oc-cam');
+    if(!cam){cam=document.createElement('button');cam.type='button';cam.className='oc-cam';cam.setAttribute('aria-label','Добавить фото на этот лист');cam.title='На этот лист можно положить фото — перетащите его из стопки или нажмите здесь';
+      cam.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
+      cam.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();(document.getElementById('addPhotoBtn')||photoInput)?.click();});sh.appendChild(cam);}
+    let can=false;try{can=!!p&&canHavePhotos(p);}catch(_){}sh.classList.toggle('oc-can-photo',can);}}
 
   chapterLabel.textContent=p.title||currentSection().title||'Страница';
   chapterLabel.setAttribute('contenteditable','true');
@@ -999,7 +1021,11 @@ function render(){
   episodeLabel.title=isChapter?'Нажмите и измените название эпизода':'';
   // v277: a document's sheet says it is a document (it showed the episode's name, as if a new episode began here)
   const isDoc=p.type==='document'||p.bookRole==='document';
-  if(isChapter)episodeLabel.textContent=isDoc?(String(p.title||'').trim()||'Архивный документ'):(p.episode||'');
+  if(isChapter)renumberEpisodes(currentSection());
+  // v306: the chapter's own sheets show its subtitle (never «Эпизод 1. Новый эпизод»); an episode's first sheet says «Эпизод N. …»;
+  // a plain sheet inside an episode shows only the episode's name
+  if(isChapter){const base=chapterBaseEpisode(currentSection()),k=String(p.episode||''),bare=k.replace(EP_RX,'').trim();
+    episodeLabel.textContent=isDoc?(String(p.title||'').trim()||'Архивный документ'):(k===base?(bare==='Новый эпизод'?'':bare):(p.isEpisodeStart?k:bare));}
   // the first sheet's episode name is the chapter's subtitle in the book (printed under the chapter's name): when it is empty, the line
   // says so, to be written in
   {const sec=currentSection(),first=(sec?.pages||[]).find(q=>q&&q.type!=='document'&&q.bookRole!=='document');
@@ -1108,8 +1134,10 @@ function commitEpisodeHeading(){
   // v277: on a document's sheet the line is the document's name
   if(p.type==='document'||p.bookRole==='document'){const t=(episodeLabel.textContent||'').replace(/\s+/g,' ').trim();p.title=t||'Архивный документ';render();return;}
   const old=String(p.episode||'');
-  const raw=(episodeLabel.textContent||'').replace(/\s+/g,' ').trim();
+  let raw=(episodeLabel.textContent||'').replace(/\s+/g,' ').trim();
   if(!raw){ render(); return; }
+  // v306: the label shows names without the number; the number stays with the episode (renumbered by place)
+  {const base=chapterBaseEpisode(sec),m=old.match(EP_RX);if(old!==base&&m&&!EP_RX.test(raw))raw=m[0].trim().replace(/\.?$/,'.')+' '+raw;}
   (sec.pages||[]).forEach(pg=>{ if(String(pg.episode||'')===old) pg.episode=raw; });
   render();
 }
@@ -2617,7 +2645,7 @@ function addDocumentPage(opts){
   const uid='page_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
   sec.pages.splice(at,0,{uid,id:uid,type:'document',bookRole:'document',title:String(opts?.title||'').trim()||'Архивный документ',episode:currentPage()?.episode||'Эпизод 1. Новый эпизод',text:String(opts?.text||'').trim(),explanation:'',photos:opts?.src?[{id:'photo_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),src:opts.src,caption:String(opts?.title||'').trim(),year:'',place:'',people:'',source:'',story:'',photoMode:'auto',layoutPreference:'auto',isDocument:true,status:'uploaded',_newEntry:true}]:[],photoOffset:0,included:true,isEpisodeStart:false,userCreated:true});
   sec.included=true;
-  sec.active=at;
+  sec.active=at;renumberEpisodes(sec);
   closeMoreMenu(); render(); animatePageChange(at); caretInNewSheet();
   window.__OCHERKI_EMIT_STRUCTURE?.();
 }
@@ -2636,7 +2664,7 @@ function addEpisode(opts){
   sec.pages.splice(at,0,{uid,id:uid,type:'text',title:nm,episode:`Эпизод ${next}. ${nm}`,text:'',photos:[],photoOffset:0,dropCapPreference:'auto',isEpisodeStart:true,included:true,userCreated:true,
     ...(wh[0]?{episodeWhen:wh[0]}:{}),...(wh[1]?{episodeWhere:wh[1]}:{}),...(wh[0]||wh[1]?{episodeLine:wh.filter(Boolean).join(' · ')}:{})});
   sec.included=true;
-  sec.active=at;
+  sec.active=at;renumberEpisodes(sec);
   closeMoreMenu(); render(); animatePageChange(at); caretInNewSheet();
   window.__OCHERKI_EMIT_STRUCTURE?.();
 }
@@ -3319,6 +3347,7 @@ window.addEventListener('message',e=>{
         // A chapter the author has not touched yet (only the sample text).
         sample: section.type === 'chapter' && (section.pages || []).every(page => !(page.userEdited === true || page._userEdited === true) && !(page.photos || []).length),
         included: section.included !== false,
+        quoteChoices: section.quoteChoices && typeof section.quoteChoices === 'object' ? Object.assign({}, section.quoteChoices) : {},
         active: sectionIndex === activeSection,
         activePage: section.active || 0,
         pages: (section.pages || []).map((page, pageIndex) => ({
@@ -3373,6 +3402,7 @@ window.addEventListener('message',e=>{
             heroYears: String(photo?.heroYears || ''),
             heroRole: String(photo?.heroRole || ''),
             heroNote: String(photo?.heroNote || ''),
+            noCaption: photo?.noCaption === true,
             heroVariant: String(photo?.heroVariant || ''),
             width: Number(photo?.width || 0),
             height: Number(photo?.height || 0),
@@ -3854,6 +3884,11 @@ window.addEventListener('message',e=>{
     structureInputTimer=setTimeout(emitStructure,220);
   });
 
+// v306: the book changes a quote it picked (the pencil over a quote): the chapter keeps the choice; text===null takes it back
+window.__ocQuoteChoice=(sectionId,key,text)=>{const sec=sections.find(item=>item.id===sectionId);if(!sec||!key)return false;
+  if(!sec.quoteChoices||typeof sec.quoteChoices!=='object')sec.quoteChoices={};if(text===null)delete sec.quoteChoices[key];else sec.quoteChoices[key]=String(text||'');
+  persistSoon();emitStructure();return true;};
+window.__ocSectionText=sectionId=>{const sec=sections.find(item=>item.id===sectionId);return (sec?.pages||[]).filter(page=>page&&page.included!==false&&!page.sample).map(page=>String(page.text||'')).join('\n\n');};
 ensureIds();
 applyPhotoRenderMode();
 emitStructure();
@@ -4217,12 +4252,12 @@ window.OC_SHEET={
       <label><span>кто на фото</span><input data-k="people" autocomplete="off"></label><i class="ph-tip">Имена пригодятся для подписи портрета и для «Кто на фото».</i>
       <div class="ph-two"><label><span>когда</span><input data-k="year" autocomplete="off"></label><label><span>где</span><input data-k="place" autocomplete="off"></label></div><i class="ph-tip">С годом фото может попасть в «Хронологию», с городом — на карту «География семьи».</i>
       <label class="tx"><span>история</span><textarea data-k="story" rows="2"></textarea></label><i class="ph-tip">Несколько предложений — и фото может получить разворот с рассказом рядом.</i>
-      <label><span>подпись в книге</span><input data-k="caption" autocomplete="off" placeholder="коротко: кто, где, когда"></label><i class="ph-tip">Печатается мелко под фото.</i>${doc?'<label class="tx"><span>пояснение к документу</span><textarea data-x="explanation" rows="2"></textarea></label>':''}
+      <label><span>подпись в книге</span><input data-k="caption" autocomplete="off" placeholder="пусто — возьмём «кто на фото»"></label><i class="ph-tip">Печатается мелко под фото. Пусто — в книгу пойдёт «кто на фото».</i><label class="ph-line ph-chk"><span>без подписи в книге</span><input type="checkbox" data-b="noCaption"></label>${doc?'<label class="tx"><span>пояснение к документу</span><textarea data-x="explanation" rows="2"></textarea></label>':''}
       <!-- v283: «источник» is not printed in the book: the back of the card holds only what goes into it -->
       <label class="ph-line"><span>тон фото</span><select data-s="photoMode"><option value="auto">как есть</option><option value="color">цветная</option><option value="bw">чёрно-белая</option></select></label>
-      <label class="ph-line ph-chk"><span>портрет героя книги</span><input type="checkbox" data-b="portraitHero"></label><i class="ph-tip">Один портрет героя на главу — новый заменит прежний.</i><div class="ph-sure ph-hsure" hidden><span>В этой главе уже есть портрет героя. Один герой — одна глава: сделать портретом это фото вместо прежнего?</span><button type="button" class="ph-yes ph-hyes">да, заменить</button><button type="button" class="ph-no ph-hno">оставить прежний</button></div>
+      <label class="ph-line ph-chk"><span>портрет героя книги</span><input type="checkbox" data-b="portraitHero"></label><i class="ph-tip">Героев в главе может быть несколько — каждый портрет встанет в книге по порядку стопки.</i><div class="ph-sure ph-hsure" hidden><span>В этой главе уже есть портрет героя. Один герой — одна глава: сделать портретом это фото вместо прежнего?</span><button type="button" class="ph-yes ph-hyes">да, заменить</button><button type="button" class="ph-no ph-hno">оставить прежний</button></div>
       <div class="ph-hero" hidden><div class="ph-two"><label><span>годы жизни</span><input data-k="heroYears" autocomplete="off" placeholder="1901 – 1982"></label><label><span>кто для семьи</span><input data-k="heroRole" autocomplete="off" placeholder="хранительница дома"></label></div><label class="ph-hnote"><span>подпись внизу страницы</span><input data-k="heroNote" autocomplete="off" placeholder="мелко внизу, как подпись к фото (необязательно)"></label><div class="ph-hint"></div></div>
-      <div class="ph-tools">${opts.album?'':'<button type="button" class="ph-rep">заменить фото</button><button type="button" class="ph-first" title="Положить наверх стопки — в книге это фото пойдёт первым">сделать первым</button>'}<button type="button" class="ph-mark"></button>${opts.album?'':'<button type="button" class="ph-pair"></button>'}</div>
+      <div class="ph-tools">${opts.album?'':'<button type="button" class="ph-rep">заменить фото</button><button type="button" class="ph-first" title="Положить наверх стопки — в книге это фото пойдёт первым">сделать первым</button><button type="button" class="ph-mv" data-mv="-1" title="На одно место раньше в книге">выше</button><button type="button" class="ph-mv" data-mv="1" title="На одно место позже в книге">ниже</button>'}<button type="button" class="ph-mark"></button>${opts.album?'':'<button type="button" class="ph-pair"></button>'}</div>
       <div class="ph-tipbar" aria-live="polite"></div>
       <div class="ph-act">${opts.album?'<button type="button" class="ph-ret">вернуть в альбом</button><span class="ph-st"></span><button type="button" class="ph-lay">положить на лист</button>':'<button type="button" class="ph-ret">вернуть в стопку</button><span class="ph-st"></span><button type="button" class="ph-del">удалить из главы</button>'}</div>
       ${opts.album?'<div class="ph-act ph-act2"><button type="button" class="ph-del">удалить из альбома</button></div>':''}
@@ -4249,11 +4284,12 @@ window.OC_SHEET={
     // it asks before a deletion: this photograph instead of the other, or keep the other
     const others=()=>{const sec=sections.find(sc=>(sc.pages||[]).some(pg=>(pg.photos||[]).includes(p)));const o=[];(sec?.pages||[]).forEach(pg=>(pg.photos||[]).forEach(q=>{if(q!==p&&q.portraitHero===true)o.push(q);}));return o;};
     const hs=card.querySelector('.ph-hsure');
-    chk.addEventListener('change',()=>{if(chk.checked&&others().length){chk.checked=false;hs.hidden=false;hs.scrollIntoView?.({block:'nearest',behavior:'smooth'});return;}
+    chk.addEventListener('change',()=>{/* v306: several heroes in a chapter (husband and wife) — no more «one hero, one chapter» */
       p.portraitHero=chk.checked;heroSync();persist();});
     card.querySelector('.ph-hyes').addEventListener('click',()=>{others().forEach(q=>{q.portraitHero=false;});p.portraitHero=true;chk.checked=true;hs.hidden=true;heroSync();persist();});
     card.querySelector('.ph-hno').addEventListener('click',()=>{hs.hidden=true;});card.querySelector('.ph-front img').addEventListener('load',heroSync);heroSync();
     tone.value=p.photoMode||'auto';tone.addEventListener('change',()=>{p.photoMode=tone.value;persist();});
+    {const nc=card.querySelector('[data-b="noCaption"]');if(nc){nc.checked=p.noCaption===true;nc.addEventListener('change',()=>{p.noCaption=nc.checked;persist();});}}
     const tools=()=>{const m=card.querySelector('.ph-mark'),pr=card.querySelector('.ph-pair');if(m)m.textContent=markPeopleLabel(p);if(pr)pr.textContent=pairLabel(p);
       card.querySelector('.ph-st').textContent=photoStatusLabel(p);};tools();
     const aside=run=>{card.style.visibility='hidden';bg.style.visibility='hidden';run(()=>{card.style.visibility='';bg.style.visibility='';
@@ -4262,6 +4298,10 @@ window.OC_SHEET={
     card.querySelector('.ph-pair')?.addEventListener('click',()=>aside(back=>pairPhoto(p,back)));
     card.querySelector('.ph-rep')?.addEventListener('click',()=>replacePhotoFile(pageOf,p,rec=>{card.querySelector('.ph-front img').src=rec.src;tools();}));
     // v305: the photos go into the book in the order of the stack; «сделать первым» puts this one on top (the card goes back onto the top of the pile)
+    // v306: one place earlier or later in the stack (= in the book)
+    {const mvs=[...card.querySelectorAll('.ph-mv')];const upd=()=>{const ph=currentPhotos(),i=ph.indexOf(p);mvs.forEach(b=>{b.hidden=i<0||(b.dataset.mv==='-1'?i===0:i===ph.length-1);});};upd();
+      mvs.forEach(b=>b.addEventListener('click',()=>{const ph=currentPhotos(),i=ph.indexOf(p),j=i+Number(b.dataset.mv),pg=currentPage();if(i<0||j<0||j>=ph.length)return;ph.splice(i,1);ph.splice(j,0,p);pg.userEdited=true;
+        const f=card.querySelector('.ph-first');if(f)f.hidden=j===0;upd();try{persistSoon();window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}try{renderPhotos();}catch(_){}}));}
     {const first=card.querySelector('.ph-first');const ph0=currentPhotos();if(first&&ph0.indexOf(p)===0)first.hidden=true;
       first?.addEventListener('click',()=>{const ph=currentPhotos(),i=ph.indexOf(p),pg=currentPage();if(i>0){ph.splice(i,1);ph.unshift(p);pg.photoOffset=0;pg.userEdited=true;}
         first.hidden=true;try{persistSoon();window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}card.querySelector('.ph-ret')?.click();setTimeout(()=>{try{renderPhotos();}catch(_){}},700);});}

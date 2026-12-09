@@ -113,7 +113,9 @@
     if(h&&(el===L||el===R))try{window.__ocherkiBindAccents?.(h);}catch(_){}};
   // the cover and the back cover lie alone: no page beside them, no fold
   const shadows=()=>{shL.classList.toggle('on',!L.classList.contains('blank'));shR.classList.toggle('on',!R.classList.contains('blank'));};
-  function show(i){const sp=BK()?.spread(i);if(!sp)return;cur=i;if(i!==0)wrapMode=false;if(!flipping){L.classList.remove('hold');R.classList.remove('hold');}fill(L,sp.left);fill(R,sp.right);shadows();spreadEl.classList.toggle('single',!!sp.single);BK()?.scale?.();caption(sp);paintStrip();syncComp();if(!flipping)syncVars();try{syncWrap();}catch(_){}}
+  // v306: the next and previous spreads have their photographs fetched and decoded while the hand rests, so a turn does not stop to decode them
+  const warmImg=new Map();const warm=k=>{try{const sp=BK()?.spread(k);if(!sp)return;String((sp.left||'')+(sp.right||'')).replace(/\ssrc="([^"]+)"/g,(_,u)=>{if(!warmImg.has(u)){if(warmImg.size>40)warmImg.delete(warmImg.keys().next().value);const im=new Image();im.decoding='async';im.src=u.replace(/&amp;/g,'&');warmImg.set(u,im);im.decode?.().catch(()=>{});}return _;});}catch(_){}};
+  function show(i){const sp=BK()?.spread(i);if(!sp)return;cur=i;(window.requestIdleCallback||setTimeout)(()=>{warm(i+1);warm(i-1);},{timeout:900});if(i!==0)wrapMode=false;if(!flipping){L.classList.remove('hold');R.classList.remove('hold');}fill(L,sp.left);fill(R,sp.right);shadows();spreadEl.classList.toggle('single',!!sp.single);BK()?.scale?.();caption(sp);paintStrip();syncComp();if(!flipping)syncVars();try{syncWrap();}catch(_){}}
   function caption(sp){sp=sp||BK()?.spread(cur);const m=String(sp?.title||'').match(/^(Глава\s*\d+)\.?\s*(.*)$/i);
     capText=m?`${m[1]}${m[2]?' · <i>'+esc(m[2])+'</i>':''} · ${cur+1}/${n}`:`${cur+1} из ${n}`;
     // v287: the cover with its spine tells the spine's width (the printer gives the exact one by the paper and the binding)
@@ -714,3 +716,30 @@
   addEventListener('ocherki-photo-framed',()=>{if(!isOpen)return;pre.list[cur]=null;filled.delete(cur);fillSome();});
   window.OCHERKI_DESKBOOK={open,close,isOpen:()=>isOpen,turn,turnTo,cur:()=>cur,state:()=>({busy,flipping,n,wrapMode}),noteId,noteLit,noteDo,noteOpen:()=>{if(notes.hidden)return false;try{notes.animate([{filter:'brightness(1.06)'},{filter:'none'}],{duration:900});}catch(_){}return true;},noteOk:()=>okSet()};
 })();
+
+// v306 — a quote the book picked can be changed in the book itself, like a note in the margin: a pale pencil over it (never printed),
+// a press opens a small card — other lines of the same chapter to choose from, one's own words, «убрать цитату», «как было»
+(()=>{const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const key=v=>String(v||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,90);
+  const F=()=>document.getElementById('v35SheetFrame')?.contentWindow;
+  let box=null;const close=()=>{box?.remove();box=null;};
+  const lines=(text,skip)=>{const out=[],seen=new Set([key(skip)]);
+    for(const raw of String(text||'').split(/\n+/)){const t=raw.trim();if(!t||(t.length<=70&&!/[.!?…»"”]$/u.test(t)))continue;
+      for(const m of t.match(/[^.!?…]+[.!?…]+/gu)||[]){const s=m.trim().replace(/^[–—-]\s*/u,'');if(s.length<30||s.length>150||!/^[\p{Lu}«"]/u.test(s))continue;const k=key(s);if(seen.has(k))continue;seen.add(k);out.push(s);if(out.length>=6)return out;}}
+    return out;};
+  document.addEventListener('click',e=>{const q=e.target.closest?.('[data-oc-quote]');if(!q||!q.closest('.bk-board,.bk-spread,.book-preview,.desk-book'))return;
+    const sec=q.dataset.ocSec,orig=q.dataset.ocQuote;if(!sec||!orig||!F()?.__ocQuoteChoice)return;e.preventDefault();e.stopPropagation();close();
+    const alt=lines(F().__ocSectionText?.(sec),orig);
+    box=document.createElement('div');box.className='oc-qedit';box.setAttribute('role','dialog');box.setAttribute('aria-label','Цитата');
+    box.innerHTML=`<button type="button" class="x" aria-label="Закрыть">×</button><b>Цитата на этой странице</b>
+      ${alt.length?`<div class="qe-h">Другие слова из этой главы:</div><div class="qe-l">${alt.map(s=>`<button type="button" class="qe-o" data-t="${esc(s)}">«${esc(s.replace(/[.…]+$/u,''))}»</button>`).join('')}</div>`:''}
+      <div class="qe-h">Или свои слова:</div><textarea rows="3" maxlength="200" placeholder="Напишите цитату"></textarea>
+      <div class="qe-b"><button type="button" class="qe-go">поставить</button><button type="button" class="qe-del">убрать цитату</button><button type="button" class="qe-back">как было</button></div>`;
+    document.body.append(box);const r=q.getBoundingClientRect(),w=Math.min(380,innerWidth-32);box.style.width=w+'px';
+    box.style.left=Math.max(16,Math.min(innerWidth-w-16,r.left+r.width/2-w/2))+'px';box.style.top=Math.max(16,Math.min(innerHeight-box.offsetHeight-16,r.bottom+10))+'px';
+    const set=t=>{F()?.__ocQuoteChoice?.(sec,key(orig),t);close();};
+    box.addEventListener('click',ev=>{ev.stopPropagation();const t=ev.target;if(t.closest('.x'))return close();
+      const o=t.closest('.qe-o');if(o)return set(o.dataset.t);
+      if(t.closest('.qe-go')){const v=box.querySelector('textarea').value.trim();if(v)set(v);return;}
+      if(t.closest('.qe-del'))return set('');if(t.closest('.qe-back'))return set(null);});},true);
+  addEventListener('pointerdown',e=>{if(box&&!box.contains(e.target))close();});addEventListener('keydown',e=>{if(e.key==='Escape')close();});})();

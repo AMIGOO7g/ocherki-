@@ -284,7 +284,7 @@
   addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OCHERKI_AUDIO_STATE')return;const on=d.state==='playing'&&!d.muted;const k=wc.querySelector('[data-c="music"]');if(!k)return;
     k.classList.toggle('on',on);k.innerHTML=sv(on?'pause':'play');k.setAttribute('aria-label',on?'Музыка: пауза':'Музыка: играть');k.dataset.tip=k.getAttribute('aria-label');});
   const add=document.createElement('div');add.className='wc-add';
-  add.innerHTML=[['photo','фото'],['episode','эпизод'],['document','документ'],['quote','цитата'],['note','примечание'],['date','дата'],['page','новый лист'],['part','часть']].map(([a,l])=>`<button data-a="${a}">${sv(a)}${l}</button>`).join('');
+  add.innerHTML=[['photo','фото'],['page','новый лист'],['episode','эпизод'],['document','документ'],['note','примечание'],['part','часть']].map(([a,l])=>`<button data-a="${a}">${sv(a)}${l}</button>`).join('');
   document.body.appendChild(add);
   const F=()=>document.getElementById('v35SheetFrame');const FD=()=>{try{return F()?.contentDocument;}catch(_){return null;}};const FW=()=>F()?.contentWindow;
   const isWrite=()=>shell.classList.contains('oc-w')&&shell.classList.contains('is-open')&&!shell.classList.contains('is-manuscript')&&!shell.classList.contains('is-book-preview')&&!document.documentElement.classList.contains('bk-on')&&!document.getElementById('bookPreviewModal')?.classList.contains('open')&&!window.OcherkiBookcase?.isOpen?.()&&!window.OcherkiArchive?.isOpen;
@@ -406,7 +406,8 @@
       // stood there instead)
       const sec=W?.currentSection?.();if(sec&&sec.type==='chapter'){const k=+W.chapterNumberFor?.(sec)||0;
         const name=String(sec.title||'').replace(/^Глава\s*\d+[.:]?\s*/i,'').trim();if(k>0){/* v304: a sheet inside an episode says so — «Глава 4 · Эпизод 2 · лист 5 из 12» (a plain sheet added there read as a new episode) */
-          if(ep&&!pg.isEpisodeStart&&pg.type!=='document')return `Глава ${k} · ${ep}`;
+          {const f=(sec.pages||[]).find(q=>q&&q.type!=='document'&&q.bookRole!=='document');/* v306: the chapter's own sheets are no episode */
+          if(ep&&pg.type!=='document'&&String(pg.episode||'')!==String(f?.episode||''))return `Глава ${k} · ${ep}`;}
           return `Глава ${k}${name?'. '+name:''}`;}}
       if(t==='Новый эпизод')return ep||raw;}catch(_){}return raw;};
   // the bar follows day and night everywhere it stands (in «Рукопись» too); the rest only while writing
@@ -535,7 +536,7 @@
   const IC={add:'<path d="M12 5v14M5 12h14"/>',photo:'<rect x="3" y="6" width="18" height="13" rx="1.5"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>',
     episode:'<path d="M7 3h10v18l-5-4-5 4z"/>',document:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/>',quote:'<path d="M5 17c2.5-1 4-3 4-6V7H5v4h3M13 17c2.5-1 4-3 4-6V7h-4v4h3"/>',part:'<path d="M4 5h16M4 19h16"/><path d="M9 9v6M12 9v6M15 9v6"/>',note:'<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/><path d="M8 9h8M8 12.5h5"/>',
     date:'<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4"/>',page:'<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4"/>'};
-  const L=[['photo','фото'],['episode','эпизод'],['document','документ'],['quote','цитата'],['note','примечание'],['date','дата'],['page','лист'],['part','часть']];
+  const L=[['photo','фото'],['page','лист'],['episode','эпизод'],['document','документ'],['note','примечание'],['part','часть']];
   const box=document.createElement('div');box.className='oc-add2';
   box.innerHTML=`<div class="it main"><button type="button" class="key" data-a="add" aria-label="Добавить"><i class="oc-thr"></i><span class="cap">${S}${IC.add}${E}</span></button><span class="lab">добавить</span></div><div class="row"></div>`;
   shell.appendChild(box);
@@ -1208,7 +1209,7 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   async function fill(){let books=[];try{books=await S()?.list()||[];}catch(_){}const cur=active();
     if(!books.some(b=>b.id===cur))books.unshift({id:cur,title:'Эта книга',savedAt:Date.now()});
     books.sort((a,b)=>(b.id===cur)-(a.id===cur)||(b.savedAt||0)-(a.savedAt||0));
-    box.innerHTML='<div class="sh-h"><b>Мои книги</b><button type="button" class="sh-x" aria-label="Закрыть">×</button></div><div class="sh-row">'+
+    box.innerHTML='<div class="sh-h"><b>Мои книги</b><span class="sh-file"><button type="button" class="op" data-export>Сохранить книгу в файл</button><button type="button" class="op" data-import>Открыть книгу из файла</button><input type="file" accept=".json,.ocherki,application/json" hidden></span><button type="button" class="sh-x" aria-label="Закрыть">×</button></div><div class="sh-fnote" hidden></div><div class="sh-row">'+
       '<div class="sh-bk sh-new"><button type="button" class="sh-cov" data-new><span>+</span><em>Новая книга</em></button><form class="sh-ask" hidden><input type="text" maxlength="80" placeholder="Название книги" aria-label="Название новой книги"><div><button type="submit" class="op">Начать</button><button type="button" class="op" data-cancel>Отмена</button></div></form></div>'+
       books.map(b=>`<div class="sh-bk${b.id===cur?' cur':''}" data-id="${esc(b.id)}"><button type="button" class="sh-cov" data-open="${esc(b.id)}"><strong>${esc(b.title||'Книга без названия')}</strong></button>
         <div class="sh-tag">${b.id===cur?'<em>открыта сейчас</em>':`сохранена ${esc(when(b.savedAt)||'—')}`}${b.pages?` · ${b.pages} стр.`:''}</div>
@@ -1217,6 +1218,9 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   const open=()=>{fill().then(()=>{veil.classList.add('on');box.classList.add('on');});};
   box.addEventListener('click',async e=>{const t=e.target;
     if(t.closest('.sh-x')){close();return;}
+    // v306: the open book as one file (text and every photo) — a spare copy, and the way to send the book to be looked at
+    if(t.closest('[data-export]')){exportBook();return;}
+    if(t.closest('[data-import]')){box.querySelector('.sh-file input')?.click();return;}
     if(t.closest('[data-new]')){const f=box.querySelector('.sh-ask');f.hidden=false;box.querySelector('[data-new]').hidden=true;f.querySelector('input').focus();return;}
     if(t.closest('[data-cancel]')){box.querySelector('.sh-ask').hidden=true;box.querySelector('[data-new]').hidden=false;return;}
     const o=t.closest('[data-open]');if(o){if(o.dataset.open===active()){close();return;}go(o.dataset.open);return;}
@@ -1226,6 +1230,18 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   box.addEventListener('submit',e=>{e.preventDefault();const title=box.querySelector('.sh-ask input').value.trim()||'Новая книга';const id='book-'+Date.now().toString(36);
     // the new book is born with its name on the cover and the title page (the constructor's own way of starting a book)
     try{localStorage.setItem('ocherkiLifeProjectDraft',JSON.stringify({setupId:'shelf-'+id,title,subtitle:'',author:''}));}catch(_){}go(id);});
+  const note=(m,ok)=>{const n=box.querySelector('.sh-fnote');if(!n)return;n.hidden=!m;n.textContent=m||'';n.classList.toggle('bad',ok===false);};
+  async function exportBook(){const id=active();note('Собираю книгу в файл…');
+    try{await document.getElementById('v35SheetFrame')?.contentWindow?.__ocherkiPersistNow?.();}catch(_){}
+    try{const rec=await S()?.load(id);if(!rec)throw 0;
+      const title=String(rec.book?.title||'книга').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'книга',d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const blob=new Blob([JSON.stringify({ocherkiBook:1,exportedAt:Date.now(),id,record:rec})],{type:'application/json'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title+' '+day+'.ocherki.json';document.body.append(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);note('Файл сохранён в «Загрузки»: '+a.download+' · '+Math.max(1,Math.round(blob.size/1048576))+' МБ',true);
+    }catch(_){note('Не удалось собрать файл книги',false);}}
+  box.addEventListener('change',e=>{const inp=e.target.closest('.sh-file input');if(!inp?.files?.[0])return;const f=inp.files[0];inp.value='';note('Открываю «'+f.name+'»…');
+    f.text().then(async txt=>{const data=JSON.parse(txt),rec=data?.record||data;if(!rec||!Array.isArray(rec.sections)||!rec.sections.length)throw 0;
+      const id='book-'+Date.now().toString(36);const {savedAt,...clean}=rec;await S()?.save(id,clean);go(id);}).catch(()=>note('Это не файл книги или он повреждён',false));});
   veil.addEventListener('click',close);addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('on'))close();});
   // the key «Мои книги» (top row and the editor's row) opens the shelf
   document.addEventListener('click',e=>{const k=e.target.closest?.('.oct .k[data-k="shelf"],.oct .k[data-a="shelf"]');if(!k)return;e.preventDefault();e.stopImmediatePropagation();box.classList.contains('on')?close():open();},true);

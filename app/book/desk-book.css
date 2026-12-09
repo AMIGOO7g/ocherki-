@@ -590,3 +590,20 @@ html body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{max-width:calc(100% - 44p
    evening's light paper; at night she stays light */
 html.sh-shell.sh-is-evening:not(.sh-is-night) body .bk-girl img{filter:brightness(.36) sepia(.5) blur(.6px)!important;opacity:.74!important}
 html.sh-shell.sh-is-evening:not(.sh-is-night) body .bk-girl span{color:#4a3018!important}
+/* v306: the pencil over a quote the book picked (the screen only, never printed) and its small card */
+[data-oc-quote]{position:relative;cursor:pointer}
+[data-oc-quote]::after{content:"";position:absolute;right:-26px;top:-4px;width:18px;height:18px;opacity:0;transition:opacity .25s;
+  background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a5c3a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4L16 5l3 3L8 19z'/%3E%3Cpath d='M14 7l3 3'/%3E%3C/svg%3E")}
+[data-oc-quote]:hover::after{opacity:.75}
+@media print{[data-oc-quote]::after{display:none!important}}
+.oc-qedit{position:fixed;z-index:2147483300;padding:16px 16px 12px;border-radius:14px;background:linear-gradient(180deg,#f6ecdb,#ecdcc0);box-shadow:inset 0 0 0 1px rgba(150,105,55,.32),0 14px 34px rgba(60,35,12,.28);font:14px/1.4 Georgia,serif;color:#3b2a1c;box-sizing:border-box;max-height:80vh;overflow:auto}
+.oc-qedit b{display:block;margin:0 24px 8px 0;font-weight:600}
+.oc-qedit .x{all:unset;position:absolute;right:10px;top:8px;width:26px;height:26px;text-align:center;line-height:26px;font-size:20px;cursor:pointer;opacity:.6}
+.oc-qedit .qe-h{margin:10px 0 6px;font-size:12.5px;opacity:.7}
+.oc-qedit .qe-l{display:flex;flex-direction:column;gap:6px}
+.oc-qedit .qe-o{all:unset;cursor:pointer;padding:6px 9px;border-radius:9px;font-style:italic;background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 1px rgba(150,105,55,.2)}
+.oc-qedit .qe-o:hover{background:rgba(255,255,255,.75)}
+.oc-qedit textarea{width:100%;box-sizing:border-box;font:italic 14px Georgia,serif;padding:8px;border-radius:9px;border:1px solid rgba(150,105,55,.35);background:rgba(255,255,255,.6);resize:vertical}
+.oc-qedit .qe-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.oc-qedit .qe-b button{font:13px Georgia,serif;padding:6px 12px;border-radius:10px;border:1px solid rgba(150,105,55,.4);background:rgba(255,255,255,.5);cursor:pointer;color:#3b2a1c}
+html.sh-is-night .oc-qedit{background:linear-gradient(180deg,#3a2a1c,#2c1f14);color:#ead7b6}

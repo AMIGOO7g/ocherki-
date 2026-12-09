@@ -1550,3 +1550,9 @@ html:not(.oc-shown) body .shell .bottom-left .master-clock.oc-clk-in{animation:n
 html.sh-shell.sh-is-night .ws-pk{background-color:#2b2219}
 html body .ws-left .ws-pk,html body .ws-left .ws-pk~.ws-lt,html body .ws-left.ph-sheet .ws-lt{inset:-1px}
 html.sh-shell.sh-is-night .ws-left.ph-sheet .ws-s,html.sh-shell.sh-is-night .ws-left .ws-pkfly2{background-color:#2b2219!important;background-image:none!important}
+
+/* v306: the book as a file — save and open, beside the shelf's name */
+.oc-shelf .sh-file{display:inline-flex;gap:8px;margin-left:auto;margin-right:14px;flex-wrap:wrap}
+.oc-shelf .sh-file .op{font:13px Georgia,serif}
+.oc-shelf .sh-fnote{margin:6px 0 2px;font:italic 13px Georgia,serif;color:#6d5640;text-align:right}
+.oc-shelf .sh-fnote.bad{color:#9a4a32}

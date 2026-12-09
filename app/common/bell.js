@@ -48,7 +48,7 @@
   const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=SW*dpr;cv.height=VH*dpr;};fit();addEventListener('resize',fit);
   const mode=()=>H.classList.contains('sh-is-night')?2:H.classList.contains('sh-is-evening')?1:0;
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const V='?v=20261206-v305';
+  const V='?v=20261206-v306';
   // v297: three kinds side by side — the notes (beige, a numbered tag), letters (grey-blue, an envelope, its number in ink on its corner),
   // edits from the family (sage, a quill and a small round tag). The letters and the edits come by OCHERKI_BELL.send(kind,items)
   const KIND={note:{src:'assets/common/balloon.png',ratio:362/280,knot:.994,title:'заметки к книге'},
@@ -206,7 +206,7 @@
       c.animate([{transform:`translate(${x0-x1}px,${y0-y1}px) scale(${TW/fw},${TH/fh})`},{transform:`translate(${(x0-x1)*.35}px,${(y0-y1)*.2+18}px) scale(.62)`,offset:.5},{transform:'none'}],{duration:820,easing:'cubic-bezier(.3,.7,.2,1)',fill:'both'});
       fl.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(0deg)',offset:.2},{transform:'rotateY(180deg)'}],{duration:820,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'}).onfinish=done;}
     else{if(b)b.gone=true;fl.style.transform='rotateY(180deg)';c.animate([{opacity:0},{opacity:1}],{duration:200});done();}
-    c.querySelector('.x').onclick=e=>{e.stopPropagation();closeCard();};
+    {const x=c.querySelector('.x');x.onclick=e=>{e.stopPropagation();closeCard();};/* v306: the press itself closes it (a click could be lost under the flip) */x.addEventListener('pointerup',e=>{e.stopPropagation();if(card&&card.el===c)closeCard();});}
     c.addEventListener('pointerdown',e=>e.stopPropagation());
     card.pg.addEventListener('click',e=>{e.stopPropagation();const bt=e.target.closest('[data-pg]');if(!bt||bt.disabled)return;pgAt+= +bt.dataset.pg;litId='';draw(true);});
     card.list.addEventListener('click',e=>{e.stopPropagation();const bt=e.target.closest('button[data-a]'),nt=e.target.closest('.ocn');if(!bt||!nt)return;const x=(card.list._L||[]).find(y=>y.id===nt.dataset.id);if(!x)return;

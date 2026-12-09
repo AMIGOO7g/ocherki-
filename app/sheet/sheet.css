@@ -1291,3 +1291,17 @@ body.lt-now :is(.lt-em,.lt-es,.lt-dm){transition:none!important}
 /* v305: the author's note paragraph — italic, paler, a thin line on its left; an empty one says what it is */
 #editor p.oc-note{font-style:italic;color:rgba(70,58,44,.72);border-left:1.5px solid rgba(150,120,80,.45);padding-left:.8em;margin-left:.1em}
 #editor p.oc-note.oc-note-empty::before{content:'Примечание…';color:rgba(120,100,76,.5);font-style:italic;pointer-events:none}
+/* v306: the dedication and the epigraph start near the top of the sheet (a long dedication ran off its bottom, and its signature
+   line with it, under a wide empty top) */
+.editor[data-section-id="dedication"],.editor[data-page-type="dedication"]{padding-top:72px!important}
+.editor[data-section-id="epigraph"],.editor[data-page-type="epigraph"]{padding-top:72px!important}
+/* v306: the camera on a sheet that takes a photo */
+#activeSheet>.oc-cam{all:unset;position:absolute;right:18px;top:16px;width:26px;height:26px;color:#7a5c3a;opacity:0;pointer-events:none;cursor:pointer;transition:opacity .3s;z-index:4}
+#activeSheet.oc-can-photo>.oc-cam{opacity:.3;pointer-events:auto}
+#activeSheet.oc-can-photo>.oc-cam:hover{opacity:.75}
+#activeSheet>.oc-cam svg{width:100%;height:100%}
+html.is-night #activeSheet>.oc-cam,body.is-night #activeSheet>.oc-cam{color:#d9c3a0}
+@media print{#activeSheet>.oc-cam{display:none!important}}
+/* v306: a long footnote being written keeps the card's size (it grew past the bottom of the screen): the text scrolls inside */
+.fn-card .fn-lines{max-height:min(42vh,340px)!important;overflow-y:auto!important}
+.fn-card .fn-pv div{max-height:min(22vh,180px);overflow-y:auto}

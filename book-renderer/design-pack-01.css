@@ -3277,3 +3277,24 @@ body .dpk-page .dpk-part .dpk-short-rule{margin:0 auto 20px!important}
 body .dpk-page .dpk-part-text p{font:italic 400 16px/1.6 'PTSerifCy',Georgia,serif!important;color:var(--dpk-muted,#6f6558)!important;margin:0 0 .5em!important}
 body .dpk-page .dpk-content-row.dpk-content-part span{font-variant-caps:small-caps!important;letter-spacing:.1em!important;font-weight:600!important}
 body .dpk-page .dpk-content-row.dpk-content-part{margin-top:10px!important}
+
+/* v306: one look for every front page — «Об этой книге», «От автора», вступление, благодарность, посвящение, эпиграф: the same
+   heading (size, face, place), the same rule under it, the same text (face, size, colour), starting at the same height */
+body .dpk-page.dpk-final .dpk-centered.dpk-final-copy,body .dpk-page.dpk-final .dpk-centered.dpk-final-copy.dpk-about,body .dpk-page.dpk-final .dpk-centered.dpk-final-copy.dpk-xlong,
+body .dpk-page.dpk-epigraph .dpk-centered,body .dpk-page.dpk-dedication .dpk-centered{top:150px!important;bottom:auto!important;transform:none!important;left:84px!important;right:84px!important;max-width:none!important;margin:0!important}
+body .dpk-page.dpk-final h2,body .dpk-page.dpk-final .dpk-about h2,
+body .dpk-page.dpk-epigraph .dpk-centered>.dpk-kicker,body .dpk-page.dpk-dedication .dpk-centered>.dpk-kicker{font:700 31px/1.2 'CormorantCy',Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;font-variant-caps:normal!important;color:var(--dpk-ink,#2f2a24)!important;margin:0 0 22px!important;opacity:1!important}
+body .dpk-page.dpk-final .dpk-short-rule,body .dpk-page.dpk-final .dpk-about .dpk-short-rule{display:block!important;margin:0 auto 26px!important}
+body .dpk-page.dpk-epigraph .dpk-centered>.dpk-kicker::after,body .dpk-page.dpk-dedication .dpk-centered>.dpk-kicker::after{content:"";display:block;height:1px;width:60px;background:var(--dpk-accent);margin:22px auto 4px}
+body .dpk-page.dpk-final p,body .dpk-page.dpk-final .dpk-about p,
+body .dpk-page.dpk-epigraph blockquote,body .dpk-page.dpk-dedication blockquote{font:italic 400 17px/1.6 'PTSerifCy',Georgia,serif!important;color:var(--dpk-ink,#2f2a24)!important}
+body .dpk-page.dpk-final .dpk-final-copy.dpk-long p,body .dpk-page.dpk-dedication .dpk-centered.dpk-long blockquote{font-size:15px!important;line-height:1.5!important}
+body .dpk-page.dpk-final .dpk-final-copy.dpk-xlong p,body .dpk-page.dpk-dedication .dpk-centered.dpk-xlong blockquote{font-size:13px!important;line-height:1.45!important}
+body .dpk-page.dpk-final .dpk-final-copy.dpk-xlong,body .dpk-page.dpk-dedication .dpk-centered.dpk-xlong{top:110px!important}
+
+/* v306: the part's sign as quiet as the lines under it */
+body .dpk-page .dpk-part-sign{color:var(--dpk-muted,#6f6558)!important;opacity:.85}
+/* v306: one even veil over the whole contents photo (the right half was washed out, the left not: one photo read as two); behind the
+   list only a soft lighter pool without edges, so the lines read */
+body .dpk-page .dpk-toc-veil.is-left{background:rgba(244,238,228,.4)!important}
+body .dpk-page .dpk-toc-veil.is-right{background:radial-gradient(ellipse 72% 78% at 52% 46%,rgba(244,238,228,.8) 0,rgba(244,238,228,.62) 45%,rgba(244,238,228,.4) 100%)!important}
