@@ -492,7 +492,11 @@
     items.forEach(([c,r,i])=>{const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),rot=((i*37)%7-3)*.7,ey=t-r.height*.5-60-(r.top+r.height/2);
       const a0=i*gap/T,a1=(i*gap+T1)/T,b0=(T-T2)/T,mid=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot}deg) scale(.8)`;
       try{c.animate([{transform:'none',offset:0},{transform:'none',offset:a0,easing:'cubic-bezier(.45,.05,.3,1)'},{transform:mid,offset:a1},{transform:mid,offset:b0,easing:'cubic-bezier(.5,0,.4,1)'},
-        {transform:`translate(${dx.toFixed(1)}px,${ey.toFixed(1)}px) rotate(${(rot*.3).toFixed(2)}deg) scale(.72)`,offset:1}],{duration:T,fill:'forwards'});}catch(_){}});
+        {transform:`translate(${dx.toFixed(1)}px,${ey.toFixed(1)}px) rotate(${(rot*.3).toFixed(2)}deg) scale(.72)`,offset:1}],{duration:T,fill:'forwards'});}catch(_){}
+      /* v302: the room's light stays in the room as the stack flies (it carried the light of where it lay: the front one from the dark
+         corner came to the lamp still dark) */
+      try{const cs=getComputedStyle(c),ox=parseFloat(cs.getPropertyValue('--ox'))||0,oy=parseFloat(cs.getPropertyValue('--oy'))||0,O=(x,y)=>({'--ox':(ox-x).toFixed(1)+'px','--oy':(oy-y).toFixed(1)+'px'});
+        c.animate([{...O(0,0),offset:0},{...O(0,0),offset:a0,easing:'cubic-bezier(.45,.05,.3,1)'},{...O(dx,dy),offset:a1},{...O(dx,dy),offset:b0,easing:'cubic-bezier(.5,0,.4,1)'},{...O(dx,ey),offset:1}],{duration:T,fill:'forwards'});}catch(_){}});
     return T+60;}
   function ungatherAll(){allGone.forEach(a=>{try{a.cancel();}catch(_){}});allGone=[];gLayer?.remove();gLayer=null;all.querySelectorAll('.rk-st').forEach(el=>{el.style.visibility='';el.style.zIndex='';el.style.transformOrigin='';});all.style.removeProperty('mask-image');all.style.removeProperty('-webkit-mask-image');}
   function gather(){if(!isOpen)return 0;let gd=0;if(!view&&all.classList.contains('on'))gd=gatherAll();fanHold=true;live().forEach(el=>{if(!el.classList.contains('mid')){place(el,slot(0));el.style.opacity=0;}});blank.style.opacity=0;

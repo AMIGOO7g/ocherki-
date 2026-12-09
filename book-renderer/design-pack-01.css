@@ -3216,8 +3216,9 @@ body .dpk-page .dpk-x-echo img{filter:grayscale(.3) contrast(.8) blur(34px)!impo
 /* v301 — the hero's photograph on dark when it is wide: it sinks into the black on every side over a long soft run (its top and
    bottom edges stood as a hard light line across the page, and it ran to the page's edge and the fold) */
 body .dpk-page.dpk-p01-c.dpk-p01-wide .dpk-p01-portrait::after{inset:-3px!important;
-  background:linear-gradient(to right,#121110 0,#121110 3%,rgba(18,17,16,.66) 12%,rgba(18,17,16,.22) 23%,rgba(18,17,16,0) 32%,rgba(18,17,16,0) 68%,rgba(18,17,16,.22) 77%,rgba(18,17,16,.66) 88%,#121110 97%,#121110 100%),
-    linear-gradient(to bottom,#121110 0,#121110 4%,rgba(18,17,16,.7) 14%,rgba(18,17,16,.26) 26%,rgba(18,17,16,0) 36%,rgba(18,17,16,0) 64%,rgba(18,17,16,.26) 74%,rgba(18,17,16,.7) 86%,#121110 96%,#121110 100%)!important}
+  background:radial-gradient(ellipse 54% 58% at 50% 50%,rgba(18,17,16,0) 0,rgba(18,17,16,0) 34%,rgba(18,17,16,.16) 48%,rgba(18,17,16,.42) 62%,rgba(18,17,16,.72) 76%,rgba(18,17,16,.92) 88%,#121110 96%),
+    linear-gradient(to right,#121110 0,#121110 2%,rgba(18,17,16,0) 12%,rgba(18,17,16,0) 88%,#121110 98%),
+    linear-gradient(to bottom,#121110 0,#121110 3%,rgba(18,17,16,0) 14%,rgba(18,17,16,0) 86%,#121110 97%)!important}
 /* v301 — the photograph's outermost pixels never reach its frame's edge on a dark page: the frame is clipped there, and at a
    scaled size the last row of the picture showed through the clip as a thin light line (the dark that covers it ends at the same
    edge); the picture keeps 3 px of the dark round it, under the part that is dark anyway */

@@ -1430,7 +1430,7 @@
               // stood at the square page's size with a third of the page empty under it
               ?(()=>{// v301: one text column across the book (414px, ends at 484) and a fixed 76px gap: the photo starts at 560 in every format
               // and grows as large as the page allows (in portrait it ran into the column, in square it left wide empty bands)
-              let w=1370,h=Math.min(pageH-2*pad-60,Math.round(w/mainRatio));if(h<Math.round(w/mainRatio))w=Math.round(h*mainRatio);return {x:1930-w,y:pad,w,h};})()
+              /* v302: it may be cut up to a fifth along its length to fill the page's height (wide empty bands stood above and below it) */let w=1370;const hMax=pageH-2*pad-(meta.format==='portrait'?60:0);let h=Math.min(hMax,Math.round(w/mainRatio*1.2));if(h<Math.round(w/mainRatio))w=Math.round(h*mainRatio*1.2);w=Math.min(1370,w);return {x:1930-w,y:pad,w,h};})()
               // A vertical main photo stands in the middle of the right page, a
               // little towards its outer edge, never across the fold.
               :(()=>{const h=pageH-2*pad,w=Math.min(760,Math.round(h*mainRatio));return {x:Math.min(1930-w,1000+Math.round((1000-w)/2)+60),y:pad,w,h};})();
