@@ -574,3 +574,13 @@ html.sh-shell.sh-is-night .rk-plate .oc-bt{color:#e8d2ae}
 html.rk-on .rk-plate.oc-busy{opacity:1!important;visibility:visible!important}
 html.rk-on .ws-left .ws-tabs.oc-busy{opacity:1!important;visibility:visible!important}
 html.sh-shell body .rk-plate>.oc-bt{position:absolute;inset:0}
+/* v300: «Загрузить другие варианты» — a brass button in the middle of the plate; the empty frames wait behind it, unseen */
+html body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{display:block;margin:18px auto 8px;padding:9px 16px;border-radius:999px;border:1px solid rgba(120,80,40,.45);cursor:pointer;
+  background:linear-gradient(#f6e7c8,#e2c99c);box-shadow:0 2px 0 rgba(255,255,255,.55) inset,0 -2px 0 rgba(120,80,40,.18) inset,0 3px 8px rgba(60,35,15,.22);
+  font:italic 500 15px/1.25 'CormorantCy',Georgia,serif;color:#5a3714;text-align:center;max-width:calc(100% - 20px);transition:filter .2s ease,transform .2s ease}
+html body .bk-board .bk-vars.vask .bkv-ask:hover{filter:brightness(1.05);transform:translateY(-1px)}
+html.sh-shell.sh-is-night body .bk-board .bk-vars.vask .bkv-ask{background:linear-gradient(#4a3a2a,#2f241a);color:#f0d9b0;border-color:rgba(230,190,130,.35)}
+html body .bk-board .bk-vars.vask .bkv.wait:not(.now){display:none!important}
+html body .bk-board .bk-vars.vask .bkv-arr,html body .bk-board .bk-vars.vask .bkv-cnt{visibility:hidden}
+/* v300: the chosen little spread lifted under the hand kept its frame's top (the strip's edge cut it) */
+html body .bk-stripv{height:200px;margin-top:-10px}html body .bk-strip{top:24px}

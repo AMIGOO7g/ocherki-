@@ -421,6 +421,7 @@
             return;
           }
           if (audioState !== 'playing' || allMuted || !audioLayers.music){stopVinyl();return;}
+          try{window.OCHERKI_JOURNAL?.add('музыка','песня кончилась — следующая',1);}catch(_){}
           const next = setMusicTrack(musicTrackIndex + 1);
           next.currentTime = 0;
           next.volume = 0;
@@ -435,6 +436,7 @@
 
       let switchPending=false;
       const switchMusicTrack = async delta => {
+        /* v300: the journal says why a song changed (one changed as a photograph was added) */try{const st=String(new Error().stack||'').split('\n').slice(2,4).map(x=>x.trim().replace(/^at /,'').replace(/\(?https?:\/\/[^/]+\//,'').slice(0,70)).join(' ← ');window.OCHERKI_JOURNAL?.add('музыка',(delta>0?'следующая песня':'предыдущая песня')+' по команде: '+st,1);}catch(_){}
         clearTimeout(musicIntroTimer);musicIntroTimer=null;
         // v125: a second press while the vinyl plays only changes the track; the wait does not start again.
         const keepWaiting=switchPending&&audioState==='playing'&&!allMuted;
@@ -991,7 +993,7 @@
         if (!frame || frame.dataset.preloaded) return;
         frame.dataset.preloaded = "1";
         frame.addEventListener("load", () => { shellLoaded = true; }, { once:true });
-        frame.src = "shell.html?embedded=1&v=demo-book-20261206-v299";
+        frame.src = "shell.html?embedded=1&v=demo-book-20261206-v300";
       };
       if (constructorEntry?.classList.contains("is-visible")) window.OCHERKI_PRELOAD_SHELL();
 

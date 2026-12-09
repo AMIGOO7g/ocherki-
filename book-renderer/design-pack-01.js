@@ -691,7 +691,7 @@
       const railPhoto=page.railPhoto?`<figure class="dpk-x-rail-half" data-source-photo-index="${page.railPhoto.photoIndex}">${image(page.railPhoto.photoIndex).replace('loading="lazy"','loading="eager"')}</figure>`:'';
       // A photograph under the text (pale or darkened), a photograph beside
       // a dark column, or photographs below the text under a small heading.
-      const bg=page.bgPhoto?`<figure class="dpk-x-bg">${image(page.bgPhoto.photoIndex).replace('loading="lazy"','loading="eager"')}</figure><i class="dpk-x-bg-veil" aria-hidden="true"></i>`:'';
+      const bg=page.bgPhoto?`<figure class="dpk-x-bg">${image(page.bgPhoto.photoIndex).replace('loading="lazy"','loading="eager"')}</figure><i class="dpk-x-bg-veil" aria-hidden="true"></i>`:''+(page.echoPhoto&&!page.bgPhoto?`<figure class="dpk-x-echo" aria-hidden="true">${image(page.echoPhoto.photoIndex).replace('loading="lazy"','loading="eager"')}</figure>`:'');
       const sidePhoto=page.sidePhoto?`<figure class="dpk-x-side" data-source-photo-index="${page.sidePhoto.photoIndex}">${image(page.sidePhoto.photoIndex).replace('loading="lazy"','loading="eager"')}</figure>`:'';
       const bottomPhotos=page.bottomPhotos?`<div class="dpk-x-bottom" style="height:${Number(page.bottomPhotos.height)||390}px">${page.bottomPhotos.photoIndices.map(index=>`<figure data-source-photo-index="${index}">${image(index).replace('loading="lazy"','loading="eager"')}</figure>`).join('')}</div>`:'';
       const smallHead=page.bottomPhotos?`<div class="dpk-x-head"><span>${esc(page.episode||page.title||'')}</span></div>`:'';
@@ -1067,7 +1067,7 @@
       const used=page.avoidAccents||[];
       const quote=page.pauseQuote||((freshPhrases(page.quoteSource||'',used).find(item=>item.text.length<=110&&item.text.length>=18)||{}).text)||'';
       // v275: a pause lying on the second half of a spread-wide photograph
-      const bg=page.bgPhoto?`<figure class="dpk-x-bg">${image(page.bgPhoto.photoIndex).replace('loading="lazy"','loading="eager"')}</figure><i class="dpk-x-bg-veil" aria-hidden="true"></i>`:'';
+      const bg=page.bgPhoto?`<figure class="dpk-x-bg">${image(page.bgPhoto.photoIndex).replace('loading="lazy"','loading="eager"')}</figure><i class="dpk-x-bg-veil" aria-hidden="true"></i>`:''+(page.echoPhoto&&!page.bgPhoto?`<figure class="dpk-x-echo" aria-hidden="true">${image(page.echoPhoto.photoIndex).replace('loading="lazy"','loading="eager"')}</figure>`:'');
       const bgClass=page.bgPhoto?` dpk-x-bg-page dpk-x-bg-${page.bgPhoto.tone==='light'?'light':'dark'} dpk-x-bg-span-${page.bgPhoto.span==='spread'?'spread':'page'} dpk-t08-on-photo`:'';
       return article('D01-T08-PAUSE',`${bg}${quote?`<div class="dpk-t08-quote"><p>«${esc(quote.replace(/[.…]+$/u,''))}»</p><i></i></div>`:''}${folio}`,'dpk-t08'+bgClass);
     }
@@ -1214,7 +1214,7 @@
         return article('D01-DOCUMENT-COMMENT', `<div class="dpk-document-aside">${documentDate?`<div class="dpk-document-date">${documentDate}</div>`:''}<div class="dpk-kicker">Из семейного архива</div><p>${esc(clean(page.text||''))}</p></div>${folio}`, 'dpk-document-aside-page');
       }
       const size=Array.isArray(page.handSize)?page.handSize:hand.length<=250?[30,46]:hand.length<=550?[26,40]:[22,34];
-      return article('D01-DOCUMENT-COMMENT', `<div class="dpk-document-transcript dpk-document-ruled${page.handContinuation?' dpk-hand-more':''}" style="--dpk-hand-size:${size[0]}px;--dpk-rule:${size[1]}px">${documentDate&&!page.handContinuation?`<div class="dpk-document-date">${documentDate}</div>`:''}${hand?`<p class="dpk-document-hand">${paragraphsHtml(hand,esc)}</p>`:''}${note?`<div class="dpk-document-note">${esc(note)}</div>`:''}${documentSource&&!page.handContinuation?`<div class="dpk-document-source">— ${documentSource}</div>`:''}</div>${folio}`);
+      return article('D01-DOCUMENT-COMMENT', `<div class="dpk-document-transcript dpk-document-ruled${page.handContinuation?' dpk-hand-more':''}" style="--dpk-hand-size:${size[0]}px;--dpk-rule:${size[1]}px">${documentDate&&!page.handContinuation?`<div class="dpk-document-date">${documentDate}</div>`:''}<p class="dpk-document-hand">${hand?paragraphsHtml(hand,esc):''}</p>${note?`<div class="dpk-document-note">${esc(note)}</div>`:''}${documentSource&&!page.handContinuation?`<div class="dpk-document-source">— ${documentSource}</div>`:''}</div>${folio}`);
     }
     if (role === 'timeline') {
       const items = (page.items || []).map(item => `<div class="dpk-timeline-row"><b>${esc(item.year || '')}</b><i></i><span>${esc(item.text || '')}</span></div>`).join('');

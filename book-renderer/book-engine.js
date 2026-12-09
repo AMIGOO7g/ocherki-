@@ -1526,6 +1526,8 @@
             if(tone==='dark')(chapterAccents.dark++,lastDarkAt=spreads.length);
             const left=nextTextPage('left',{photoIndex,bgPhoto:{photoIndex,tone,span:'page'},forceRhythm:'plain'});
             const right=nextTextPage('right',tone==='dark'?{darkFlow:true,forceRhythm:'plain'}:{});
+            // v300: the light page facing the pale photograph carries a faint echo of it at the fold (it stood bare white beside it)
+            if(tone==='light'&&right)right.echoPhoto={photoIndex};
             spreads.push({master:beat==='fade'?'D01-SPREAD-X-LIGHT-GRADIENT':'D01-SPREAD-X-OVERLAY',sectionId:chapter.sectionId,left,right,fixedRhythm:true,beat,beatOptions,beatOptionsByPhoto});
             textSpreadStreak=0;
             continue;

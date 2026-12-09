@@ -1546,3 +1546,7 @@ html:not(.oc-shown) body .shell .bottom-left.bottom-left.bottom-left.bottom-left
 html:not(.oc-shown) body .shell .bottom-left .master-clock.oc-clk-in{animation:none!important}
 /* v297: the flying print's light is there at once (a copy's light came in over two and a half seconds: it went clean) */
 .ws-left .ws-pkfly2 .ws-lt::before,.ws-left .ws-pkfly2 .ws-lt::after,.ws-left .ws-pkfly2 .ws-lt .ws-e{transition:none!important}
+/* v300: no light rim round the photographs in the stack at night (the paper under them and their own ground showed at the edge) */
+html.sh-shell.sh-is-night .ws-pk{background-color:#2b2219}
+html body .ws-left .ws-pk,html body .ws-left .ws-pk~.ws-lt,html body .ws-left.ph-sheet .ws-lt{inset:-1px}
+html.sh-shell.sh-is-night .ws-left.ph-sheet .ws-s,html.sh-shell.sh-is-night .ws-left .ws-pkfly2{background-color:#2b2219!important;background-image:none!important}

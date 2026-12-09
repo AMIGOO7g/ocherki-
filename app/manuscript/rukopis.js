@@ -270,18 +270,18 @@
   function back(){if(!isOpen||busy)return false;if(!view)return false;busy=true;const key=G?.key;
     // the sheets lie down on the pile one after another, the pile goes to its chapter's place among the stacks and becomes its stack
     // (the middle sheet is the one that becomes the stack's top: it stays seen all the way, and the stack is shown under it before it goes)
-    const els=live(),c=center,midEl=els.find(el=>+el.dataset.k===c);/* v291: on their way into the stack the sheets keep a hairline each and the lowest seen one soft shadow under them all (each its own deep shadow, stacked, made the pile very dark — at night most) */els.forEach(el=>{el.style.transition='opacity .5s ease,filter .45s ease';el.classList.add('rk-piling');el.classList.remove('rk-pb');});{const lo=els.filter(el=>+el.style.opacity!==0).sort((a,b)=>Math.abs(+b.dataset.k-c)-Math.abs(+a.dataset.k-c))[0];lo?.classList.add('rk-pb');}els.forEach(el=>{el.classList.remove('mid');const k=+el.dataset.k;el.style.transitionDelay=Math.min(Math.abs(k-c),6)*40+'ms';const p=slot(Math.min(-1,k-c-1));el.style.opacity=p.o;el.style.zIndex=30-Math.abs(k-c);place(el,p,{delay:Math.min(Math.abs(k-c),6)*40});});
+    const els=live(),c=center,midEl=els.find(el=>+el.dataset.k===c);/* v291: on their way into the stack the sheets keep a hairline each and the lowest seen one soft shadow under them all (each its own deep shadow, stacked, made the pile very dark — at night most) */els.forEach(el=>{el.style.transition='opacity .5s ease,filter .45s ease';el.classList.add('rk-piling');el.classList.remove('rk-pb');});{const lo=els.filter(el=>+el.style.opacity!==0).sort((a,b)=>Math.abs(+b.dataset.k-c)-Math.abs(+a.dataset.k-c))[0];lo?.classList.add('rk-pb');}els.forEach(el=>{el.classList.remove('mid');const k=+el.dataset.k;el.style.transitionDelay=Math.min(Math.abs(k-c),6)*25+'ms';const p=slot(Math.min(-1,k-c-1));el.style.opacity=p.o;el.style.zIndex=30-Math.abs(k-c);place(el,p,{delay:Math.min(Math.abs(k-c),6)*25,dur:380});});
     blank.style.opacity=0;foldTabs();chEl.classList.add('folding');rustle();
     setTimeout(()=>{view=null;G=null;renderAll();const st=all.querySelector(`.rk-st[data-g="${CSS.escape(key||'')}"]`);
       if(st){glideTo(st);st.classList.add('rk-wait');}
       const q=st?.getBoundingClientRect();chEl.classList.remove('on');all.classList.add('on');
       const E='.85s cubic-bezier(.45,0,.2,1)';
       els.forEach(el=>el.classList.toggle('rk-pb',el===midEl));
-      els.forEach(el=>{el.style.transitionDelay='';el.style.transition='opacity .45s ease .4s';if(q)place(el,stackSlot(q),{dur:850,ease:easeInOut});el.style.opacity=q&&el===midEl?1:0;});
+      els.forEach(el=>{el.style.transitionDelay='';el.style.transition='opacity .3s ease .25s';if(q)place(el,stackSlot(q),{dur:540,ease:easeInOut});el.style.opacity=q&&el===midEl?1:0;});
       setTimeout(()=>{st?.classList.remove('rk-wait');
         // the sheet that came down becomes the stack's top: the top's own face comes over it softly (no blink as one is swapped for the other)
         const top=st?.querySelector('.rk-top');if(top&&midEl){top.animate([{opacity:0},{opacity:1}],{duration:340,easing:'ease-out'});midEl.style.transition='opacity .34s ease-out';midEl.style.opacity=0;}
-        setTimeout(()=>{els.forEach(el=>el.remove());chEl.classList.remove('folding');busy=false;},top&&midEl?360:30);},880);},590+Math.min(els.length,7)*40);return true;}
+        setTimeout(()=>{els.forEach(el=>el.remove());chEl.classList.remove('folding');busy=false;},top&&midEl?360:30);},560);},400+Math.min(els.length,7)*25);return true;}/* v300: about 40% quicker (pile and flight) */
   // (the pile is gathered whole first — every sheet down on it — and only then the pile goes to its stack: the last sheets were still on
   // their way when it left)
   // the stacks' view scrolls (at once) so that the chapter's stack stands in sight
@@ -484,7 +484,7 @@
     gLayer?.remove();gLayer=document.createElement('div');gLayer.className='rk-glayer';gLayer.setAttribute('aria-hidden','true');
     gLayer.style.cssText=`position:fixed;inset:0;pointer-events:none;z-index:2147483000;-webkit-mask-image:linear-gradient(to bottom,transparent ${t-6}px,#000 ${t+14}px);mask-image:linear-gradient(to bottom,transparent ${t-6}px,#000 ${t+14}px)`;
     document.body.appendChild(gLayer);
-    const T1=still?0:680,gap=still?0:60,hold=still?0:520,T2=still?0:1050;let k=0;const items=[];
+    const T1=still?0:430,gap=still?0:30,hold=still?0:220,T2=still?0:640;/* v300: about half as long (it went on for up to three seconds) */let k=0;const items=[];
     st.forEach((el,n)=>{if(el.classList.contains('rk-new'))return;const r=R[n],c=el.cloneNode(true);c.classList.add('rk-gcl');
       Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0',transform:'none',translate:'none',zIndex:String(200-k)});/* v297: its evening light read from where it lay (the copy is out of the stacks' room: it took the screen's corner, bright) */{const cs=getComputedStyle(el);['--ox','--oy','--ax','--ay'].forEach(v=>{const x=cs.getPropertyValue(v);if(x)c.style.setProperty(v,x.trim());});}gLayer.appendChild(c);items.push([c,r,k++]);el.style.visibility='hidden';});
     try{allGone.push(all.animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-in',fill:'forwards'}));}catch(_){}

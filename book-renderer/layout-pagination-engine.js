@@ -342,6 +342,8 @@
       // Deferred pages are measured as left pages; the right side is closed
       // with a blank page so the physical page order stays even/odd correct.
       for(const page of session.deferredPages())result.spreads.splice(at++,0,{master:'D01-SPREAD-EDITORIAL-FALLBACK',left:page,right:{kind:'blank',layout:'blank'}});
+      // v300: the light page facing the pale photograph (text or a pause) carries a faint echo of it at the fold
+      result.spreads.forEach(sp=>{if(sp?.master!=='D01-SPREAD-X-LIGHT-GRADIENT')return;const ph=sp.left?.bgPhoto,pg=sp.right;if(ph&&ph.tone==='light'&&pg&&!pg.bgPhoto&&pg.kind!=='blank'&&(!pg.source||pg.source===sp.left.source))pg.echoPhoto={photoIndex:ph.photoIndex};});
       // A handwritten document transcript fills its ruled sheet; when it is
       // longer, it continues on further ruled sheets (measured, whole words).
       const handFits=(page,side)=>{if(typeof session.host.querySelector!=='function')return true;session.host.innerHTML=session.render(page,side);const hand=session.host.querySelector('.dpk-document-hand');if(!hand)return true;/* v289: the script's tall letters stand a little out of their lines — a line whose letters only overhang the last rule fits (its last rule stayed empty) */const lh=parseFloat(getComputedStyle(hand).lineHeight)||0,slack=page.handContinuation&&lh>0?Math.round(lh*.4):1;return hand.scrollHeight<=hand.clientHeight+slack;};
@@ -362,7 +364,8 @@
         // under its last line is not a line's height left empty (whole lines only fit; what was left lay bare under the last one)
         const spread=(pg,side)=>{if(typeof session.host.querySelector!=='function')return pg;session.host.innerHTML=session.render(pg,side);const h=session.host.querySelector('.dpk-document-hand');
           if(!h)return pg;const lh=parseFloat(getComputedStyle(h).lineHeight)||size[1],top=h.getBoundingClientRect().top+(parseFloat(getComputedStyle(h).paddingTop)||0),r=document.createRange();r.selectNodeContents(h);const rows=new Set([...r.getClientRects()].filter(x=>x.height>0).map(x=>Math.floor((x.top+x.height/2-top)/lh)));if(!rows.size)return pg;const k=(h.clientHeight-(parseFloat(getComputedStyle(h).paddingTop)||0)-(parseFloat(getComputedStyle(h).paddingBottom)||0))/(rows.size*lh);return k>1.005?{...pg,handSize:[size[0],+(size[1]*Math.min(1.08,k*.996)).toFixed(2)]}:pg;};
-        const sheet=(chunk,n)=>{const pg={...page,id:`${page.id}_sheet_${n}`,handChunk:chunk,handContinuation:true};return n<chunks.length-1?spread(pg,n%2===0?'right':'left'):pg;};
+        // v300: one grid of rules on every sheet of the document — no sheet's rule is widened (left and right lines stood at other heights)
+        void spread;const sheet=(chunk,n)=>({...page,id:`${page.id}_sheet_${n}`,handChunk:chunk,handContinuation:true});
         const extra=[];
         for(let n=1;n<chunks.length;n+=2)extra.push({master:'D01-SPREAD-DOCUMENT-CONTINUATION',sectionId:result.spreads[index].sectionId,left:sheet(chunks[n],n),right:chunks[n+1]?sheet(chunks[n+1],n+1):{kind:'blank',layout:'blank'}});
         result.spreads.splice(index+1,0,...extra);index+=extra.length;
