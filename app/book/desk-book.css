@@ -563,8 +563,8 @@ html.sh-shell.sh-is-night .ws-ttl .oc-bt{color:#e8d2ae}
 .ws-ttl b,.ws-ttl span{transition:color 2.45s cubic-bezier(.37,0,.63,1),opacity .5s ease}
 .ws-ttl.oc-busy b,.ws-ttl.oc-busy span{opacity:0!important}
 /* v297: the girl in the evening: dark in the middle of the room (light she was hardly seen there) */
-html.sh-shell.sh-is-evening:not(.sh-is-night) .bk-girl:not(.plate) img{filter:brightness(.36) sepia(.5) blur(.7px)!important;opacity:.78}
-html.sh-shell.sh-is-evening:not(.sh-is-night) .bk-girl:not(.plate) span{color:#4a3018}
+html.sh-shell.sh-is-evening:not(.sh-is-night) .bk-girl.desk:not(.plate) img{filter:brightness(.36) sepia(.5) blur(.7px)!important;opacity:.78}
+html.sh-shell.sh-is-evening:not(.sh-is-night) .bk-girl.desk:not(.plate) span{color:#4a3018}
 
 /* v299: «Собирается книга» on «Рукопись»'s plate too */
 .rk-plate .oc-bt{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font:italic 500 19px/1.3 'CormorantCy',Georgia,serif;color:#3a2614;letter-spacing:.02em;opacity:0;pointer-events:none;transition:opacity .5s ease}

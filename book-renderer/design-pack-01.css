@@ -3213,18 +3213,24 @@ body .dpk-page.left .dpk-x-echo img{left:0!important}
 /* v300 — the echo is a tone, not a second picture: the photograph's own light, blurred out, at the fold */
 body .dpk-page .dpk-x-echo{opacity:.5!important}
 body .dpk-page .dpk-x-echo img{filter:grayscale(.3) contrast(.8) blur(34px)!important;transform:scale(1.15)!important}
-/* v301 — the hero's photograph on dark when it is wide: it sinks into the black on every side over a long soft run (its top and
-   bottom edges stood as a hard light line across the page, and it ran to the page's edge and the fold) */
-body .dpk-page.dpk-p01-c.dpk-p01-wide .dpk-p01-portrait::after{inset:-3px!important;
-  background:radial-gradient(ellipse 54% 58% at 50% 50%,rgba(18,17,16,0) 0,rgba(18,17,16,0) 34%,rgba(18,17,16,.16) 48%,rgba(18,17,16,.42) 62%,rgba(18,17,16,.72) 76%,rgba(18,17,16,.92) 88%,#121110 96%),
-    linear-gradient(to right,#121110 0,#121110 2%,rgba(18,17,16,0) 12%,rgba(18,17,16,0) 88%,#121110 98%),
-    linear-gradient(to bottom,#121110 0,#121110 3%,rgba(18,17,16,0) 14%,rgba(18,17,16,0) 86%,#121110 97%)!important}
 /* v301 — the photograph's outermost pixels never reach its frame's edge on a dark page: the frame is clipped there, and at a
    scaled size the last row of the picture showed through the clip as a thin light line (the dark that covers it ends at the same
    edge); the picture keeps 3 px of the dark round it, under the part that is dark anyway */
-body .dpk-page.dpk-p01-c .dpk-p01-portrait img,
 body .dpk-page.dpk-x-vignette .dpk-x-vignette-photo img,
 body .dpk-page.dpk-x-fade-dark .dpk-x-fade-photo img{clip-path:inset(3px)!important}
 /* v301: one text column width beside photos, as in two-column pages (414px) */
 body .dpk-page.dpk-dom-paginated.dpk-t10-text .dpk-measured-flow,body .dpk-page.dpk-dom-paginated.dpk-t10-text .dpk-end-mark,body .dpk-page.dpk-t10-text .dpk-running{right:516px!important}
 body .dpk-page.dpk-dom-paginated.dpk-x-rail-text .dpk-measured-flow{left:516px!important}
+/* v303 — the hero on dark: the photograph's outermost row never reaches its frame's edge (scaled, it showed as a thin light line
+   just past the dark that dissolves it); the look of the portrait itself is unchanged */
+body .dpk-page.dpk-p01-c .dpk-p01-portrait img{clip-path:inset(3px)!important}
+/* v303 — the hero on dark when the photograph is wide: it sinks into the dark as a soft oval that is fully dark at every edge of its
+   frame (a wide light photograph showed the frame's top and bottom as straight lines) */
+body .dpk-page.dpk-p01-c.dpk-p01-wide .dpk-p01-portrait::after{inset:-2px!important;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(18,17,16,0) 0,rgba(18,17,16,0) 44%,rgba(18,17,16,.07) 54%,rgba(18,17,16,.2) 64%,rgba(18,17,16,.4) 74%,rgba(18,17,16,.63) 83%,rgba(18,17,16,.84) 91%,#121110 99%)!important}
+/* v303 — the pale photograph across the spread: on the right page it is whiter towards the outer edge, as on the left */
+body .dpk-page.dpk-x-bg-light.dpk-x-bg-span-spread.right .dpk-x-bg-veil{background:linear-gradient(270deg,rgba(255,255,255,.9) 0,rgba(255,255,255,.72) 42%,rgba(255,255,255,.42) 100%)!important}
+/* v303 — a quote over the pale photograph is written in ink (the light one is for the dark photograph) */
+body .dpk-page.dpk-t08.dpk-t08-on-photo.dpk-x-bg-light .dpk-t08-quote p{color:#3a2f25!important}
+body .dpk-page.dpk-t08.dpk-t08-on-photo.dpk-x-bg-light .dpk-t08-quote i{background:#8a6a45!important}
+body .dpk-page.dpk-t08.dpk-t08-on-photo.dpk-x-bg-light .dpk-folio{color:#6f6253!important}
