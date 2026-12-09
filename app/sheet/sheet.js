@@ -25,8 +25,9 @@ const MULTI_FIELD_PLACEHOLDERS={
   // v255: the words the book used to print by itself are the author's too (stored after the old ones, so older books keep theirs)
   cover:['Название книги','Короткий подзаголовок','Имя автора','Нижняя подпись на обложке (необязательно)','Семейная хроника','Год (необязательно)'],
   'back-cover':['Текст на задней обложке','Нижняя подпись (необязательно)'],
-  title:['Название книги','Подзаголовок книги','Имя автора','Семейная история','Город','Год','Очерки жизни'],
+  title:['Название книги','Подзаголовок книги','Строка вверху — автор, годы или пусто','Семейная история','Город','Год','Очерки жизни'],
   dedication:['Текст посвящения','От кого (необязательно)'],
+  part:['XIX','Название части','Несколько строк о времени (необязательно)'],
   epigraph:['Текст цитаты','Источник или автор (необязательно)'],
   colophon:['Составитель','Дизайн и вёрстка','Год издания','Место издания']
 };
@@ -35,12 +36,32 @@ const MULTI_FIELD_ORDER={cover:[4,5,2,0,1,3],title:[2,3,0,1,4,5,6]};
 const MULTI_FIELD_LABELS={
   cover:['Название','Подзаголовок','Автор — над названием, как в книгах','Подпись внизу обложки','Надпись вверху слева','Год — вверху справа'],
   'back-cover':['Текст задней обложки','Подпись внизу'],
-  title:['Название','Подзаголовок','Автор — вверху титула','Надпись над названием','Город — внизу титула','Год издания','Шмуцтитул (страница слева) — надпись вверху'],
+  title:['Название','Подзаголовок','Надзаголовок — строка вверху титула (необязательно)','Надпись над названием','Город — внизу титула','Год издания','Шмуцтитул (страница слева) — надпись вверху'],
   dedication:['Посвящение','Подпись'],
+  part:['Знак — век, год или слово: XIX, 1941, Детство','Название части','О времени — несколько строк'],
   epigraph:['Цитата','Источник'],
   colophon:['Составитель','Дизайн и вёрстка','Год издания','Место издания']
 };
 function multiFieldOrder(t){const n=(MULTI_FIELD_PLACEHOLDERS[t]||[]).length;return MULTI_FIELD_ORDER[t]||Array.from({length:n},(_,i)=>i);}
+// v305: these fields keep their paragraphs (a dedication or an epigraph can be several lines); the others stay one line
+const MULTI_LINE_FIELDS={part:[2],dedication:[0],epigraph:[0],'back-cover':[0]};
+function MULTI_LINE_FIELD(t,i){return !!(MULTI_LINE_FIELDS[t]||[]).includes(i);}
+// v305: a note paragraph is kept between two invisible marks (U+2062) in the page's own text, so it goes into the book as it is
+const NOTE_MARK='\u2062';
+function tidyNotes(){if(isMultiFieldPageType(editor.dataset.pageType))return;editor.querySelectorAll(':scope>p').forEach(p=>{
+  const note=p.classList.contains('oc-note'),t=p.textContent;
+  if(note){if(!t.startsWith(NOTE_MARK))p.insertBefore(document.createTextNode(NOTE_MARK),p.firstChild);if(!p.textContent.endsWith(NOTE_MARK)||p.textContent.length<2){const br=p.querySelector(':scope>br:last-child');p.insertBefore(document.createTextNode(NOTE_MARK),br||null);}
+    p.classList.toggle('oc-note-empty',!p.textContent.replaceAll(NOTE_MARK,'').trim());}
+  else if(t.includes(NOTE_MARK)){const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.data.includes(NOTE_MARK))n.data=n.data.replaceAll(NOTE_MARK,'');}});}
+function toggleNoteParagraph(){
+  if(isMultiFieldPageType(editor.dataset.pageType)||pageUsesForm(currentPage()))return;
+  clearSampleTextIfNeeded();
+  const sel=getSelection();let n=sel&&sel.anchorNode;let p=n&&(n.nodeType===1?n:n.parentElement)?.closest?.('p');
+  if(!p||!editor.contains(p)){p=null;}
+  if(p&&p.textContent.replaceAll(NOTE_MARK,'').trim()){p.classList.toggle('oc-note');}
+  else{const np=document.createElement('p');np.className='oc-note oc-note-empty';np.appendChild(document.createTextNode(NOTE_MARK+NOTE_MARK));if(p&&!p.textContent.trim())p.replaceWith(np);else if(p)p.after(np);else editor.appendChild(np);p=np;}
+  tidyNotes();editor.focus();try{const tn=[...p.childNodes].find(x=>x.nodeType===3);const r=document.createRange();if(tn){r.setStart(tn,Math.max(0,Math.min(tn.data.length,tn.data.lastIndexOf(NOTE_MARK)>0?tn.data.lastIndexOf(NOTE_MARK):1)));}else{r.selectNodeContents(p);r.collapse(false);}r.collapse(true);sel.removeAllRanges();sel.addRange(r);}catch(_){}
+  const pg=currentPage();if(pg){pg.text=textFromEditor();pg.userEdited=true;syncSemanticHtml(pg);}persistSoon?.();window.__OCHERKI_EMIT_STRUCTURE?.();}
 function isMultiFieldPageType(t){ return Object.prototype.hasOwnProperty.call(MULTI_FIELD_PLACEHOLDERS,t); }
 const initialParas=[
 `История семьи чаще всего начинается не с громких событий, а с едва уловимых подробностей: с дороги, по которой когда-то шли пешком, с дома, где по вечерам зажигали лампу, с имени, которое в детстве звучало особенно тепло. Эти маленькие детали переживают годы и становятся тем, из чего складывается память рода.`,
@@ -51,6 +72,7 @@ const initialParas=[
 
 
 const AUTO_PAGE_SAMPLES={
+  about:'Эта книга не претендует на полную точность: в ней собраны рассказы родных и очевидцев, письма и семейные фотографии. Память у каждого своя, и в этом её ценность.',
   title:`Очерки жизни
 
 История семьи
@@ -101,6 +123,40 @@ const sections=[
   type:'title',
   active:0,
   pages:[{type:'title',title:'Титульный лист',episode:'',sample:true,text:'',photos:[],photoOffset:0}]
+ }, {
+  id:'about',
+  title:'Об этой книге',
+  type:'text',
+  auto:true,
+  active:0,
+  pages:[{type:'text',title:'Об этой книге',episode:'',sample:true,text:AUTO_PAGE_SAMPLES.about,photos:[],photoOffset:0}]
+ },
+ {
+  id:'intro',
+  title:'Вступление',
+  type:'intro',
+  active:0,
+  pages:[{type:'intro',title:'Вступление',episode:'',sample:true,text:AUTO_PAGE_SAMPLES.intro,photos:[],photoOffset:0}]
+ }, {
+  id:'author',
+  title:'От автора',
+  type:'text',
+  auto:true,
+  active:0,
+  pages:[{type:'text',title:'От автора',episode:'',sample:true,text:AUTO_PAGE_SAMPLES.author,photos:[],photoOffset:0}]
+ }, {
+  id:'contents',
+  title:'Оглавление',
+  type:'contents',
+  active:0,
+  pages:[{type:'contents',title:'Оглавление',episode:'',autoContents:true,text:'',photos:[],photoOffset:0}]
+ }, {
+  id:'thanks',
+  title:'Благодарности',
+  type:'text',
+  auto:true,
+  active:0,
+  pages:[{type:'text',title:'Благодарности',episode:'',sample:true,text:AUTO_PAGE_SAMPLES.thanks,photos:[],photoOffset:0}]
  },
  {
   id:'dedication',
@@ -115,28 +171,6 @@ const sections=[
   type:'epigraph',
   active:0,
   pages:[{type:'epigraph',title:'Эпиграф',episode:'',sample:true,text:'',photos:[],photoOffset:0}]
- },
- {
-  id:'contents',
-  title:'Оглавление',
-  type:'contents',
-  active:0,
-  pages:[{type:'contents',title:'Оглавление',episode:'',autoContents:true,text:'',photos:[],photoOffset:0}]
- },
- {
-  id:'intro',
-  title:'Вступление',
-  type:'intro',
-  active:0,
-  pages:[{type:'intro',title:'Вступление',episode:'',sample:true,text:AUTO_PAGE_SAMPLES.intro,photos:[],photoOffset:0}]
- },
- {
-  id:'author',
-  title:'От автора',
-  type:'text',
-  auto:true,
-  active:0,
-  pages:[{type:'text',title:'От автора',episode:'',sample:true,text:AUTO_PAGE_SAMPLES.author,photos:[],photoOffset:0}]
  },
  {
   id:'chapter-1',
@@ -201,14 +235,7 @@ const sections=[
   active:0,
   pages:[{type:'text',title:'Послесловие',episode:'',sample:true,text:AUTO_PAGE_SAMPLES.afterword,photos:[],photoOffset:0}]
  },
- {
-  id:'thanks',
-  title:'Благодарности',
-  type:'text',
-  auto:true,
-  active:0,
-  pages:[{type:'text',title:'Благодарности',episode:'',sample:true,text:AUTO_PAGE_SAMPLES.thanks,photos:[],photoOffset:0}]
- },
+
  {
   id:'sources',
   title:'Источники и архив',
@@ -253,7 +280,7 @@ const sections=[
 // v283: the endpapers are coloured paper the binder pastes in — the book has no sheets for them (nor for the inside of the back cover)
 const NO_SHEET_IDS=['endpaper','back-endpaper','inside-back-cover'];NO_SHEET_IDS.forEach(id=>{const i=sections.findIndex(s=>s.id===id);if(i>=0)sections.splice(i,1);});
 
-const OPTIONAL_AUTO_IDS=new Set(['endpaper','title','dedication','epigraph','contents','intro','author','timeline','family-tree','voices','recipes','interview','final','afterword','thanks','sources','colophon','back-endpaper','inside-back-cover','back-cover']);
+const OPTIONAL_AUTO_IDS=new Set(['endpaper','title','about','dedication','epigraph','contents','intro','author','timeline','family-tree','voices','recipes','interview','final','afterword','thanks','sources','colophon','back-endpaper','inside-back-cover','back-cover']);
 sections.forEach(s=>{
   // V10: complete book by default. Only genuinely optional matter can later
   // be switched off by the author; mandatory structure never gets a toggle.
@@ -529,7 +556,8 @@ function htmlFromText(t){
         const kind=i===0?'lead':'body';
         return `<p class="sample-${kind}" data-sample="${kind}"${at}>${esc(ph)}</p>`;
       }
-      return `<p${at}>${esc(val.trim())}</p>`;
+      const at2=` data-i="${i}"`;
+      return val.trim().split(/\n+/).map((ln,k)=>`<p${k?at2:at}>${esc(ln.trim())}</p>`).join('');
     }).join('');
   }
   // The family sections are read line by line: every line is its own paragraph.
@@ -539,6 +567,7 @@ function htmlFromText(t){
   return parts.map((p,i)=>{
     if(isSample && i===0)return `<p class="sample-lead" data-sample="lead">${esc(p)}</p>`;
     if(isSample)return `<p class="sample-body" data-sample="body">${esc(p)}</p>`;
+    if(p.includes(NOTE_MARK))return `<p class="oc-note">${esc(p)}</p>`; // v305: the author's note paragraph
     return `<p>${esc(p)}</p>`;
   }).join('');
 }
@@ -642,12 +671,16 @@ function textFromEditor(){
   if(isMultiFieldPageType(editor.dataset.pageType)){
     // each line goes back to its own place (the page shows them in another order than they are kept)
     const t0=editor.dataset.pageType,order=multiFieldOrder(t0),out=order.map(()=>FIELD_SKIP);
+    // v305: a field may hold several paragraphs (Enter or a pasted text clones the line): they are gathered back into their one field
+    const lines=order.map(()=>[]);let prev=null;
     [...editor.querySelectorAll('p')].forEach((p,j)=>{
-      const i=p.dataset.i!==undefined&&p.dataset.i!==''?+p.dataset.i:order[j];if(!(i>=0&&i<out.length))return;
+      let i=p.dataset.i!==undefined&&p.dataset.i!==''?+p.dataset.i:(prev!==null?prev:order[j]);if(!(i>=0&&i<out.length))return;
+      prev=i;
       if(p.hasAttribute('data-sample')) return;
-      const t=p.innerText.replace(/\n+/g,' ').trim();
-      if(t)out[i]=t;
+      const t=p.innerText.replace(/\n+/g,MULTI_LINE_FIELD(t0,i)?'\n':' ').replace(/[ \t\u00a0]+/g,' ').trim();
+      if(t)lines[i].push(t);
     });
+    lines.forEach((a,i)=>{if(a.length)out[i]=MULTI_LINE_FIELD(t0,i)?a.join('\n'):a.join(' ');});
     return out.join('\n\n');
   }
   if(editor.dataset.pageType==='contents'){
@@ -734,7 +767,7 @@ function pageCanFlow(page){
 }
 function canHavePhotos(page){
   const sid=currentSection()?.id;
-  const autoPhotoIds=new Set(['cover','title','dedication','epigraph','intro','author','afterword','thanks','back-cover','final','recipes']);
+  const autoPhotoIds=new Set(['cover','title','contents','about','dedication','epigraph','intro','author','afterword','thanks','back-cover','final','recipes']);
   if(autoPhotoIds.has(sid))return true;
   return ['chapter','intro','text','photo','document','map','recipes','endpaper'].includes(page.type);
 }
@@ -1726,6 +1759,11 @@ function updatePageFill(){
 }
 
 editor.addEventListener('input',()=>persistSoon());
+// v305: a line cloned by Enter or a paste keeps its field but not a second label («Посвящение» stood three times); one-line fields take no Enter
+function tidyFieldLabels(){if(!isMultiFieldPageType(editor.dataset.pageType))return;let prev=null;editor.querySelectorAll('p').forEach(p=>{const i=p.dataset.i;if(i===undefined||i===''){if(prev!==null)p.dataset.i=prev;}else if(i===prev){p.removeAttribute('data-label');if(p.hasAttribute('data-sample')&&p.textContent.trim()){p.removeAttribute('data-sample');p.className='';}}prev=p.dataset.i??prev;});}
+editor.addEventListener('input',tidyFieldLabels);
+editor.addEventListener('input',tidyNotes);
+editor.addEventListener('keydown',e=>{if(e.key!=='Enter'||!isMultiFieldPageType(editor.dataset.pageType))return;const n=getSelection()?.anchorNode,pe=n&&(n.nodeType===1?n:n.parentElement)?.closest?.('p');const i=pe?+pe.dataset.i:-1;if(!MULTI_LINE_FIELD(editor.dataset.pageType,i)){e.preventDefault();const nx=pe?.nextElementSibling;if(nx){const r=document.createRange();r.selectNodeContents(nx);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);}}});
 // v165: the sheet is a page, not a scroll — its first line never slides away
 editor.addEventListener('scroll',()=>{if(editor.scrollTop)editor.scrollTop=0;});
 editor.addEventListener('input',ev=>{
@@ -3334,6 +3372,7 @@ window.addEventListener('message',e=>{
             portraitHero: photo?.portraitHero === true,
             heroYears: String(photo?.heroYears || ''),
             heroRole: String(photo?.heroRole || ''),
+            heroNote: String(photo?.heroNote || ''),
             heroVariant: String(photo?.heroVariant || ''),
             width: Number(photo?.width || 0),
             height: Number(photo?.height || 0),
@@ -3452,6 +3491,21 @@ window.addEventListener('message',e=>{
     setTimeout(emitStructure,900);
   }
 
+  // v305: «Часть» — a half-title sheet set before the chapter that is open (or before the first chapter)
+  function createPart(){
+    saveEditor();
+    const section={id:makeId('part'),title:'Часть',type:'part',auto:false,active:0,included:true,
+      pages:[{uid:makeId('page'),type:'part',title:'Часть',episode:'',sample:true,text:'',photos:[],photoOffset:0,included:true}]};
+    let at=sections[activeSection]?.type==='chapter'?activeSection:sections.findIndex((s,i)=>i>=activeSection&&s.type==='chapter');
+    if(at<0)at=sections.findIndex(s=>s.type==='chapter');if(at<0)at=sections.length;
+    while(at>0&&sections[at-1]?.type==='part')at--;
+    sections.splice(at,0,section);
+    const targetIndex=sections.findIndex(s=>s.id===section.id);
+    closePhotoImmediate?.();emitStructure();
+    if(targetIndex===activeSection){render();}else{goSection(targetIndex,targetIndex>activeSection?1:-1);}
+    setTimeout(emitStructure,900);
+  }
+  window.__ocAddPart=createPart;
   function transitionToNode(sectionId,pageUid){
     saveEditor();
     const si=sections.findIndex(s=>s.id===sectionId);
@@ -3634,7 +3688,7 @@ window.addEventListener('message',e=>{
       const photo = sections.flatMap(section => section.pages || []).flatMap(item => item.photos || []).find(item => String(item?.id || '') === String(d.photoId || ''));
       if(photo) {
         if(d.reset){ delete photo.frameX; delete photo.frameY; delete photo.frameZoom; }
-        else { photo.frameX = Math.round(Math.min(100, Math.max(0, Number(d.frameX) || 0)) * 10) / 10; photo.frameY = Math.round(Math.min(100, Math.max(0, Number(d.frameY) || 0)) * 10) / 10; photo.frameZoom = Math.round(Math.min(3, Math.max(1, Number(d.frameZoom) || 1)) * 100) / 100; }
+        else { photo.frameX = Math.round(Math.min(100, Math.max(0, Number(d.frameX) || 0)) * 10) / 10; photo.frameY = Math.round(Math.min(100, Math.max(0, Number(d.frameY) || 0)) * 10) / 10; photo.frameZoom = Math.round(Math.min(3, Math.max(.5, Number(d.frameZoom) || 1)) * 100) / 100; }
         persistSoon();
       }
     }
@@ -3907,7 +3961,7 @@ window.LifeBookPageBlocks = {
 /*@block [" id=\"sheet-keys-script\"", ""]*/
 (()=>{const box=document.getElementById('sheetKeys');if(!box)return;
   const click=id=>document.getElementById(id)?.click();
-  const acts={photo:()=>click('addPhotoBtn'),page:()=>click('newPageBtn'),quote:()=>click('addQuoteBtn'),date:()=>click('addDateBtn'),episode:()=>click('newEpisodeBtn'),document:()=>click('addDocumentBtn'),
+  const acts={part:()=>window.__ocAddPart?.(),note:()=>toggleNoteParagraph(),photo:()=>click('addPhotoBtn'),page:()=>click('newPageBtn'),quote:()=>click('addQuoteBtn'),date:()=>click('addDateBtn'),episode:()=>click('newEpisodeBtn'),document:()=>click('addDocumentBtn'),
     view:()=>{try{const p=typeof currentPage==='function'?currentPage():null;window.parent.postMessage({type:'OCHERKI_VIEW_IN_BOOK',pageUid:String(p?.uid||p?.id||'')},'*');}catch(e){}}};
   const more=box.querySelector('[data-act="more"]');
   const setOpen=on=>{box.classList.toggle('is-open',on);more.setAttribute('aria-expanded',on?'true':'false');};
@@ -4167,8 +4221,8 @@ window.OC_SHEET={
       <!-- v283: «источник» is not printed in the book: the back of the card holds only what goes into it -->
       <label class="ph-line"><span>тон фото</span><select data-s="photoMode"><option value="auto">как есть</option><option value="color">цветная</option><option value="bw">чёрно-белая</option></select></label>
       <label class="ph-line ph-chk"><span>портрет героя книги</span><input type="checkbox" data-b="portraitHero"></label><i class="ph-tip">Один портрет героя на главу — новый заменит прежний.</i><div class="ph-sure ph-hsure" hidden><span>В этой главе уже есть портрет героя. Один герой — одна глава: сделать портретом это фото вместо прежнего?</span><button type="button" class="ph-yes ph-hyes">да, заменить</button><button type="button" class="ph-no ph-hno">оставить прежний</button></div>
-      <div class="ph-hero" hidden><div class="ph-two"><label><span>годы жизни</span><input data-k="heroYears" autocomplete="off" placeholder="1901 – 1982"></label><label><span>кто для семьи</span><input data-k="heroRole" autocomplete="off" placeholder="хранительница дома"></label></div><div class="ph-hint"></div></div>
-      <div class="ph-tools">${opts.album?'':'<button type="button" class="ph-rep">заменить фото</button>'}<button type="button" class="ph-mark"></button>${opts.album?'':'<button type="button" class="ph-pair"></button>'}</div>
+      <div class="ph-hero" hidden><div class="ph-two"><label><span>годы жизни</span><input data-k="heroYears" autocomplete="off" placeholder="1901 – 1982"></label><label><span>кто для семьи</span><input data-k="heroRole" autocomplete="off" placeholder="хранительница дома"></label></div><label class="ph-hnote"><span>подпись внизу страницы</span><input data-k="heroNote" autocomplete="off" placeholder="мелко внизу, как подпись к фото (необязательно)"></label><div class="ph-hint"></div></div>
+      <div class="ph-tools">${opts.album?'':'<button type="button" class="ph-rep">заменить фото</button><button type="button" class="ph-first" title="Положить наверх стопки — в книге это фото пойдёт первым">сделать первым</button>'}<button type="button" class="ph-mark"></button>${opts.album?'':'<button type="button" class="ph-pair"></button>'}</div>
       <div class="ph-tipbar" aria-live="polite"></div>
       <div class="ph-act">${opts.album?'<button type="button" class="ph-ret">вернуть в альбом</button><span class="ph-st"></span><button type="button" class="ph-lay">положить на лист</button>':'<button type="button" class="ph-ret">вернуть в стопку</button><span class="ph-st"></span><button type="button" class="ph-del">удалить из главы</button>'}</div>
       ${opts.album?'<div class="ph-act ph-act2"><button type="button" class="ph-del">удалить из альбома</button></div>':''}
@@ -4207,6 +4261,10 @@ window.OC_SHEET={
     card.querySelector('.ph-mark').addEventListener('click',()=>aside(back=>markPeoplePhoto(p,back)));
     card.querySelector('.ph-pair')?.addEventListener('click',()=>aside(back=>pairPhoto(p,back)));
     card.querySelector('.ph-rep')?.addEventListener('click',()=>replacePhotoFile(pageOf,p,rec=>{card.querySelector('.ph-front img').src=rec.src;tools();}));
+    // v305: the photos go into the book in the order of the stack; «сделать первым» puts this one on top (the card goes back onto the top of the pile)
+    {const first=card.querySelector('.ph-first');const ph0=currentPhotos();if(first&&ph0.indexOf(p)===0)first.hidden=true;
+      first?.addEventListener('click',()=>{const ph=currentPhotos(),i=ph.indexOf(p),pg=currentPage();if(i>0){ph.splice(i,1);ph.unshift(p);pg.photoOffset=0;pg.userEdited=true;}
+        first.hidden=true;try{persistSoon();window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}card.querySelector('.ph-ret')?.click();setTimeout(()=>{try{renderPhotos();}catch(_){}},700);});}
     poseAspect=null;const fromPose=from(g),fromAsp=poseAspect;card.style.transform=fromPose;shapeTo(card,g,fromAsp);HD.body.appendChild(card);open={card,bg,p,g,from:fromPose,fromAsp,back:opts.back,pile:!!opts.pile&&!!hostPile()};tellHost(true);opts.taken?.();
     requestAnimationFrame(()=>requestAnimationFrame(()=>{card.classList.add('fly');card.style.transform='none';shapeTo(card,g,null);bg.classList.add('on');setTimeout(()=>{if(open&&open.card===card&&!coverCard)card.classList.add('flip');},430);}));
     card.addEventListener('click',e=>e.stopPropagation());

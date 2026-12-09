@@ -1288,3 +1288,6 @@ html.oc-pile-out .photo-stack,html.oc-pile-out .photo-stack *{visibility:hidden!
 .oc-whint.sub b{margin-top:34px}
 /* v304: the opening light lies at once (see sheet.js) */
 body.lt-now :is(.lt-em,.lt-es,.lt-dm){transition:none!important}
+/* v305: the author's note paragraph — italic, paler, a thin line on its left; an empty one says what it is */
+#editor p.oc-note{font-style:italic;color:rgba(70,58,44,.72);border-left:1.5px solid rgba(150,120,80,.45);padding-left:.8em;margin-left:.1em}
+#editor p.oc-note.oc-note-empty::before{content:'Примечание…';color:rgba(120,100,76,.5);font-style:italic;pointer-events:none}

@@ -472,9 +472,11 @@
 
   function sectionPage(section, fallbackTitle) {
     const page = section?.pages?.find(item => item && item.included !== false) || {};
+    // v305: a long introduction runs on over several sheets — the book takes all of them, not only the first
+    const more = (section?.pages || []).filter(item => item && item !== page && item.included !== false && !item.sample && String(item.text || '').trim());
     return {
       title: String(page.title || section?.title || fallbackTitle || '').trim(),
-      text: String(page.text || '').trim(),
+      text: [page, ...more].map(item => String(item.text || '').trim()).filter(Boolean).join('\n\n'),
       source: page
     };
   }
@@ -762,23 +764,16 @@
     const coverSource = byId('cover')?.pages?.[0] || {};
     const backCoverSource = byId('back-cover')?.pages?.[0] || {};
     const bookMeta = { ...meta, title: coverTitle || meta.title || 'Семейная хроника', subtitle: coverSubtitle || meta.subtitle || '', author: coverAuthor || meta.author || '', coverFooter, coverKicker, year: coverYear || meta.year || '' };
-    const titleMeta = { ...bookMeta, title: titleTitle || bookMeta.title, subtitle: titleSubtitle || bookMeta.subtitle, author: titleAuthor || bookMeta.author, titleKicker, titleCity, titleYear, halfKicker };
+    const titleMeta = { ...bookMeta, title: titleTitle || bookMeta.title, subtitle: titleSubtitle || bookMeta.subtitle, author: titleAuthor, /* v305: the top line of the title is the author's own; empty — nothing */ titleKicker, titleCity, titleYear, halfKicker };
     if (byId('cover')) spreads.push({ id:'d01_cover', master:'D01-SPREAD-COVER', left:null, right:P('cover',{meta:bookMeta,source:coverSource}), single:'right' });
     // v283: no printed endpapers (the binder pastes coloured paper there): the block starts on a right page — the half-title
     // faces the pasted endpaper (a tinted stand-in on the screen, never printed), the title page faces the half-title's back
     if (byId('title')) {spreads.push({id:'d01_half_title',master:'D01-SPREAD-HALF-TITLE',left:P('paste',{layout:'paste',meta:bookMeta}),right:P('half-title',{layout:'half-title',meta:titleMeta})});
       spreads.push({id:'d01_titles',master:'D01-SPREAD-TITLES',left:P('blank',{meta:bookMeta}),right:P('title',{layout:'title-page',meta:titleMeta})});}
     else spreads.push({id:'d01_half_title',master:'D01-SPREAD-HALF-TITLE',left:P('paste',{layout:'paste',meta:bookMeta}),right:P('half-title',{layout:'half-title',meta:titleMeta})});
-    const contentsPage = P('contents-right',{meta:bookMeta,items:chapters.map(chapter=>({sectionId:chapter.sectionId,title:chapter.title,page:''}))});
+    const partOf = new Map(); { let pending = null; for (const section of sections) { if (section.type === 'part') pending = section; else if (section.type === 'chapter') { if (pending) partOf.set(section.id, pending); pending = null; } } }
+    const contentsPage = P('contents-right',{meta:bookMeta,items:chapters.flatMap(chapter=>{const part=partOf.get(chapter.sectionId);const row={sectionId:chapter.sectionId,title:chapter.title,page:''};if(!part)return [row];const [sign,title]=fieldValues(part,2);return [{part:true,sectionId:part.id,title:[sign,title||part.title].filter(Boolean).join(' · '),page:''},row];})});
     const epigraphPage = P('epigraph',{epigraphText:epigraphText || 'Память соединяет поколения.',epigraphSource,meta:bookMeta});
-    if (byId('dedication')) {
-      spreads.push({id:'d01_dedication_epigraph',master:'D01-SPREAD-DEDICATION-EPIGRAPH',left:P('dedication',{dedicationText:dedicationText || 'Тем, кто хранит семейную память.',dedicationSign,meta:bookMeta}),right:byId('epigraph')?epigraphPage:P('blank',{meta:bookMeta})});
-      // v277: the contents face a photograph (it faced an empty page): the one the author laid on the contents' sheet, or the
-      // cover's, set quietly in its frame with its caption
-      const contentsPhoto=[...(byId('contents')?.pages||[]),...(byId('cover')?.pages||[])].flatMap(page=>page?.photos||[]).find(photo=>imageSource(photo));
-      const contentsLeft=contentsPhoto?P('photo',{layout:'full-photo',master:'D01-PHOTO',source:{photos:[contentsPhoto],title:''},photoIndex:0,pageFormat:meta.format||'square',meta:bookMeta}):P('blank',{meta:bookMeta});
-      if (byId('contents')) spreads.push({id:'d01_contents',master:'D01-SPREAD-CONTENTS',left:contentsLeft,right:contentsPage});
-    } else if (byId('epigraph') || byId('contents')) spreads.push({id:'d01_epigraph_contents',master:'D01-SPREAD-EPIGRAPH-CONTENTS',left:byId('epigraph')?epigraphPage:P('blank',{meta:bookMeta}),right:byId('contents')?contentsPage:P('blank',{meta:bookMeta})});
     // Optional front/back matter is printed only when the author wrote it;
     // a heading over an empty page reads as a mistake in a finished book.
     const hasMatter = id => Boolean(String(byId(id)?.pages?.find(page=>page.included!==false)?.text??'').trim());
@@ -795,7 +790,31 @@
       const parts=match[3].split(/\s+[—–-]+\s+/u).map(part=>part.trim()).filter(Boolean);
       timelineEvents.push({year:match[2],date:match[1].trim(),place:parts.length>1?parts[0]:'',text:parts.length>1?parts.slice(1).join(' — '):parts[0]||''});
     }
-    if(hasMatter('intro')||hasMatter('author'))spreads.push({id:'d01_intro_author',master:'D01-SPREAD-INTRO-AUTHOR',left:matter('intro','intro','D01-INTRO','Вступление'),right:matter('author','author-note','D01-AUTHOR','От автора')});
+    // v305: the front in the author's order — «Об этой книге» on the back of the title (when written), the introduction, the
+    // contents (always on a right page), the thanks, the dedication, the epigraph; the pages pair into spreads. The contents take only
+    // the photo laid on their own sheet (the cover's photo came onto the contents by itself): it lies across both pages under a veil
+    {
+      const contentsPhoto=(byId('contents')?.pages||[]).flatMap(page=>page?.photos||[]).find(photo=>imageSource(photo));
+      const allText = id => (byId(id)?.pages||[]).filter(page=>page&&page.included!==false&&!page.sample&&String(page.text||'').trim()).map(page=>String(page.text).trim()).join('\n\n');
+      const matterAll = (id,kind,master,title) => { if(!hasMatter(id)) return null; const section=byId(id), source=section?.pages?.find(page=>page.included!==false)||{}; const more=allText(id); return P(kind,{master,title:source.title||section.title||title,text:source.sample?String(source.text??''):(more||String(source.text??'')),source,meta:bookMeta}); };
+      const contentsBook = contentsPhoto ? P('contents-right',{meta:bookMeta,items:contentsPage.items,tocSource:{photos:[contentsPhoto],title:''}}) : contentsPage;
+      const front=[];
+      const about=byId('about')?.pages?.[0];
+      front.push(about&&(about.userEdited||!about.sample)&&hasMatter('about')?matterAll('about','about','D01-ABOUT','Об этой книге'):P('blank',{meta:bookMeta}));
+      const intro=matterAll('intro','intro','D01-INTRO','Вступление'); if(intro) front.push(intro);
+      const author=matterAll('author','author-note','D01-AUTHOR','От автора'); if(author) front.push(author);
+      if(byId('contents')){
+        const facing = () => contentsPhoto ? P('contents-photo',{tocSource:{photos:[contentsPhoto],title:''},meta:bookMeta}) : P('blank',{meta:bookMeta});
+        if(front.length%2) front.push(P('blank',{meta:bookMeta}));
+        front.push(facing()); front.push(contentsBook); }
+      const thanks=matterAll('thanks','thanks','D01-THANKS','Благодарности'); if(thanks) front.push(thanks);
+      if(byId('dedication')) front.push(P('dedication',{dedicationText:dedicationText || 'Тем, кто хранит семейную память.',dedicationSign,meta:bookMeta}));
+      if(byId('epigraph')) front.push(epigraphPage);
+      if(front.length%2) front.push(P('blank',{meta:bookMeta}));
+      for(let i=0;i<front.length;i+=2){ const L=front[i],R=front[i+1];
+        const id=R===contentsBook?'d01_contents':[L.kind,R.kind].some(k=>k==='intro'||k==='author-note')?'d01_intro_author':[L.kind,R.kind].includes('dedication')?'d01_dedication_epigraph':'d01_front_'+i;
+        spreads.push({id,master:R===contentsBook?'D01-SPREAD-CONTENTS':'D01-SPREAD-FRONT',left:L,right:R}); }
+    }
     // I03 — family tree, before the first chapter: who is who. One person per
     // line in «Семейное древо», a spouse after « + », children on the lines
     // below with one more leading dash («— Николай», «— — Фёдор»); a line
@@ -979,7 +998,12 @@
     // margin notes — one note in a book of thirty text pages); a dark page of text takes a margin note every other time
     let bookCycleStep=0,darkNotes=0;
     let soloStep=0,openStep=0,lastAccentAt=-9;
+    // v305: a «Часть» sheet (a half-title between the chapters) stands before the next chapter on a right page of its own
+    const partBefore = new Map();
+    { let pending = null; for (const section of sections) { if (section.type === 'part') pending = section; else if (section.type === 'chapter') { if (pending) partBefore.set(section.id, pending); pending = null; } } }
+    const partPage = section => { const [sign, title, text] = fieldValues(section, 3); return P('part', { master: 'D01-PART', sectionId: section.id, partSign: sign, partTitle: title || section.title || '', partText: text, meta: bookMeta }); };
     chapters.forEach((chapter,index) => {
+      if (partBefore.has(chapter.sectionId)) { const part = partBefore.get(chapter.sectionId); spreads.push({ id: `d01_part_${part.id}`, master: 'D01-SPREAD-PART', sectionId: part.id, left: P('blank', { meta: bookMeta }), right: partPage(part) }); }
       // v285: every alternation starts anew in each chapter from the chapter's number — the same chapter laid out alone («Так
       // ляжет») and in the whole book gets the same accents and compositions (they ran on from the chapters before and differed)
       {const base=Math.max(0,chapterNoOf(chapter.sectionId)-1);bookCycleStep=base;darkNotes=base;accentBeat=base;soloStep=base;openStep=base;lastAccentAt=-9;
@@ -1188,11 +1212,11 @@
         let variant=String(photo.heroVariant||(edgeTone==='light'||edgeTone==='mid'?'A':edgeTone==='dark'?'C':['A','C'][portraitCount++%2])).toUpperCase()==='C'?'C':'A';
         if(variant==='C')(chapterAccents.dark++,lastDarkAt=spreads.length);
         const shared={sectionId:chapter.sectionId,source:chapter,photoIndex,p01Variant:variant,pageFormat:meta.format||'square',title:chapter.title};
-        const heroName=String(photo.heroName||photo.people||photo.caption||'').trim(),heroYears=String(photo.heroYears||photo.year||'').trim(),heroRole=String(photo.heroRole||'').trim();
+        const heroName=String(photo.heroName||photo.people||photo.caption||'').trim(),heroYears=String(photo.heroYears||photo.year||'').trim(),heroRole=String(photo.heroRole||'').trim(),heroNote=String(photo.heroNote||'').trim();
         // Without a name, years or role the right page would stand empty:
         // the chapter's text goes on there instead (or a quiet quote).
-        const right=heroName||heroYears||heroRole
-          ?P('p01-text',{...shared,layout:'p01-text',master:'D01-P01-TEXT',heroName,heroYears,heroRole})
+        const right=heroName||heroYears||heroRole||heroNote
+          ?P('p01-text',{...shared,layout:'p01-text',master:'D01-P01-TEXT',heroName,heroYears,heroRole,heroNote})
           :nextTextPage('right')||P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()});
         spreads.push({master:'D01-SPREAD-P01',sectionId:chapter.sectionId,
           left:P('p01-portrait',{...shared,layout:'p01-portrait',master:'D01-P01-PORTRAIT'}),
@@ -1397,7 +1421,7 @@
           // The author's choice from «Сменить композицию» (kept on the photo as
           // layoutPreference) wins whenever that composition fits here.
           const authorChoice=unused.map(photoPosition=>[photoPosition,String(chapter.photos[photoPosition]?.layoutPreference||'')]).map(([photoPosition,choice])=>beatTakes(choice,photoPosition)&&eligible.find(([candidate])=>candidate===choice)).find(Boolean);
-          const forced=forcedQueue.map(wanted=>eligible.find(([candidate])=>candidate===wanted)).find(Boolean)||authorChoice||(portraitHeroes.length&&!portraitGiven?['p01',0]:null);
+          const forced=forcedQueue.map(wanted=>eligible.find(([candidate])=>candidate===wanted)).find(Boolean)||authorChoice||(portraitHeroes.length&&!portraitGiven&&(!unused.length||portraitHeroes[0]<Math.min(...unused))?['p01',0]:null); // v305: the hero's portrait waits its turn in the stack — photos laid before it go first
           const beat=(forced||eligible.find(([,weight])=>(pick-=weight)<0)||eligible.at(-1)||['single'])[0];
           if(Array.isArray(meta.forcePhotoBeat)&&forcedBeatQueue.includes(beat))forcedBeatQueue.splice(forcedBeatQueue.indexOf(beat),1);
           lastPhotoBeat=beat;recentPhotoBeats=[...recentPhotoBeats,beat].slice(-3);
@@ -2002,7 +2026,7 @@
       const notePages=pagesOfNotes.map((list,index)=>P('endnotes',{layout:'endnotes',master:'D01-ENDNOTES',meta:bookMeta,blocks:list,first:index===0}));
       for(let i=0;i<notePages.length;i+=2)spreads.push({master:'D01-SPREAD-ENDNOTES',left:notePages[i],right:notePages[i+1]||P('blank',{meta:bookMeta})});
     }
-    if(hasMatter('afterword')||hasMatter('thanks'))spreads.push({master:'D01-SPREAD-AFTERWORD-THANKS',left:matter('afterword','epilogue','D01-FINAL','Послесловие'),right:matter('thanks','thanks','D01-THANKS','Благодарности')});
+    /* v305: the thanks stand at the front now, after the contents */if(hasMatter('afterword'))spreads.push({master:'D01-SPREAD-AFTERWORD-THANKS',left:matter('afterword','epilogue','D01-FINAL','Послесловие'),right:P('blank',{meta:bookMeta})});
     if(hasMatter('sources')||byId('colophon')){
       const fields=fieldValues(byId('colophon'),4);
       spreads.push({master:'D01-SPREAD-SOURCES-COLOPHON',left:matter('sources','sources','D01-SOURCES','Источники'),right:byId('colophon')?P('colophon',{meta:bookMeta,rows:[{label:'Составитель',value:fields[0]||bookMeta.author},{label:'Дизайн и вёрстка',value:fields[1]},{label:'Год издания',value:fields[2]||bookMeta.year},{label:'Место издания',value:fields[3]}]}):P('blank',{meta:bookMeta})});
@@ -2028,7 +2052,7 @@
     const pages=spreads.flatMap(spread=>[spread.left,spread.right].filter(Boolean));
     // v284: the count starts at the half-title, as in a printed book: covers and pasted endpapers carry no number
     {let n=0;pages.forEach(page=>{page.pageNo=['cover','back-cover','paste'].includes(page.kind)?0:++n;});}
-    for(const item of contentsPage.items)item.page=pages.find(page=>page.sectionId===item.sectionId&&page.layout==='chapter-intro')?.pageNo||'';
+    for(const item of contentsPage.items)item.page=pages.find(page=>page.sectionId===item.sectionId&&(item.part?page.kind==='part':page.layout==='chapter-intro'))?.pageNo||'';
     // v275 — the report also names photos too small for the place they were given (about 150 dpi or less in print, where the
     // page or spread is about 28 cm wide): the author may keep them or replace them
     {const small=new Map();
@@ -2096,8 +2120,8 @@
     // Planning before this move used to attach the rail/dark/light roles to
     // the old indexes, so the next build could consume the wrong photo.
     chapters.forEach(chapter => {
-      movePhotoToCursor(chapter.photos, 0, photo => heroEligible(photo) && photoAspect(photo) <= 1.05);
-      if (!heroEligible(chapter.photos[0])) movePhotoToCursor(chapter.photos, 0, heroEligible);
+      // v305: the photos go into the book in the order they lie in the stack — the opener takes the first one, nothing is moved ahead of the author's order
+      void movePhotoToCursor;
     });
 
     // Apply the automatic rhythm only after every chapter is known. The
@@ -2124,7 +2148,7 @@
     const titleMeta = Object.assign({}, bookMeta, {
       title: titleTitle || bookMeta.title,
       subtitle: titleSubtitle || bookMeta.subtitle,
-      author: titleAuthor || bookMeta.author,
+      author: titleAuthor, // v305: the line at the top of the title is the author's own (a name, years, anything) — empty means nothing there
       titleKicker: titleKicker || '', titleCity: titleCity || '', titleYear: titleYear || '', halfKicker: halfKicker || ''
     });
 
@@ -2139,21 +2163,27 @@
     });
     const epigraphPage = epigraphText ? P('epigraph', { epigraphText, epigraphSource, meta: bookMeta }) : P('epigraph', { epigraphText:'Память соединяет поколения.', epigraphSource:'', meta:bookMeta });
     const dedicationPage = P('dedication',{dedicationText:dedicationText||'Тем, кто хранит семейную память.',dedicationSign,meta:bookMeta});
-    if(byId('dedication')){
-      spreads.push({id:'d01_dedication_epigraph',master:'D01-SPREAD-DEDICATION-EPIGRAPH',left:dedicationPage,right:byId('epigraph')?epigraphPage:P('blank',{meta:bookMeta})});
-      if(byId('contents')) spreads.push({id:'d01_contents',master:'D01-SPREAD-CONTENTS',left:P('blank',{meta:bookMeta}),right:contentsPage});
-    }else if(byId('epigraph')||byId('contents')){
-      spreads.push({ id: 'd01_epigraph_contents', master: 'D01-SPREAD-EPIGRAPH-CONTENTS', left: byId('epigraph')?epigraphPage:P('blank',{meta:bookMeta}), right: byId('contents')?contentsPage:P('blank',{meta:bookMeta}) });
-    }
-
+    // v305: the front of the book in the author's order — on the back of the title «Об этой книге» (when written), then the
+    // introduction, the contents (always on a right page), the thanks, the dedication and the epigraph; the pages pair into spreads
     const introMatter = sectionPage(byId('intro'), 'Вступление');
     const authorMatter = sectionPage(byId('author'), 'От автора');
-    if(byId('intro')||byId('author')) spreads.push({
-      id: 'd01_intro_author',
-      master: 'D01-SPREAD-INTRO-AUTHOR',
-      left: byId('intro')?P('intro', { master: 'D01-INTRO', title: introMatter.title || 'Вступление', text: introMatter.text, source: introMatter.source, meta: bookMeta }):P('blank',{meta:bookMeta}),
-      right: byId('author')?P('author-note', { master: 'D01-AUTHOR', title: authorMatter.title || 'От автора', text: authorMatter.text, source: authorMatter.source, meta: bookMeta }):P('blank',{meta:bookMeta})
-    });
+    const thanksFront = sectionPage(byId('thanks'), 'Благодарности');
+    const aboutMatter = sectionPage(byId('about'), 'Об этой книге');
+    const front = [];
+    const aboutWritten = byId('about') && aboutMatter.text && (aboutMatter.source?.userEdited || !aboutMatter.source?.sample);
+    front.push(aboutWritten ? P('about', { master: 'D01-ABOUT', title: aboutMatter.title || 'Об этой книге', text: aboutMatter.text, source: aboutMatter.source, meta: bookMeta }) : P('blank', { meta: bookMeta }));
+    if(byId('intro')) front.push(P('intro', { master: 'D01-INTRO', title: introMatter.title || 'Вступление', text: introMatter.text, source: introMatter.source, meta: bookMeta }));
+    if(byId('author')) front.push(P('author-note', { master: 'D01-AUTHOR', title: authorMatter.title || 'От автора', text: authorMatter.text, source: authorMatter.source, meta: bookMeta }));
+    if(byId('contents')){ if(front.length % 2 === 0) front.push(P('blank', { meta: bookMeta })); front.push(contentsPage); }
+    if(byId('thanks')) front.push(P('thanks', { master: 'D01-THANKS', title: thanksFront.title || 'Благодарности', text: thanksFront.text, source: thanksFront.source, meta: bookMeta }));
+    if(byId('dedication')) front.push(dedicationPage);
+    if(byId('epigraph')) front.push(epigraphPage);
+    if(front.length % 2) front.push(P('blank', { meta: bookMeta }));
+    for(let i = 0; i < front.length; i += 2){
+      const L = front[i], R = front[i + 1];
+      const id = R === contentsPage ? 'd01_contents' : L.kind === 'intro' || R.kind === 'intro' || R.kind === 'author-note' ? 'd01_intro_author' : R.kind === 'dedication' || L.kind === 'dedication' ? 'd01_dedication_epigraph' : 'd01_front_' + i;
+      spreads.push({ id, master: R === contentsPage ? 'D01-SPREAD-CONTENTS' : 'D01-SPREAD-FRONT', left: L, right: R });
+    }
 
     const usedQuotes = new Set();
     // A manually entered quote always wins. If an episode has no manual quote,
@@ -3151,7 +3181,8 @@
       { label: 'Год издания', value: colophonFields[2] || bookMeta.year },
       { label: 'Место издания', value: colophonFields[3] || '' }
     ] });
-    if(byId('afterword')||byId('thanks')) spreads.push({ master: 'D01-SPREAD-AFTERWORD-THANKS', left: byId('afterword')?epilogue:P('blank',{meta:bookMeta}), right: byId('thanks')?thanks:P('blank',{meta:bookMeta}) });
+    // v305: the thanks stand at the front now (after the contents); the afterword keeps its place at the end
+    void thanks; if(byId('afterword')) spreads.push({ master: 'D01-SPREAD-AFTERWORD-THANKS', left: epilogue, right: P('blank',{meta:bookMeta}) });
     if(byId('sources')||byId('colophon')) spreads.push({ master: 'D01-SPREAD-SOURCES-COLOPHON', left: byId('sources')?sources:P('blank',{meta:bookMeta}), right: byId('colophon')?colophon:P('blank',{meta:bookMeta}) });
     {const inner=spreads.flatMap(spread=>[spread.left,spread.right]).filter(page=>page&&!['cover','back-cover','paste'].includes(page.kind)).length;
       if((inner+1)%4!==0)spreads.push({master:'D01-SPREAD-CONTINUATION',left:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta}),right:P('notes-page',{layout:'notes-page',master:'D01-NOTES',meta:bookMeta})});

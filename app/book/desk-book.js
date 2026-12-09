@@ -399,6 +399,9 @@
       // half way in, faint, over the writing sheet still there (the sheet's words showed through it)
       board.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>board.style.transition=''));
       const comeO={duration:980,delay:260,easing:'cubic-bezier(.22,.68,.25,1)',fill:'backwards'};const come=board.animate([{translate:'100vw 0px'},{translate:'0px 0px'}],comeO);ltPin(comeO);
+      // v305: the photographs of the spread laid on the book (the cover; new photos just added) are decoded before the book starts to come —
+      // the cover showed a moment later than the book, and new photos were decoded during the slide (it jerked)
+      try{const ims=[...board.querySelectorAll('.bk-spread img')].filter(i=>!i.complete||!i.naturalWidth||!i.__ocDec);if(ims.length){come.pause();Promise.race([Promise.all(ims.map(i=>(i.__ocDec=1,i.decode?i.decode().catch(()=>{}):null))),new Promise(r=>setTimeout(r,450))]).then(()=>{try{come.play();}catch(_){}});}}catch(_){}
       clearTimeout(paneT);const pf=paneFade;paneT=setTimeout(()=>{const off=()=>{if(isOpen&&paneFade===pf)H.classList.add('bk-paneoff');};pf?pf.finished.then(off,()=>{}):off();},300);
       // the spread it opens on is made ready while the book comes in (its photographs decoded), so the leaf turns without a stumble
       let ready=Promise.resolve();if(target>0)try{const sp=BK().spread(target),tmp=document.createElement('div');
