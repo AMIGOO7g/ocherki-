@@ -352,7 +352,7 @@
   }
 
   function normalizeChapter(section, chapterIndex) {
-    const pages = (section.pages || []).filter(page => page && page.included !== false);
+    const pages = (section.pages || []).filter(page => page && page.included !== false && page.type !== 'part');
     const contentPages = pages.filter(page => page.type !== 'document' && page.bookRole !== 'document');
     const first = contentPages[0] || pages[0] || {};
     const chapterTitle = cleanTitle(section.title || first.title, `Глава ${chapterIndex + 1}`);
@@ -397,7 +397,7 @@
         dateRendered: false,
         isEpisodeStart: page.isEpisodeStart === true,
         episodeLine: String(page.episodeLine || '').trim(),
-        userEdited: page.userEdited === true,
+        userEdited: page.userEdited === true, sample: page.sample === true,
         explanation: String(page.explanation || page.comment || '').trim(),
         started: false,
         photos: (page.photos || []).filter(photo => imageSource(photo))
@@ -708,7 +708,9 @@
     const byId = id => sections.find(section => section.id === id);
     const rawChapters = sections.filter(section => section.type === 'chapter');
     const chapters = rawChapters.map((section, chapterIndex) => {
-      const pages = (section.pages || []).filter(page => page && page.included !== false);
+      // v313: a «Часть» sheet inside a chapter carries no text of the chapter — it opens a part spread where the next sheet begins
+      const allPages = (section.pages || []).filter(page => page && page.included !== false);
+      const pages = allPages.filter(page => page.type !== 'part');
       const first = pages[0] || {};
       let end = 0, previousText='', previousLabel=cleanTitle(first.episode||'',''), runIndex=0;
       const chapterName = cleanTitle(section.title || first.title, '');
@@ -738,8 +740,15 @@
         previousText=rawText;
         return run;
       });
+      const innerParts = [];
+      allPages.forEach((page, index) => { if (page.type !== 'part') return; const [sign, title, text, top, foot] = String(page.text || '').replace(/\r/g,'').split(/\n{2,}/).map(value => value.trim()).concat(['','','','','']);
+        const photos = (page.photos || []).filter(photo => imageSource(photo));
+        if (!(sign || title || text || photos.length) || page.sample === true) return;
+        const next = allPages.slice(index + 1).find(other => other.type !== 'part' && runs.some(run => run.page === other && run.end > run.start));
+        const run = next && runs.find(r => r.page === next);
+        if (run && run.start > 0) innerParts.push({ at: run.start, page, sign, title, text, top, foot, photos }); });
       return {
-        sectionId: section.id, sourcePageUid: first.uid, runs,
+        sectionId: section.id, sourcePageUid: first.uid, runs, innerParts,
         title: cleanTitle(section.title || first.title, `Глава ${chapterIndex + 1}`),
         episode: first.episode || section.title || '',
         pages,
@@ -1067,6 +1076,8 @@
           // v273: the quote facing an episode's first page comes from further on, not from the lines printed right beside it
           quote:photo?'':(sentenceQuote((t=>{const tail=t.slice(Math.min(700,Math.floor(t.length/3)));return tail.replace(/^[^.!?…]*[.!?…]+\s*/u,'');})(String(run.page.text||'')),new Set())||sentenceQuote(run.page.text,new Set())||'')};
       }).filter(Boolean);
+      // v313: a part inside the chapter stops the text where its next sheet begins, like an episode, and comes before it
+      (chapter.innerParts||[]).forEach(part=>{const at=episodes.findIndex(item=>item.offset>=part.at);episodes.splice(at<0?episodes.length:at,0,{offset:part.at,opened:false,isPart:true,part});});
       const pendingEpisode=()=>episodes.find(item=>!item.opened&&item.offset===sourceOffset);
       const consume = (page,side) => {
         const boundary=episodes.find(item=>!item.opened&&item.offset>sourceOffset)?.offset;
@@ -1333,6 +1344,10 @@
       }
       while(rest){
         const episode=pendingEpisode();
+        if(episode&&episode.isPart){balanceChapterEnding(episode.offset);episode.opened=true;const pt=episode.part,uid=pt.page.uid||pt.page.id;
+          const right=P('part',{master:'D01-PART',sectionId:chapter.sectionId,sourcePageUid:uid,partSign:pt.sign,partTitle:pt.title,partText:pt.text,partTop:pt.top,partFoot:pt.foot,meta:bookMeta});
+          const left=pt.photos.length?P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,sourcePageUid:uid,source:{photos:pt.photos,title:''},photoIndex:0,title:''}):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:rest,avoidAccents:usedAccents.slice()});
+          spreads.push({id:`d01_ipart_${uid}`,master:'D01-SPREAD-PART',sectionId:chapter.sectionId,left,right});continue;}
         if(episode){
           // Close the previous episode's text as at a chapter end.
           balanceChapterEnding(episode.offset);
@@ -1745,7 +1760,7 @@
           const text=lastText.text,full=Number(flow.fullLines)||0,original={limit:lastText.flowLineLimit,flow};
           const fits=limit=>{try{lastText.flowLineLimit=limit;const split=meta.paginateText(lastText,text,side);return split.head===text&&!split.tail?split:null;}catch(error){return null;}};
           // v311: a short episode or page (a few sentences) stands as one centred column, not split in two
-          if(flow.mode!=='chapter'&&String(text||'').length<450&&!lastText.topPhoto&&!lastText.topPair&&!lastText.spinePhoto&&!lastText.railPhoto&&!lastText.bgPhoto&&!lastText.sidePhoto&&!lastText.bottomPhotos){
+          if(String(text||'').length<620&&/* v313: a chapter opening with a sentence or two too */!lastText.topPhoto&&!lastText.topPair&&!lastText.spinePhoto&&!lastText.railPhoto&&!lastText.bgPhoto&&!lastText.sidePhoto&&!lastText.bottomPhotos){
             lastText.oneCol=true;const r=fits(0);
             if(r&&!String(r.measuredFlow?.cells?.[1]||'').trim()){lastText.measuredFlow=r.measuredFlow;lastText.text=r.head;lastText.sourceText=r.head;delete lastText.flowLineLimit;lastText.chapterEndMark=true;continue;}
             delete lastText.oneCol;

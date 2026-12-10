@@ -107,8 +107,6 @@ body .dpk-page.dpk-title p{max-width:420px!important;margin:0 auto!important;fon
 body .dpk-page.dpk-title .dpk-title-author{position:absolute!important;left:70px!important;right:70px!important;top:70px!important;text-align:center!important;font:700 13px/1 'PTSerifCy',Georgia,serif!important;font-variant-caps:small-caps!important;letter-spacing:.14em!important;color:var(--dpk-muted)!important}
 body .dpk-page.dpk-epigraph .dpk-centered,body .dpk-page.dpk-dedication .dpk-centered{left:91px!important;right:91px!important}
 body .dpk-page.dpk-epigraph .dpk-kicker,body .dpk-page.dpk-dedication .dpk-kicker{margin-bottom:28px!important}
-body .dpk-page.dpk-epigraph blockquote,body .dpk-page.dpk-dedication blockquote{font:italic 500 24px/1.5 'CormorantCy',Georgia,serif!important}
-body .dpk-page.dpk-epigraph .dpk-source,body .dpk-page.dpk-dedication .dpk-source{margin-top:26px!important;font:700 13px/1 'PTSerifCy',Georgia,serif!important;font-variant-caps:small-caps!important;letter-spacing:.14em!important;color:var(--dpk-muted)!important}
 body .dpk-page.dpk-contents{padding:70px 70px 70px 91px!important}
 body .dpk-page.dpk-contents .dpk-kicker{margin-bottom:40px!important}
 body .dpk-page.dpk-contents .dpk-contents{display:flex!important;flex-direction:column!important;gap:21px!important;max-height:790px!important;overflow:hidden!important}
@@ -259,9 +257,7 @@ body .dpk-page.dpk-timeline .dpk-timeline-row i{position:relative!important;widt
 body .dpk-page.dpk-timeline .dpk-timeline-row span{max-width:360px!important;font:400 13.5px/1.6 'PTSerifCy',Georgia,serif!important}
 body .dpk-page.dpk-final .dpk-final-copy{max-width:640px!important;margin:0 auto!important}
 body .dpk-page.dpk-final .dpk-kicker{margin-bottom:28px!important}
-body .dpk-page.dpk-final h2{font:700 31px/1.2 'CormorantCy',Georgia,serif!important;margin-bottom:26px!important}
 body .dpk-page.dpk-final .dpk-short-rule{margin:0 auto 26px!important}
-body .dpk-page.dpk-final p{font:italic 400 17px/1.6 'PTSerifCy',Georgia,serif!important}
 body .dpk-page.dpk-final .dpk-final-sign{position:absolute!important;left:70px!important;right:70px!important;bottom:70px!important;text-align:center!important;font:700 13px/1 'PTSerifCy',Georgia,serif!important;font-variant-caps:small-caps!important;letter-spacing:.14em!important;color:var(--dpk-muted)!important}
 body .dpk-page.dpk-colophon .dpk-colophon-kicker{position:absolute!important;left:70px!important;right:70px!important;top:70px!important;text-align:center!important}
 body .dpk-page.dpk-colophon .dpk-colophon{position:absolute!important;left:190px!important;right:190px!important;top:50%!important;transform:translateY(-50%)!important;display:flex!important;flex-direction:column!important;gap:16px!important}
@@ -3237,13 +3233,9 @@ body .dpk-page.dpk-t08.dpk-t08-on-photo.dpk-x-bg-light .dpk-folio{color:#6f6253!
 /* v305: front pages keep their paragraphs; a long text is set a little smaller so it stays on its page; names in a centred list */
 body .dpk-page.dpk-final .dpk-final-text p{margin:0 0 .7em!important;text-indent:0!important}
 body .dpk-page.dpk-final .dpk-final-text p:last-child{margin-bottom:0!important}
-body .dpk-page.dpk-final .dpk-final-copy.dpk-long p{font-size:15px!important;line-height:1.5!important}
-body .dpk-page.dpk-final .dpk-final-copy.dpk-xlong p{font-size:13px!important;line-height:1.45!important}
 body .dpk-page.dpk-final .dpk-final-copy.dpk-xlong{top:150px!important}
 body .dpk-page.dpk-dedication blockquote p{margin:0 0 .55em!important}
 body .dpk-page.dpk-dedication blockquote p:last-child{margin-bottom:0!important}
-body .dpk-page.dpk-dedication .dpk-centered.dpk-long blockquote{font-size:19px!important}
-body .dpk-page.dpk-dedication .dpk-centered.dpk-xlong blockquote{font-size:15px!important;line-height:1.45!important}
 body .dpk-page .dpk-names{margin:26px auto 0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:11px!important;text-align:center!important}
 body .dpk-page .dpk-name b{display:block!important;font:500 21px/1.2 'CormorantCy',Georgia,serif!important;color:var(--dpk-ink,#2b2620)!important}
 body .dpk-page .dpk-name span{display:block!important;margin-top:3px!important;font:italic 400 13px/1.3 'PTSerifCy',Georgia,serif!important;color:var(--dpk-muted,#7a6f62)!important}
@@ -3251,9 +3243,7 @@ body .dpk-page .dpk-long .dpk-names,body .dpk-page .dpk-xlong .dpk-names{gap:7px
 body .dpk-page .dpk-xlong .dpk-name b{font-size:17px!important}
 /* v305: «Об этой книге» on the back of the title — a quiet note in small type low on the page */
 body .dpk-page.dpk-final .dpk-centered.dpk-final-copy.dpk-about{top:auto!important;bottom:120px!important;max-width:460px!important}
-body .dpk-page.dpk-final .dpk-about h2{font-size:15px!important;letter-spacing:.12em!important;text-transform:uppercase!important;margin-bottom:10px!important}
 body .dpk-page.dpk-final .dpk-about .dpk-short-rule{display:none!important}
-body .dpk-page.dpk-final .dpk-about p{font:italic 400 12.5px/1.55 'PTSerifCy',Georgia,serif!important;color:var(--dpk-muted,#6f6558)!important}
 /* v305: the contents on a photograph spread over both pages, under a paper veil (stronger under the words) */
 body .dpk-page.dpk-toc-on-photo{isolation:isolate!important;overflow:hidden!important}
 body .dpk-page .dpk-toc-bg{position:absolute!important;inset:0!important;overflow:hidden!important;z-index:-1!important}
@@ -3282,14 +3272,8 @@ body .dpk-page .dpk-content-row.dpk-content-part{margin-top:10px!important}
    heading (size, face, place), the same rule under it, the same text (face, size, colour), starting at the same height */
 body .dpk-page.dpk-final .dpk-centered.dpk-final-copy,body .dpk-page.dpk-final .dpk-centered.dpk-final-copy.dpk-about,body .dpk-page.dpk-final .dpk-centered.dpk-final-copy.dpk-xlong,
 body .dpk-page.dpk-epigraph .dpk-centered,body .dpk-page.dpk-dedication .dpk-centered{top:150px!important;bottom:auto!important;transform:none!important;left:84px!important;right:84px!important;max-width:none!important;margin:0!important}
-body .dpk-page.dpk-final h2,body .dpk-page.dpk-final .dpk-about h2,
-body .dpk-page.dpk-epigraph .dpk-centered>.dpk-kicker,body .dpk-page.dpk-dedication .dpk-centered>.dpk-kicker{font:700 31px/1.2 'CormorantCy',Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;font-variant-caps:normal!important;color:var(--dpk-ink,#2f2a24)!important;margin:0 0 22px!important;opacity:1!important}
 body .dpk-page.dpk-final .dpk-short-rule,body .dpk-page.dpk-final .dpk-about .dpk-short-rule{display:block!important;margin:0 auto 26px!important}
 body .dpk-page.dpk-epigraph .dpk-centered>.dpk-kicker::after,body .dpk-page.dpk-dedication .dpk-centered>.dpk-kicker::after{content:"";display:block;height:1px;width:60px;background:var(--dpk-accent);margin:22px auto 4px}
-body .dpk-page.dpk-final p,body .dpk-page.dpk-final .dpk-about p,
-body .dpk-page.dpk-epigraph blockquote,body .dpk-page.dpk-dedication blockquote{font:italic 400 17px/1.6 'PTSerifCy',Georgia,serif!important;color:var(--dpk-ink,#2f2a24)!important}
-body .dpk-page.dpk-final .dpk-final-copy.dpk-long p,body .dpk-page.dpk-dedication .dpk-centered.dpk-long blockquote{font-size:15px!important;line-height:1.5!important}
-body .dpk-page.dpk-final .dpk-final-copy.dpk-xlong p,body .dpk-page.dpk-dedication .dpk-centered.dpk-xlong blockquote{font-size:13px!important;line-height:1.45!important}
 body .dpk-page.dpk-final .dpk-final-copy.dpk-xlong,body .dpk-page.dpk-dedication .dpk-centered.dpk-xlong{top:110px!important}
 
 /* v306: the part's sign as quiet as the lines under it */
@@ -3315,10 +3299,9 @@ body .dpk-page.dpk-final .dpk-final-copy.dpk-author{left:auto!important;right:70
 body .dpk-page.dpk-final .dpk-final-copy.dpk-thanks-col{left:calc((100% - ((100% - 172px)/2 + 24px))/2)!important;right:auto!important;text-align:left!important}
 body .dpk-page.dpk-final .dpk-final-copy:is(.dpk-author,.dpk-thanks-col) h2{text-align:left!important}
 body .dpk-page.dpk-final .dpk-final-copy:is(.dpk-author,.dpk-thanks-col) .dpk-short-rule{margin-left:0!important;margin-right:auto!important}
-body .dpk-page.dpk-final .dpk-final-copy:is(.dpk-author,.dpk-thanks-col) p{font:400 13.5px/1.6 'PTSerifCy',Georgia,serif!important;font-style:normal!important;text-align:justify!important;text-indent:1.4em!important;hyphens:auto!important;margin:0!important}
+body .dpk-page.dpk-final .dpk-final-copy:is(.dpk-author,.dpk-thanks-col) p{text-align:justify!important;text-indent:1.4em!important;hyphens:auto!important;margin:0!important}
 body .dpk-page.dpk-final .dpk-final-copy:is(.dpk-author,.dpk-thanks-col) p:first-of-type{text-indent:0!important}
 body .dpk-page.dpk-final .dpk-final-copy.dpk-thanks-col .dpk-names{align-items:flex-start!important;text-align:left!important;margin-top:20px!important;gap:8px!important}
-body .dpk-page.dpk-final .dpk-final-copy.dpk-thanks-col .dpk-name{display:block!important;font-size:13.5px!important}
 /* v307: a note paragraph a little darker, between two thin lines of its own colour; the text goes on under the lower one */
 body .dpk-page .dpk-note-inline{display:block!important;color:#5d5348!important;border-top:1px solid rgba(93,83,72,.42)!important;border-bottom:1px solid rgba(93,83,72,.42)!important;padding:.32em 0 .38em!important;margin:.45em 0 .5em!important}
 body .dpk-page .dpk-note-inline.dpk-note-more{border-bottom:0!important;padding-bottom:.1em!important;margin-bottom:0!important}
@@ -3336,7 +3319,7 @@ body .dpk-page .dpk-final-copy:not(.dpk-author):not(.dpk-thanks-col) .dpk-final-
 /* v309: the short dedication — upper third, centered lines, the same italic size as the book's own notes */
 body .dpk-page .dpk-centered.dpk-dedication.dpk-ded-short{top:24%!important;transform:none!important}
 body .dpk-page .dpk-dedication.dpk-ded-short .dpk-kicker{margin-bottom:18px!important;opacity:.75}
-body .dpk-page .dpk-dedication.dpk-ded-short blockquote,body .dpk-page .dpk-dedication.dpk-ded-short blockquote p{text-align:center!important;font-size:calc(var(--dpk-body-size,14px) * 1.08)!important;line-height:1.55!important}
+body .dpk-page .dpk-dedication.dpk-ded-short blockquote,body .dpk-page .dpk-dedication.dpk-ded-short blockquote p{text-align:center!important;}
 /* v309: the part's name sits right under its sign, in the sign's colour and face, as wide as the sign (its edges on the sign's edges) */
 body .dpk-page .dpk-part-head{display:inline-block!important;max-width:100%!important}
 body .dpk-page .dpk-part-head>.dpk-part-sign{margin-bottom:6px!important}
@@ -3351,7 +3334,6 @@ body .dpk-page .dpk-xlong .dpk-names .dpk-name :is(b,span),body .dpk-page .dpk-x
 /* v310: «Посвящается» — small word above, the text centered in italic, names as a column (≤7) or one comma line; one font, no indent */
 .dpk-dedication.dpk-ded-v310{position:absolute;left:14%;right:14%;top:24%;text-align:center}
 .dpk-dedication.dpk-ded-v310.is-long{top:14%}
-.dpk-ded-v310 .dpk-kicker{font:italic 12px/1.2 'CormorantCy',Georgia,serif;letter-spacing:.14em;text-transform:none;margin:0 0 18px;color:inherit;opacity:.72}
 .dpk-ded-v310 blockquote{margin:0 0 16px;padding:0;border:0}
 .dpk-ded-v310 blockquote p,.dpk-ded-v310 .dpk-ded-names p{margin:0 0 .35em;text-indent:0!important;text-align:center!important;text-align-last:center!important;hyphens:none;font:italic 15px/1.5 'CormorantCy',Georgia,serif}
 .dpk-ded-v310 .dpk-ded-names{margin-top:6px}
@@ -3360,9 +3342,6 @@ body .dpk-page .dpk-xlong .dpk-names .dpk-name :is(b,span),body .dpk-page .dpk-x
 /* v310: a short word under the part's sign spreads letter by letter over the sign's whole width */
 .dpk-part-title.is-under.is-spread{display:flex!important;justify-content:space-between;text-align:left!important;text-align-last:auto!important}
 .dpk-part-title.is-under.is-spread>span{display:block}
-.dpk-page .dpk-centered.dpk-ded-v310 .dpk-kicker{font:italic 13px/1.2 'CormorantCy',Georgia,serif!important;letter-spacing:.16em!important;text-transform:none!important;font-weight:400!important}
-.dpk-page .dpk-centered.dpk-ded-v310 p{font:italic 15px/1.5 'CormorantCy',Georgia,serif!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;color:inherit!important;opacity:1!important}
-.dpk-page .dpk-centered.dpk-ded-v310.is-long p{font-size:13.5px!important}
 /* v310: page numbers of the contents had a line of their own height (1) — the foot of «5» was cut */
 body .dpk-page.dpk-contents .dpk-content-row b{line-height:1.35!important;padding-bottom:1px!important;overflow:visible!important}
 body .dpk-page.dpk-contents .dpk-content-row{overflow:visible!important}
@@ -3375,12 +3354,6 @@ body .dpk-page em.dpk-em{font-style:italic!important}
 /* v311: one hand for the first pages — the heading «Посвящается» larger than the names, in the gold of the chapter openings; the text of
    a dedication and an epigraph in the same italic, gold; the names upright, as a signature; the headings of «От автора», «Об этой книге»,
    «Благодарность» gold too */
-body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310>.dpk-kicker,body .dpk-page.dpk-epigraph .dpk-centered>.dpk-kicker{font:500 29px/1.2 'CormorantCy',Georgia,serif!important;letter-spacing:.03em!important;color:var(--dpk-accent)!important;opacity:1!important;margin:0 0 22px!important}
-body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 blockquote p,body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 blockquote{color:var(--dpk-accent)!important}
-body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 .dpk-ded-names p{font:400 16px/1.55 'CormorantCy',Georgia,serif!important;font-style:normal!important;letter-spacing:.04em!important;color:var(--dpk-ink,#2b2620)!important}
-body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310.is-long .dpk-ded-names p{font-size:14.5px!important}
-body .dpk-page.dpk-epigraph blockquote,body .dpk-page.dpk-epigraph blockquote *{color:var(--dpk-accent)!important;font-family:'CormorantCy',Georgia,serif!important;font-style:italic!important}
-body .dpk-page .dpk-final-copy>h2{color:var(--dpk-accent)!important}
 /* v311: the part's lowest line in plain type */
 body .dpk-page .dpk-part-foot{font-style:normal!important}
 
@@ -3394,12 +3367,27 @@ body .dpk-page.dpk-dom-paginated .dpk-measured-flow.dpk-one-col>.dpk-end-mark{po
 body .dpk-page .dpk-caption.dpk-caption-line:not(.dpk-who-caption){white-space:normal!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-height:16px!important;max-height:32px!important}
 /* v311b: the first pages in one logic — the words in black italic, the headings, the signature and the names in gold; the names in
    the signature's own letters */
-body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 blockquote,body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 blockquote p{color:var(--dpk-ink,#2b2620)!important}
-body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 .dpk-source{color:var(--dpk-accent)!important}
 body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 .dpk-ded-names{margin:14px 0 18px!important}
-body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 .dpk-ded-names p{font:700 13px/1.9 'PTSerifCy',Georgia,serif!important;font-variant-caps:small-caps!important;letter-spacing:.14em!important;text-transform:none!important;color:var(--dpk-accent)!important}
-body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310.is-long .dpk-ded-names p{font-size:11.5px!important}
-body .dpk-page.dpk-epigraph blockquote,body .dpk-page.dpk-epigraph blockquote *{color:var(--dpk-ink,#2b2620)!important}
-body .dpk-page.dpk-epigraph .dpk-source{color:var(--dpk-accent)!important}
 /* v311b: a note that opens a column: its upper rule sits above the line, the text starts level with the facing column */
 body .dpk-page .dpk-source-copy>.dpk-note-inline:first-child,body .dpk-page .dpk-source-copy>.dpk-paragraph-indent:first-child+.dpk-note-inline{margin-top:calc(-.32em - 1px)!important}
+
+/* v313: the first pages in ONE hand (the old layers of sizes and colours removed). The layout may differ page to page — one column,
+   centred, a narrow column — but the type is the same everywhere: headings 31px Cormorant in gold; the words 16px PT Serif italic in
+   ink (the size of the part's description, readable for everyone); signatures and names 15px small capitals in gold; nothing shrinks
+   below 14px. */
+html body .dpk-page.dpk-final h2,html body .dpk-page.dpk-final .dpk-final-copy>h2,
+html body .dpk-page.dpk-epigraph .dpk-centered>.dpk-kicker,html body .dpk-page.dpk-dedication .dpk-centered>.dpk-kicker{font:500 31px/1.2 'CormorantCy',Georgia,serif!important;letter-spacing:.02em!important;text-transform:none!important;font-variant-caps:normal!important;color:var(--dpk-accent)!important;opacity:1!important;margin:0 0 22px!important}
+html body .dpk-page.dpk-final p,html body .dpk-page.dpk-final .dpk-final-copy p,
+html body .dpk-page.dpk-epigraph blockquote,html body .dpk-page.dpk-epigraph blockquote p,
+html body .dpk-page.dpk-dedication blockquote,html body .dpk-page.dpk-dedication blockquote p{font:italic 400 16px/1.6 'PTSerifCy',Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--dpk-ink,#2b2620)!important;opacity:1!important}
+html body .dpk-page.dpk-final .dpk-final-copy:is(.dpk-long,.dpk-xlong) p,html body .dpk-page.dpk-dedication .dpk-centered:is(.dpk-long,.dpk-xlong,.is-long) blockquote,html body .dpk-page.dpk-dedication .dpk-centered:is(.dpk-long,.dpk-xlong,.is-long) blockquote p{font-size:14.5px!important;line-height:1.55!important}
+html body .dpk-page.dpk-epigraph .dpk-source,html body .dpk-page.dpk-dedication .dpk-source,html body .dpk-page.dpk-final .dpk-final-sign,
+html body .dpk-page.dpk-dedication .dpk-ded-names p,html body .dpk-page.dpk-final .dpk-name{font:700 15px/1.8 'PTSerifCy',Georgia,serif!important;font-style:normal!important;font-variant-caps:small-caps!important;letter-spacing:.1em!important;text-transform:none!important;color:var(--dpk-accent)!important;opacity:1!important}
+html body .dpk-page.dpk-epigraph .dpk-source,html body .dpk-page.dpk-dedication .dpk-source{margin-top:22px!important}
+html body .dpk-page.dpk-dedication .dpk-centered.is-long .dpk-ded-names p{font-size:14px!important}
+html body .dpk-page.dpk-final .dpk-name b,html body .dpk-page.dpk-final .dpk-name span{font:inherit!important;color:inherit!important;letter-spacing:inherit!important}
+/* v313: a long caption under a photograph that fills its page (also across the spread) takes up to two lines, from the gutter to
+   just short of the page number, growing upwards — it was cut to one line with «…» */
+html body .dpk-page:is(.dpk-chapter-photo,.dpk-photo,.dpk-large-photo,.dpk-three-photo,.dpk-panorama,.dpk-document-image) > .dpk-caption:not(.dpk-inline-caption):not(.dpk-photo-rail-caption):not(.dpk-caption-line){white-space:normal!important;text-overflow:clip!important;overflow:hidden!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-height:16px!important;max-height:32px!important;max-width:none!important;width:auto!important}
+html body .dpk-page.left:is(.dpk-chapter-photo,.dpk-photo,.dpk-large-photo,.dpk-three-photo,.dpk-panorama,.dpk-document-image) > .dpk-caption:not(.dpk-inline-caption):not(.dpk-photo-rail-caption):not(.dpk-caption-line){left:96px!important;right:36px!important}
+html body .dpk-page.right:is(.dpk-chapter-photo,.dpk-photo,.dpk-large-photo,.dpk-three-photo,.dpk-panorama,.dpk-document-image) > .dpk-caption:not(.dpk-inline-caption):not(.dpk-photo-rail-caption):not(.dpk-caption-line){left:36px!important;right:96px!important}

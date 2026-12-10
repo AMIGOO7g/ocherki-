@@ -1359,3 +1359,10 @@ html .editor[data-page-type="dedication"]>p[data-i="2"]{font:700 calc(14px * var
 /* v312: the photo's tone is a rare setting — a quiet small line */
 .ph-line.ph-tone{opacity:.62;font-size:.86em}
 .ph-line.ph-tone:hover,.ph-line.ph-tone:focus-within{opacity:1}
+
+/* v313: a part sheet inside a chapter — no episode line */
+.oc-ispart{display:none!important}
+/* v313: a first page with many lines (a long list of names) scrolls inside the sheet — the sheet itself no longer jumps up and
+   nothing hides past its edge */
+html .editor:is([data-page-type="dedication"],[data-page-type="epigraph"],[data-page-type="part"]){overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(120,100,70,.35) transparent}
+html .editor-wrap.has-head>.editor:is([data-page-type="dedication"],[data-page-type="epigraph"]){-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 74px,#000 112px);mask-image:linear-gradient(to bottom,transparent 0,transparent 74px,#000 112px)}

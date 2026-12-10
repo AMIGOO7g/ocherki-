@@ -357,6 +357,9 @@ function fixOwnTextSamples(){const def=new Set(Object.values(AUTO_PAGE_SAMPLES||
 // v311: once per book — (1) a part followed by another part with the same words (no chapter between) is a copy and goes;
 // (2) a front page renamed «Посвящается» that holds only names gives them to «Посвящение» (its «Имена»), and a long text written into
 // «Посвящение» that is no dedication («Как создаётся книга?…») goes to «Вступление» — each page then does its own job
+/* v313: the first pages are not renamed any more — each comes back to its own name (the look is the page's, not the name's) */
+function tidyFrontV313(){const NAMES={about:'Об этой книге',intro:'Вступление',author:'От автора',thanks:'Благодарности',dedication:'Посвящение',epigraph:'Эпиграф',afterword:'Послесловие'};
+  for(const sec of sections){const n=NAMES[sec?.id];if(!n)continue;sec.title=n;(sec.pages||[]).forEach(pg=>{if(pg)pg.title=n;});}}
 function tidyFrontV311(){const dd0=sections.find(x=>x.id==='dedication');if(!dd0||dd0.v311)return;dd0.v311=1;
   sections.forEach(x=>{if(x.type==='chapter'||x.type==='part')return;const t=String(x.pages?.[0]?.title||'').trim();if(t&&t!==String(x.title||'').trim()&&!isMultiFieldPageType(x.pages[0].type))x.title=t;});
   for(let i=0;i<sections.length-1;i++){const a=sections[i];if(a.type!=='part')continue;let j=i+1;while(j<sections.length&&!['part','chapter'].includes(sections[j].type))j++;const b=sections[j];
@@ -375,6 +378,7 @@ window.__ocOrphanPart=()=>{try{const i=activeSection,a=sections[i];if(!a||a.type
 function normalizeBookHierarchy(){
   try{fixOwnTextSamples();}catch(_){}
   try{tidyFrontV311();}catch(_){}
+  try{tidyFrontV313();}catch(_){}
   try{const ti=sections.findIndex(x=>x.id==='thanks'),fc=sections.findIndex(x=>x.type==='chapter');if(ti>fc&&fc>=0){const di=sections.findIndex(x=>x.id==='dedication');const [t]=sections.splice(ti,1);sections.splice(di>=0&&di<fc?di:fc,0,t);}}catch(_){} // v310: «Благодарности» live among the first pages
   sections.forEach(sec=>{
     if(sec.type!=='chapter') return;
@@ -949,7 +953,7 @@ function dropEverywhere(p){albumPhotos=albumPhotos.filter(r=>!samePhoto(r,p));
   sections.forEach(s=>(s.pages||[]).forEach(pg=>{if(!Array.isArray(pg.photos))return;const n=pg.photos.length;pg.photos=pg.photos.filter(r=>!samePhoto(r,p));if(pg.photos.length!==n)pg.photoOffset=Math.min(pg.photoOffset||0,Math.max(0,pg.photos.length-1));}));}
 function persistSoon(){clearTimeout(persistTimer);persistTimer=setTimeout(persistNow,700);}
 // v311: a photo too small for a page is told at once, whichever way it came onto a sheet (from the archive, the stack, a file)
-const smallTold=new Set();function tellSmallPhotos(){try{const W=window.parent!==window?window.parent:window;sections.forEach(sec=>{if(sec.included===false)return;(sec.pages||[]).forEach(pg=>{if(pg.included===false)return;(pg.photos||[]).forEach(ph=>{const w=+ph.width||0,h=+ph.height||0,id=String(ph.id||ph.src||'').slice(0,80);if(!w||!h||!id||smallTold.has(id))return;smallTold.add(id);if(Math.max(w,h)>=900)return;W.dispatchEvent(new W.CustomEvent('oc-photo-in',{detail:{w,h,id}}));});});});}catch(_){}}
+const smallTold=new Set();function tellSmallPhotos(){try{const W=window.parent!==window?window.parent:window;sections.forEach(sec=>{if(sec.included===false)return;(sec.pages||[]).forEach(pg=>{if(pg.included===false)return;(pg.photos||[]).forEach(ph=>{const w=+ph.width||0,h=+ph.height||0,id=String(ph.id||ph.src||'').slice(0,80);if(!w||!h||!id||smallTold.has(id))return;smallTold.add(id);if(Math.max(w,h)>=900)return;W.dispatchEvent(new W.CustomEvent('oc-photo-in',{detail:{w,h,id,ph:String(ph.id||'')}}));});});});}catch(_){}}
 setTimeout(()=>{try{sections.forEach(sec=>(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach(ph=>smallTold.add(String(ph.id||ph.src||'').slice(0,80)))));}catch(_){}},4000); // the photos already in the book when it opens are the book's notes
 function persistNow(){
   try{tellSmallPhotos();}catch(_){}
@@ -1085,7 +1089,13 @@ function updateStack(){
   if(pageNo)pageNo.textContent=String(currentPageIndex()+1);
 }
 
-function render(){setTimeout(()=>{try{paintNoteMarksSoon();}catch(_){}},60);
+/* v313: a first page whose text was erased to nothing comes back as its sample (pale on the sheet, «образец» in «Так ляжет»); never in print */
+window.__ocAutoSamples=AUTO_PAGE_SAMPLES;
+function restoreFrontSample(){try{const sec=sections[activeSection],pg=sec?.pages?.[sec.active|0];if(!sec||!pg||sec.type==='chapter'||sec.type==='part'||(sec.pages||[]).length!==1)return;
+  const def=AUTO_PAGE_SAMPLES[sec.id];if(!def||pg.sample===true||(pg.photos||[]).length)return;
+  if(String(pg.text||'').replace(/[\s\u2063]+/g,'').replace(new RegExp(FIELD_SKIP.trim()||'\u0000','g'),''))return;
+  pg.text=def;pg.sample=true;pg.userEdited=false;pg._userEdited=false;}catch(_){}}
+function render(){setTimeout(()=>{try{paintNoteMarksSoon();}catch(_){}},60);restoreFrontSample();
   if(!recoverEditorInteraction()) return;
   syncEmbeddedSize();
   updateMeasureStyle();
@@ -1125,6 +1135,8 @@ function render(){setTimeout(()=>{try{paintNoteMarksSoon();}catch(_){}},60);
   // says so, to be written in
   {const sec=currentSection(),first=(sec?.pages||[]).find(q=>q&&q.type!=='document'&&q.bookRole!=='document');
     episodeLabel.dataset.ph=isChapter&&first===p?'подзаголовок главы — его напечатают под названием':'Название эпизода';}
+  /* v313: a «Часть» sheet inside a chapter has no episode name line above it */
+  episodeRow?.classList.toggle('oc-ispart',p?.type==='part');
   // v211: under an episode's name, its «когда · где» (the line the book prints under it)
   {let el=episodeLabel.nextElementSibling;if(!el||!el.classList.contains('episode-sub')){el=document.createElement('div');el.className='episode-sub';episodeLabel.after(el);}
     el.textContent=isChapter&&p.isEpisodeStart?String(p.episodeLine||'').trim():'';
@@ -1574,7 +1586,8 @@ editor.addEventListener('paste',event=>{
     keepSheetStill();const p=currentPage();try{flowCurrentPageOverflow(p);}catch(_){}keepSheetStill();}
 },true);
 // the sheet itself never scrolls: whatever the browser does to bring the caret into view is undone before it is painted
-function keepSheetStill(){let n=editor;while(n&&n!==document.body){if(n.scrollTop)n.scrollTop=0;if(n.scrollLeft)n.scrollLeft=0;n=n.parentElement;}}
+const SCROLL_FORM=/^(dedication|epigraph|part)$/;/* v313: these sheets scroll inside themselves (a long list of names) */
+function keepSheetStill(){let n=SCROLL_FORM.test(editor.dataset.pageType||'')?editor.parentElement:editor;while(n&&n!==document.body){if(n.scrollTop)n.scrollTop=0;if(n.scrollLeft)n.scrollLeft=0;n=n.parentElement;}}
 editor.addEventListener('scroll',keepSheetStill);document.querySelector('.editor-wrap')?.addEventListener('scroll',keepSheetStill);
 editor.addEventListener('paste',()=>{
   const p=currentPage();
@@ -1888,7 +1901,7 @@ editor.addEventListener('input',tidyFieldLabels);
 editor.addEventListener('input',tidyNotes);
 editor.addEventListener('keydown',e=>{if(e.key!=='Enter'||!isMultiFieldPageType(editor.dataset.pageType))return;const n=getSelection()?.anchorNode,pe=n&&(n.nodeType===1?n:n.parentElement)?.closest?.('p');const i=pe?+pe.dataset.i:-1;if(!MULTI_LINE_FIELD(editor.dataset.pageType,i)){e.preventDefault();const nx=pe?.nextElementSibling;if(nx){const r=document.createRange();r.selectNodeContents(nx);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);}}});
 // v165: the sheet is a page, not a scroll — its first line never slides away
-editor.addEventListener('scroll',()=>{if(editor.scrollTop)editor.scrollTop=0;});
+editor.addEventListener('scroll',()=>{if(editor.scrollTop&&!SCROLL_FORM.test(editor.dataset.pageType||''))editor.scrollTop=0;});
 editor.addEventListener('input',ev=>{
   const p=currentPage();
   if(!p) return;
@@ -3474,6 +3487,7 @@ window.addEventListener('message',e=>{
           dropCapPreference: page.dropCapPreference || 'auto',
           wordCount: (page.userEdited===true||page._userEdited===true) && String(page.text||'').trim() ? String(page.text||'').trim().split(/\s+/).filter(Boolean).length : 0,
           userEdited: !!(page.userEdited===true||page._userEdited===true),
+          sample: page.sample===true,
           photoCount: Array.isArray(page.photos) ? page.photos.length : 0,
           prompts: Array.isArray(page.prompts) ? page.prompts.filter(Boolean).map(String) : [],
           // v277: the explained words go to the book too (they stayed in the editor: the book had no footnotes and no «Примечания»)
@@ -3621,6 +3635,17 @@ window.addEventListener('message',e=>{
   // v305: «Часть» — a half-title sheet set before the chapter that is open (or before the first chapter)
   function createPart(beforeId){
     saveEditor();
+    /* v313: «+ → часть» on a chapter's later sheet sets a part inside the chapter, before this sheet; two parts never stand
+       side by side — between them at least one spread of text or photos */
+    {const sec=sections[activeSection];const k=sec?.active|0;
+      const twice=()=>{try{parent.dispatchEvent(new CustomEvent('oc-note',{detail:{key:'part-twice',text:'Рядом уже стоит часть. Две части подряд не ставятся: между ними нужен хотя бы один разворот — текст или фото.'}}));}catch(_){}};
+      const hasBody=p=>p&&p.type!=='part'&&p.included!==false&&!p.sample&&(String(p.text||'').trim()||(p.photos||[]).length);
+      if(!beforeId&&sec?.type==='chapter'&&k>0){
+        if(sec.pages[k]?.type==='part'){twice();return;}
+        let j=k-1;while(j>=0&&!hasBody(sec.pages[j])&&sec.pages[j]?.type!=='part')j--;
+        if(j>=0&&sec.pages[j]?.type==='part'){twice();return;}
+        sec.pages.splice(k,0,{uid:makeId('page'),type:'part',title:'Часть',episode:'',sample:true,text:'',photos:[],photoOffset:0,included:true,userCreated:true});
+        sec.active=k;closePhotoImmediate?.();render();animatePageChange?.(k);emitStructure();return;}}
     const section={id:makeId('part'),title:'Часть',type:'part',auto:false,active:0,included:true,
       pages:[{uid:makeId('page'),type:'part',title:'Часть',episode:'',sample:true,text:'',photos:[],photoOffset:0,included:true}]};
     let at=beforeId?sections.findIndex(s=>s.id===beforeId):-1;
@@ -3628,7 +3653,7 @@ window.addEventListener('message',e=>{
     if(at<0)at=sections.findIndex(s=>s.type==='chapter');if(at<0)at=sections.length;
     /* v312: never two parts in a row — the part already standing before this chapter opens, and a balloon says why */
     {if(sections[at-1]?.type==='part'){const pi=at-1;
-        try{parent.dispatchEvent(new CustomEvent('oc-note',{detail:{key:'part-twice',text:'Перед этой главой уже стоит часть — она открыта. Две части подряд не ставятся: между ними нужна хотя бы одна глава.'}}));}catch(_){}
+        try{parent.dispatchEvent(new CustomEvent('oc-note',{detail:{key:'part-twice',text:'Перед этой главой уже стоит часть — она открыта. Две части подряд не ставятся: между ними нужен хотя бы один разворот — текст или фото.'}}));}catch(_){}
         goSection(pi,pi>activeSection?1:-1);return;}}
     sections.splice(at,0,section);
     const targetIndex=sections.findIndex(s=>s.id===section.id);
@@ -4580,12 +4605,12 @@ window.OC_SHEET={
 // v256: the heading of the introduction, «От автора», the afterword, the thanks and the last words is written on the sheet itself
 // (it could be changed only in the bar above — not to be guessed); a quiet note above it says what it is
 (()=>{const IDS={about:'Об этой книге',intro:'Вступление',author:'От автора',afterword:'Послесловие',thanks:'Благодарности',final:'Финал',dedication:'Посвящение',epigraph:'Эпиграф'};const FORM_OK=new Set(['dedication','epigraph']);/* v312: the dedication and the epigraph carry their heading on the sheet too */
-  const wrap=editor.closest('.editor-wrap');if(!wrap)return;const h=document.createElement('div');h.className='sh-head';h.contentEditable='true';h.spellcheck=false;h.dataset.label='Заголовок — его можно изменить';wrap.prepend(h);
+  const wrap=editor.closest('.editor-wrap');if(!wrap)return;const h=document.createElement('div');h.className='sh-head';h.contentEditable='false';h.spellcheck=false;/* v313: a first page keeps its own name — its look follows it */wrap.prepend(h);
   const sync=()=>{const sec=currentSection?.(),p=currentPage?.();const on=!!(sec&&IDS[sec.id]&&p&&(!pageUsesForm(p)||FORM_OK.has(sec.id)));wrap.classList.toggle('has-head',on);
-    if(on&&document.activeElement!==h){const t=String(p.title||sec.title||IDS[sec.id]);if(h.textContent!==t)h.textContent=t;}
+    if(on){const t=IDS[sec.id];if(h.textContent!==t)h.textContent=t;}
     // centred on the sheet itself (the text's column sits off the middle on these sheets: the heading stood to the right)
     if(on){const pa=wrap.closest('.paper')||wrap.parentElement,pr=pa.getBoundingClientRect(),wr=wrap.getBoundingClientRect();if(pr.width){h.style.left=Math.round(pr.left+48-wr.left)+'px';h.style.right=Math.round(wr.right-(pr.right-48))+'px';}}};
-  const commit=()=>{const t=h.textContent.replace(/\s+/g,' ').trim();const sec=currentSection(),p=currentPage();if(!sec||!p)return;if(!t){sync();return;}
+  const commit=()=>{return;const t=h.textContent.replace(/\s+/g,' ').trim();const sec=currentSection(),p=currentPage();if(!sec||!p)return;if(!t){sync();return;}
     if(p.title!==t){p.title=t;if((sec.pages||[]).indexOf(p)===0)sec.title=t;persistSoon();try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}}};
   h.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();h.blur();}if(e.key==='Escape'){e.preventDefault();h.blur();sync();}});
   h.addEventListener('blur',commit);setInterval(sync,500);sync();})();

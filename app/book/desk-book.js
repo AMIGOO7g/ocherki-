@@ -285,7 +285,9 @@
      board's own slide — the book came a longer way, the window's pattern rode part of it and settled at the very end) */
   function ltFollow(ms){const els=[...board.querySelectorAll('.bk-l>.bk-lt,.bk-r>.bk-lt')];if(!els.length)return;const keep=els.map(el=>el.style.backgroundPosition);const t0=performance.now();
     const n=els.map(el=>Math.max(1,getComputedStyle(el).backgroundPosition.split(',').length));
-    const step=()=>{const done=performance.now()-t0>ms;els.forEach((el,i)=>{if(done){el.style.backgroundPosition=keep[i];return;}const r=el.getBoundingClientRect();if(!r.width)return;const v=`${(-r.left).toFixed(1)}px ${(-r.top).toFixed(1)}px`;el.style.backgroundPosition=Array(n[i]).fill(v).join(', ');});if(!done)requestAnimationFrame(step);};step();}
+    /* v313: held until the board has really come to rest — from «Рукопись» the book waits for its spread and came in after the hold had ended (it came dark, the window's light settling on it later) */
+    const moving=()=>{try{return board.getAnimations().some(a=>a.playState==='running'||a.playState==='paused'||(a.playState!=='finished'&&a.pending));}catch(_){return false;}};
+    const step=()=>{const el0=performance.now()-t0;const done=el0>ms&&(!moving()||el0>9000);els.forEach((el,i)=>{if(done){el.style.backgroundPosition=keep[i];return;}const r=el.getBoundingClientRect();if(!r.width)return;const v=`${(-r.left).toFixed(1)}px ${(-r.top).toFixed(1)}px`;el.style.backgroundPosition=Array(n[i]).fill(v).join(', ');});if(!done)requestAnimationFrame(step);};step();}
   function ltPin(o){ltFollow((o.delay||0)+(o.duration||0)+120);board.querySelectorAll('.bk-lt:not(.bk-rl)').forEach(el=>{if(el.parentElement?.matches?.('.bk-l,.bk-r'))return;try{const n=Math.max(1,getComputedStyle(el).backgroundPosition.split(',').length),rep=v=>Array(n).fill(v).join(', ');
     el.animate([{backgroundPosition:rep('-100vw 0px')},{backgroundPosition:rep('0px 0px')}],{...o,composite:'add'});}catch(_){}});}
   const pane=()=>document.querySelector('.wp-pane');let paneFade=null,paneT=0;
