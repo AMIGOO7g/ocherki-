@@ -277,11 +277,11 @@
       const q=st?.getBoundingClientRect();chEl.classList.remove('on');all.classList.add('on');
       const E='.85s cubic-bezier(.45,0,.2,1)';
       els.forEach(el=>el.classList.toggle('rk-pb',el===midEl));
-      els.forEach(el=>{el.style.transitionDelay='';el.style.transition='opacity .4s ease .4s';if(q)place(el,stackSlot(q),{dur:820,ease:easeInOut});el.style.opacity=q&&el===midEl?1:0;});
+      els.forEach(el=>{el.style.transitionDelay='';el.style.transition='opacity .5s ease .55s';if(q)place(el,stackSlot(q),{dur:1050,ease:t=>(1-Math.cos(Math.PI*t))/2});/* v311: a sine glide — half the peak speed of the cubic one */el.style.opacity=q&&el===midEl?1:0;});
       setTimeout(()=>{st?.classList.remove('rk-wait');
         // the sheet that came down becomes the stack's top: the top's own face comes over it softly (no blink as one is swapped for the other)
         const top=st?.querySelector('.rk-top');if(top&&midEl){top.animate([{opacity:0},{opacity:1}],{duration:340,easing:'ease-out'});midEl.style.transition='opacity .34s ease-out';midEl.style.opacity=0;}
-        setTimeout(()=>{els.forEach(el=>el.remove());chEl.classList.remove('folding');busy=false;},top&&midEl?360:30);},840);},580+Math.min(els.length,7)*35);return true;}/* v310: ~1.5× slower than v300, a soft ease — between the old slow one and the abrupt one */
+        setTimeout(()=>{els.forEach(el=>el.remove());chEl.classList.remove('folding');busy=false;},top&&midEl?360:30);},1070);},580+Math.min(els.length,7)*35);return true;}/* v310: ~1.5× slower than v300, a soft ease — between the old slow one and the abrupt one */
   // (the pile is gathered whole first — every sheet down on it — and only then the pile goes to its stack: the last sheets were still on
   // their way when it left)
   // the stacks' view scrolls (at once) so that the chapter's stack stands in sight

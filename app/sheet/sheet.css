@@ -1347,3 +1347,10 @@ html.is-night #activeSheet .paper>.oc-cam,body.is-night #activeSheet .paper>.oc-
 .oc-it-btn{position:fixed;z-index:60;width:28px;height:28px;border-radius:50%;border:1px solid rgba(106,74,46,.35);background:#f6efe3;color:#4c3827;font:italic 600 15px/1 Georgia,serif;box-shadow:0 2px 6px rgba(60,40,20,.18);cursor:pointer;padding:0}
 .oc-it-btn[hidden]{display:none}
 .oc-it-btn.is-on{background:#6a4a2e;color:#f6efe3}
+/* v311: «Посвящение» has names instead of a signature (the old line «От кого» is gone from the sheet; what it held prints as a name) */
+.editor[data-page-type="dedication"]>p[data-i="1"]{display:none!important}
+/* v311: «Посвящение» and «Эпиграф» on the sheet in the book's own hand — the same italic, the same size (one was small, the other another script) */
+html .editor[data-page-type="dedication"]>p,html .editor[data-page-type="epigraph"]>p{font-family:'CormorantCy',Georgia,serif!important;font-style:italic!important;font-size:calc(19px * var(--fzk,1))!important;line-height:1.6!important;color:#5f4a33}
+html .editor[data-page-type="dedication"]>p[data-i="2"]{font-style:normal!important;letter-spacing:.04em;color:#3b2a20}
+/* v311: «пояснение» beside «К» */
+.oc-it-btn.oc-fn-btn{width:auto;padding:0 12px;border-radius:14px;font:italic 14px/1 Georgia,serif}

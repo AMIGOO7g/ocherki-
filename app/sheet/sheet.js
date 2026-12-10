@@ -26,7 +26,7 @@ const MULTI_FIELD_PLACEHOLDERS={
   cover:['Название книги','Короткий подзаголовок','Имя автора','Нижняя подпись на обложке (необязательно)','Семейная хроника','Год (необязательно)'],
   'back-cover':['Текст на задней обложке','Нижняя подпись (необязательно)'],
   title:['Название книги','Подзаголовок книги','Строка вверху — автор, годы или пусто','Семейная история','Город','Год','Очерки жизни'],
-  dedication:['Текст посвящения','От кого (необязательно)','Наталья — супруга'],
+  dedication:['Текст посвящения','От кого (необязательно)','Имена — каждое с новой строки, можно «Наталья — супруга»'],
   part:['XIX','Название части','Несколько строк о времени (необязательно)','Мелкая строка вверху страницы (необязательно)','Мелкая строка внизу страницы (необязательно)'],
   epigraph:['Текст цитаты','Источник или автор (необязательно)'],
   colophon:['Составитель','Дизайн и вёрстка','Год издания','Место издания']
@@ -77,9 +77,12 @@ function toggleItalic(){const sel=getSelection();if(!sel||!sel.rangeCount)return
 document.addEventListener('keydown',e=>{if(!(typeof editor!=='undefined'&&editor.contains(e.target)))return;if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.code==='KeyI'||/^[iш]$/i.test(e.key))){e.preventDefault();toggleItalic();itBtnSync();}},true);
 const itBtn=(()=>{const b=document.createElement('button');b.type='button';b.className='oc-it-btn';b.textContent='К';b.title='Курсив — выделить эти слова (Ctrl+I)';b.hidden=true;document.body.appendChild(b);
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleItalic();itBtnSync();});return b;})();
+/* v311: «пояснение» beside «К» over a selection — the slip opens on the first selected word */
+const fnBtn=(()=>{const b=document.createElement('button');b.type='button';b.className='oc-it-btn oc-fn-btn';b.textContent='пояснение';b.title='Пояснение к слову — внизу книги, в «Примечаниях»';b.hidden=true;document.body.appendChild(b);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{const sel=getSelection();const rs=sel.getRangeAt(0).getClientRects();const r=rs[0];if(!r)return;const x=r.left+Math.min(r.width/2,12),y=r.top+r.height/2;sel.collapseToStart();window.OC_SHEET?.fnDrop?.(x,y);}catch(_){}b.hidden=true;itBtn.hidden=true;});return b;})();
 function itBtnSync(){try{const sel=getSelection();const ok=sel&&sel.rangeCount&&!sel.isCollapsed&&editor.contains(sel.getRangeAt(0).commonAncestorContainer)&&currentSection()?.type==='chapter'&&!isMultiFieldPageType(editor.dataset.pageType);
-  if(!ok){itBtn.hidden=true;return;}const rc=sel.getRangeAt(0).getBoundingClientRect();itBtn.hidden=false;itBtn.style.left=Math.round(rc.left+rc.width/2-14)+'px';itBtn.style.top=Math.round(Math.max(4,rc.top-36))+'px';
-  const r0=sel.getRangeAt(0),n=r0.startContainer,inI=(n.nodeType===1?n:n.parentElement)?.closest?.('i');itBtn.classList.toggle('is-on',!!inI);}catch(_){itBtn.hidden=true;}}
+  if(!ok){itBtn.hidden=true;fnBtn.hidden=true;return;}const rc=sel.getRangeAt(0).getBoundingClientRect();itBtn.hidden=false;itBtn.style.left=Math.round(rc.left+rc.width/2-14)+'px';itBtn.style.top=Math.round(Math.max(4,rc.top-36))+'px';fnBtn.hidden=false;fnBtn.style.left=Math.round(rc.left+rc.width/2+18)+'px';fnBtn.style.top=itBtn.style.top;
+  const r0=sel.getRangeAt(0),n=r0.startContainer,inI=(n.nodeType===1?n:n.parentElement)?.closest?.('i');itBtn.classList.toggle('is-on',!!inI);}catch(_){itBtn.hidden=true;fnBtn.hidden=true;}}
 document.addEventListener('selectionchange',()=>requestAnimationFrame(itBtnSync));
 // v310: the sign beside a paragraph toggles THAT paragraph — on it becomes a note, off it is plain text again (never a new note)
 function noteToggleEl(p){if(!p||!editor.contains(p))return;clearSampleTextIfNeeded();if(!editor.contains(p))return;
@@ -351,8 +354,27 @@ const pageNo=document.getElementById('pageNo');
 // v310: pages the author wrote on but still flagged as a sample — the book hid their text
 function fixOwnTextSamples(){const def=new Set(Object.values(AUTO_PAGE_SAMPLES||{}).map(v=>String(v||'').trim()));
   sections.forEach(sec=>(sec.pages||[]).forEach(pg=>{if(!pg||pg.sample!==true||!(pg.userEdited||pg._userEdited))return;const t=String(pg.text||'').trim();if(!t||t.startsWith(SAMPLE_PREFIX)||def.has(t))return;pg.sample=false;}));}
+// v311: once per book — (1) a part followed by another part with the same words (no chapter between) is a copy and goes;
+// (2) a front page renamed «Посвящается» that holds only names gives them to «Посвящение» (its «Имена»), and a long text written into
+// «Посвящение» that is no dedication («Как создаётся книга?…») goes to «Вступление» — each page then does its own job
+function tidyFrontV311(){const dd0=sections.find(x=>x.id==='dedication');if(!dd0||dd0.v311)return;dd0.v311=1;
+  sections.forEach(x=>{if(x.type==='chapter'||x.type==='part')return;const t=String(x.pages?.[0]?.title||'').trim();if(t&&t!==String(x.title||'').trim()&&!isMultiFieldPageType(x.pages[0].type))x.title=t;});
+  for(let i=0;i<sections.length-1;i++){const a=sections[i];if(a.type!=='part')continue;let j=i+1;while(j<sections.length&&!['part','chapter'].includes(sections[j].type))j++;const b=sections[j];
+    if(b&&b.type==='part'){const body=x=>String(x?.pages?.[0]?.text||'').split(/\n{2,}/).slice(2).join(' ').replace(/\s+/g,' ').trim();if(body(a)&&body(a)===body(b)){sections.splice(i,1);i--;}}}
+  const ded=sections.find(x=>x.id==='dedication'),dp=ded?.pages?.[0];if(!dp)return;const f=String(dp.text||'').split(/\n{2,}/);while(f.length<3)f.push(' ');
+  const namesSec=sections.find(x=>x.type!=='chapter'&&x.id!=='dedication'&&/посвящ/i.test(String(x.title||'')+' '+String(x.pages?.[0]?.title||''))&&x.pages?.[0]&&!isMultiFieldPageType(x.pages[0].type));
+  const np=namesSec?.pages?.[0],lines=String(np?.text||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  const old=String(f[0]||'').trim();if(!np||!lines.length||!lines.every(x=>x.length<=48&&!/[.!?…:;]$/.test(x))||(String(f[2]||'').trim()&&old.length<=300))return;
+  f[2]=lines.join('\n');
+  const intro=sections.find(x=>x.id==='intro'),ip=intro?.pages?.[0];
+  if(old.length>300&&ip&&!String(ip.text||'').trim()){const sign=String(f[1]||'').trim();ip.text=old+(sign?'\n\n'+sign:'');f[1]=' ';ip.sample=false;ip.userEdited=true;ip.included=true;intro.included=true;ip.title='Вступление';intro.title='Вступление';f[0]=' ';}
+  dp.text=f.join('\n\n');dp.sample=false;dp.userEdited=true;ded.title='Посвящение';
+  np.text='';np.included=false;namesSec.included=false;const def={author:'От автора',about:'Об этой книге',intro:'Вступление'}[namesSec.id];if(def){namesSec.title=def;np.title=def;}}
+/* v311: a part directly followed (before any chapter) by another part never reaches the book — «Так ляжет» says so */
+window.__ocOrphanPart=()=>{try{const i=activeSection,a=sections[i];if(!a||a.type!=='part')return false;let j=i+1;while(j<sections.length&&!['part','chapter'].includes(sections[j].type))j++;return sections[j]?.type==='part';}catch(_){return false;}};
 function normalizeBookHierarchy(){
   try{fixOwnTextSamples();}catch(_){}
+  try{tidyFrontV311();}catch(_){}
   try{const ti=sections.findIndex(x=>x.id==='thanks'),fc=sections.findIndex(x=>x.type==='chapter');if(ti>fc&&fc>=0){const di=sections.findIndex(x=>x.id==='dedication');const [t]=sections.splice(ti,1);sections.splice(di>=0&&di<fc?di:fc,0,t);}}catch(_){} // v310: «Благодарности» live among the first pages
   sections.forEach(sec=>{
     if(sec.type!=='chapter') return;
@@ -926,7 +948,11 @@ function inBook(p){return sections.some(s=>(s.pages||[]).some(pg=>(pg.photos||[]
 function dropEverywhere(p){albumPhotos=albumPhotos.filter(r=>!samePhoto(r,p));
   sections.forEach(s=>(s.pages||[]).forEach(pg=>{if(!Array.isArray(pg.photos))return;const n=pg.photos.length;pg.photos=pg.photos.filter(r=>!samePhoto(r,p));if(pg.photos.length!==n)pg.photoOffset=Math.min(pg.photoOffset||0,Math.max(0,pg.photos.length-1));}));}
 function persistSoon(){clearTimeout(persistTimer);persistTimer=setTimeout(persistNow,700);}
+// v311: a photo too small for a page is told at once, whichever way it came onto a sheet (from the archive, the stack, a file)
+const smallTold=new Set();function tellSmallPhotos(){try{const W=window.parent!==window?window.parent:window;sections.forEach(sec=>{if(sec.included===false)return;(sec.pages||[]).forEach(pg=>{if(pg.included===false)return;(pg.photos||[]).forEach(ph=>{const w=+ph.width||0,h=+ph.height||0,id=String(ph.id||ph.src||'').slice(0,80);if(!w||!h||!id||smallTold.has(id))return;smallTold.add(id);if(Math.max(w,h)>=900)return;W.dispatchEvent(new W.CustomEvent('oc-photo-in',{detail:{w,h,id}}));});});});}catch(_){}}
+setTimeout(()=>{try{sections.forEach(sec=>(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach(ph=>smallTold.add(String(ph.id||ph.src||'').slice(0,80)))));}catch(_){}},4000); // the photos already in the book when it opens are the book's notes
 function persistNow(){
+  try{tellSmallPhotos();}catch(_){}
   clearTimeout(persistTimer);
   // A book deleted from the shelf while open is never written back.
   if(projectRestoring||!window.OcherkiStore||window.__ocherkiNoSave)return Promise.resolve();
@@ -1193,7 +1219,7 @@ function commitChapterHeading(){
     sec.title=title;
     (sec.pages||[]).forEach(pg=>{ if(pg.type==='chapter' || pg.title===old) pg.title=title; });
   }else{
-    p.title=raw;
+    p.title=raw;if(sec.type!=='chapter'&&(sec.pages||[]).indexOf(p)===0)sec.title=raw; // v311: a first page's name is its section's name
   }
   render();
 }
@@ -2766,7 +2792,7 @@ photoInput.addEventListener('change',e=>{
         rec.orientation=rec.width>rec.height?'landscape':rec.height>rec.width?'portrait':'square';
         commit();
         analyzePhotoInBackground(rec);
-        /* v292: the bell looks at it at once (too small for a page: it says so) */try{const W=window.parent!==window?window.parent:window;W.dispatchEvent(new W.CustomEvent('oc-photo-in',{detail:{w:rec.width,h:rec.height}}));}catch(_){}
+        try{tellSmallPhotos();}catch(_){} /* v311: the bell looks at it at once */
       };
       probe.onerror=()=>{ commit(); analyzePhotoInBackground(rec); };
       probe.src=r.result;
@@ -4549,7 +4575,7 @@ window.OC_SHEET={
   const paint=()=>{const p=currentPage?.();const t=p?.editedAt||0;const s=t?fmt(t):'';if(el.textContent!==s)el.textContent=s;};setInterval(paint,1000);paint();})();
 // v256: the heading of the introduction, «От автора», the afterword, the thanks and the last words is written on the sheet itself
 // (it could be changed only in the bar above — not to be guessed); a quiet note above it says what it is
-(()=>{const IDS={intro:'Вступление',author:'От автора',afterword:'Послесловие',thanks:'Благодарности',final:'Финал'};
+(()=>{const IDS={about:'Об этой книге',intro:'Вступление',author:'От автора',afterword:'Послесловие',thanks:'Благодарности',final:'Финал'};
   const wrap=editor.closest('.editor-wrap');if(!wrap)return;const h=document.createElement('div');h.className='sh-head';h.contentEditable='true';h.spellcheck=false;h.dataset.label='Заголовок — его можно изменить';wrap.prepend(h);
   const sync=()=>{const sec=currentSection?.(),p=currentPage?.();const on=!!(sec&&IDS[sec.id]&&p&&!pageUsesForm(p));wrap.classList.toggle('has-head',on);
     if(on&&document.activeElement!==h){const t=String(p.title||sec.title||IDS[sec.id]);if(h.textContent!==t)h.textContent=t;}

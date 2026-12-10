@@ -1743,6 +1743,12 @@
           // photos, photo beside the text) close the chapter the same way.
           const text=lastText.text,full=Number(flow.fullLines)||0,original={limit:lastText.flowLineLimit,flow};
           const fits=limit=>{try{lastText.flowLineLimit=limit;const split=meta.paginateText(lastText,text,side);return split.head===text&&!split.tail?split:null;}catch(error){return null;}};
+          // v311: a short episode or page (a few sentences) stands as one centred column, not split in two
+          if(flow.mode!=='chapter'&&String(text||'').length<450&&!lastText.topPhoto&&!lastText.topPair&&!lastText.spinePhoto&&!lastText.railPhoto&&!lastText.bgPhoto&&!lastText.sidePhoto&&!lastText.bottomPhotos){
+            lastText.oneCol=true;const r=fits(0);
+            if(r&&!String(r.measuredFlow?.cells?.[1]||'').trim()){lastText.measuredFlow=r.measuredFlow;lastText.text=r.head;lastText.sourceText=r.head;delete lastText.flowLineLimit;lastText.chapterEndMark=false;continue;}
+            delete lastText.oneCol;
+          }
           let low=1,high=full,bestLimit=0;
           while(low<=high){const mid=Math.floor((low+high)/2);if(fits(mid)){bestLimit=mid;high=mid-1;}else low=mid+1;}
           // v309: a note or a footnote can make some heights fail while a lower one holds (the search above assumes they do not) —

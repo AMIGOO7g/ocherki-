@@ -3372,3 +3372,20 @@ body .dpk-page .dpk-part-top{top:72px!important}
 body .dpk-page .dpk-part-foot{bottom:72px!important}
 /* v310: the author's italic words */
 body .dpk-page em.dpk-em{font-style:italic!important}
+/* v311: one hand for the first pages — the heading «Посвящается» larger than the names, in the gold of the chapter openings; the text of
+   a dedication and an epigraph in the same italic, gold; the names upright, as a signature; the headings of «От автора», «Об этой книге»,
+   «Благодарность» gold too */
+body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310>.dpk-kicker,body .dpk-page.dpk-epigraph .dpk-centered>.dpk-kicker{font:500 29px/1.2 'CormorantCy',Georgia,serif!important;letter-spacing:.03em!important;color:var(--dpk-accent)!important;opacity:1!important;margin:0 0 22px!important}
+body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 blockquote p,body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 blockquote{color:var(--dpk-accent)!important}
+body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 .dpk-ded-names p{font:400 16px/1.55 'CormorantCy',Georgia,serif!important;font-style:normal!important;letter-spacing:.04em!important;color:var(--dpk-ink,#2b2620)!important}
+body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310.is-long .dpk-ded-names p{font-size:14.5px!important}
+body .dpk-page.dpk-epigraph blockquote,body .dpk-page.dpk-epigraph blockquote *{color:var(--dpk-accent)!important;font-family:'CormorantCy',Georgia,serif!important;font-style:italic!important}
+body .dpk-page .dpk-final-copy>h2{color:var(--dpk-accent)!important}
+/* v311: the part's lowest line in plain type */
+body .dpk-page .dpk-part-foot{font-style:normal!important}
+
+/* v311: a short episode — one centred column */
+body .dpk-page.dpk-dom-paginated .dpk-measured-flow.dpk-one-col,body .dpk-page.dpk-dom-paginated.right .dpk-measured-flow.dpk-one-col{left:calc(50% - 175px)!important;right:calc(50% - 175px)!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+body .dpk-page.dpk-dom-paginated .dpk-measured-flow.dpk-one-col>.dpk-flow-column+.dpk-flow-column{display:none!important}
+/* v311: a long caption under a photograph takes up to two lines (it was cut to one with «…») */
+body .dpk-page .dpk-caption.dpk-caption-line:not(.dpk-who-caption){white-space:normal!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-height:16px!important;max-height:32px!important}

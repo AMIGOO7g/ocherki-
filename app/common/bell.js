@@ -23,7 +23,7 @@
       else if(r.code==='PHOTOS_TO_ALBUM')out.push({id:nid(r),act:0,d,text:r.count+' фото не вошли в главу «'+esc(chapterName(r.title))+'» — они в «Фотоальбоме»',acts:[['text','дописать главу'],['see','показать']]});});
     // v292: what the bell said itself (a photograph just put on a sheet), until the book's own note comes or it is answered
     {const now=Date.now();for(let i=local.length-1;i>=0;i--)if(now-local[i].t>6e5)local.splice(i,1);local.forEach(x=>out.push(x));}
-    (window.__ocherkiBookTips||[]).forEach(t=>{const p='tip:'+t.text;if(ok.has(p))return;out.push({id:p,act:0,short:/пока короткая/.test(t.text),d:{sec:t.sectionId||'',p,s:-1},text:t.text,acts:[...(t.sectionId?[['go','открыть']]:[]),['keep','понятно']]});});
+    (window.__ocherkiBookTips||[]).forEach(t=>{const p='tip:'+t.text;if(ok.has(p))return;out.push({id:p,act:0,short:/пока коротк|длинная — в книге/.test(t.text),d:{sec:t.sectionId||'',p,s:-1},text:t.text,acts:[...(t.sectionId?[['go','открыть']]:[]),['keep','понятно']]});});
     // the ones that ask first, then the chapters and the advice; «можно заменить» — two, the rest counted
     const rank=x=>x.act?0:/^PHOTOS_TO_ALBUM/.test(x.id)?1:/^tip:/.test(x.id)?2:3;out.sort((a,b)=>rank(a)-rank(b));
     const fair=out.filter(x=>/^PHOTO_COULD_BE_BETTER/.test(x.id));fair.slice(2).forEach(x=>{x.extra=1;});return out;}
@@ -48,7 +48,7 @@
   const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=SW*dpr;cv.height=VH*dpr;};fit();addEventListener('resize',fit);
   const mode=()=>H.classList.contains('sh-is-night')?2:H.classList.contains('sh-is-evening')?1:0;
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const V='?v=20261206-v310';
+  const V='?v=20261206-v311';
   // v297: three kinds side by side — the notes (beige, a numbered tag), letters (grey-blue, an envelope, its number in ink on its corner),
   // edits from the family (sage, a quill and a small round tag). The letters and the edits come by OCHERKI_BELL.send(kind,items)
   const KIND={note:{src:'assets/common/balloon.png',ratio:362/280,knot:.994,title:'заметки к книге'},
@@ -244,7 +244,7 @@
   function poll(){if(!H.classList.contains('oc-shown'))return;const L=collect();
     if(!seen){seen=loadSeen();if(!seen){seen=new Set(L.map(x=>x.id));saveSeen();return;}}
     const fresh=L.filter(x=>!x.short&&!seen.has(x.id));if(fresh.length){fresh.forEach(x=>seen.add(x.id));saveSeen();const a=fresh.find(x=>x.act);ring(fresh.length,(a||fresh[0]).id,fresh.map(x=>x.id));}
-    L.filter(x=>x.short).forEach(x=>seen.add(x.id));
+    {const sh=L.filter(x=>x.short&&!seen.has(x.id));if(sh.length){sh.forEach(x=>seen.add(x.id));saveSeen();if(!fresh.length)ring(sh.length,sh[0].id,sh.map(x=>x.id));}} /* v311: «пока короткая» rises once, as soon as the book sees it */
     /* v297: a balloon goes away by itself only when its notes are gone from a book built after it came, seen so twice, and never while the book is open (a change of format there rebuilds it: the balloon went away though nothing was put right) */
     const gone=!card&&newIds.length&&!H.classList.contains('bk-on')&&(window.__ocherkiBuiltAt||0)>ringAt+1500&&!newIds.some(id=>L.some(x=>x.id===id))&&!newIds.some(id=>/^new:/.test(id));goneN=gone?goneN+1:0;
     if(gone&&goneN>=2){goneN=0;newIds=[];unseen=0;balls.forEach(b=>{if(b.kind==='note'&&b.state!=='pop'&&!b.fading)b.fading=performance.now();});run();}
@@ -276,5 +276,5 @@
     if(card&&card.other&&card.other.kind===kind){card.other.items=others[kind].slice();draw(true);return;}go();void b0;}
   window.OCHERKI_BELL={ring,send,show:()=>openCard(null),hide:()=>closeCard(),collect};
   addEventListener('oc-photo-in',e=>{const d=e.detail||{},px=Math.max(d.w||0,d.h||0);if(!px||px>=900)return;
-    const id='new:'+Date.now(),text='Новое фото маловато для целой страницы — '+px+' пикс.';local.push({id,t:Date.now(),act:1,d:{p:id,s:-1},text:text+'. Его можно оставить или заменить фото покрупнее.',acts:[['keep','понятно']]});try{seen?.add(id);}catch(_){}litId=id;ring(1,id,[id]);});
+    const id='new:'+(d.id||Date.now());if(local.some(x=>x.id===id)||seen?.has?.(id))return;const text='Новое фото маловато для целой страницы — '+px+' пикс.';local.push({id,t:Date.now(),act:1,d:{p:id,s:-1},text:text+' Его можно оставить или заменить фото покрупнее.',acts:[['keep','понятно']]});try{seen?.add(id);}catch(_){}litId=id;ring(1,id,[id]);});
 })();
