@@ -1354,3 +1354,8 @@ html .editor[data-page-type="dedication"]>p,html .editor[data-page-type="epigrap
 html .editor[data-page-type="dedication"]>p[data-i="2"]{font-style:normal!important;letter-spacing:.04em;color:#3b2a20}
 /* v311: «пояснение» beside «К» */
 .oc-it-btn.oc-fn-btn{width:auto;padding:0 12px;border-radius:14px;font:italic 14px/1 Georgia,serif}
+/* v312: the names are written in the signature's own letters (as the book prints them) */
+html .editor[data-page-type="dedication"]>p[data-i="2"]{font:700 calc(14px * var(--fzk,1))/2 'PTSerifCy',Georgia,serif!important;font-variant-caps:small-caps!important;letter-spacing:.14em!important;color:#8a6a3c!important;font-style:normal!important}
+/* v312: the photo's tone is a rare setting — a quiet small line */
+.ph-line.ph-tone{opacity:.62;font-size:.86em}
+.ph-line.ph-tone:hover,.ph-line.ph-tone:focus-within{opacity:1}

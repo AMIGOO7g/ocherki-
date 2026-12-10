@@ -48,7 +48,7 @@
   const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=SW*dpr;cv.height=VH*dpr;};fit();addEventListener('resize',fit);
   const mode=()=>H.classList.contains('sh-is-night')?2:H.classList.contains('sh-is-evening')?1:0;
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const V='?v=20261206-v311';
+  const V='?v=20261206-v312';
   // v297: three kinds side by side — the notes (beige, a numbered tag), letters (grey-blue, an envelope, its number in ink on its corner),
   // edits from the family (sage, a quill and a small round tag). The letters and the edits come by OCHERKI_BELL.send(kind,items)
   const KIND={note:{src:'assets/common/balloon.png',ratio:362/280,knot:.994,title:'заметки к книге'},
@@ -275,6 +275,9 @@
     const b0=balls.find(o=>o.kind===kind&&alive(o));const n=others[kind].length;if(!n)return;const go=()=>{launch(n,kind);const b=balls[balls.length-1];b.items=others[kind].slice();};
     if(card&&card.other&&card.other.kind===kind){card.other.items=others[kind].slice();draw(true);return;}go();void b0;}
   window.OCHERKI_BELL={ring,send,show:()=>openCard(null),hide:()=>closeCard(),collect};
+  /* v312: a short word from the sheet (e.g. a part set right after another part) — a balloon at once */
+  addEventListener('oc-note',e=>{const d=e.detail||{};if(!d.text)return;const id='note:'+(d.key||d.text);const i=local.findIndex(x=>x.id===id);if(i>=0)local.splice(i,1);try{seen?.delete?.(id);}catch(_){}
+    local.push({id,t:Date.now(),act:1,d:{p:id,s:-1,sec:d.sec||''},text:d.text,acts:[['keep','понятно']]});try{seen?.add(id);}catch(_){}litId=id;ring(1,id,[id]);});
   addEventListener('oc-photo-in',e=>{const d=e.detail||{},px=Math.max(d.w||0,d.h||0);if(!px||px>=900)return;
     const id='new:'+(d.id||Date.now());if(local.some(x=>x.id===id)||seen?.has?.(id))return;const text='Новое фото маловато для целой страницы — '+px+' пикс.';local.push({id,t:Date.now(),act:1,d:{p:id,s:-1},text:text+' Его можно оставить или заменить фото покрупнее.',acts:[['keep','понятно']]});try{seen?.add(id);}catch(_){}litId=id;ring(1,id,[id]);});
 })();

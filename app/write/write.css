@@ -1567,3 +1567,9 @@ html.sh-shell.sh-is-night .ws-left.ph-sheet .ws-s,html.sh-shell.sh-is-night .ws-
 .oc-chpick .cp-was{opacity:.5;text-decoration:line-through;text-decoration-thickness:1px;margin-right:2px}
 .oc-chpick .cp-row.off{opacity:.42}
 .oc-chpick .cp-row.off .cp-go{text-decoration:line-through;text-decoration-thickness:1px}
+/* v312: «+ часть перед этой главой» — a thin quiet line between the chapters, clearer under the pointer */
+.oc-chpick .cp-addpart{height:14px;display:flex;align-items:center;justify-content:center;position:relative}
+.oc-chpick .cp-addpart::before{content:"";position:absolute;left:22px;right:22px;top:50%;border-top:1px dashed rgba(140,95,45,.28)}
+.oc-chpick .cp-addpart button{position:relative;border:0;background:transparent;font:italic 11.5px/1 Georgia,serif;color:rgba(120,80,40,.0);padding:0 8px;cursor:pointer;transition:color .2s ease,background .2s ease}
+.oc-chpick .cp-addpart:hover button{color:#8a5a2a;background:#f3e8d6;border-radius:8px}
+.oc-chpick .cp-addpart:hover::before{border-top-color:rgba(140,95,45,.55)}

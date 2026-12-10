@@ -776,7 +776,8 @@
     else spreads.push({id:'d01_half_title',master:'D01-SPREAD-HALF-TITLE',left:P('paste',{layout:'paste',meta:bookMeta}),right:P('half-title',{layout:'half-title',meta:titleMeta})});
     const partOf = new Map(); { let pending = null; for (const section of sections) { if (section.type === 'part') { if ((fieldValues(section,3).some(value => String(value||'').trim()) || (section.pages||[]).some(page => (page?.photos||[]).some(photo => imageSource(photo)))) && section.included !== false && section.pages?.[0]?.included !== false) pending = section; } else if (section.type === 'chapter') { if (pending) partOf.set(section.id, pending); pending = null; } } }
     const contentsPage = P('contents-right',{meta:bookMeta,items:chapters.flatMap(chapter=>{const part=partOf.get(chapter.sectionId);const row={sectionId:chapter.sectionId,title:chapter.title,page:''};if(!part)return [row];const [sign,title]=fieldValues(part,2);return [{part:true,sectionId:part.id,title:[sign,title||part.title].filter(Boolean).join(' · '),page:''},row];})});
-    const epigraphPage = P('epigraph',{epigraphText:epigraphText || 'Память соединяет поколения.',epigraphSource,meta:bookMeta});
+    const headOf = id => { const sec=byId(id); return String(sec?.pages?.[0]?.title||sec?.title||'').trim(); };/* v312: the heading as the author named it on the sheet */
+    const epigraphPage = P('epigraph',{epigraphText:epigraphText || 'Память соединяет поколения.',epigraphSource,headTitle:headOf('epigraph'),meta:bookMeta});
     // Optional front/back matter is printed only when the author wrote it;
     // a heading over an empty page reads as a mistake in a finished book.
     // v306: a sample nobody touched is never printed (an untouched page's own sample text came into the book)
@@ -816,13 +817,13 @@
          the photo laid on that sheet): «Об этой книге», «Вступление», «От автора»; then «Посвящается» on the left facing
          «Благодарность» on the right; the contents; the epigraph; the part */
       const onRight = (page,id) => thanksRight(page,id,true);
-      const isDed = (page,id) => /посвящ/i.test(String(page?.title||'')+' '+String(byId(id)?.title||''));
+      const isDed = () => false;/* v312: a page's place and look come from what it is, never from its name */
       const about=byId('about')?.pages?.[0];
       const aboutPage = about&&(about.userEdited||!about.sample)&&hasMatter('about')?matterAll('about','about','D01-ABOUT','Об этой книге'):null;
       const intro=matterAll('intro','intro','D01-INTRO','Вступление');
       const author=matterAll('author','author-note','D01-AUTHOR','От автора');
       const thanks=matterAll('thanks','thanks','D01-THANKS','Благодарности');
-      const dedPage = byId('dedication')&&String(dedicationText||dedicationNames||'').trim() ? P('dedication',{dedicationText,dedicationSign,dedicationNames,meta:bookMeta}) : null;
+      const dedPage = byId('dedication')&&String(dedicationText||dedicationNames||'').trim() ? P('dedication',{dedicationText,dedicationSign,dedicationNames,headTitle:headOf('dedication'),meta:bookMeta}) : null;
       const texts=[[aboutPage,'about'],[intro,'intro'],[author,'author']];
       const dedLike=[]; if(dedPage) dedLike.push([dedPage,'dedication']); texts.forEach(t=>{ if(t[0]&&isDed(t[0],t[1])) dedLike.push(t); });
       texts.forEach(([pg,id])=>{ if(pg&&!isDed(pg,id)) onRight(pg,id); });

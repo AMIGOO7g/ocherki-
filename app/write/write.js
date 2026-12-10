@@ -149,7 +149,7 @@
     const host=pane.querySelector('.wp-host');
     count=res?.n||1;pg.classList.toggle('on',count>1);if(res){pick=res.k;pg.querySelector('span').textContent=`${res.k+1} из ${count}`;pg.querySelector('[data-pg="-1"]').disabled=res.k<=0;pg.querySelector('[data-pg="1"]').disabled=res.k>=count-1;}
     if(!res)kid(false);
-    if(res){const key=uid+'|'+(res.pageNo||'')+'|'+res.k;/* v291: every other page shown — another sheet, the sheet scrolled onto its next page, ‹ › — comes down onto the last one; the same page laid anew («обновить») does not */if(paint.key&&key!==paint.key&&window.OCHERKI_PAPER)fresh=true;swapHost.mark=key===paint.key;paint.key=key;swapHost.turn=fresh;swapHost(res.html);swapHost.mark=false;swapHost.turn=false;shown=res.spread;pane.querySelector('.wp-cap').textContent=`так ляжет в книге${res.pageNo?' · страница '+res.pageNo:''}`;
+    if(res){const key=uid+'|'+(res.pageNo||'')+'|'+res.k;/* v291: every other page shown — another sheet, the sheet scrolled onto its next page, ‹ › — comes down onto the last one; the same page laid anew («обновить») does not */if(paint.key&&key!==paint.key&&window.OCHERKI_PAPER)fresh=true;swapHost.mark=key===paint.key;paint.key=key;swapHost.turn=fresh;swapHost(res.html);swapHost.mark=false;swapHost.turn=false;shown=res.spread;pane.querySelector('.wp-cap').textContent=res.sample?'образец · так ляжет, когда напишете':`так ляжет в книге${res.pageNo?' · страница '+res.pageNo:''}`;
 }
     // v256: while the page is still being laid out (the book's structure has not come yet, or it is being put together) the boy
     // with the kite stands on the page; «появится в книге» only once the page has been asked for several times in vain
@@ -284,7 +284,7 @@
   addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OCHERKI_AUDIO_STATE')return;const on=d.state==='playing'&&!d.muted;const k=wc.querySelector('[data-c="music"]');if(!k)return;
     k.classList.toggle('on',on);k.innerHTML=sv(on?'pause':'play');k.setAttribute('aria-label',on?'Музыка: пауза':'Музыка: играть');k.dataset.tip=k.getAttribute('aria-label');});
   const add=document.createElement('div');add.className='wc-add';
-  add.innerHTML=[['photo','фото'],['page','новый лист'],['episode','эпизод'],['document','документ'],['note','примечание'],['part','часть']].map(([a,l])=>`<button data-a="${a}">${sv(a)}${l}</button>`).join('');
+  add.innerHTML=[['photo','фото'],['page','новый лист'],['episode','эпизод'],['document','документ'],['note','примечание'],['part','часть перед главой']].map(([a,l])=>`<button data-a="${a}">${sv(a)}${l}</button>`).join('');
   document.body.appendChild(add);
   const F=()=>document.getElementById('v35SheetFrame');const FD=()=>{try{return F()?.contentDocument;}catch(_){return null;}};const FW=()=>F()?.contentWindow;
   const isWrite=()=>shell.classList.contains('oc-w')&&shell.classList.contains('is-open')&&!shell.classList.contains('is-manuscript')&&!shell.classList.contains('is-book-preview')&&!document.documentElement.classList.contains('bk-on')&&!document.getElementById('bookPreviewModal')?.classList.contains('open')&&!window.OcherkiBookcase?.isOpen?.()&&!window.OcherkiArchive?.isOpen;
@@ -536,7 +536,7 @@
   const IC={add:'<path d="M12 5v14M5 12h14"/>',photo:'<rect x="3" y="6" width="18" height="13" rx="1.5"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>',
     episode:'<path d="M7 3h10v18l-5-4-5 4z"/>',document:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/>',quote:'<path d="M5 17c2.5-1 4-3 4-6V7H5v4h3M13 17c2.5-1 4-3 4-6V7h-4v4h3"/>',part:'<path d="M4 5h16M4 19h16"/><path d="M9 9v6M12 9v6M15 9v6"/>',note:'<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/><path d="M8 9h8M8 12.5h5"/>',
     date:'<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4"/>',page:'<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4"/>'};
-  const L=[['photo','фото'],['page','лист'],['episode','эпизод'],['document','документ'],['note','примечание'],['part','часть']];
+  const L=[['photo','фото'],['page','лист'],['episode','эпизод'],['document','документ'],['note','примечание'],['part','часть перед главой']];
   const box=document.createElement('div');box.className='oc-add2';
   box.innerHTML=`<div class="it main"><button type="button" class="key" data-a="add" aria-label="Добавить"><i class="oc-thr"></i><span class="cap">${S}${IC.add}${E}</span></button><span class="lab">добавить</span></div><div class="row"></div>`;
   shell.appendChild(box);
@@ -1158,6 +1158,8 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   const draw=()=>{const W=FW();let secs=[],cur=null,curPg=null;try{secs=W.eval('sections');cur=W.currentSection?.();curPg=W.currentPage?.();}catch(_){}if(!secs?.length)return false;
     const rows=[];const smp=x=>(x.pages||[]).every(q=>q&&q.sample===true),ownPart=secs.some(x=>x.type==='part'&&!smp(x));const DEF={about:'Об этой книге',intro:'Вступление',author:'От автора',thanks:'Благодарности',dedication:'Посвящение',epigraph:'Эпиграф',contents:'Оглавление',afterword:'Послесловие',sources:'Источники и архив'};secs.forEach(s=>{const off=s.included===false||(s.pages||[]).length>0&&(s.pages||[]).every(q=>q&&q.included===false);if(s.type==='part'&&ownPart&&smp(s))return;const isCh=s.type==='chapter';const pages=s.pages||[],first=pages[0];
       const eps=isCh?pages.filter((p,i)=>i>0&&p.isEpisodeStart===true):[];const here=s===cur,epHere=here&&eps.includes(curPg),shown=openCh.has(s.id);
+      /* v312: «+ часть» between the chapters — the part stands exactly there */
+      if(isCh&&secs[secs.indexOf(s)-1]?.type!=='part')rows.push(`<div class="cp-addpart"><button type="button" data-addpart="${esc(s.id)}">+ часть перед этой главой</button></div>`);
       rows.push(`<div class="cp-row${off?' off':''}${isCh?' ch':''}${here&&!epHere?' cur':''}${here?' here':''}" data-sec="${esc(s.id)}">${eps.length?`<button type="button" class="cp-fold" data-fold="${esc(s.id)}" aria-label="${shown?'Свернуть':'Показать эпизоды'}">${shown?'▾':'▸'}</button>`:'<i class="cp-sp"></i>'}<button type="button" class="cp-go" data-s="${esc(s.id)}" data-p="${esc(first?.uid||first?.id||'')}">${DEF[s.id]&&String(s.title||'').trim()&&String(s.title).trim()!==DEF[s.id]?`<s class="cp-was">${esc(DEF[s.id])}</s> `:''}${esc(s.title||s.id)}</button></div>`);
       if(shown)eps.forEach(p=>rows.push(`<div class="cp-row ep${p===curPg?' cur':''}" data-of="${esc(s.id)}"><button type="button" class="cp-go" data-s="${esc(s.id)}" data-p="${esc(p.uid||p.id||'')}">${esc(String(p.episode||p.title||'Эпизод').trim())}</button></div>`));});
     panel.innerHTML=rows.join('');return true;};
@@ -1166,7 +1168,8 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
     panel.classList.add('on');panel.querySelector('.cur')?.scrollIntoView({block:'center'});
     // a press in the editor (another document) closes it too
     try{const d=document.getElementById('v35SheetFrame')?.contentDocument;if(d&&!d.__ocChpick){d.__ocChpick=1;d.addEventListener('pointerdown',close,true);}}catch(_){}};
-  document.addEventListener('click',e=>{const k=e.target.closest?.('.ch-pick');if(k){e.preventDefault();e.stopPropagation();panel.classList.contains('on')?close():open();return;}
+  document.addEventListener('click',e=>{const ap=e.target.closest?.('.oc-chpick [data-addpart]');if(ap){e.preventDefault();e.stopPropagation();const id=ap.dataset.addpart;close();try{FW()?.__ocAddPartBefore?.(id);}catch(_){}return;}
+    const k=e.target.closest?.('.ch-pick');if(k){e.preventDefault();e.stopPropagation();panel.classList.contains('on')?close():open();return;}
     // a chapter's episodes fold away and unfold softly (the rest of the list moves with them)
     const f=e.target.closest?.('.oc-chpick [data-fold]');if(f){e.preventDefault();e.stopPropagation();const id=f.dataset.fold,sel=`.cp-row[data-of="${CSS.escape(id)}"]`;
       if(openCh.has(id)){openCh.delete(id);const rows=[...panel.querySelectorAll(sel)];rows.forEach(r=>{r.style.height=r.offsetHeight+'px';r.style.overflow='hidden';});

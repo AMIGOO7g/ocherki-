@@ -3619,20 +3619,24 @@ window.addEventListener('message',e=>{
   }
 
   // v305: «Часть» — a half-title sheet set before the chapter that is open (or before the first chapter)
-  function createPart(){
+  function createPart(beforeId){
     saveEditor();
     const section={id:makeId('part'),title:'Часть',type:'part',auto:false,active:0,included:true,
       pages:[{uid:makeId('page'),type:'part',title:'Часть',episode:'',sample:true,text:'',photos:[],photoOffset:0,included:true}]};
-    let at=sections[activeSection]?.type==='chapter'?activeSection:sections.findIndex((s,i)=>i>=activeSection&&s.type==='chapter');
+    let at=beforeId?sections.findIndex(s=>s.id===beforeId):-1;
+    if(at<0)at=sections[activeSection]?.type==='chapter'?activeSection:sections.findIndex((s,i)=>i>=activeSection&&s.type==='chapter');
     if(at<0)at=sections.findIndex(s=>s.type==='chapter');if(at<0)at=sections.length;
-    while(at>0&&sections[at-1]?.type==='part')at--;
+    /* v312: never two parts in a row — the part already standing before this chapter opens, and a balloon says why */
+    {if(sections[at-1]?.type==='part'){const pi=at-1;
+        try{parent.dispatchEvent(new CustomEvent('oc-note',{detail:{key:'part-twice',text:'Перед этой главой уже стоит часть — она открыта. Две части подряд не ставятся: между ними нужна хотя бы одна глава.'}}));}catch(_){}
+        goSection(pi,pi>activeSection?1:-1);return;}}
     sections.splice(at,0,section);
     const targetIndex=sections.findIndex(s=>s.id===section.id);
     closePhotoImmediate?.();emitStructure();
     if(targetIndex===activeSection){render();}else{goSection(targetIndex,targetIndex>activeSection?1:-1);}
     setTimeout(emitStructure,900);
   }
-  window.__ocAddPart=createPart;
+  window.__ocAddPart=createPart;window.__ocAddPartBefore=id=>createPart(id);
   function transitionToNode(sectionId,pageUid){
     saveEditor();
     const si=sections.findIndex(s=>s.id===sectionId);
@@ -4349,14 +4353,14 @@ window.OC_SHEET={
     card.style.setProperty('--phx',(-g.L)+'px');card.style.setProperty('--phy',(-g.T)+'px');
     const doc=!opts.album&&currentPage()?.type==='document';
     card.innerHTML=`<div class="ph-in"><div class="ph-front"><img alt=""></div><div class="ph-back"><div class="ph-h"><span>оборот фотографии</span><button type="button" class="ph-ret2">↺ лицом</button></div>
-      <label><span>кто на фото</span><input data-k="people" autocomplete="off"></label><i class="ph-tip">Имена пригодятся для подписи портрета и для «Кто на фото».</i>
-      <div class="ph-two"><label><span>когда</span><input data-k="year" autocomplete="off"></label><label><span>где</span><input data-k="place" autocomplete="off"></label></div><i class="ph-tip">С годом фото может попасть в «Хронологию», с городом — на карту «География семьи».</i>
-      <label class="tx"><span>история</span><textarea data-k="story" rows="2"></textarea></label><i class="ph-tip">Несколько предложений — и фото может получить разворот с рассказом рядом.</i>
+      <label><span>кто на фото</span><input data-k="people" autocomplete="off"></label><i class="ph-tip">В книге: подпись под фото (если «подпись в книге» пустая) и страница «Кто на фото».</i>
+      <div class="ph-two"><label><span>когда</span><input data-k="year" autocomplete="off"></label><label><span>где</span><input data-k="place" autocomplete="off"></label></div><i class="ph-tip">В книге: в подписи под фото — «1952, Владикавказ».</i>
+      <label class="tx"><span>история</span><textarea data-k="story" rows="2"></textarea></label><i class="ph-tip">В книге: первая фраза — строка от руки под названием эпизода; несколько предложений — рассказ рядом с фото на развороте.</i>
       <label><span>подпись в книге</span><input data-k="caption" autocomplete="off" placeholder="пусто — возьмём «кто на фото»"></label><i class="ph-tip">Печатается мелко под фото. Пусто — в книгу пойдёт «кто на фото».</i><label class="ph-line ph-chk"><span>без подписи в книге</span><input type="checkbox" data-b="noCaption"></label>${doc?'<label class="tx"><span>пояснение к документу</span><textarea data-x="explanation" rows="2"></textarea></label>':''}
       <!-- v283: «источник» is not printed in the book: the back of the card holds only what goes into it -->
-      <label class="ph-line"><span>тон фото</span><select data-s="photoMode"><option value="auto">как есть</option><option value="color">цветная</option><option value="bw">чёрно-белая</option></select></label>
+      <label class="ph-line ph-tone"><span>тон фото</span><select data-s="photoMode"><option value="auto">как есть</option><option value="color">цветная</option><option value="bw">чёрно-белая</option></select></label>
       <label class="ph-line ph-chk"><span>портрет героя книги</span><input type="checkbox" data-b="portraitHero"></label><i class="ph-tip">Героев в главе может быть несколько — каждый портрет встанет в книге по порядку стопки.</i><div class="ph-sure ph-hsure" hidden><span>В этой главе уже есть портрет героя. Один герой — одна глава: сделать портретом это фото вместо прежнего?</span><button type="button" class="ph-yes ph-hyes">да, заменить</button><button type="button" class="ph-no ph-hno">оставить прежний</button></div>
-      <div class="ph-hero" hidden><div class="ph-two"><label><span>годы жизни</span><input data-k="heroYears" autocomplete="off" placeholder="1901 – 1982"></label><label><span>кто для семьи</span><input data-k="heroRole" autocomplete="off" placeholder="хранительница дома"></label></div><label class="ph-hnote"><span>строка в самом низу страницы с именем</span><input data-k="heroNote" autocomplete="off" placeholder="например: «К сожалению, фотографии Фёдора не сохранилось»"></label><div class="ph-hint"></div></div>
+      <div class="ph-hero" hidden><div class="ph-two"><label><span>годы жизни · под именем</span><input data-k="heroYears" autocomplete="off" placeholder="1901 – 1982"></label><label><span>кто для семьи · под годами</span><input data-k="heroRole" autocomplete="off" placeholder="хранительница дома"></label></div><label class="ph-hnote"><span>строка в самом низу страницы с портретом</span><input data-k="heroNote" autocomplete="off" placeholder="например: «К сожалению, фотографии Фёдора не сохранилось»"></label><div class="ph-hint"></div></div>
       <div class="ph-tools">${opts.album?'':'<button type="button" class="ph-rep">заменить фото</button><button type="button" class="ph-first" title="Положить наверх стопки — в книге это фото пойдёт первым">сделать первым</button><button type="button" class="ph-mv" data-mv="-1" title="На одно место раньше в книге">выше</button><button type="button" class="ph-mv" data-mv="1" title="На одно место позже в книге">ниже</button>'}<button type="button" class="ph-mark"></button>${opts.album?'':'<button type="button" class="ph-pair"></button>'}</div>
       <div class="ph-tipbar" aria-live="polite"></div>
       <div class="ph-act">${opts.album?'<button type="button" class="ph-ret">вернуть в альбом</button><span class="ph-st"></span><button type="button" class="ph-lay">положить на лист</button>':'<button type="button" class="ph-ret">вернуть в стопку</button><span class="ph-st"></span><button type="button" class="ph-del">удалить из главы</button>'}</div>
@@ -4575,9 +4579,9 @@ window.OC_SHEET={
   const paint=()=>{const p=currentPage?.();const t=p?.editedAt||0;const s=t?fmt(t):'';if(el.textContent!==s)el.textContent=s;};setInterval(paint,1000);paint();})();
 // v256: the heading of the introduction, «От автора», the afterword, the thanks and the last words is written on the sheet itself
 // (it could be changed only in the bar above — not to be guessed); a quiet note above it says what it is
-(()=>{const IDS={about:'Об этой книге',intro:'Вступление',author:'От автора',afterword:'Послесловие',thanks:'Благодарности',final:'Финал'};
+(()=>{const IDS={about:'Об этой книге',intro:'Вступление',author:'От автора',afterword:'Послесловие',thanks:'Благодарности',final:'Финал',dedication:'Посвящение',epigraph:'Эпиграф'};const FORM_OK=new Set(['dedication','epigraph']);/* v312: the dedication and the epigraph carry their heading on the sheet too */
   const wrap=editor.closest('.editor-wrap');if(!wrap)return;const h=document.createElement('div');h.className='sh-head';h.contentEditable='true';h.spellcheck=false;h.dataset.label='Заголовок — его можно изменить';wrap.prepend(h);
-  const sync=()=>{const sec=currentSection?.(),p=currentPage?.();const on=!!(sec&&IDS[sec.id]&&p&&!pageUsesForm(p));wrap.classList.toggle('has-head',on);
+  const sync=()=>{const sec=currentSection?.(),p=currentPage?.();const on=!!(sec&&IDS[sec.id]&&p&&(!pageUsesForm(p)||FORM_OK.has(sec.id)));wrap.classList.toggle('has-head',on);
     if(on&&document.activeElement!==h){const t=String(p.title||sec.title||IDS[sec.id]);if(h.textContent!==t)h.textContent=t;}
     // centred on the sheet itself (the text's column sits off the middle on these sheets: the heading stood to the right)
     if(on){const pa=wrap.closest('.paper')||wrap.parentElement,pr=pa.getBoundingClientRect(),wr=wrap.getBoundingClientRect();if(pr.width){h.style.left=Math.round(pr.left+48-wr.left)+'px';h.style.right=Math.round(wr.right-(pr.right-48))+'px';}}};
@@ -4615,7 +4619,7 @@ try{if(window.parent!==window&&window.parent.document.documentElement.classList.
   editor.addEventListener('input',()=>{if(!done&&editor.textContent.trim())seal();});
   const upd=()=>{if(done){hint.classList.remove('on');return;}if(written()){seal();return;}const r=editor.getBoundingClientRect();if(!r.width||!r.height||editor.offsetParent===null||getComputedStyle(editor).display==='none'){hint.classList.remove('on');return;}
     const multi=isMultiFieldPageType(editor.dataset.pageType),ps=[...editor.querySelectorAll('p')];let say='',sub='',y=0;
-    if(multi){if(ps.length&&ps.every(p=>p.hasAttribute('data-sample'))){say='Нажмите на строку<br>и впишите своё…';y=Math.max(r.top-6,(ps[0]?.getBoundingClientRect().top||r.top)-96);}}
+    if(multi){if(ps.length&&ps.every(p=>p.hasAttribute('data-sample'))){say='Нажмите на строку<br>и впишите своё…';y=editor.closest('.has-head')?Math.max(r.top,...ps.map(p=>p.getBoundingClientRect().bottom))+34:Math.max(r.top-6,(ps[0]?.getBoundingClientRect().top||r.top)-96);}}/* v312: under the fields where the sheet has its heading */
     else if(!editorShowsSample()&&editor.textContent.trim()===''&&!editor.querySelector('img,.photo-card')){const p0=ps[0]?.getBoundingClientRect();say='Нажмите сюда<br>и начните писать…';sub=ex;y=(p0&&p0.height?p0.top:r.top)+4;}
     if(!say){hint.classList.remove('on');return;}
     const b=hint.querySelector('b'),i=hint.querySelector('i');if(b.innerHTML!==say)b.innerHTML=say;i.textContent=sub;hint.classList.toggle('sub',!!sub);
