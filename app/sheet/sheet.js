@@ -63,7 +63,7 @@ function toggleNoteParagraph(){
   tidyNotes();editor.focus();try{const tn=[...p.childNodes].find(x=>x.nodeType===3);const r=document.createRange();if(tn){r.setStart(tn,Math.max(0,Math.min(tn.data.length,tn.data.lastIndexOf(NOTE_MARK)>0?tn.data.lastIndexOf(NOTE_MARK):1)));}else{r.selectNodeContents(p);r.collapse(false);}r.collapse(true);sel.removeAllRanges();sel.addRange(r);}catch(_){}
   const pg=currentPage();if(pg){pg.text=textFromEditor();pg.userEdited=true;syncSemanticHtml(pg);}persistSoon?.();window.__OCHERKI_EMIT_STRUCTURE?.();}
 // v308: «Благодарность» has a line of its own for the names — each on its own line, «Имя — кто это»; it goes to the book as a list
-function ocNamesBox(paper,p){let box=paper.querySelector(':scope>.oc-names');const on=!!p&&currentSection()?.id==='thanks'&&!pageUsesForm(p);
+function ocNamesBox(paper,p){let box=paper.querySelector(':scope>.oc-names');const sec=currentSection(),on=!!p&&(sec?.id==='thanks'||/благодар/i.test(String(sec?.title||p.title||'')))&&!isMultiFieldPageType(editor.dataset.pageType);
   paper.classList.toggle('has-names',on);if(!on){if(box)box.hidden=true;return;}
   if(!box){box=document.createElement('div');box.className='oc-names';box.innerHTML='<div class="oc-names-l">Имена — каждое с новой строки, через тире кто это</div><div class="oc-names-t" contenteditable="true" spellcheck="true" data-ph="Мария Ивановна — за письма и фотографии"></div>';paper.appendChild(box);
     const t=box.querySelector('.oc-names-t');t.addEventListener('input',()=>{const pg=currentPage();if(!pg)return;pg.names=t.innerText.replace(/\n{2,}/g,'\n').trim();pg.userEdited=true;t.classList.toggle('is-empty',!pg.names);persistSoon?.();try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}});}
@@ -355,11 +355,27 @@ const noteTg=(()=>{const wrap=document.querySelector('#activeSheet .paper');if(!
   b.title='Сделать примечанием — курсив между линиями';b.setAttribute('aria-label',b.title);
   b.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3 4.5h14M3 15.5h14"/><path d="M11.5 7 8.5 13"/></svg>';
   b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleNoteParagraph();setTimeout(placeNoteTg,0);});wrap.appendChild(b);return b;})();
-function placeNoteTg(){if(!noteTg)return;try{const pg=currentPage();if(!pg||isMultiFieldPageType(editor.dataset.pageType)||pageUsesForm(pg)||editor.dataset.pageType==='contents'||document.activeElement!==editor){noteTg.hidden=true;return;}
+function placeNoteTg(){if(!noteTg)return;if(typeof noteMarks!=='undefined'&&noteMarks){noteTg.hidden=true;return;}try{const pg=currentPage();if(!pg||isMultiFieldPageType(editor.dataset.pageType)||pageUsesForm(pg)||editor.dataset.pageType==='contents'||document.activeElement!==editor){noteTg.hidden=true;return;}
   const sel=getSelection();const n=sel&&sel.anchorNode;const p=n&&(n.nodeType===1?n:n.parentElement)?.closest?.('p');if(!p||!editor.contains(p)){noteTg.hidden=true;return;}
   const pr=noteTg.parentElement.getBoundingClientRect(),wr=document.querySelector('.editor-wrap').getBoundingClientRect(),r=p.getBoundingClientRect();if(r.bottom<wr.top||r.top>wr.bottom){noteTg.hidden=true;return;}
   const k=pr.width/(noteTg.parentElement.offsetWidth||pr.width)||1;noteTg.style.top=((r.top-pr.top)/k+1)+'px';const on=p.classList.contains('oc-note');noteTg.classList.toggle('is-on',on);noteTg.title=on?'Снова обычный абзац':'Сделать примечанием — курсив между линиями';noteTg.hidden=false;}catch(_){noteTg.hidden=true;}}
 document.addEventListener('selectionchange',()=>{if(noteTg)requestAnimationFrame(placeNoteTg);});
+// v309: the note sign stands at the first line of every paragraph (one sign that followed the caret was hard to find and faint);
+// a click makes that whole paragraph a note, or a plain paragraph again
+const noteMarks=(()=>{const wrap=document.querySelector('#activeSheet .paper');if(!wrap)return null;const box=document.createElement('div');box.className='oc-note-marks';wrap.appendChild(box);
+  box.addEventListener('mousedown',e=>e.preventDefault());
+  box.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;e.preventDefault();e.stopPropagation();const p=[...editor.querySelectorAll(':scope>p')][+b.dataset.i];if(!p)return;
+    try{editor.focus();const r=document.createRange();r.selectNodeContents(p);r.collapse(true);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}catch(_){}toggleNoteParagraph();paintNoteMarksSoon();});
+  return box;})();
+let noteMarksRaf=0;function paintNoteMarksSoon(){if(!noteMarks||noteMarksRaf)return;noteMarksRaf=requestAnimationFrame(()=>{noteMarksRaf=0;paintNoteMarks();});}
+function paintNoteMarks(){if(!noteMarks)return;try{const pg=currentPage();if(!pg||isMultiFieldPageType(editor.dataset.pageType)||pageUsesForm(pg)||editor.dataset.pageType==='contents'||pg.sample){noteMarks.innerHTML='';return;}
+  const paper=noteMarks.parentElement,pr=paper.getBoundingClientRect(),k=pr.width/(paper.offsetWidth||pr.width)||1,wr=document.querySelector('.editor-wrap')?.getBoundingClientRect();if(!wr){noteMarks.innerHTML='';return;}
+  const ps=[...editor.querySelectorAll(':scope>p')];let h='';
+  ps.forEach((p,i)=>{if(!p.textContent.replaceAll(NOTE_MARK,'').trim()&&!p.classList.contains('oc-note'))return;const r=p.getBoundingClientRect();if(!r.height||r.top<wr.top-2||r.top>wr.bottom-8)return;const on=p.classList.contains('oc-note');
+    h+=`<button type="button" data-i="${i}" class="${on?'is-on':''}" style="top:${((r.top-pr.top)/k+2).toFixed(1)}px" title="${on?'Снова обычный абзац':'Сделать этот абзац примечанием — курсив между линиями'}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5h14M3 15.5h14"/><path d="M11.5 7 8.5 13"/></svg></button>`;});
+  if(noteMarks.innerHTML!==h)noteMarks.innerHTML=h;if(noteTg)noteTg.hidden=true;}catch(_){}}
+editor.addEventListener('input',paintNoteMarksSoon);document.querySelector('.editor-wrap')?.addEventListener('scroll',paintNoteMarksSoon,{passive:true});editor.addEventListener('scroll',paintNoteMarksSoon,{passive:true});addEventListener('resize',paintNoteMarksSoon);
+try{new MutationObserver(paintNoteMarksSoon).observe(editor,{childList:true,attributes:true,attributeFilter:['class']});}catch(_){}
 editor.addEventListener('blur',()=>setTimeout(()=>{if(noteTg&&document.activeElement!==editor)noteTg.hidden=true;},150));
 const addPhotoBtn=document.getElementById('addPhotoBtn');
 const pageIncludeWrap=document.getElementById('pageIncludeWrap');
@@ -1013,7 +1029,7 @@ function updateStack(){
   if(pageNo)pageNo.textContent=String(currentPageIndex()+1);
 }
 
-function render(){
+function render(){setTimeout(()=>{try{paintNoteMarksSoon();}catch(_){}},60);
   if(!recoverEditorInteraction()) return;
   syncEmbeddedSize();
   updateMeasureStyle();

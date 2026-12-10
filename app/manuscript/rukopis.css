@@ -387,3 +387,6 @@ html.sh-shell.sh-is-night .rk-sh.rk-piling.rk-pb{--shd:0 calc(2px / var(--sc,1))
 /* v297: the stacks gathering for the book are copies made at that moment: their evening light (and the night's veil) came in over
    two and a half seconds like a change of the hour — they flashed bright just before they went. A copy has its light at once */
 .rk-gcl,.rk-gcl *{transition:none!important}
+/* v309: few chapters stand in the middle of the desk (empty places of the grid kept them at its left edge; they then gathered and
+   flew away under «Рукопись», not under the bar) */
+.rk-all{grid-template-columns:repeat(auto-fit,230px)}

@@ -803,15 +803,28 @@
       const matterAll = (id,kind,master,title) => { if(!hasMatter(id)) return null; const section=byId(id), source=section?.pages?.find(page=>page.included!==false)||{}; const more=allText(id); return P(kind,{master,title:source.title||section.title||title,text:source.sample?String(source.text??''):(more||String(source.text??'')),source,meta:bookMeta}); };
       const contentsBook = contentsPhoto ? P('contents-right',{meta:bookMeta,items:contentsPage.items,tocSource:{photos:[contentsPhoto],title:''}}) : contentsPage;
       const front=[];
+      /* v309: «Благодарность» as in printed books — on the right page; the left one is empty, or holds the photo laid on that sheet
+         (a large photo, or a small one with its caption in hand — the book alternates them, so books do not look alike) */
+      let leftKind=0;
+      const thanksRight = (page,id) => { if(!page) return; const seen=String(page.title||'').toLowerCase(); if(!/благодар/.test(seen)||front.length%2===1){front.push(page);return;}
+        const photos=(byId(id)?.pages||[]).filter(pg=>pg&&pg.included!==false).flatMap(pg=>pg.photos||[]).filter(photo=>imageSource(photo));
+        if(!photos.length) front.push(P('blank',{meta:bookMeta}));
+        else { const ph=photos[0], src={photos,title:''}; const small=(leftKind++ + photos.length + String(id).length)%2===1;
+          front.push(small?P('episode-photo',{layout:'episode-photo',master:'D01-EPISODE-PHOTO',sectionId:id,source:src,photoIndex:0,handCaption:[String(ph.caption||'').trim(),String(ph.year||'').trim()].filter(Boolean).join(', '),title:'',pageFormat:meta.format||'square'}):P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:id,source:src,photoIndex:0,title:''})); }
+        front.push(page); };
       const about=byId('about')?.pages?.[0];
       front.push(about&&(about.userEdited||!about.sample)&&hasMatter('about')?matterAll('about','about','D01-ABOUT','Об этой книге'):P('blank',{meta:bookMeta}));
-      const intro=matterAll('intro','intro','D01-INTRO','Вступление'); if(intro) front.push(intro);
-      const author=matterAll('author','author-note','D01-AUTHOR','От автора'); if(author) front.push(author);
+      const intro=matterAll('intro','intro','D01-INTRO','Вступление'); thanksRight(intro,'intro');
+      const author=matterAll('author','author-note','D01-AUTHOR','От автора'); thanksRight(author,'author');
       if(byId('contents')){
-        const facing = () => contentsPhoto ? P('contents-photo',{tocSource:{photos:[contentsPhoto],title:''},meta:bookMeta}) : P('blank',{meta:bookMeta});
+        /* v309: a long contents starts on the left page and goes on to the right (the photo stays under both) */
+        const allItems=contentsBook.items||[], splitAt=allItems.length>16?Math.ceil(allItems.length/2):0;
+        if(splitAt){if(contentsBook===contentsPage){contentsPage.allItems=allItems;}contentsBook.items=allItems.slice(splitAt);}
+        const facing = () => splitAt ? P('contents-left',{items:allItems.slice(0,splitAt),tocSource:contentsPhoto?{photos:[contentsPhoto],title:''}:null,tocLeft:true,meta:bookMeta}) : contentsPhoto ? P('contents-photo',{tocSource:{photos:[contentsPhoto],title:''},meta:bookMeta}) : P('blank',{meta:bookMeta});
+        if(splitAt) contentsBook.tocCont=true;
         if(front.length%2) front.push(P('blank',{meta:bookMeta}));
         front.push(facing()); front.push(contentsBook); }
-      const thanks=matterAll('thanks','thanks','D01-THANKS','Благодарности'); if(thanks) front.push(thanks);
+      const thanks=matterAll('thanks','thanks','D01-THANKS','Благодарности'); thanksRight(thanks,'thanks');
       // v306: an empty dedication or epigraph is left out (a stand-in line «Тем, кто хранит семейную память.» was printed instead)
       if(byId('dedication')&&String(dedicationText||dedicationNames||'').trim()) front.push(P('dedication',{dedicationText,dedicationSign,dedicationNames,meta:bookMeta}));
       if(byId('epigraph')&&String(epigraphText||'').trim()) front.push(epigraphPage);
@@ -1718,6 +1731,9 @@
           const fits=limit=>{try{lastText.flowLineLimit=limit;const split=meta.paginateText(lastText,text,side);return split.head===text&&!split.tail?split:null;}catch(error){return null;}};
           let low=1,high=full,bestLimit=0;
           while(low<=high){const mid=Math.floor((low+high)/2);if(fits(mid)){bestLimit=mid;high=mid-1;}else low=mid+1;}
+          // v309: a note or a footnote can make some heights fail while a lower one holds (the search above assumes they do not) —
+          // a short chapter opening then stood in one column beside an empty one (vertical format): look for the lowest height one by one
+          if(flow.mode==='chapter'&&full>2&&bestLimit>2&&text.length<1800&&!String(original.flow?.cells?.[1]||'').trim()){const lo=Math.max(2,Math.floor(bestLimit/2)-1);for(let lim=lo;lim<bestLimit;lim++){const r=fits(lim);if(r&&String(r.measuredFlow?.cells?.[1]||'').trim()){bestLimit=lim;break;}}}
           const split=bestLimit&&bestLimit<full?fits(bestLimit):null;
           if(split){
             lastText.measuredFlow=split.measuredFlow;lastText.text=split.head;lastText.sourceText=split.head;lastText.flowLineLimit=bestLimit;
@@ -2082,7 +2098,7 @@
     const pages=spreads.flatMap(spread=>[spread.left,spread.right].filter(Boolean));
     // v284: the count starts at the half-title, as in a printed book: covers and pasted endpapers carry no number
     {let n=0;pages.forEach(page=>{page.pageNo=['cover','back-cover','paste'].includes(page.kind)?0:++n;});}
-    for(const item of contentsPage.items)item.page=pages.find(page=>page.sectionId===item.sectionId&&(item.part?page.kind==='part':page.layout==='chapter-intro'))?.pageNo||'';
+    for(const item of (contentsPage.allItems||contentsPage.items))item.page=pages.find(page=>page.sectionId===item.sectionId&&(item.part?page.kind==='part':page.layout==='chapter-intro'))?.pageNo||'';
     // v275 — the report also names photos too small for the place they were given (about 150 dpi or less in print, where the
     // page or spread is about 28 cm wide): the author may keep them or replace them
     {const small=new Map();
@@ -3238,7 +3254,7 @@
       const opening = pages.find(page => page.sectionId === chapter.sectionId && page.layout === 'chapter-intro');
       chapterFirstPages.set(chapter.sectionId, opening?.pageNo || '');
     });
-    contentsPage.items.forEach(item => { item.page = chapterFirstPages.get(item.sectionId) || ''; });
+    (contentsPage.allItems||contentsPage.items).forEach(item => { item.page = chapterFirstPages.get(item.sectionId) || ''; });
     return {
       ready: true,
       designPack: 'design-01-editorial',

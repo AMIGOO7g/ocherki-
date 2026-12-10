@@ -281,7 +281,12 @@
   // light riding on it). Its own light layers are held still on the screen while the board slides
   // v301: the light is pinned by an added offset, not by a copied end value — the page's light is laid out anew while the book comes
   // in (scale, place), and the copied end value stood a few pixels off it: the window's pattern jumped as the book came to rest
-  function ltPin(o){board.querySelectorAll('.bk-lt:not(.bk-rl)').forEach(el=>{try{const n=Math.max(1,getComputedStyle(el).backgroundPosition.split(',').length),rep=v=>Array(n).fill(v).join(', ');
+  /* v309: the pages' light is held by where each page really is on the screen, frame by frame (the added offset matched only the
+     board's own slide — the book came a longer way, the window's pattern rode part of it and settled at the very end) */
+  function ltFollow(ms){const els=[...board.querySelectorAll('.bk-l>.bk-lt,.bk-r>.bk-lt')];if(!els.length)return;const keep=els.map(el=>el.style.backgroundPosition);const t0=performance.now();
+    const n=els.map(el=>Math.max(1,getComputedStyle(el).backgroundPosition.split(',').length));
+    const step=()=>{const done=performance.now()-t0>ms;els.forEach((el,i)=>{if(done){el.style.backgroundPosition=keep[i];return;}const r=el.getBoundingClientRect();if(!r.width)return;const v=`${(-r.left).toFixed(1)}px ${(-r.top).toFixed(1)}px`;el.style.backgroundPosition=Array(n[i]).fill(v).join(', ');});if(!done)requestAnimationFrame(step);};step();}
+  function ltPin(o){ltFollow((o.delay||0)+(o.duration||0)+120);board.querySelectorAll('.bk-lt:not(.bk-rl)').forEach(el=>{if(el.parentElement?.matches?.('.bk-l,.bk-r'))return;try{const n=Math.max(1,getComputedStyle(el).backgroundPosition.split(',').length),rep=v=>Array(n).fill(v).join(', ');
     el.animate([{backgroundPosition:rep('-100vw 0px')},{backgroundPosition:rep('0px 0px')}],{...o,composite:'add'});}catch(_){}});}
   const pane=()=>document.querySelector('.wp-pane');let paneFade=null,paneT=0;
   function setTitle(){const t=bar()?.querySelector('.t b');if(!t)return;t._h='';const name=String(window.OCHERKI_BOOK_META?.title||'').trim();
@@ -728,7 +733,7 @@
     for(const raw of String(text||'').split(/\n+/)){const t=raw.trim();if(!t||(t.length<=70&&!/[.!?…»"”]$/u.test(t)))continue;
       for(const m of t.match(/[^.!?…]+[.!?…]+/gu)||[]){const s=m.trim().replace(/^[–—-]\s*/u,'');if(s.length<30||s.length>150||!/^[\p{Lu}«"]/u.test(s))continue;const k=key(s);if(seen.has(k))continue;seen.add(k);out.push(s);if(out.length>=6)return out;}}
     return out;};
-  document.addEventListener('click',e=>{const q=e.target.closest?.('[data-oc-quote]');if(!q||!q.closest('.bk-board,.bk-spread,.book-preview,.desk-book'))return;
+  document.addEventListener('click',e=>{const q=e.target.closest?.('[data-oc-quote]');if(!q||!q.closest('.bk-board,.bk-spread,.book-preview,.desk-book'))return;/* v309: a thumbnail only turns the book — the quote opens from the page itself */if(q.closest('.bk-strip,.bk-stripv'))return;
     const sec=q.dataset.ocSec,orig=q.dataset.ocQuote;if(!sec||!orig||!F()?.__ocQuoteChoice)return;e.preventDefault();e.stopPropagation();close();
     const alt=lines(F().__ocSectionText?.(sec),orig);
     box=document.createElement('div');box.className='oc-qedit';box.setAttribute('role','dialog');box.setAttribute('aria-label','Цитата');

@@ -3329,3 +3329,22 @@ body .dpk-page.dpk-toc-dark *:not(img){color:#fff!important;text-shadow:none!imp
 body .dpk-page.dpk-p01-c .dpk-p01-portrait{
   -webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.35) 9%,#000 26%,#000 74%,rgba(0,0,0,.35) 91%,transparent 100%),linear-gradient(to bottom,transparent 0,rgba(0,0,0,.35) 8%,#000 24%,#000 76%,rgba(0,0,0,.35) 92%,transparent 100%)!important;
   mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.35) 9%,#000 26%,#000 74%,rgba(0,0,0,.35) 91%,transparent 100%),linear-gradient(to bottom,transparent 0,rgba(0,0,0,.35) 8%,#000 24%,#000 76%,rgba(0,0,0,.35) 92%,transparent 100%)!important}
+/* v309: the front pages' text is set even on both edges, as the book's columns (the last line in the middle); no ragged lines */
+body .dpk-page :is(.dpk-final-copy:not(.dpk-author):not(.dpk-thanks-col) .dpk-final-text,.dpk-dedication:not(.dpk-ded-short) blockquote,.dpk-epigraph blockquote,.dpk-part-text) p,
+body .dpk-page.dpk-epigraph .dpk-centered:not(.dpk-dedication) blockquote,body .dpk-page .dpk-dedication:not(.dpk-ded-short) blockquote{text-align:justify!important;text-align-last:center!important;hyphens:auto!important;-webkit-hyphens:auto!important}
+body .dpk-page .dpk-final-copy:not(.dpk-author):not(.dpk-thanks-col) .dpk-final-text p+p{text-indent:1.4em!important}
+/* v309: the short dedication — upper third, centered lines, the same italic size as the book's own notes */
+body .dpk-page .dpk-centered.dpk-dedication.dpk-ded-short{top:24%!important;transform:none!important}
+body .dpk-page .dpk-dedication.dpk-ded-short .dpk-kicker{margin-bottom:18px!important;opacity:.75}
+body .dpk-page .dpk-dedication.dpk-ded-short blockquote,body .dpk-page .dpk-dedication.dpk-ded-short blockquote p{text-align:center!important;font-size:calc(var(--dpk-body-size,14px) * 1.08)!important;line-height:1.55!important}
+/* v309: the part's name sits right under its sign, in the sign's colour and face, as wide as the sign (its edges on the sign's edges) */
+body .dpk-page .dpk-part-head{display:inline-block!important;max-width:100%!important}
+body .dpk-page .dpk-part-head>.dpk-part-sign{margin-bottom:6px!important}
+body .dpk-page .dpk-part-title.is-under{width:0;min-width:100%;font:500 italic 25px/1.2 'CormorantCy',Georgia,serif!important;letter-spacing:.06em!important;text-transform:none!important;color:var(--dpk-muted,#6f6558)!important;opacity:.85;text-align:justify!important;text-align-last:justify!important;margin:0 0 22px!important}
+body .dpk-page .dpk-part-sign.is-word+.dpk-part-title.is-under{text-align-last:center!important}
+/* v309: every line of the names in one face and size — a name with «— кто это» after it reads in the same hand as a bare name */
+body .dpk-page .dpk-names .dpk-name b,body .dpk-page .dpk-names .dpk-name span,body .dpk-page .dpk-names>p{display:inline!important;margin:0!important;font:400 19px/1.35 'CormorantCy',Georgia,serif!important;color:var(--dpk-ink,#2b2620)!important;text-indent:0!important;text-align:inherit!important}
+body .dpk-page .dpk-names .dpk-name span{color:var(--dpk-muted,#7a6f62)!important}
+body .dpk-page .dpk-names .dpk-name span::before{content:" — "}
+body .dpk-page .dpk-names>p{display:block!important}
+body .dpk-page .dpk-xlong .dpk-names .dpk-name :is(b,span),body .dpk-page .dpk-xlong .dpk-names>p{font-size:16px!important}

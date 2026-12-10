@@ -1172,7 +1172,7 @@ html body .footer #saveState{opacity:0!important;pointer-events:none}
 .host-night .footer .sv-at{color:#c4b29b;opacity:.5}
 /* v256: the heading line on the introduction-like sheets, with its quiet note above */
 .editor-wrap .sh-head{display:none}
-.editor-wrap.has-head{position:relative}
+.editor-wrap.has-head{position:absolute}
 .editor-wrap.has-head .sh-head{display:block;position:absolute;left:0;right:0;top:26px;z-index:3;text-align:center;font:italic 400 calc(22px * var(--fzk,1))/1.3 Georgia,'Times New Roman',serif;color:#3b2a20;outline:none;caret-color:#a35f1d;padding:2px 0 8px;border-bottom:1px solid rgba(120,90,60,.14)}
 .editor-wrap.has-head .sh-head::before{content:attr(data-label);position:absolute;left:0;right:0;top:-18px;font:italic 400 12px/1 Georgia,serif;letter-spacing:.04em;color:#a89784;opacity:.62;pointer-events:none}
 .host-night .editor-wrap.has-head .sh-head{color:#f0dfc4}
@@ -1327,3 +1327,14 @@ html.is-night #activeSheet .paper>.oc-cam,body.is-night #activeSheet .paper>.oc-
 #activeSheet .paper>.oc-note-tg svg{width:100%;height:100%;display:block}
 .host-night #activeSheet .paper>.oc-note-tg{color:#d8c19f}
 @media print{.oc-note-tg{display:none!important}}
+/* v309: «Глава N · Эпизод M» stands on its own line above the episode name (it hung over the line above and ran into the text) */
+.episode-row>.episode-kicker{position:static!important;flex:0 0 100%;order:-1;margin:0 0 7px;line-height:1.2}
+/* v309: the note sign at every paragraph */
+#activeSheet .paper>.oc-note-marks{position:absolute;left:0;top:0;width:0;height:0;z-index:3}
+#activeSheet .paper>.oc-note-marks>button{all:unset;position:absolute;left:30px;width:18px;height:18px;color:#7f6b5b;opacity:.55;cursor:pointer;transition:opacity .2s,color .2s}
+#activeSheet .paper>.oc-note-marks>button:hover{opacity:1;color:#5a3f26}
+#activeSheet .paper>.oc-note-marks>button.is-on{opacity:.95;color:#8a4a16}
+#activeSheet .paper>.oc-note-marks>button svg{width:100%;height:100%;display:block}
+.host-night #activeSheet .paper>.oc-note-marks>button{color:#d8c19f}
+.host-night #activeSheet .paper>.oc-note-marks>button.is-on{color:#f0c98a}
+@media print{.oc-note-marks{display:none!important}}
