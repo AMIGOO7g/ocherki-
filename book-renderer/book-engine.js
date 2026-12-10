@@ -1746,7 +1746,7 @@
           // v311: a short episode or page (a few sentences) stands as one centred column, not split in two
           if(flow.mode!=='chapter'&&String(text||'').length<450&&!lastText.topPhoto&&!lastText.topPair&&!lastText.spinePhoto&&!lastText.railPhoto&&!lastText.bgPhoto&&!lastText.sidePhoto&&!lastText.bottomPhotos){
             lastText.oneCol=true;const r=fits(0);
-            if(r&&!String(r.measuredFlow?.cells?.[1]||'').trim()){lastText.measuredFlow=r.measuredFlow;lastText.text=r.head;lastText.sourceText=r.head;delete lastText.flowLineLimit;lastText.chapterEndMark=false;continue;}
+            if(r&&!String(r.measuredFlow?.cells?.[1]||'').trim()){lastText.measuredFlow=r.measuredFlow;lastText.text=r.head;lastText.sourceText=r.head;delete lastText.flowLineLimit;lastText.chapterEndMark=true;continue;}
             delete lastText.oneCol;
           }
           let low=1,high=full,bestLimit=0;

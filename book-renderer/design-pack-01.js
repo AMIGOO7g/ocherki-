@@ -1818,9 +1818,9 @@
       const index=Number(cell.dataset.flowCell),hasContinuation=Boolean(flow.cells.slice(index+1).some(Boolean)||flow.hasTail),last=rects.at(-1);
       if(hasContinuation&&last&&box.bottom-last.bottom>flow.geometry.leading*1.1)violations.push({rule:'premature-column-break',cell:cell.dataset.flowCell,gap:box.bottom-last.bottom});
     }
-    const bottomCells=page.oneCol?[0,0]:flow.mode==='inline-quote'?(flow.quoteColumn==='right'?[0,2]:[1,2]):[0,1];
+    if(!page.oneCol){const bottomCells=flow.mode==='inline-quote'?(flow.quoteColumn==='right'?[0,2]:[1,2]):[0,1];
     const bottoms=bottomCells.map(index=>article.querySelector(`[data-flow-cell="${index}"]`).getBoundingClientRect().bottom);
-    if(Math.abs(bottoms[0]-bottoms[1])>epsilon||bottoms.some(bottom=>Math.abs(bottom-areaRect.bottom)>epsilon))violations.push({rule:'unequal-working-bottom'});
+    if(Math.abs(bottoms[0]-bottoms[1])>epsilon||bottoms.some(bottom=>Math.abs(bottom-areaRect.bottom)>epsilon))violations.push({rule:'unequal-working-bottom'});}
     for(const note of article.querySelectorAll('.dpk-margin-note span')){
       const rect=note.getBoundingClientRect();
       if(rect.top<areaRect.top-epsilon||rect.bottom>areaRect.bottom+epsilon||rect.left<pageRect.left-epsilon||rect.right>pageRect.right+epsilon)violations.push({rule:'note-outside-working-height'});

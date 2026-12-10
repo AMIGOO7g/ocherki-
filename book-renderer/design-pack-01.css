@@ -3384,8 +3384,22 @@ body .dpk-page .dpk-final-copy>h2{color:var(--dpk-accent)!important}
 /* v311: the part's lowest line in plain type */
 body .dpk-page .dpk-part-foot{font-style:normal!important}
 
-/* v311: a short episode — one centred column */
-body .dpk-page.dpk-dom-paginated .dpk-measured-flow.dpk-one-col,body .dpk-page.dpk-dom-paginated.right .dpk-measured-flow.dpk-one-col{left:calc(50% - 175px)!important;right:calc(50% - 175px)!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+/* v311b: a short episode — one line run across both columns (from the inner margin to the outer one), justified, the end mark just under it */
+body .dpk-page.dpk-dom-paginated .dpk-measured-flow.dpk-one-col{display:block!important;height:auto!important;bottom:auto!important}
+body .dpk-page.dpk-dom-paginated .dpk-measured-flow.dpk-one-col>.dpk-flow-column{display:block!important;height:auto!important}
 body .dpk-page.dpk-dom-paginated .dpk-measured-flow.dpk-one-col>.dpk-flow-column+.dpk-flow-column{display:none!important}
+body .dpk-page.dpk-dom-paginated .dpk-measured-flow.dpk-one-col .dpk-flow-cell{height:auto!important}
+body .dpk-page.dpk-dom-paginated .dpk-measured-flow.dpk-one-col>.dpk-end-mark{position:relative!important;top:auto!important;left:auto!important;right:auto!important;margin:30px 0 0!important}
 /* v311: a long caption under a photograph takes up to two lines (it was cut to one with «…») */
 body .dpk-page .dpk-caption.dpk-caption-line:not(.dpk-who-caption){white-space:normal!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-height:16px!important;max-height:32px!important}
+/* v311b: the first pages in one logic — the words in black italic, the headings, the signature and the names in gold; the names in
+   the signature's own letters */
+body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 blockquote,body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 blockquote p{color:var(--dpk-ink,#2b2620)!important}
+body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 .dpk-source{color:var(--dpk-accent)!important}
+body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 .dpk-ded-names{margin:14px 0 18px!important}
+body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 .dpk-ded-names p{font:700 13px/1.9 'PTSerifCy',Georgia,serif!important;font-variant-caps:small-caps!important;letter-spacing:.14em!important;text-transform:none!important;color:var(--dpk-accent)!important}
+body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310.is-long .dpk-ded-names p{font-size:11.5px!important}
+body .dpk-page.dpk-epigraph blockquote,body .dpk-page.dpk-epigraph blockquote *{color:var(--dpk-ink,#2b2620)!important}
+body .dpk-page.dpk-epigraph .dpk-source{color:var(--dpk-accent)!important}
+/* v311b: a note that opens a column: its upper rule sits above the line, the text starts level with the facing column */
+body .dpk-page .dpk-source-copy>.dpk-note-inline:first-child,body .dpk-page .dpk-source-copy>.dpk-paragraph-indent:first-child+.dpk-note-inline{margin-top:calc(-.32em - 1px)!important}
