@@ -18,7 +18,7 @@
   floor.style.background=`radial-gradient(ellipse,rgba(${C.spot},${C.a*1.1}) 0,rgba(${C.spot},${C.a*.4}) 45%,rgba(${C.spot},0) 72%)`;
   const g=geo(),x0=g.left+.12*g.w;man.style.left=g.left+'px';spot.style.left=floor.style.left=x0+'px';
   /* v309: his picture is fetched and decoded at once (it was fetched only when he was due: the first frames blinked) */
-  try{const pre=new Image();pre.decoding='async';pre.src='app/start/switch-man.webp?v=20261206-v309';pre.decode?.().catch(()=>{});}catch(_){}
+  try{const pre=new Image();pre.decoding='async';pre.src='app/start/switch-man.webp?v=20261206-v310';pre.decode?.().catch(()=>{});}catch(_){}
   const A=[],T=[];let raf=0,on=false;const F=light?'invert(1) sepia(.35) brightness(1.05) ':'';
   A.push(spot.animate([{opacity:0},{opacity:1}],{duration:900,fill:'forwards',easing:'ease-out'}),floor.animate([{opacity:0},{opacity:1}],{duration:900,fill:'forwards',easing:'ease-out'}));
   function lightOn(quick){if(on)return;on=true;T.forEach(clearTimeout);cancelAnimationFrame(raf);
@@ -35,7 +35,7 @@
     setTimeout(()=>{H.classList.remove('oc-sw-hold');window.__ocSwEnd=performance.now();},dur*.55);
     setTimeout(()=>{try{man.animate([{opacity:getComputedStyle(man).opacity},{opacity:0,filter:F+'blur(3px)'}],{duration:1100,fill:'forwards',easing:'ease-in'});}catch(_){}},quick?0:dur*.6+900);
     setTimeout(()=>box.remove(),dur+2600);}
-  T.push(setTimeout(()=>{man.src='app/start/switch-man.webp?v=20261206-v309';
+  T.push(setTimeout(()=>{man.src='app/start/switch-man.webp?v=20261206-v310';
     const start=()=>{if(on)return;A.push(man.animate([{opacity:0,filter:'blur(4px)'+(light?' invert(1) sepia(.35) brightness(1.05)':'')},{opacity:.72}],{duration:900,fill:'forwards',easing:'ease-out'}));
       const t0=performance.now();let sx=x0;const follow=now=>{if(on)return;const g=geo(),f=Math.min(TR.length-1,Math.floor((now-t0)/1000*FPS));sx+=(g.left+TR[f]*g.w-sx)*.45;spot.style.left=floor.style.left=sx+'px';if(now-t0<PRESS+400)raf=requestAnimationFrame(follow);};raf=requestAnimationFrame(follow);
       T.push(setTimeout(()=>lightOn(false),PRESS));};

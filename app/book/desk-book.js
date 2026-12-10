@@ -304,7 +304,9 @@
   // the boy means «the constructor is thinking: the book is being made» — from «Писать» he stands over «Так ляжет» (the book comes
   // from there), from anywhere else in the middle of the desk
   // the boy for any thinking of the constructor that is not the book's (another book being opened)
-  window.__ocherkiKite=(v,text)=>{if(isOpen||open.wait)return;kite.querySelector('span').textContent=text||'Собирается книга';if(v&&!onPlate(kite,true,'Собирается книга'))placeKite();kite.classList.toggle('on',!!v);if(!v)setTimeout(()=>{if(!kite.classList.contains('on'))onPlate(kite,false);},450);};
+  window.__ocherkiKite=(v,text)=>{if((isOpen||open.wait)&&v)return; /* v310: «hide» always goes through — he stayed over «Так ляжет» and into the book */kite.querySelector('span').textContent=text||'Собирается книга';if(v&&!onPlate(kite,true,'Собирается книга'))placeKite();kite.classList.toggle('on',!!v);if(!v)setTimeout(()=>{if(!kite.classList.contains('on'))onPlate(kite,false);},450);};
+  // v310: the book on the desk never keeps the boy
+  new MutationObserver(()=>{if(document.documentElement.classList.contains('bk-on')&&kite.classList.contains('on')){kite.classList.remove('on');setTimeout(()=>{if(!kite.classList.contains('on'))onPlate(kite,false);},450);}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   // v277: over «Так ляжет» the page under the boy fades back while he is there (he stood over its words)
   new MutationObserver(()=>{const R=document.documentElement.classList,was=R.contains('oc-kite-over'),now=kite.classList.contains('on')&&!!kite.style.left&&!kite.classList.contains('plate');if(was&&!now){R.add('oc-kite-out');clearTimeout(kite.outT);kite.outT=setTimeout(()=>R.remove('oc-kite-out'),900);}R.toggle('oc-kite-over',now);}).observe(kite,{attributes:true,attributeFilter:['class','style']});
   // v285: always over «Так ляжет» — where it lies now, or where it lay last (from «Рукопись» it is not on the desk: he stood in the

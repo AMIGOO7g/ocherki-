@@ -806,16 +806,33 @@
       /* v309: «Благодарность» as in printed books — on the right page; the left one is empty, or holds the photo laid on that sheet
          (a large photo, or a small one with its caption in hand — the book alternates them, so books do not look alike) */
       let leftKind=0;
-      const thanksRight = (page,id) => { if(!page) return; const seen=String(page.title||'').toLowerCase(); if(!/благодар/.test(seen)||front.length%2===1){front.push(page);return;}
+      const thanksRight = (page,id,force) => { if(!page) return; const seen=String(page.title||'').toLowerCase(); if((!force&&!/благодар/.test(seen))||front.length%2===1){front.push(page);return;}
         const photos=(byId(id)?.pages||[]).filter(pg=>pg&&pg.included!==false).flatMap(pg=>pg.photos||[]).filter(photo=>imageSource(photo));
         if(!photos.length) front.push(P('blank',{meta:bookMeta}));
         else { const ph=photos[0], src={photos,title:''}; const small=(leftKind++ + photos.length + String(id).length)%2===1;
           front.push(small?P('episode-photo',{layout:'episode-photo',master:'D01-EPISODE-PHOTO',sectionId:id,source:src,photoIndex:0,handCaption:[String(ph.caption||'').trim(),String(ph.year||'').trim()].filter(Boolean).join(', '),title:'',pageFormat:meta.format||'square'}):P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:id,source:src,photoIndex:0,title:''})); }
         front.push(page); };
+      /* v310: the author's order of the front, as in printed books — each text on a right page (the left one empty, or holding
+         the photo laid on that sheet): «Об этой книге», «Вступление», «От автора»; then «Посвящается» on the left facing
+         «Благодарность» on the right; the contents; the epigraph; the part */
+      const onRight = (page,id) => thanksRight(page,id,true);
+      const isDed = (page,id) => /посвящ/i.test(String(page?.title||'')+' '+String(byId(id)?.title||''));
       const about=byId('about')?.pages?.[0];
-      front.push(about&&(about.userEdited||!about.sample)&&hasMatter('about')?matterAll('about','about','D01-ABOUT','Об этой книге'):P('blank',{meta:bookMeta}));
-      const intro=matterAll('intro','intro','D01-INTRO','Вступление'); thanksRight(intro,'intro');
-      const author=matterAll('author','author-note','D01-AUTHOR','От автора'); thanksRight(author,'author');
+      const aboutPage = about&&(about.userEdited||!about.sample)&&hasMatter('about')?matterAll('about','about','D01-ABOUT','Об этой книге'):null;
+      const intro=matterAll('intro','intro','D01-INTRO','Вступление');
+      const author=matterAll('author','author-note','D01-AUTHOR','От автора');
+      const thanks=matterAll('thanks','thanks','D01-THANKS','Благодарности');
+      const dedPage = byId('dedication')&&String(dedicationText||dedicationNames||'').trim() ? P('dedication',{dedicationText,dedicationSign,dedicationNames,meta:bookMeta}) : null;
+      const texts=[[aboutPage,'about'],[intro,'intro'],[author,'author']];
+      const dedLike=[]; if(dedPage) dedLike.push([dedPage,'dedication']); texts.forEach(t=>{ if(t[0]&&isDed(t[0],t[1])) dedLike.push(t); });
+      texts.forEach(([pg,id])=>{ if(pg&&!isDed(pg,id)) onRight(pg,id); });
+      if(dedLike.length||thanks){
+        const first=dedLike.shift();
+        if(first&&thanks){ if(front.length%2) front.push(P('blank',{meta:bookMeta})); front.push(first[0]); front.push(thanks); }
+        else if(first) onRight(first[0],first[1]);
+        else onRight(thanks,'thanks');
+        dedLike.forEach(([pg,id])=>onRight(pg,id));
+      }
       if(byId('contents')){
         /* v309: a long contents starts on the left page and goes on to the right (the photo stays under both) */
         const allItems=contentsBook.items||[], splitAt=allItems.length>16?Math.ceil(allItems.length/2):0;
@@ -824,10 +841,7 @@
         if(splitAt) contentsBook.tocCont=true;
         if(front.length%2) front.push(P('blank',{meta:bookMeta}));
         front.push(facing()); front.push(contentsBook); }
-      const thanks=matterAll('thanks','thanks','D01-THANKS','Благодарности'); thanksRight(thanks,'thanks');
-      // v306: an empty dedication or epigraph is left out (a stand-in line «Тем, кто хранит семейную память.» was printed instead)
-      if(byId('dedication')&&String(dedicationText||dedicationNames||'').trim()) front.push(P('dedication',{dedicationText,dedicationSign,dedicationNames,meta:bookMeta}));
-      if(byId('epigraph')&&String(epigraphText||'').trim()) front.push(epigraphPage);
+      if(byId('epigraph')&&String(epigraphText||'').trim()) onRight(epigraphPage,'epigraph-none');
       if(front.length%2) front.push(P('blank',{meta:bookMeta}));
       for(let i=0;i<front.length;i+=2){ const L=front[i],R=front[i+1];
         const id=R===contentsBook?'d01_contents':[L.kind,R.kind].some(k=>k==='intro'||k==='author-note')?'d01_intro_author':[L.kind,R.kind].includes('dedication')?'d01_dedication_epigraph':'d01_front_'+i;
@@ -1019,9 +1033,9 @@
     // v305: a «Часть» sheet (a half-title between the chapters) stands before the next chapter on a right page of its own
     const partBefore = new Map();
     { let pending = null; for (const section of sections) { if (section.type === 'part') { /* v306: an empty part (nothing written, no photo) or one switched off is not printed */ const written = fieldValues(section,3).some(value => String(value||'').trim()) || (section.pages||[]).some(page => (page?.photos||[]).some(photo => imageSource(photo))); if (written && section.included !== false && section.pages?.[0]?.included !== false) pending = section; } else if (section.type === 'chapter') { if (pending) partBefore.set(section.id, pending); pending = null; } } }
-    const partPage = section => { const [sign, title, text] = fieldValues(section, 3); return P('part', { master: 'D01-PART', sectionId: section.id, partSign: sign, partTitle: title || section.title || '', partText: text, meta: bookMeta }); };
+    const partPage = section => { const [sign, title, text, top, foot] = fieldValues(section, 5); return P('part', { master: 'D01-PART', sectionId: section.id, partSign: sign, partTitle: title || section.title || '', partText: text, partTop: top, partFoot: foot, meta: bookMeta }); };
     chapters.forEach((chapter,index) => {
-      if (partBefore.has(chapter.sectionId)) { const part = partBefore.get(chapter.sectionId); /* v306: a photo laid on the part's sheet fills the page facing it */ const partPhotos=(part.pages||[]).flatMap(page=>page?.photos||[]).filter(photo=>imageSource(photo)); spreads.push({ id: `d01_part_${part.id}`, master: 'D01-SPREAD-PART', sectionId: part.id, left: partPhotos.length ? P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:part.id,source:{photos:partPhotos,title:''},photoIndex:0,title:''}) : P('blank', { meta: bookMeta }), right: partPage(part) }); }
+      if (partBefore.has(chapter.sectionId)) { const part = partBefore.get(chapter.sectionId); /* v306: a photo laid on the part's sheet fills the page facing it */ const partPhotos=(part.pages||[]).flatMap(page=>page?.photos||[]).filter(photo=>imageSource(photo)); spreads.push({ id: `d01_part_${part.id}`, master: 'D01-SPREAD-PART', sectionId: part.id, left: partPhotos.length ? P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:part.id,source:{photos:partPhotos,title:''},photoIndex:0,title:''}) : P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:[]}) /* v310: without a photo a quote of the part's first chapter faces it */, right: partPage(part) }); }
       // v285: every alternation starts anew in each chapter from the chapter's number — the same chapter laid out alone («Так
       // ляжет») and in the whole book gets the same accents and compositions (they ran on from the chapters before and differed)
       {const base=Math.max(0,chapterNoOf(chapter.sectionId)-1);bookCycleStep=base;darkNotes=base;accentBeat=base;soloStep=base;openStep=base;lastAccentAt=-9;
@@ -1221,7 +1235,7 @@
       // P01 — the hero's portrait (the author ticked «Портрет героя»): portrait
       // on the left, a short name/years/role block on the right; variants
       // rotate B → A → C.
-      const placePortrait=photoIndex=>{
+      const placePortrait=(photoIndex,nameHint)=>{
         const photo=chapter.photos[photoIndex];
         // The dark variant is only for a portrait whose edges are already
         // dark: a light studio background would turn into a grey haze.
@@ -1231,7 +1245,7 @@
         let variant=String(photo.heroVariant||(veryLight||edgeTone==='light'||edgeTone==='mid'?'A':edgeTone==='dark'?'C':['A','C'][portraitCount++%2])).toUpperCase()==='C'?'C':'A';
         if(variant==='C')(chapterAccents.dark++,lastDarkAt=spreads.length);
         const shared={sectionId:chapter.sectionId,source:chapter,photoIndex,p01Variant:variant,pageFormat:meta.format||'square',title:chapter.title};
-        const heroName=String(photo.heroName||photo.people||photo.caption||'').trim(),heroYears=String(photo.heroYears||photo.year||'').trim(),heroRole=String(photo.heroRole||'').trim(),heroNote=String(photo.heroNote||'').trim();
+        const heroName=String(photo.heroName||photo.people||photo.caption||nameHint||'').trim(),heroYears=String(photo.heroYears||photo.year||'').trim(),heroRole=String(photo.heroRole||'').trim(),heroNote=String(photo.heroNote||'').trim();
         // Without a name, years or role the right page would stand empty:
         // the chapter's text goes on there instead (or a quiet quote).
         const right=heroName||heroYears||heroRole||heroNote
@@ -1328,7 +1342,7 @@
           // facing the episode title, a long handwritten line and the text.
           // v306: the book keeps the manuscript's order — the photos of the sheets before this episode are laid before it opens (the
           // episode came first and they all piled up after it)
-          {const before=usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(imageSource(chapter.photos[position]))&&!chapter.photos[position]._episodeOpening&&Number(chapter.photos[position]._sourcePageIndex||0)<episode.pageIndex);
+          {const before=usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(imageSource(chapter.photos[position]))&&!chapter.photos[position]._episodeOpening&&(Number(chapter.photos[position]._sourcePageIndex||0)<episode.pageIndex||(Number(chapter.photos[position]._sourcePageIndex||0)===episode.pageIndex&&isPortraitHero(chapter.photos[position])))); /* v310: a hero's portrait laid on the episode's own sheet opens before the episode */
             const mark=position=>{usedPhotoIndices.add(position);usedPhotoSources.add(imageSource(chapter.photos[position]));return position;};
             const large=position=>P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:mark(position),title:chapter.title});
             const last=spreads[spreads.length-1];
@@ -1339,7 +1353,7 @@
             const optsFor=list=>{const by={};list.forEach(q=>{const id=chapter.photos[q]?.id;if(id)by[id]=longPhoto(q)?['pair','panorama']:['pair'];});return by;};
             let lastWide=false;
             while(before.length){const position=before.shift();
-              if(isPortraitHero(chapter.photos[position])){mark(position);placePortrait(position);continue;}
+              if(isPortraitHero(chapter.photos[position])){mark(position);placePortrait(position,Number(chapter.photos[position]._sourcePageIndex)===episode.pageIndex?[episode.title,episode.line].map(x=>String(x||'').trim()).find(x=>x&&x.length<=48):'');continue;}
               if(longPhoto(position)&&pref(position)!=='pair'&&(pref(position)==='panorama'||(!lastWide&&photoAspect(chapter.photos[position])>=1.45))){mark(position);lastWide=true;
                 const base={layout:'panorama',master:'D01-PANORAMA',sectionId:chapter.sectionId,source:chapter,photoIndex:position,panorama:true,title:chapter.title};
                 spreads.push({master:'D01-SPREAD-PANORAMA',sectionId:chapter.sectionId,left:P('photo',{...base,panoramaSide:'left'}),right:P('photo',{...base,panoramaSide:'right',hideCaption:true}),fixedRhythm:true,beat:'panorama',beatOptions:['pair','panorama'],beatOptionsByPhoto:optsFor([position])});continue;}

@@ -1563,3 +1563,7 @@ html.sh-shell.sh-is-night .ws-left.ph-sheet .ws-s,html.sh-shell.sh-is-night .ws-
 .ws-left .ws-pbar.ws-obar .ws-od{width:1px;height:50%;background:currentColor;opacity:.35}
 .ws-left .ws-pbar.ws-obar button[disabled]{opacity:.32;cursor:default}
 .ws-left .ws-pbar.ws-obar.one,.ws-left.ph-fam .ws-pbar.ws-obar{opacity:0!important;pointer-events:none!important}
+/* v310: a renamed section shows its old name struck through; a sheet turned off stays in the list, pale and struck through */
+.oc-chpick .cp-was{opacity:.5;text-decoration:line-through;text-decoration-thickness:1px;margin-right:2px}
+.oc-chpick .cp-row.off{opacity:.42}
+.oc-chpick .cp-row.off .cp-go{text-decoration:line-through;text-decoration-thickness:1px}

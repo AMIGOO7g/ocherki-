@@ -27,7 +27,7 @@ const MULTI_FIELD_PLACEHOLDERS={
   'back-cover':['Текст на задней обложке','Нижняя подпись (необязательно)'],
   title:['Название книги','Подзаголовок книги','Строка вверху — автор, годы или пусто','Семейная история','Город','Год','Очерки жизни'],
   dedication:['Текст посвящения','От кого (необязательно)','Наталья — супруга'],
-  part:['XIX','Название части','Несколько строк о времени (необязательно)'],
+  part:['XIX','Название части','Несколько строк о времени (необязательно)','Мелкая строка вверху страницы (необязательно)','Мелкая строка внизу страницы (необязательно)'],
   epigraph:['Текст цитаты','Источник или автор (необязательно)'],
   colophon:['Составитель','Дизайн и вёрстка','Год издания','Место издания']
 };
@@ -58,10 +58,35 @@ function toggleNoteParagraph(){
   clearSampleTextIfNeeded();
   const sel=getSelection();let n=sel&&sel.anchorNode;let p=n&&(n.nodeType===1?n:n.parentElement)?.closest?.('p');
   if(!p||!editor.contains(p)){p=null;}
+  if(p&&p.classList.contains('oc-note')){noteToggleEl(p);return;}
   if(p&&p.textContent.replaceAll(NOTE_MARK,'').trim()){p.classList.toggle('oc-note');}
   else{const np=document.createElement('p');np.className='oc-note oc-note-empty';np.appendChild(document.createTextNode(NOTE_MARK+NOTE_MARK));if(p&&!p.textContent.trim())p.replaceWith(np);else if(p)p.after(np);else editor.appendChild(np);p=np;}
   tidyNotes();editor.focus();try{const tn=[...p.childNodes].find(x=>x.nodeType===3);const r=document.createRange();if(tn){r.setStart(tn,Math.max(0,Math.min(tn.data.length,tn.data.lastIndexOf(NOTE_MARK)>0?tn.data.lastIndexOf(NOTE_MARK):1)));}else{r.selectNodeContents(p);r.collapse(false);}r.collapse(true);sel.removeAllRanges();sel.addRange(r);}catch(_){}
   const pg=currentPage();if(pg){pg.text=textFromEditor();pg.userEdited=true;syncSemanticHtml(pg);}persistSoon?.();window.__OCHERKI_EMIT_STRUCTURE?.();}
+// v310: italic inside a paragraph, as in Word — the words selected and Ctrl+I (or «К» over the selection). Kept in the text between two
+// invisible marks (U+2061), so the book sets the same words in italic
+const IT_MARK='⁡';
+function itHtml(h){return String(h).replace(/⁡([^⁡\n]*)⁡/g,'<i class="oc-it">⁡$1⁡</i>');}
+function toggleItalic(){const sel=getSelection();if(!sel||!sel.rangeCount)return false;const r=sel.getRangeAt(0);if(!editor.contains(r.commonAncestorContainer))return false;
+  if(isMultiFieldPageType(editor.dataset.pageType)||pageUsesForm(currentPage())||editor.dataset.pageType==='contents')return false;
+  const el=n=>(n&&(n.nodeType===1?n:n.parentElement));const inI=el(r.startContainer)?.closest?.('i.oc-it,i,em');
+  if(inI&&editor.contains(inI)){const t=document.createTextNode(String(inI.textContent||'').replaceAll(IT_MARK,''));inI.replaceWith(t);r.selectNode(t);sel.removeAllRanges();sel.addRange(r);}
+  else{if(r.collapsed)return true;const p0=el(r.startContainer)?.closest?.('p'),p1=el(r.endContainer)?.closest?.('p');if(p0&&p1&&p0!==p1){r.setEnd(p0,p0.childNodes.length);}
+    const txt=r.toString().replaceAll(IT_MARK,'');if(!txt.trim())return true;r.deleteContents();const i=document.createElement('i');i.className='oc-it';i.textContent=IT_MARK+txt+IT_MARK;r.insertNode(i);r.selectNodeContents(i);sel.removeAllRanges();sel.addRange(r);}
+  editor.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'formatItalic'}));return true;}
+document.addEventListener('keydown',e=>{if(!(typeof editor!=='undefined'&&editor.contains(e.target)))return;if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.code==='KeyI'||/^[iш]$/i.test(e.key))){e.preventDefault();toggleItalic();itBtnSync();}},true);
+const itBtn=(()=>{const b=document.createElement('button');b.type='button';b.className='oc-it-btn';b.textContent='К';b.title='Курсив — выделить эти слова (Ctrl+I)';b.hidden=true;document.body.appendChild(b);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleItalic();itBtnSync();});return b;})();
+function itBtnSync(){try{const sel=getSelection();const ok=sel&&sel.rangeCount&&!sel.isCollapsed&&editor.contains(sel.getRangeAt(0).commonAncestorContainer)&&currentSection()?.type==='chapter'&&!isMultiFieldPageType(editor.dataset.pageType);
+  if(!ok){itBtn.hidden=true;return;}const rc=sel.getRangeAt(0).getBoundingClientRect();itBtn.hidden=false;itBtn.style.left=Math.round(rc.left+rc.width/2-14)+'px';itBtn.style.top=Math.round(Math.max(4,rc.top-36))+'px';
+  const r0=sel.getRangeAt(0),n=r0.startContainer,inI=(n.nodeType===1?n:n.parentElement)?.closest?.('i');itBtn.classList.toggle('is-on',!!inI);}catch(_){itBtn.hidden=true;}}
+document.addEventListener('selectionchange',()=>requestAnimationFrame(itBtnSync));
+// v310: the sign beside a paragraph toggles THAT paragraph — on it becomes a note, off it is plain text again (never a new note)
+function noteToggleEl(p){if(!p||!editor.contains(p))return;clearSampleTextIfNeeded();if(!editor.contains(p))return;
+  if(p.classList.contains('oc-note')){p.classList.remove('oc-note','oc-note-empty');const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.data.includes(NOTE_MARK))n.data=n.data.replaceAll(NOTE_MARK,'');if(!p.textContent.trim())p.innerHTML='<br>';}
+  else p.classList.add('oc-note');
+  tidyNotes();try{editor.focus({preventScroll:true});const r=document.createRange();r.selectNodeContents(p);r.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}catch(_){}
+  const pg=currentPage();if(pg){pg.text=textFromEditor();pg.userEdited=true;if(String(pg.text||'').trim())pg.sample=false;syncSemanticHtml(pg);}persistSoon?.();window.__OCHERKI_EMIT_STRUCTURE?.();}
 // v308: «Благодарность» has a line of its own for the names — each on its own line, «Имя — кто это»; it goes to the book as a list
 function ocNamesBox(paper,p){let box=paper.querySelector(':scope>.oc-names');const sec=currentSection(),on=!!p&&(sec?.id==='thanks'||/благодар/i.test(String(sec?.title||p.title||'')))&&!isMultiFieldPageType(editor.dataset.pageType);
   paper.classList.toggle('has-names',on);if(!on){if(box)box.hidden=true;return;}
@@ -323,7 +348,12 @@ const photoToneBtn=document.getElementById('photoToneBtn');
 const pageNo=document.getElementById('pageNo');
 
 // v53: book hierarchy model: chapter -> episodes -> physical pages
+// v310: pages the author wrote on but still flagged as a sample — the book hid their text
+function fixOwnTextSamples(){const def=new Set(Object.values(AUTO_PAGE_SAMPLES||{}).map(v=>String(v||'').trim()));
+  sections.forEach(sec=>(sec.pages||[]).forEach(pg=>{if(!pg||pg.sample!==true||!(pg.userEdited||pg._userEdited))return;const t=String(pg.text||'').trim();if(!t||t.startsWith(SAMPLE_PREFIX)||def.has(t))return;pg.sample=false;}));}
 function normalizeBookHierarchy(){
+  try{fixOwnTextSamples();}catch(_){}
+  try{const ti=sections.findIndex(x=>x.id==='thanks'),fc=sections.findIndex(x=>x.type==='chapter');if(ti>fc&&fc>=0){const di=sections.findIndex(x=>x.id==='dedication');const [t]=sections.splice(ti,1);sections.splice(di>=0&&di<fc?di:fc,0,t);}}catch(_){} // v310: «Благодарности» live among the first pages
   sections.forEach(sec=>{
     if(sec.type!=='chapter') return;
     sec.episodes = {};
@@ -365,10 +395,10 @@ document.addEventListener('selectionchange',()=>{if(noteTg)requestAnimationFrame
 const noteMarks=(()=>{const wrap=document.querySelector('#activeSheet .paper');if(!wrap)return null;const box=document.createElement('div');box.className='oc-note-marks';wrap.appendChild(box);
   box.addEventListener('mousedown',e=>e.preventDefault());
   box.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;e.preventDefault();e.stopPropagation();const p=[...editor.querySelectorAll(':scope>p')][+b.dataset.i];if(!p)return;
-    try{editor.focus();const r=document.createRange();r.selectNodeContents(p);r.collapse(true);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}catch(_){}toggleNoteParagraph();paintNoteMarksSoon();});
+    noteToggleEl(p);paintNoteMarksSoon();});
   return box;})();
 let noteMarksRaf=0;function paintNoteMarksSoon(){if(!noteMarks||noteMarksRaf)return;noteMarksRaf=requestAnimationFrame(()=>{noteMarksRaf=0;paintNoteMarks();});}
-function paintNoteMarks(){if(!noteMarks)return;try{const pg=currentPage();if(!pg||isMultiFieldPageType(editor.dataset.pageType)||pageUsesForm(pg)||editor.dataset.pageType==='contents'||pg.sample){noteMarks.innerHTML='';return;}
+function paintNoteMarks(){if(!noteMarks)return;try{const pg=currentPage();if(!pg||isMultiFieldPageType(editor.dataset.pageType)||pageUsesForm(pg)||editor.dataset.pageType==='contents'||pg.sample||currentSection()?.type!=='chapter'){noteMarks.innerHTML='';return;}
   const paper=noteMarks.parentElement,pr=paper.getBoundingClientRect(),k=pr.width/(paper.offsetWidth||pr.width)||1,wr=document.querySelector('.editor-wrap')?.getBoundingClientRect();if(!wr){noteMarks.innerHTML='';return;}
   const ps=[...editor.querySelectorAll(':scope>p')];let h='';
   ps.forEach((p,i)=>{if(!p.textContent.replaceAll(NOTE_MARK,'').trim()&&!p.classList.contains('oc-note'))return;const r=p.getBoundingClientRect();if(!r.height||r.top<wr.top-2||r.top>wr.bottom-8)return;const on=p.classList.contains('oc-note');
@@ -617,8 +647,8 @@ function htmlFromText(t){
   return parts.map((p,i)=>{
     if(isSample && i===0)return `<p class="sample-lead" data-sample="lead">${esc(p)}</p>`;
     if(isSample)return `<p class="sample-body" data-sample="body">${esc(p)}</p>`;
-    if(p.includes(NOTE_MARK))return `<p class="oc-note">${esc(p)}</p>`; // v305: the author's note paragraph
-    return `<p>${esc(p)}</p>`;
+    if(p.includes(NOTE_MARK))return `<p class="oc-note">${itHtml(esc(p))}</p>`; // v305: the author's note paragraph
+    return `<p>${itHtml(esc(p))}</p>`;
   }).join('');
 }
 
@@ -1041,7 +1071,7 @@ function render(){setTimeout(()=>{try{paintNoteMarksSoon();}catch(_){}},60);
     if(!cam){cam=document.createElement('button');cam.type='button';cam.className='oc-cam';cam.setAttribute('aria-label','Добавить фото на этот лист');cam.title='На этот лист можно положить фото — перетащите его из стопки или нажмите здесь';
       cam.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
       cam.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();(document.getElementById('addPhotoBtn')||photoInput)?.click();});sh.appendChild(cam);}
-    let can=false;try{can=!!p&&canHavePhotos(p);}catch(_){}sh0.classList.toggle('oc-can-photo',can);
+    let can=false;try{can=!!p&&canHavePhotos(p)&&!['epigraph','title'].includes(currentSection()?.id)&&!['epigraph','title'].includes(p.type);}catch(_){} /* v310: no camera where the book takes no photo (the epigraph, the title) */sh0.classList.toggle('oc-can-photo',can);
     try{ocNamesBox(sh,p);}catch(_){}}}
 
   chapterLabel.textContent=p.title||currentSection().title||'Страница';
@@ -1079,7 +1109,7 @@ function render(){setTimeout(()=>{try{paintNoteMarksSoon();}catch(_){}},60);
     let hl=episodeRow.nextElementSibling;if(!hl||!hl.classList.contains('ep-hand')){hl=document.createElement('div');hl.className='ep-hand';hl.setAttribute('contenteditable','true');hl.setAttribute('spellcheck','false');hl.title='Строка от руки под названием эпизода — её можно написать свою';episodeRow.after(hl);}
     hl.hidden=!own;hl.closest('.paper')?.classList.toggle('has-ep-hand',own);if(own){if(document.activeElement!==hl)hl.textContent=String(p.episodeLine||'').trim();
       const story=String((p.photos||[]).find(ph=>ph&&ph.src&&String(ph.story||'').trim())?.story||'').trim().match(/^[^.!?…]+[.!?…]?/u)?.[0]||'';
-      hl.dataset.ph=(story&&story.length<=90?story:'')||autoEpisodeLine(p.text)||'строка от руки под названием эпизода';}}
+      {const auto=(story&&story.length<=90?story:'')||autoEpisodeLine(p.text)||'';hl.dataset.ph=auto?`книга подставит: «${auto}»`:'строка от руки под названием эпизода';}}}
 
   const showIncludeToggle=optionalAuto();
   const paperEl=activeSheet.querySelector('.paper');
@@ -1843,6 +1873,7 @@ editor.addEventListener('input',ev=>{
   p.text=textFromEditor();
   p.userEdited=true;
   p._userEdited=true;
+  if(p.sample===true&&String(p.text||'').trim()&&!String(p.text).startsWith(SAMPLE_PREFIX))p.sample=false; // v310: own text is never a sample
   syncSemanticHtml(p);
   pageIdentity(p);
 

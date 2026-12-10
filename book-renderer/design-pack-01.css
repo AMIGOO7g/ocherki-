@@ -3348,3 +3348,27 @@ body .dpk-page .dpk-names .dpk-name span{color:var(--dpk-muted,#7a6f62)!importan
 body .dpk-page .dpk-names .dpk-name span::before{content:" — "}
 body .dpk-page .dpk-names>p{display:block!important}
 body .dpk-page .dpk-xlong .dpk-names .dpk-name :is(b,span),body .dpk-page .dpk-xlong .dpk-names>p{font-size:16px!important}
+/* v310: «Посвящается» — small word above, the text centered in italic, names as a column (≤7) or one comma line; one font, no indent */
+.dpk-dedication.dpk-ded-v310{position:absolute;left:14%;right:14%;top:24%;text-align:center}
+.dpk-dedication.dpk-ded-v310.is-long{top:14%}
+.dpk-ded-v310 .dpk-kicker{font:italic 12px/1.2 'CormorantCy',Georgia,serif;letter-spacing:.14em;text-transform:none;margin:0 0 18px;color:inherit;opacity:.72}
+.dpk-ded-v310 blockquote{margin:0 0 16px;padding:0;border:0}
+.dpk-ded-v310 blockquote p,.dpk-ded-v310 .dpk-ded-names p{margin:0 0 .35em;text-indent:0!important;text-align:center!important;text-align-last:center!important;hyphens:none;font:italic 15px/1.5 'CormorantCy',Georgia,serif}
+.dpk-ded-v310 .dpk-ded-names{margin-top:6px}
+.dpk-ded-v310 .dpk-ded-names.is-col p{margin:0 0 .15em}
+.dpk-ded-v310 .dpk-ded-names.is-run p{line-height:1.6}
+/* v310: a short word under the part's sign spreads letter by letter over the sign's whole width */
+.dpk-part-title.is-under.is-spread{display:flex!important;justify-content:space-between;text-align:left!important;text-align-last:auto!important}
+.dpk-part-title.is-under.is-spread>span{display:block}
+.dpk-page .dpk-centered.dpk-ded-v310 .dpk-kicker{font:italic 13px/1.2 'CormorantCy',Georgia,serif!important;letter-spacing:.16em!important;text-transform:none!important;font-weight:400!important}
+.dpk-page .dpk-centered.dpk-ded-v310 p{font:italic 15px/1.5 'CormorantCy',Georgia,serif!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;color:inherit!important;opacity:1!important}
+.dpk-page .dpk-centered.dpk-ded-v310.is-long p{font-size:13.5px!important}
+/* v310: page numbers of the contents had a line of their own height (1) — the foot of «5» was cut */
+body .dpk-page.dpk-contents .dpk-content-row b{line-height:1.35!important;padding-bottom:1px!important;overflow:visible!important}
+body .dpk-page.dpk-contents .dpk-content-row{overflow:visible!important}
+/* v310: the part's small lines at the top and at the foot of the page (as under the hero's portrait) */
+body .dpk-page .dpk-part-top,body .dpk-page .dpk-part-foot{position:absolute!important;left:90px!important;right:90px!important;text-align:center!important;font:italic 400 13px/1.45 'PTSerifCy',Georgia,serif!important;color:var(--dpk-muted,#7a6f62)!important}
+body .dpk-page .dpk-part-top{top:72px!important}
+body .dpk-page .dpk-part-foot{bottom:72px!important}
+/* v310: the author's italic words */
+body .dpk-page em.dpk-em{font-style:italic!important}

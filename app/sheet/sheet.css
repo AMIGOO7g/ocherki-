@@ -1338,3 +1338,12 @@ html.is-night #activeSheet .paper>.oc-cam,body.is-night #activeSheet .paper>.oc-
 .host-night #activeSheet .paper>.oc-note-marks>button{color:#d8c19f}
 .host-night #activeSheet .paper>.oc-note-marks>button.is-on{color:#f0c98a}
 @media print{.oc-note-marks{display:none!important}}
+/* v310: over an episode only one line says where it stands («Глава 1 · Эпизод 2»); the grey hints show only while their field is empty */
+.paper.has-ep-hand .episode::after{content:none!important}
+.ep-hand:not(:empty)::after{content:none}
+.ep-hand::after{content:"строка от руки под названием"}
+/* v310: italic inside a paragraph and the small «К» over a selection */
+.editor i.oc-it,.editor i,.editor em{font-style:italic}
+.oc-it-btn{position:fixed;z-index:60;width:28px;height:28px;border-radius:50%;border:1px solid rgba(106,74,46,.35);background:#f6efe3;color:#4c3827;font:italic 600 15px/1 Georgia,serif;box-shadow:0 2px 6px rgba(60,40,20,.18);cursor:pointer;padding:0}
+.oc-it-btn[hidden]{display:none}
+.oc-it-btn.is-on{background:#6a4a2e;color:#f6efe3}
