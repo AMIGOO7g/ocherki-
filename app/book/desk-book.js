@@ -204,7 +204,7 @@
   addEventListener('click',e=>{if(!pmenu.hidden&&!pmenu.contains(e.target)&&!e.target.closest?.('.bk-kl'))pmenu.hidden=true;},true);
   pmenu.addEventListener('click',e=>{const o=e.target.closest('[data-key]');if(!o)return;const k=pmenu.dataset.set,key=o.dataset.key;pmenu.hidden=true;relayout(k,key);});
   function relayout(k,key){const B=BK();if(busy||flipping||(k==='format'?B.format():k==='album'?(window.OCHERKI_BOOK_META?.albumMode||'mosaic'):B.photoMode())===key)return;window.__ocherkiHideFrameTools?.();busy=true;why='пересборка: '+k+' '+key;J('книга','пересборка: '+k+' → '+key);rustle();
-    const plate=kl.querySelector(`[data-set="${k}"]`);plate?.classList.add('bk-busy');
+    const plate=kl.querySelector(`[data-set="${k}"]`);plate?.classList.add('bk-busy');const prevFormat=k==='format'?B.format():'';
     // the sheet of the open spread stays open: the book is laid out anew and opens on it again
     const keep=window.__ocherkiSheetForSpread?.(cur);
     // v260: the old book goes away altogether (a tenth of it stayed seen in the middle) and the running girl takes its place while
@@ -215,7 +215,7 @@
     const dim=[spreadEl,$('.bk-stripv')].map(el=>el.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out',fill:'forwards'}));/* v297: in the middle of the book (she kept the place she had over «Так ляжет»: at the right, by the plates) */girl.classList.remove('side','plate','desk');girl.style.left='';girl.style.top='';girl.querySelector('span').textContent='Собирается книга';girl.classList.add('on');spreadEl.style.pointerEvents='none';
     requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
       try{if(k==='format')B.setFormat(key,true);else if(k==='album'){window.OCHERKI_BOOK_META.albumMode=key;try{localStorage.setItem('ocherki_album_mode',key);}catch(_){}window.__ocherkiPeekSig='';}else B.setPhotoMode(key,true);}catch(err){console.warn('book relayout',err);}
-      const done=()=>{try{n=B.ready();const pk=keep&&window.__ocherkiPeekPage?.(keep.pageUid,-1);cur=Math.max(0,Math.min(n-1,pk?pk.spread:cur));
+      const done=()=>{try{n=B.ready();/* v315: a format the book would not lay out in goes back to the one it had — never an empty book that neither turns nor opens */if(!n&&prevFormat&&prevFormat!==key){B.setFormat(prevFormat);n=B.ready();window.OCHERKI_SAY?.('В этом формате книга пока не сложилась — вернул прежний');J('книга','формат '+key+' не сложился — возвращён '+prevFormat,2);}const pk=keep&&window.__ocherkiPeekPage?.(keep.pageUid,-1);cur=Math.max(0,Math.min(n-1,pk?pk.spread:cur));
         var side=[vars,kl,kr,notes].filter(el=>!el.hidden).map(el=>[el,el.getBoundingClientRect()]);
         measure();buildStrip();show(cur);plates();}catch(err){console.warn('book relayout',err);}
         // v288: the plates move on the compositor (transform), and the little spreads wait until they have come to rest (they were drawn
@@ -342,6 +342,7 @@
     if(since&&now-since>30000&&!document.hidden){J('сторож','книга была занята '+Math.round((now-since)/1000)+' с ('+(busy?'busy ':'')+(open.wait?'wait ':'')+(flipping?'flip ':'')+was+') — сброшено',2);
       busy=false;open.wait=false;flipping=false;since=0;openT0=0;try{kite.classList.remove('on');H.classList.remove('oc-kite-keep','rk-leaving','rk-allgo');girl.classList.remove('on');onPlate(girl,false);onPlate(kite,false);}catch(_){}}
     if(flipping&&fl0&&now-fl0>12000){J('сторож','листание зависло — сброшено',2);flipping=false;fl0=0;}},500);}
+  window.__ocBkState=()=>({isOpen,busy,flipping,wait:!!open.wait,why,cur,n});
   function open(){if(isOpen||busy||open.wait){J('книга','«Книга» нажата, но не открылась: '+(isOpen?'уже открыта':busy?'занята ('+why+')':'ждёт ('+why+')'),isOpen?0:1);return;}
     if(!openT0)openT0=performance.now();why='открытие';
     // from «Рукопись» its sheets go away first (the book came in over them while they were still there)
@@ -659,7 +660,7 @@
   const chapterName=t=>String(t||'').replace(/^Глава\s+\d+[.:]?\s*/i,'');
   // v289: where a photograph named in a note lies in the author's sheets (the contents' photo is the cover's: its note led to the
   // book's opening instead)
-  function photoHome(id){const st=window.__ocherkiLastStructure;if(!id||!st)return null;for(const sec of st.sections||[])for(const pg of sec.pages||[])if((pg.photos||[]).some(ph=>String(ph?.id||'')===String(id)))return {sectionId:sec.id,pageUid:pg.uid||pg.id};
+  function photoHome(id){/* v315: the editor's own sheets first (the book may not have been laid out yet: «заменить» went nowhere) */let st=null;try{st=window.OCHERKI_MANUSCRIPT?.structure?.()||null;}catch(_){}st=st||window.__ocherkiLastStructure;if(!id||!st)return null;for(const sec of st.sections||[])for(const pg of sec.pages||[])if((pg.photos||[]).some(ph=>String(ph?.id||'')===String(id)))return {sectionId:sec.id,pageUid:pg.uid||pg.id};
     if(String(id)==='cover'){const sec=(st.sections||[]).find(x=>x.id==='cover'),pg=sec?.pages?.[0];if(pg)return {sectionId:'cover',pageUid:pg.uid||pg.id};}return null;}
   let noteGo=null,notesPg=0;
   // v291: one name for each note, shared with the bell (it rings for a new one and lights it here)

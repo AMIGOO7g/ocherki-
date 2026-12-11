@@ -1274,7 +1274,9 @@
       const lay=role2==='author-note'?' dpk-author':role2==='thanks'?' dpk-thanks-col':'';
       /* v314: a short closing line keeps its own place — «P.S.» on its own line, «С уважением, Александр!» and the like set to the right in gold */
       if(fm.body&&role2!=='thanks'){const ps=fm.body.match(/<p>[^<]*<\/p>/g)||[];let seenPs=false;fm.body=ps.map((tag,i)=>{const t=tag.slice(3,-4).trim();if(/^P\.?\s?S\.?$/i.test(t)){seenPs=true;return `<p class="dpk-ps">${t}</p>`;}
-        const tail=i>=ps.length-3&&t.length<=60&&i>0&&(ps.length-i)<=2;return tail?`<p class="dpk-sign-line">${t}</p>`:tag;}).join('');}
+        return tag;}).join('');}
+      /* v315: the closing line is the author's own field («Заключительная строка или подпись»), never guessed from the text */
+      {const sl=String(source.signLine||page.signLine||'').trim();if(sl)fm.body=(fm.body||'')+`<p class="dpk-sign-line">${esc(sl)}</p>`;}
       /* v312: no layout by the page's name (a renamed page became a dedication) */
       return article(masters[page.kind] || 'D01-FINAL', `<div class="dpk-running">${esc(meta.title || 'Семейная хроника')}</div><div class="dpk-centered dpk-final-copy${fm.size}${role2==='about'?' dpk-about':''}${lay}${page.frontTop?' dpk-top':''}">${sameHead?'':`<div class="dpk-kicker">${label}</div>`}<h2>${title || esc(meta.title || '')}</h2><div class="dpk-short-rule"></div>${fm.body?`<div class="dpk-final-text">${fm.body}</div>`:''}${fm.list}</div>${folio}`); /* v306: no signature put in by itself («Александр · 2026») — the author signs in the text */
     }
@@ -1620,7 +1622,10 @@
       const target=area.querySelector(`[data-flow-cell="${index}"] .dpk-source-copy`);
       const localRanges=activeRanges.filter(item=>item.end>offset).map(item=>({...item,start:Math.max(0,item.start-offset),end:item.end-offset})).filter(item=>item.start<rest.length&&item.end>0);
       const opensParagraph=offset===0?Boolean(page.startsParagraph):/\r?\n[ \t]*\r?\n[ \t\r\n]*$/u.test(flowSourceText(flow));
-      const split=splitRenderedText(target,rest,breaksNow(),localRanges,opensParagraph);
+      let split=splitRenderedText(target,rest,breaksNow(),localRanges,opensParagraph);
+      /* v315: a short tail (the end of a note, a word or two) that the measure could not place is set whole in a tall empty column
+         rather than leaving the whole book empty — only in the last, tolerant pass */
+      if(!split.head&&rest&&globalThis.OCHERKI_TOLERANT_LAYOUT&&rest.length<=600&&target.parentElement.getBoundingClientRect().height>=leading*8){target.innerHTML=sourceMarkup(rest,breaksNow(),localRanges,true,opensParagraph);split={head:rest,tail:'',maximumConfirmed:false};}
       if(!split.head&&rest&&target.parentElement.getBoundingClientRect().height>=leading)throw new Error('Следующий фрагмент нельзя поместить в колонку без обрезки.');
       flow.paragraphStarts[index]=opensParagraph;flow.cells[index]=split.head;flow.inlineRanges[index]=clipRanges(localRanges,split.head.length);flow.cellBreaks[index]=register('cell',split.head,index);flow.maximal[index]=split.maximumConfirmed;rest=split.tail;
     };

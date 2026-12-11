@@ -3369,7 +3369,7 @@ body .dpk-page .dpk-caption.dpk-caption-line:not(.dpk-who-caption){white-space:n
    the signature's own letters */
 body .dpk-page.dpk-dedication .dpk-centered.dpk-ded-v310 .dpk-ded-names{margin:14px 0 18px!important}
 /* v311b: a note that opens a column: its upper rule sits above the line, the text starts level with the facing column */
-body .dpk-page .dpk-source-copy>.dpk-note-inline:first-child,body .dpk-page .dpk-source-copy>.dpk-paragraph-indent:first-child+.dpk-note-inline{margin-top:calc(-.32em - 1px)!important}
+body .dpk-page .dpk-source-copy>.dpk-note-inline:not(.dpk-note-cont):first-child,body .dpk-page .dpk-source-copy>.dpk-paragraph-indent:first-child+.dpk-note-inline:not(.dpk-note-cont){margin-top:calc(-.32em - 1px)!important}
 
 /* v313: the first pages in ONE hand (the old layers of sizes and colours removed). The layout may differ page to page — one column,
    centred, a narrow column — but the type is the same everywhere: headings 31px Cormorant in gold; the words 16px PT Serif italic in

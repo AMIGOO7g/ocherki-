@@ -390,3 +390,18 @@ html.sh-shell.sh-is-night .rk-sh.rk-piling.rk-pb{--shd:0 calc(2px / var(--sc,1))
 /* v309: few chapters stand in the middle of the desk (empty places of the grid kept them at its left edge; they then gathered and
    flew away under «Рукопись», not under the bar) */
 .rk-all{grid-template-columns:repeat(auto-fit,230px)}
+/* v315: the chapter as a solitaire — every sheet on the desk; the photographs at a sheet's foot, to be carried */
+.rk-board .rk-ph{display:none}
+.rk-sh .rk-phs{position:absolute;left:7%;right:7%;bottom:6%;top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;z-index:9;pointer-events:auto}
+.rk-sh:has(.rk-phs) .rk-txt{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - var(--phsh,46%) - 40px),transparent calc(100% - var(--phsh,46%)));mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - var(--phsh,46%) - 40px),transparent calc(100% - var(--phsh,46%)))}
+.rk-sh .rk-phs img{position:static!important;inset:auto!important;height:auto!important;max-width:none!important;rotate:0deg!important;opacity:1;width:100%!important;aspect-ratio:4/3;object-fit:cover;box-sizing:border-box;border:9px solid #fbf7ef;box-shadow:0 3px 8px rgba(60,40,20,.32);cursor:grab;transition:transform .25s ease,box-shadow .25s ease,opacity .2s ease}
+.rk-sh .rk-phs img.bw{filter:grayscale(1)}
+.rk-sh .rk-phs img.hero{border-color:#e9d7ad}
+.rk-sh .rk-phs img:hover{transform:translateY(-8px) rotate(-1.5deg);box-shadow:0 12px 22px rgba(60,40,20,.38)}
+.rk-sh .rk-phs img.rk-phaway{opacity:.25}
+.rk-sh .rk-phs img.rk-phat{transform:translateX(-14px);box-shadow:-10px 0 0 #b8955b}
+.rk-sh .rk-phmore{display:flex;align-items:center;justify-content:center;font:italic 54px/1 'Cormorant Garamond',Georgia,serif;color:#7a6650;border:3px dashed rgba(122,102,80,.4)}
+.rk-phfly{position:fixed;z-index:2147483600;pointer-events:none;object-fit:cover;border:3px solid #fbf7ef;box-shadow:0 14px 30px rgba(40,25,10,.45);transform-origin:50% 50%}
+.rk-sh{transition:translate .28s ease}
+.rk-sh:not(.rk-carried):not(.gone):hover{translate:0 -10px}
+.rk-sh.rk-phover .rk-in{outline:6px solid rgba(184,149,91,.85);outline-offset:-6px}

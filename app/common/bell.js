@@ -48,7 +48,7 @@
   const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=SW*dpr;cv.height=VH*dpr;};fit();addEventListener('resize',fit);
   const mode=()=>H.classList.contains('sh-is-night')?2:H.classList.contains('sh-is-evening')?1:0;
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const V='?v=20261206-v314';
+  const V='?v=20261206-v315';
   // v297: three kinds side by side — the notes (beige, a numbered tag), letters (grey-blue, an envelope, its number in ink on its corner),
   // edits from the family (sage, a quill and a small round tag). The letters and the edits come by OCHERKI_BELL.send(kind,items)
   const KIND={note:{src:'assets/common/balloon.png',ratio:362/280,knot:.994,title:'заметки к книге'},
@@ -211,7 +211,7 @@
     card.pg.addEventListener('click',e=>{e.stopPropagation();const bt=e.target.closest('[data-pg]');if(!bt||bt.disabled)return;pgAt+= +bt.dataset.pg;litId='';draw(true);});
     card.list.addEventListener('click',e=>{e.stopPropagation();const bt=e.target.closest('button[data-a]'),nt=e.target.closest('.ocn');if(!bt||!nt)return;const x=(card.list._L||[]).find(y=>y.id===nt.dataset.id);if(!x)return;
       if(card.other){try{x.on?.(bt.dataset.a);}catch(_){}const q=others[card.other.kind]||[],i=q.indexOf(x);if(i>=0)q.splice(i,1);const j=card.other.items.indexOf(x);if(j>=0)card.other.items.splice(j,1);if(bt.dataset.a==='keep'||bt.dataset.a==='later'){nt.classList.add('gone');setTimeout(()=>draw(true),380);}else closeCard();return;}
-      if(/^new:/.test(x.id)){const i=local.indexOf(x);if(i>=0)local.splice(i,1);nt.classList.add('gone');setTimeout(()=>draw(true),380);return;}
+      if(/^new:/.test(x.id)){const i=local.indexOf(x);if(i>=0)local.splice(i,1);/* v315: «заменить» goes to that photo on its sheet, its «Заменить» blinking (it only took the note away) */if(bt.dataset.a==='text'&&x.d.ph){try{D()?.noteDo?.('text',{ph:x.d.ph});}catch(_){}closeCard();return;}nt.classList.add('gone');setTimeout(()=>draw(true),380);return;}
       try{D()?.noteDo?.(bt.dataset.a,x.d);}catch(_){}
       if(bt.dataset.a==='keep'){if(!D()?.noteDo){const s=okSet();s.add(x.d.p);try{localStorage.setItem('ocherki_report_ok',JSON.stringify([...s]));}catch(_){}}nt.classList.add('gone');setTimeout(()=>draw(true),380);}else closeCard();});
     if(!other)unseen=0;}

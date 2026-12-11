@@ -1024,7 +1024,7 @@
     if(photoHeavy){photoBeatWeights.t07=45;photoBeatWeights.t06=40;photoBeatWeights.t10=35;photoBeatWeights.two=30;}
     if(textHeavy){photoBeatWeights.t08=40;photoBeatWeights.hspread=40;photoBeatWeights.three=5;}
     // v274: openings of episodes alternate — after one opened with a quote, the next one without its own photo takes a free photo
-    let lastOpeningQuote=false;
+    let lastOpeningQuote=false,photoRunV315=0;
     let photoBeatSeed = textSeed(chapters.map(chapter=>chapter.text).join('|'))||1, lastPhotoBeat = '', recentPhotoBeats = [], portraitCount = 0, t10Count = 0, t12Count = 0;
     // meta.forcePhotoBeat as a list (demo and acceptance books): each beat is used once, as soon as it is eligible.
     const forcedBeatQueue = Array.isArray(meta.forcePhotoBeat) ? meta.forcePhotoBeat.slice() : [];
@@ -1375,6 +1375,16 @@
                 const base={layout:'panorama',master:'D01-PANORAMA',sectionId:chapter.sectionId,source:chapter,photoIndex:position,panorama:true,title:chapter.title};
                 spreads.push({master:'D01-SPREAD-PANORAMA',sectionId:chapter.sectionId,left:P('photo',{...base,panoramaSide:'left'}),right:P('photo',{...base,panoramaSide:'right',hideCaption:true}),fixedRhythm:true,beat:'panorama',beatOptions:['pair','panorama'],beatOptionsByPhoto:optsFor([position])});continue;}
               lastWide=false;
+              /* v315: photo spreads in a row are not all alike — the second of a run lays three or four photos together on one page
+                 (as the album does) beside a large one, the third gives one photo the soft oval; then the pairs come again */
+              const plain=q=>q!=null&&!isPortraitHero(chapter.photos[q])&&!(pref(q)==='panorama'&&longPhoto(q))&&!pref(q).replace('auto','');
+              const prevSp=spreads[spreads.length-1],prevPair=prevSp?.sectionId===chapter.sectionId&&prevSp.beat==='pair';photoRunV315=prevPair?photoRunV315+1:0;
+              if(photoRunV315%3===1&&plain(position)){const group=[position];while(group.length<4&&before.length&&plain(before[0]))group.push(before.shift());
+                if(group.length>=3){const big=before.length&&plain(before[0])?before.shift():null;group.forEach(mark);
+                  spreads.push({master:'D01-SPREAD-PHOTO-MOSAIC',sectionId:chapter.sectionId,left:P('mosaic',{layout:'mosaic',master:'D01-MOSAIC',sectionId:chapter.sectionId,source:chapter,photoIndices:group,title:chapter.title}),right:big!=null?large(big):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'mosaic',beatOptions:['pair','panorama'],beatOptionsByPhoto:optsFor(group)});continue;}
+                for(let q=group.length-1;q>=1;q--)before.unshift(group[q]);}
+              if(photoRunV315%3!==0&&plain(position)){const next=before.length&&plain(before[0])?before.shift():null;
+                spreads.push({master:'D01-SPREAD-PHOTO-VIGNETTE',sectionId:chapter.sectionId,left:P('vignette',{layout:'x-vignette',master:'D01-X-VIGNETTE',sectionId:chapter.sectionId,source:chapter,photoIndex:mark(position),title:chapter.title,pageFormat:meta.format||'square'}),right:next!=null?large(next):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'vignette',beatOptions:['pair','panorama'],beatOptionsByPhoto:optsFor([position])});continue;}
               const next=before.length&&!isPortraitHero(chapter.photos[before[0]])&&!(pref(before[0])==='panorama'&&longPhoto(before[0]))?before.shift():null;
               spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:large(position),right:next!=null?large(next):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'pair',beatOptions:['pair','panorama'],beatOptionsByPhoto:optsFor([position,next].filter(q=>q!=null))});}}
           episode.opened=true;
@@ -1812,7 +1822,10 @@
         while(left.length){
           const first=left[0],wish=String(chapter.photos[first]?.layoutPreference||''),isWide=photoAspect(chapter.photos[first])>=1.45;
           const options=[...(left.length>=2?['pair','quoteband']:[]),...(left.length>=3?['closing3']:[]),'photoquote',...(isWide?['panorama']:[])];
-          const choice=options.includes(wish)?wish:left.length===1?'photoquote':left.length===2||left.length===4?'pair':'closing3';
+          let choice=options.includes(wish)?wish:left.length===1?'photoquote':left.length===2||left.length===4?'pair':'closing3';
+          /* v315: never the same closing spread twice running (four photos made two identical pairs) unless the author chose it */
+          {const prev=spreads[spreads.length-1],prevBeat=prev?.sectionId===chapter.sectionId?prev.beat:'';
+            if(!options.includes(wish)&&choice===prevBeat){const alt=['closing3','quoteband','pair','photoquote'].find(x=>x!==prevBeat&&options.includes(x)&&!(x==='photoquote'&&prevBeat==='photoquote'));if(alt)choice=alt;}}
           if(choice==='panorama'){
             const photoIndex=mark(left.shift());
             const base={layout:'panorama',master:'D01-PANORAMA',sectionId:chapter.sectionId,source:chapter,photoIndex,panorama:true,title:chapter.title};

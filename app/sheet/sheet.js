@@ -96,6 +96,17 @@ function ocNamesBox(paper,p){let box=paper.querySelector(':scope>.oc-names');con
   if(!box){box=document.createElement('div');box.className='oc-names';box.innerHTML='<div class="oc-names-l">Имена — каждое с новой строки, через тире кто это</div><div class="oc-names-t" contenteditable="true" spellcheck="true" data-ph="Мария Ивановна — за письма и фотографии"></div>';paper.appendChild(box);
     const t=box.querySelector('.oc-names-t');t.addEventListener('input',()=>{const pg=currentPage();if(!pg)return;pg.names=t.innerText.replace(/\n{2,}/g,'\n').trim();pg.userEdited=true;t.classList.toggle('is-empty',!pg.names);persistSoon?.();try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}});}
   box.hidden=false;const t=box.querySelector('.oc-names-t');if(document.activeElement!==t){t.innerText=String(p.names||'');}t.classList.toggle('is-empty',!String(p.names||'').trim());}
+/* v315: «Об этой книге», «От автора», «Благодарность» have an optional line of their own — the closing words or the signature, set in gold
+   at the foot of the page (before, the last short lines of the text were guessed to be it). Old books: those lines move here once. */
+function ocSignBox(paper,p){let box=paper.querySelector(':scope>.oc-sign');const sec=currentSection(),on=!!p&&['about','author','thanks'].includes(sec?.id)&&!isMultiFieldPageType(editor.dataset.pageType);
+  paper.classList.toggle('has-sign',on);if(!on){if(box)box.hidden=true;return;}
+  if(p.signLine===undefined&&p.sample!==true){let txt=String(p.text||'').trimEnd();const tail=[];
+    while(tail.length<2){const i=txt.lastIndexOf('\n');if(i<0)break;const t=txt.slice(i+1).trim();if(!t||t.length>60||/^P\.?\s?S/i.test(t)||t.includes(NOTE_MARK))break;tail.unshift(t);txt=txt.slice(0,i).trimEnd();}
+    p.signLine=tail.join(' ');if(tail.length){p.text=txt;try{syncSemanticHtml(p);}catch(_){}try{if(currentPage()===p)editor.innerHTML=htmlFromText(p.text);}catch(_){}persistSoon?.();}}
+  if(!box){box=document.createElement('div');box.className='oc-sign';box.innerHTML='<div class="oc-sign-l">Заключительная строка или подпись — выделится золотом внизу страницы (можно не заполнять)</div><div class="oc-sign-t" contenteditable="true" spellcheck="true" data-ph="С уважением, Александр"></div>';paper.appendChild(box);
+    const t=box.querySelector('.oc-sign-t');t.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();t.blur();}});
+    t.addEventListener('input',()=>{const pg=currentPage();if(!pg)return;pg.signLine=t.innerText.replace(/\s+/g,' ').trim();pg.userEdited=true;t.classList.toggle('is-empty',!pg.signLine);persistSoon?.();try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}});}
+  box.hidden=false;const t=box.querySelector('.oc-sign-t');if(document.activeElement!==t){t.innerText=String(p.signLine||'');}t.classList.toggle('is-empty',!String(p.signLine||'').trim());}
 function isMultiFieldPageType(t){ return Object.prototype.hasOwnProperty.call(MULTI_FIELD_PLACEHOLDERS,t); }
 const initialParas=[
 `История семьи чаще всего начинается не с громких событий, а с едва уловимых подробностей: с дороги, по которой когда-то шли пешком, с дома, где по вечерам зажигали лампу, с имени, которое в детстве звучало особенно тепло. Эти маленькие детали переживают годы и становятся тем, из чего складывается память рода.`,
@@ -362,7 +373,17 @@ function fixOwnTextSamples(){const def=new Set(Object.values(AUTO_PAGE_SAMPLES||
    the photos, the longer words and the rest are kept */
 /* v314: the dedication's names, kept one per line before, become one line with commas (the field is one line now) */
 function namesLineV314(){const d=sections.find(x=>x.id==='dedication')?.pages?.[0];if(!d||d.sample)return;const f=String(d.text||'').split(/\n{2,}/);if(f.length<3)return;const n=f[2].split(/\n+/).map(x=>x.trim()).filter(Boolean);if(n.length>1){f[2]=n.join(', ');d.text=f.join('\n\n');}}
-function mergePartsV314(){for(let i=sections.length-2;i>=0;i--){const a=sections[i],b=sections[i+1];if(a?.type!=='part'||b?.type!=='part')continue;
+function mergePartsV314(){
+  /* v315: a part stranded among the first pages (between the epigraph and the contents…) is not printed: it goes to the part that
+     opens the next chapter (its words fill that one if it is empty), or, when the chapter has no part, it moves to stand right before it */
+  for(let i=sections.length-1;i>=0;i--){const a=sections[i];if(a?.type!=='part')continue;let j=i+1;while(j<sections.length&&!['part','chapter'].includes(sections[j]?.type))j++;
+    if(j===i+1||j>=sections.length)continue;const b=sections[j];
+    if(b.type==='part'){const pa=a.pages?.[0]||{},pb=b.pages?.[0]||(b.pages=[{}])[0];const empty=x=>!String(x.text||'').replace(/\s+/g,'').length||x.sample;
+      if(empty(pb)&&!empty(pa)){pb.text=pa.text;pb.sample=false;pb.userEdited=true;}if(!(pb.photos||[]).length&&(pa.photos||[]).length)pb.photos=pa.photos;
+      sections.splice(i,1);if(activeSection>i)activeSection--;}
+    else{sections.splice(i,1);sections.splice(j-1,0,a);if(activeSection===i)activeSection=j-1;else if(activeSection>i&&activeSection<=j-1)activeSection--;}}
+  if(activeSection>=sections.length)activeSection=sections.length-1;
+  for(let i=sections.length-2;i>=0;i--){const a=sections[i],b=sections[i+1];if(a?.type!=='part'||b?.type!=='part')continue;
   const pa=a.pages?.[0]||{},pb=b.pages?.[0]||{};const keep=(pb.photos||[]).length>=(pa.photos||[]).length?b:a,drop=keep===a?b:a;const pk=keep.pages[0],pd=drop.pages[0]||{};
   if(!(pk.photos||[]).length&&(pd.photos||[]).length)pk.photos=pd.photos;if(String(pd.text||'').trim().length>String(pk.text||'').trim().length&&!pd.sample){pk.text=pd.text;pk.sample=false;pk.userEdited=true;}
   if(keep.included===false&&drop.included!==false)keep.included=true;const di=sections.indexOf(drop);sections.splice(di,1);if(activeSection>di)activeSection--;if(activeSection>=sections.length)activeSection=sections.length-1;}}
@@ -1097,7 +1118,19 @@ function updateStack(){
 
   stackIndicator.classList.toggle('show',pages.length>1);
   if(pageNo)pageNo.textContent=String(currentPageIndex()+1);
+  ribbonsV315();
 }
+/* v315: a ribbon on each sheet of the stack says what the sheet is — глава (gold, with its number), часть (bordeaux), эпизод (muted green),
+   документ (grey); a plain sheet has none */
+function sheetKindV315(sec,p,i){if(!sec||!p)return'';if(sec.type==='part')return'part';if(sec.type!=='chapter')return'';
+  if(p.type==='document'||p.bookRole==='document')return'doc';if(i===0)return'chapter';if(p.isEpisodeStart===true)return'episode';return'';}
+function ribbonsV315(){try{const sec=currentSection(),pages=currentPages(),act=document.getElementById('activeSheet');
+  const put=(el,i)=>{if(!el)return;let r=el.querySelector(':scope>.kind-ribbon');const k=i==null?'':sheetKindV315(sec,pages[i],i);
+    if(!k){if(r)r.remove();el.removeAttribute('data-kind');return;}
+    if(!r){r=document.createElement('i');r.className='kind-ribbon';r.setAttribute('aria-hidden','true');el.appendChild(r);}
+    el.dataset.kind=k;r.textContent=k==='chapter'?String(chapterNumberFor(sec)||''):'';
+    r.title={chapter:'Начало главы',part:'Часть',episode:'Начало эпизода',doc:'Документ'}[k];};
+  put(act,currentPageIndex());ghostEls.forEach(({el})=>put(el,el.dataset.target!==undefined?+el.dataset.target:null));}catch(_){}}
 
 /* v313: a first page whose text was erased to nothing comes back as its sample (pale on the sheet, «образец» in «Так ляжет»); never in print */
 window.__ocAutoSamples=AUTO_PAGE_SAMPLES;
@@ -1122,7 +1155,7 @@ function render(){setTimeout(()=>{try{paintNoteMarksSoon();}catch(_){}},60);rest
       cam.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
       cam.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();(document.getElementById('addPhotoBtn')||photoInput)?.click();});sh.appendChild(cam);}
     let can=false;try{can=!!p&&canHavePhotos(p)&&!['epigraph','title'].includes(currentSection()?.id)&&!['epigraph','title'].includes(p.type);}catch(_){} /* v310: no camera where the book takes no photo (the epigraph, the title) */sh0.classList.toggle('oc-can-photo',can);
-    try{ocNamesBox(sh,p);}catch(_){}}}
+    try{ocNamesBox(sh,p);}catch(_){}try{ocSignBox(sh,p);}catch(_){}}}
 
   chapterLabel.textContent=p.title||currentSection().title||'Страница';
   chapterLabel.setAttribute('contenteditable','true');
@@ -3487,6 +3520,7 @@ window.addEventListener('message',e=>{
           text: String(page.text || '').replace(/([а-яё][.!?…»])(?=[А-ЯЁ])/gu, '$1 '),
           semanticHtml: String(page.semanticHtml || ''),
           names: String(page.names || ''),
+          signLine: String(page.signLine || ''),
           quote: String(page.quote || ''),
           eraDate: String(page.eraDate || ''),
           dateLabel: String(page.eraDate || page.dateLabel || ''),
@@ -3891,7 +3925,9 @@ window.addEventListener('message',e=>{
     else if(a === 'movePhoto') {
       saveEditor();let from=null,to=null;sections.forEach(sec=>(sec.pages||[]).forEach(pg=>{const k=pg.uid||pg.id;if(k===d.fromPageUid)from=pg;if(k===d.toPageUid)to=pg;}));
       const i=(from?.photos||[]).findIndex(ph=>String(ph.id||'')===String(d.photoId));
-      if(from&&to&&from!==to&&i>=0){const [ph]=from.photos.splice(i,1);to.photos=Array.isArray(to.photos)?to.photos:[];const at=Number.isInteger(d.toIndex)?Math.max(0,Math.min(to.photos.length,d.toIndex)):to.photos.length;to.photos.splice(at,0,ph);
+      /* v315: within one sheet — the photo takes another place in its order */
+      if(from&&to&&from===to&&i>=0&&Number.isInteger(d.toIndex)){const [ph]=from.photos.splice(i,1);const at=Math.max(0,Math.min(from.photos.length,d.toIndex>i?d.toIndex-1:d.toIndex));from.photos.splice(at,0,ph);from.userEdited=true;persistSoon();render();emitStructure();}
+      else if(from&&to&&from!==to&&i>=0){const [ph]=from.photos.splice(i,1);to.photos=Array.isArray(to.photos)?to.photos:[];const at=Number.isInteger(d.toIndex)?Math.max(0,Math.min(to.photos.length,d.toIndex)):to.photos.length;to.photos.splice(at,0,ph);
         from.userEdited=true;to.userEdited=true;if(to.sample&&!String(to.text||'').trim())to.sample=false;persistSoon();render();emitStructure();}
     }
     // «Рукопись»: a new sheet at the end of a chapter, and a sheet carried
