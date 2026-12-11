@@ -3400,3 +3400,5 @@ body .dpk-page.dpk-final .dpk-final-copy:not(.dpk-author):not(.dpk-thanks-col) .
 body .dpk-page.dpk-final .dpk-centered.dpk-final-copy:not(.dpk-top){transform:translateY(-46%)!important}
 html body .dpk-page.dpk-final .dpk-final-copy:not(.dpk-x1):not(.dpk-x2):not(.dpk-x3) .dpk-final-text p.dpk-ps{text-align:left!important;text-indent:0!important;margin-top:10px!important;font-weight:600}
 html body .dpk-page.dpk-final .dpk-final-copy:not(.dpk-x1):not(.dpk-x2):not(.dpk-x3) .dpk-final-text p.dpk-sign-line{text-align:right!important;text-align-last:right!important;text-indent:0!important;color:var(--dpk-accent,#9a7a46)!important;margin-top:6px!important}
+/* v320: the heading over «текст и фото снизу» at the size of an episode's title elsewhere */
+body .dpk-page.dpk-x-text-photos .dpk-x-head{font-size:30px!important}

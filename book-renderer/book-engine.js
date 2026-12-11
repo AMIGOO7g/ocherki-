@@ -18,6 +18,8 @@
   const normalizeProse = value => String(value || '').replace(/\s+/g, ' ').replace(/([.!?…»”])(?=[А-ЯЁа-яё])/g, '$1 ').trim();
   const endpaperPhotoOf = section => { const photo=(section?.pages||[]).flatMap(page=>page?.photos||[]).find(item=>String(item?.src||item?.dataUrl||item?.url||'').trim()); return photo?String(photo.src||photo.dataUrl||photo.url).trim():''; };
   const imageSource = photo => String(photo?.src || photo?.dataUrl || photo?.dataURL || photo?.url || photo?.preview || photo?.objectUrl || '').trim();
+  // v320: a photograph is told from another by its own id (two different photos may share a picture: a light copy's small one)
+  const photoKey = photo => photo?.id ? 'id:'+photo.id : imageSource(photo);
   const cleanTitle = (value, fallback = '') => String(value || '').replace(/^Глава\s+\d+[.:]?\s*/i, '').trim() || fallback;
   const norm = value => String(value || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('ru');
   // A sheet the editor created because the text ran past the bottom of the
@@ -741,8 +743,10 @@
         return run;
       });
       const innerParts = [];
+      // v320: a hero's portrait put on a part's sheet belongs to the sheet after the part (the part keeps its own spread)
+      const partHeroes = page => { const out = []; for (let q = allPages.indexOf(page) - 1; q >= 0 && allPages[q].type === 'part'; q--) out.unshift(...(allPages[q].photos || []).filter(photo => photo?.portraitHero === true && imageSource(photo))); return out; };
       allPages.forEach((page, index) => { if (page.type !== 'part') return; const [sign, title, text, top, foot] = String(page.text || '').replace(/\r/g,'').split(/\n{2,}/).map(value => value.trim()).concat(['','','','','']);
-        const photos = (page.photos || []).filter(photo => imageSource(photo));
+        const photos = (page.photos || []).filter(photo => imageSource(photo) && photo.portraitHero !== true); /* v320: a hero's portrait goes on to the sheet after the part */
         if (!(sign || title || text || photos.length) || page.sample === true) return;
         const next = allPages.slice(index + 1).find(other => other.type !== 'part' && runs.some(run => run.page === other && run.end > run.start));
         const run = next && runs.find(r => r.page === next);
@@ -756,7 +760,7 @@
         // A group photo with people marked on it («Кто на фото») gets its
         // own spread and stays out of the ordinary photo rhythm.
         // v271: a document's scan belongs to the document's own spread only (it came back once more among the chapter's photos)
-        photos: (paired => pages.flatMap((page,pageIndex) => (page.type === 'document' || page.bookRole === 'document' ? [] : page.photos || []).map(photo => ({ ...photo, _sourcePageUid:page.uid||page.id||section.id, _sourcePageIndex:pageIndex }))).filter(photo => !isWhoPhoto(photo) && !paired.has(String(photo.id))))(pairedIds(pages.flatMap(page => page.photos || []))),
+        photos: (paired => pages.flatMap((page,pageIndex) => (page.type === 'document' || page.bookRole === 'document' ? [] : [...partHeroes(page), ...(page.photos || [])]).map(photo => ({ ...photo, _sourcePageUid:page.uid||page.id||section.id, _sourcePageIndex:pageIndex }))).filter(photo => !isWhoPhoto(photo) && !paired.has(String(photo.id))))(pairedIds(pages.flatMap(page => page.photos || []))),
         whoPhotos: pages.flatMap((page,pageIndex) => (page.photos || []).map(photo => ({ ...photo, _sourcePageUid:page.uid||page.id||section.id, _sourcePageIndex:pageIndex }))).filter(isWhoPhoto),
         // «Было — стало»: two photos paired with each other in this chapter.
         pairs: thenNowPairs(pages.flatMap(page => page.photos || [])),
@@ -1118,7 +1122,7 @@
           ? P('chapter-initial',{layout:'chapter-initial',master:'D01-CHAPTER-INITIAL',sectionId:chapter.sectionId,source:chapter,initialLetter:chapter.title,initialText:chapter.openingInitialText||openingQuote,quote:openingQuote})
           : P('quote',{layout:'quote',master:'D01-QUOTE',sectionId:chapter.sectionId,source:chapter,quote:openingQuote,quoteTone:'light'});
       const usedPhotoIndices=new Set(),usedPhotoSources=new Set();
-      if(photoIndex>=0){usedPhotoIndices.add(photoIndex);usedPhotoSources.add(imageSource(chapter.photos[photoIndex]));}
+      if(photoIndex>=0){usedPhotoIndices.add(photoIndex);usedPhotoSources.add(photoKey(chapter.photos[photoIndex]));}
       const opening=P('chapter',{layout:'chapter-intro',master:'D01-CHAPTER-TEXT',sectionId:chapter.sectionId,sourcePageUid:chapter.sourcePageUid,source:chapter,title:chapter.title,episode:chapter.episode,chapterNo:chapterNoOf(chapter.sectionId)});
       consume(opening,'right');
       spreads.push({id:`d01_chapter_${index+1}_open`,master:'D01-SPREAD-CHAPTER',sectionId:chapter.sectionId,left,right:opening});
@@ -1240,7 +1244,7 @@
         editorialAccentEditable:true,editorialOverrideKey:ctxKey,editorialSourcePageUid:ctxOwner?.uid||ctxOwner?.id||chapter.sourcePageUid,
         reusedOpeningPhoto:false
       }):null;
-      if(detail){usedPhotoIndices.add(ctxPhotoIndex);usedPhotoSources.add(imageSource(ctxPhoto));if(secondaryPhoto){usedPhotoIndices.add(secondaryPhotoIndex);usedPhotoSources.add(imageSource(secondaryPhoto));}}
+      if(detail){usedPhotoIndices.add(ctxPhotoIndex);usedPhotoSources.add(photoKey(ctxPhoto));if(secondaryPhoto){usedPhotoIndices.add(secondaryPhotoIndex);usedPhotoSources.add(photoKey(secondaryPhoto));}}
       const textFallback=detail?null:nextTextPage('right');
       if(fixedText.text)spreads.push({id:`d01_chapter_${index+1}_${detail?'ctx_detail':'text_fallback'}`,master:detail?'D01-SPREAD-POST-OPENING-CTX':'D01-SPREAD-POST-OPENING-TEXT',sectionId:chapter.sectionId,left:fixedText,right:detail||textFallback,fixedRhythm:true,ctxSkipped:!detail});
       const usablePhotoIndices=chapter.photos.map((photo,photoPosition)=>imageSource(photo)?photoPosition:-1).filter(photoPosition=>photoPosition>=0);
@@ -1277,15 +1281,15 @@
       // with another photo at the chapter's end).
       {
         // v306: …only when it is the first photo waiting in the stack (it jumped ahead of the photos laid before it)
-        const waiting=usablePhotoIndices.filter(photoPosition=>!chapter.photos[photoPosition]._episodeOpening&&!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(imageSource(chapter.photos[photoPosition])));
+        const waiting=usablePhotoIndices.filter(photoPosition=>!chapter.photos[photoPosition]._episodeOpening&&!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition])));
         const hero=waiting.length&&isPortraitHero(chapter.photos[waiting[0]])?waiting[0]:null;
-        if(hero!=null){usedPhotoIndices.add(hero);usedPhotoSources.add(imageSource(chapter.photos[hero]));placePortrait(hero);}
+        if(hero!=null){usedPhotoIndices.add(hero);usedPhotoSources.add(photoKey(chapter.photos[hero]));placePortrait(hero);}
       }
       let textSpreadStreak=detail?0:(fixedText.text?1:0);
       let darkFadeInserted=false;
       const nextVisualPhoto=()=>{
-        const unused=usablePhotoIndices.find(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(imageSource(chapter.photos[photoPosition]))&&!isPortraitHero(chapter.photos[photoPosition]));
-        if(unused!=null){usedPhotoIndices.add(unused);usedPhotoSources.add(imageSource(chapter.photos[unused]));return unused;}
+        const unused=usablePhotoIndices.find(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition]))&&!isPortraitHero(chapter.photos[photoPosition]));
+        if(unused!=null){usedPhotoIndices.add(unused);usedPhotoSources.add(photoKey(chapter.photos[unused]));return unused;}
         return -1;
       };
       // Chapter ending, as a typesetter would close it: when the last page
@@ -1348,10 +1352,10 @@
         if(episode&&episode.isPart){balanceChapterEnding(episode.offset);episode.opened=true;const pt=episode.part,uid=pt.page.uid||pt.page.id;
           /* v318: as before an episode, the photographs of the sheets before a part are laid before it (a part carried in «Рукопись»
              after a sheet came before that sheet's photographs) */
-          {const nr=(chapter.runs||[]).find(r=>r.start===pt.at),pi=nr?chapter.pages.indexOf(nr.page):(pt.at===Number.MAX_SAFE_INTEGER?chapter.pages.length:-1),mk=pos=>{usedPhotoIndices.add(pos);usedPhotoSources.add(imageSource(chapter.photos[pos]));return pos;};
+          {const nr=(chapter.runs||[]).find(r=>r.start===pt.at),pi=nr?chapter.pages.indexOf(nr.page):(pt.at===Number.MAX_SAFE_INTEGER?chapter.pages.length:-1),mk=pos=>{usedPhotoIndices.add(pos);usedPhotoSources.add(photoKey(chapter.photos[pos]));return pos;};
             const lg=pos=>P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:mk(pos),title:chapter.title});
             const src=pos=>Number(chapter.photos[pos]._sourcePageIndex??-1);
-            const before=pi<0?[]:usablePhotoIndices.filter(pos=>!usedPhotoIndices.has(pos)&&!usedPhotoSources.has(imageSource(chapter.photos[pos]))&&!chapter.photos[pos]._episodeOpening&&src(pos)>=0&&src(pos)<pi);
+            const before=pi<0?[]:usablePhotoIndices.filter(pos=>!usedPhotoIndices.has(pos)&&!usedPhotoSources.has(photoKey(chapter.photos[pos]))&&!chapter.photos[pos]._episodeOpening&&src(pos)>=0&&src(pos)<pi);
             while(before.length){const pos=before.shift();if(isPortraitHero(chapter.photos[pos])){mk(pos);placePortrait(pos,'');continue;}
               const nx=before.length&&!isPortraitHero(chapter.photos[before[0]])?before.shift():null;
               spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:lg(pos),right:nx!=null?lg(nx):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'pair'});}}
@@ -1368,8 +1372,8 @@
           // facing the episode title, a long handwritten line and the text.
           // v306: the book keeps the manuscript's order — the photos of the sheets before this episode are laid before it opens (the
           // episode came first and they all piled up after it)
-          {const before=usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(imageSource(chapter.photos[position]))&&!chapter.photos[position]._episodeOpening&&(Number(chapter.photos[position]._sourcePageIndex||0)<episode.pageIndex||(Number(chapter.photos[position]._sourcePageIndex||0)===episode.pageIndex&&isPortraitHero(chapter.photos[position])&&chapter.photos[position].manualPlace!==true))); /* v310: a hero's portrait laid on the episode's own sheet opens before the episode */
-            const mark=position=>{usedPhotoIndices.add(position);usedPhotoSources.add(imageSource(chapter.photos[position]));return position;};
+          {const before=usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(photoKey(chapter.photos[position]))&&!chapter.photos[position]._episodeOpening&&(Number(chapter.photos[position]._sourcePageIndex||0)<episode.pageIndex||(Number(chapter.photos[position]._sourcePageIndex||0)===episode.pageIndex&&isPortraitHero(chapter.photos[position])&&chapter.photos[position].manualPlace!==true))); /* v310: a hero's portrait laid on the episode's own sheet opens before the episode */
+            const mark=position=>{usedPhotoIndices.add(position);usedPhotoSources.add(photoKey(chapter.photos[position]));return position;};
             const large=position=>P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:mark(position),title:chapter.title});
             const last=spreads[spreads.length-1];
             if(before.length&&last&&last.sectionId===chapter.sectionId&&last.left&&!last.right&&!isPortraitHero(chapter.photos[before[0]]))last.right=large(before.shift());
@@ -1399,14 +1403,14 @@
           episode.opened=true;
           const photoIndex=episode.photoPosition;
           let photoPage;
-          if(photoIndex>=0){usedPhotoIndices.add(photoIndex);usedPhotoSources.add(imageSource(chapter.photos[photoIndex]));
+          if(photoIndex>=0){usedPhotoIndices.add(photoIndex);usedPhotoSources.add(photoKey(chapter.photos[photoIndex]));
             photoPage=P('episode-photo',{layout:'episode-photo',master:'D01-EPISODE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex,handCaption:episode.caption,title:chapter.title,pageFormat:meta.format||'square'});}
           // v126: an episode without its own photograph faces its title with a quote of its own words —
           // v274: unless the last opening was a quote too: then a free photo of the chapter opens it, with its caption by hand
           // (a photo the author chose a composition for is left to that composition)
           else{
-            const free=lastOpeningQuote?usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(imageSource(chapter.photos[position]))&&!isPortraitHero(chapter.photos[position])&&!String(chapter.photos[position]?.layoutPreference||'').replace('auto','')):[];
-            if(free.length){const position=free[0],photo=chapter.photos[position];usedPhotoIndices.add(position);usedPhotoSources.add(imageSource(photo));
+            const free=lastOpeningQuote?usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(photoKey(chapter.photos[position]))&&!isPortraitHero(chapter.photos[position])&&!String(chapter.photos[position]?.layoutPreference||'').replace('auto','')):[];
+            if(free.length){const position=free[0],photo=chapter.photos[position];usedPhotoIndices.add(position);usedPhotoSources.add(photoKey(photo));
               photoPage=P('episode-photo',{layout:'episode-photo',master:'D01-EPISODE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:position,handCaption:[String(photo.caption||'').trim(),String(photo.year||'').trim()].filter(Boolean).join(', '),title:chapter.title,pageFormat:meta.format||'square'});}
             /* v314: no free photo after a quote-opening either — the pause page (a quote of another look) instead of the same quote page twice */
             else if(lastOpeningQuote)photoPage=P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:String(chapter.text||'').slice(episode.offset,episode.offset+4000),avoidAccents:usedAccents.slice()});
@@ -1421,7 +1425,7 @@
           textSpreadStreak=0;
           continue;
         }
-        const unusedNow=usablePhotoIndices.filter(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(imageSource(chapter.photos[photoPosition])));
+        const unusedNow=usablePhotoIndices.filter(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition])));
         const photoBeatAvailable=unusedNow.some(photoPosition=>!isPortraitHero(chapter.photos[photoPosition]))||(unusedNow.some(photoPosition=>isPortraitHero(chapter.photos[photoPosition])&&!chapter.photos[photoPosition]._episodeOpening));
         // The chapter's last text (about one spread, ~7000 characters) goes beside a waiting
         // photo rather than leaving the photos to pile up after it.
@@ -1433,7 +1437,7 @@
         const photoPressure=unusedNow.length/1.6>Math.max(1,rest.length/3900);
         // A demo/acceptance book with a list of required beats places them without waiting for text spreads.
         if(photoBeatAvailable&&(textSpreadStreak>=textSpreadsBetweenPhotos||lastTextWithPhoto||photoPressure||forcedBeatQueue.length>0)){
-          const free=usablePhotoIndices.filter(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(imageSource(chapter.photos[photoPosition])));
+          const free=usablePhotoIndices.filter(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition])));
           const portraitHeroes=free.filter(photoPosition=>isPortraitHero(chapter.photos[photoPosition])&&!chapter.photos[photoPosition]._episodeOpening);
           const unused=free.filter(photoPosition=>!portraitHeroes.includes(photoPosition));
           // A photo the author gave a composition goes into it itself: it leads
@@ -1441,7 +1445,7 @@
           const authorPhoto=unused.find(photoPosition=>{const choice=String(chapter.photos[photoPosition]?.layoutPreference||'');return choice&&choice!=='auto'&&choice in photoBeatWeights;});
           if(authorPhoto!=null){unused.splice(unused.indexOf(authorPhoto),1);unused.unshift(authorPhoto);}
           const byAuthor=(a,b)=>(b===authorPhoto)-(a===authorPhoto);
-          const take=photoPosition=>{usedPhotoIndices.add(photoPosition);usedPhotoSources.add(imageSource(chapter.photos[photoPosition]));return photoPosition;};
+          const take=photoPosition=>{usedPhotoIndices.add(photoPosition);usedPhotoSources.add(photoKey(chapter.photos[photoPosition]));return photoPosition;};
           const wide=unused.filter(photoPosition=>photoAspect(chapter.photos[photoPosition])>=1.45);
           // Wide frames are kept for a panorama; other beats use them last.
           // v317: where the author put photographs by hand in «Рукопись» they come in the order they lie (the director chooses only how)
@@ -1811,8 +1815,8 @@
       // chapter on photo spreads (two on one page and one large opposite,
       // or one large photo per page).
       {
-        const left=usablePhotoIndices.filter(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(imageSource(chapter.photos[photoPosition])));
-        const mark=photoPosition=>{usedPhotoIndices.add(photoPosition);usedPhotoSources.add(imageSource(chapter.photos[photoPosition]));return photoPosition;};
+        const left=usablePhotoIndices.filter(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition])));
+        const mark=photoPosition=>{usedPhotoIndices.add(photoPosition);usedPhotoSources.add(photoKey(chapter.photos[photoPosition]));return photoPosition;};
         const large=photoPosition=>P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:mark(photoPosition),title:chapter.title});
         // A page the text left empty takes the next photo instead of staying blank.
         const lastSpread=spreads[spreads.length-1];

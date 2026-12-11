@@ -1583,3 +1583,7 @@ html body .ws-left .ws-tabs{height:auto!important;min-height:clamp(64px,calc(var
 html.sh-shell.sh-is-night .ws-left .ws-tabs .ws-br{background:linear-gradient(90deg,transparent,rgba(232,210,174,.25),transparent)}
 .ws-left .ws-tabs .ws-x{opacity:.92}
 html body .wc [data-c="add"]{display:none!important}
+/* v320 — the editor only writes: the stack's plate keeps «фото», «пояснение» and «вся книга» (the sheet, the episode, the document,
+   the part and the chapter are put in from «Рукопись»'s plate), in one row */
+html body .ws-left .ws-tabs :is([data-t="page"],[data-t="episode"],[data-t="document"],[data-x="part"],[data-x="chapter"],.ws-br){display:none!important}
+html body .ws-left .ws-tabs{min-height:0!important;height:clamp(40px,calc(var(--ws-w,320px)*.15),50px)!important;flex-wrap:nowrap!important;justify-content:space-evenly!important}

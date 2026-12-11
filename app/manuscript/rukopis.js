@@ -541,7 +541,7 @@
   function ungather(){if(!isOpen)return;ungatherAll();fanHold=false;[...tabs.querySelectorAll('.rk-tab'),plate].forEach(t=>t.getAnimations().forEach(x=>{try{x.cancel();}catch(_){}}));live().forEach(el=>{el.style.opacity='';});blank.style.opacity='';layFan();}
   // and the middle sheet goes off to the left (the book coming in from the right meanwhile)
   function slideAway(ms){HY.slide(ms);try{const a=fan.animate([{translate:'0px 0px'},{translate:'-100vw 0px'}],{duration:ms||760,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards',composite:'add'});setTimeout(()=>{try{a.cancel();}catch(_){}},(ms||760)+1400);}catch(_){}}
-  function close(toBook){window.__msFlying=false;if(!isOpen)return;isOpen=false;/* v317: the spread chosen in «Рукопись» is the editor's sheet */if(toBook!==true&&HY.isOn()&&performance.now()-presetAt>4000){const o=HY.sheet();if(o?.pageUid&&o.pageUid!==activeUid){activeUid=o.pageUid;send({action:'select',sectionId:o.sectionId,pageUid:o.pageUid});}}(()=>{/* v318: to the editor too the little spreads gather into one pile and go up */const hg=toBook===true?0:HY.gather();HY.hide(toBook===true?900:Math.max(420,hg+80));})();const gone=fanHold&&toBook===true;/* v287: gathered already (gather): its plates are not shown again to fade */document.querySelectorAll('.rk-allk').forEach(k=>{try{const a=k.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});a.onfinish=()=>k.remove();}catch(_){k.remove();}});undoEl.classList.remove('on');
+  function close(toBook){window.__msFlying=false;if(!isOpen)return;isOpen=false;/* v317: the spread chosen in «Рукопись» is the editor's sheet */if(toBook!==true&&HY.isOn()&&performance.now()-presetAt>4000){const o=HY.sheet();if(o?.pageUid&&o.pageUid!==activeUid){activeUid=o.pageUid;send({action:'select',sectionId:o.sectionId,pageUid:o.pageUid});}}let hgD=0;(()=>{/* v318: to the editor too the little spreads gather into one pile and go up */const hg=toBook===true?0:HY.gather();hgD=Math.max(0,(hg||0)-300);HY.hide(toBook===true?1150:Math.max(420,hg+80));})();const gone=fanHold&&toBook===true;/* v287: gathered already (gather): its plates are not shown again to fade */document.querySelectorAll('.rk-allk').forEach(k=>{try{const a=k.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});a.onfinish=()=>k.remove();}catch(_){k.remove();}});undoEl.classList.remove('on');
     if(!view&&all.classList.contains('on')&&!gone){all.animate([{opacity:1,translate:'0px 0px',scale:1},{opacity:0,translate:'0px 40px',scale:.97}],{duration:520,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards'});
       setTimeout(()=>all.getAnimations().forEach(a=>a.cancel()),1100);}
     // the fan goes back under the middle sheet, the desk's sheet and stack come back under the middle sheet and the pile, then
@@ -549,13 +549,13 @@
     live().forEach(el=>{if(!el.classList.contains('mid')){place(el,slot(0));el.style.opacity=0;}});blank.style.opacity=0;
     // v291: on the way to the book the writing desk stays hidden until the book has taken the screen (its sheet and its left plate
     // stood there a moment as the book came in)
-    shell.classList.remove('is-manuscript');if(toBook===true){const t0=performance.now();const unhide=()=>{if(isOpen)return;const D=window.OCHERKI_DESKBOOK;let up=false;try{up=D?.isOpen?.()&&!D.state?.().busy;}catch(_){}if(!up&&H.classList.contains('bk-on')&&performance.now()-t0<30000){setTimeout(unhide,250);return;}setTimeout(()=>{if(!isOpen)H.classList.remove('rk-hide');},1300);};setTimeout(unhide,400);}else{H.classList.remove('rk-hide');/* v316: the writing sheet comes softly as the spreads go */document.querySelectorAll('#editorPaperWrap .editor-paper').forEach(pp=>{try{pp.animate([{opacity:0},{opacity:1}],{duration:560,delay:120,easing:'ease-out',fill:'backwards'});}catch(_){}});}
+    shell.classList.remove('is-manuscript');if(toBook===true){const t0=performance.now();const unhide=()=>{if(isOpen)return;const D=window.OCHERKI_DESKBOOK;let up=false;try{up=D?.isOpen?.()&&!D.state?.().busy;}catch(_){}if(!up&&H.classList.contains('bk-on')&&performance.now()-t0<30000){setTimeout(unhide,250);return;}setTimeout(()=>{if(!isOpen)H.classList.remove('rk-hide');},1300);};setTimeout(unhide,400);}else{/* v320: the writing sheet comes only once all has gone in under the plate */const pps=[...document.querySelectorAll('#editorPaperWrap .editor-paper')];pps.forEach(pp=>{try{pp.animate([{opacity:0,translate:'0 -40px'},{opacity:1,translate:'0 0'}],{duration:620,delay:hgD+120,easing:'cubic-bezier(.22,.75,.25,1)',fill:'backwards'});}catch(_){}});H.classList.remove('rk-hide');}
     // v256: the chapters' plates fold away as they came, one after another, from the lowest seen up
     if(!gone){const tb=tabs.getBoundingClientRect(),vis=[...tabs.querySelectorAll('.rk-tab')].filter(t=>{const r=t.getBoundingClientRect();return r.bottom>tb.top&&r.top<tb.bottom;}).reverse();
       vis.forEach((t,i)=>{try{t.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -14px'}],{duration:260,delay:Math.min(i,12)*28,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});}catch(_){}});}
       {setTimeout(()=>tabs.querySelectorAll('.rk-tab').forEach(t=>t.getAnimations().forEach(a=>a.cancel())),1400);}
     if(gone)setTimeout(()=>{try{plate.getAnimations().forEach(x=>x.cancel());}catch(_){}},1700);else try{plate.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>{setTimeout(()=>{try{plate.getAnimations().forEach(x=>x.cancel());}catch(_){}},1400);};}catch(_){}
-    setTimeout(()=>{H.classList.remove('rk-shown');if(toBook!==true){aside(false,950);window.__ocStackBack?.();window.__ocStackUnder?.(false,900);/* v288: and come out again as they went */setTimeout(()=>{try{frame()?.contentWindow?.revealSectionStackCascade?.();}catch(_){}},380);}setTimeout(()=>{if(toBook===true){anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];/* v288: the editor's sheets are back in their fan under the book (unseen) */setTimeout(()=>{try{frame()?.contentWindow?.revealSectionStackCascade?.();}catch(_){}},900);}H.classList.remove('rk-on');live().forEach(el=>el.remove());view=null;G=null;setTimeout(ungatherAll,700);},520);},420);}
+    setTimeout(()=>{H.classList.remove('rk-shown');if(toBook!==true){aside(false,950);window.__ocStackBack?.();window.__ocStackUnder?.(false,900);/* v288: and come out again as they went */setTimeout(()=>{try{frame()?.contentWindow?.revealSectionStackCascade?.();}catch(_){}},380);}setTimeout(()=>{if(toBook===true){anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];/* v288: the editor's sheets are back in their fan under the book (unseen) */setTimeout(()=>{try{frame()?.contentWindow?.revealSectionStackCascade?.();}catch(_){}},900);}H.classList.remove('rk-on');live().forEach(el=>el.remove());view=null;G=null;setTimeout(ungatherAll,700);},520);},420+hgD);}
   // ——— v316/v317: «Рукопись» as the book's own pages (the fan and the solitaire are gone). At the left every spread of the book in
   // little, three or four in a row, scrolled by the wheel (no bar: the edge that has more fades by as much as is hidden there); at the
   // right the chosen spread, large, as the book lays it. Over a little spread the hand chooses by where it rests: its left third — the
@@ -567,6 +567,14 @@
   const HY=(()=>{const BKo=()=>window.__ocherkiBook,PAD=22;
     const el=document.createElement('div');el.className='rk-hy';el.innerHTML='<div class="hy-left"><div class="hy-grid"></div><i class="hy-line"></i></div><div class="hy-right"><div class="hy-cap"></div><div class="hy-sp"><div class="bk-pg hy-L"><div class="bk-in"></div><i class="bk-lt"><b class="bk-sun"></b><b class="bk-eve"></b><b class="bk-beam"></b></i></div><div class="bk-pg hy-R"><div class="bk-in"></div><i class="bk-lt"><b class="bk-sun"></b><b class="bk-eve"></b><b class="bk-beam"></b></i></div><i class="bk-gutter"></i></div><button type="button" class="hy-open">открыть в редакторе ›</button></div>';
     board.appendChild(el);
+    // v320: the plate of making — under the logo, as far from the bar as from the screen's foot; the keys of the top row
+    const KI={photo:'<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.6"/><path d="M8 6l1.5-2.5h5L16 6"/>',episode:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 15.5h7M9 9h4"/>',page:'<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 11.5h6M9 15h4"/>',document:'<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 11h8M8 14h5"/><circle cx="16" cy="16.5" r="2"/>',part:'<path d="M4 5h16v14H4z"/><path d="M9 9.5h6M12 9.5v5"/>',chapter:'<path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1z"/><path d="M12 6v14"/>',open:'<path d="M14 4l6 6-10 10H4v-6z"/><path d="M12 6l6 6"/>',del:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'};
+    const KL=[['photo','фото'],['episode','эпизод'],['page','лист'],['document','документ'],['part','часть'],['chapter','глава'],['-'],['open','в редактор'],['del','удалить']];
+    const keyHtml=(k,l)=>`<button type="button" class="k" tabindex="-1" aria-hidden="true"><i class="gl"></i><i class="nf"></i><span class="c"><svg viewBox="0 0 24 24">${KI[k]}</svg></span></button><b>${l}</b>`;
+    const plate=document.createElement('div');plate.className='hy-pl';plate.innerHTML='<span class="hy-kick">собрать<br>книгу</span><div class="hy-keys">'+KL.map(([k,l])=>k==='-'?'<i class="hy-hr"></i>':`<div class="hy-kc" data-a="${k}" role="button" tabindex="0" title="${{photo:'Добавить фото на выбранный лист — или перетащите на нужную миниатюру',episode:'Новый эпизод после выбранного разворота — или перетащите между миниатюрами',page:'Новый лист после выбранного разворота — или перетащите между миниатюрами',document:'Страница документа после выбранного разворота — или перетащите между миниатюрами',part:'Часть (век, эпоха) — после выбранного разворота или перетащите между миниатюрами',chapter:'Новая глава',open:'Открыть выбранный разворот в редакторе',del:'Убрать выбранное в корзину (можно вернуть) — или перетащите миниатюру сюда'}[k]}">${keyHtml(k,l)}</div>`).join('')+'</div>';
+    el.appendChild(plate);
+    const nightSync=()=>{const n=!!document.querySelector('body>.oct')?.classList.contains('is-night');plate.classList.toggle('is-night',n);el.querySelector('.hy-kfly')?.classList.toggle('is-night',n);};
+    {const o=document.querySelector('body>.oct');if(o)new MutationObserver(nightSync).observe(o,{attributes:true,attributeFilter:['class']});nightSync();}
     const left=el.querySelector('.hy-left'),grid=el.querySelector('.hy-grid'),line=el.querySelector('.hy-line'),right=el.querySelector('.hy-right'),cap=el.querySelector('.hy-cap'),spEl=el.querySelector('.hy-sp'),Lp=el.querySelector('.hy-L'),Rp=el.querySelector('.hy-R'),openB=el.querySelector('.hy-open');
     let on=false,n=0,cur=0,info=[],items=[],kOf=[],geo=null,off=0,offMax=0,hov=null,carryD=null,pend=null,fillT=0,sliding=false;
     const lt='<i class="bk-lt"><b class="bk-sun"></b><b class="bk-eve"></b><b class="bk-beam"></b></i>';
@@ -588,16 +596,25 @@
       ss.forEach(s=>{if(s.type!=='chapter'||s.included===false||info.some(x=>x.sid===s.id))return;const e=ord.get(s.id);
         let k=items.findIndex(it=>it.t==='sp'&&info[it.i].ch&&ord.get(info[it.i].sid)>e);if(k<0){let last=-1;items.forEach((it,q)=>{if(it.t==='sp'?info[it.i].ch:true)last=q;});k=last+1;}
         items.splice(k,0,{t:'empty',sec:s});});
+      /* v320: a sheet that lays nothing in the book yet (a new episode, a new sheet — still empty) stands as a dashed card in its place */
+      const shows=u=>info.some(x=>x.pg.some(q=>q&&(q.owner?.pageUid===u)));
+      ss.forEach(s=>{if(s.type!=='chapter'||s.included===false)return;const pgs=s.pages||[];if(!items.some(it=>it.t==='sp'&&info[it.i].sid===s.id))return;
+        pgs.forEach((p,j)=>{const u=p.uid||p.id;if(!u||j===0||p.included===false||shows(u))return;let k=-1;
+          for(let jj=j-1;jj>=0&&k<0;jj--){const uu=pgs[jj].uid||pgs[jj].id;items.forEach((it,q)=>{if((it.t==='sp'&&info[it.i].pg.some(z=>z&&z.owner?.pageUid===uu))||(it.t==='blank'&&it.uid===uu))k=q;});}
+          if(k<0)items.forEach((it,q)=>{if(it.t==='sp'&&info[it.i].sid===s.id&&k<0)k=q;});
+          items.splice(k+1,0,{t:'blank',sec:s,uid:u,page:p});});});
       kOf=[];items.forEach((it,k)=>{if(it.t==='sp')kOf[it.i]=k;});}
     const sheetSpreads=uid=>info.filter(x=>x.pg.some(p=>p&&(p.t==='text'||p.t==='open')&&p.owner?.pageUid===uid)).map(x=>x.i);
     const thOf=i=>grid.children[kOf[i]];
     // the places
-    function measure(){measureDesk();const W=innerWidth,Hh=innerHeight,top=(desk.bar?desk.bar.bottom:110)+30,/* v319: the rows end above the clock (its pendulum and the cat stood over the last row) */ck=document.querySelector('.master-clock')?.getBoundingClientRect(),bot=Hh-64,lbot=ck&&ck.height&&ck.top>Hh*.5&&ck.right>40?Math.min(bot,Math.round(ck.top)-14):bot,air=Math.max(36,Math.round(W*.035));
-      const mid=Math.round(W*.5),lw=mid-air-18,[pw,ph]=BKo()?.size?.()||[148,210],cols=lw>=820?4:3,gap=Math.max(22,Math.round(lw*.034)),tw=Math.floor((lw-gap*(cols-1))/cols),th=Math.round(tw*ph/(2*pw)),rh=th+56;
-      const rw=W-mid-air-18;let h=Math.min(bot-top-120,rw/2*ph/pw);h=Math.max(160,Math.round(h));const w=Math.round(h*pw/ph);
+    function measure(){measureDesk();const W=innerWidth,Hh=innerHeight,barB=desk.bar?desk.bar.bottom:110,top=barB+30,/* v320: the rows go down to the foot again — the clock lies under them */bot=Hh-64,lbot=bot,air=Math.max(36,Math.round(W*.035));
+      /* v320: the plate stands under the logo, the rows at its left, the spread at its right */const lg=document.querySelector('body>.oct .k[data-k="logo"]')?.getBoundingClientRect(),PW=Hh<900?112:Hh<1200?124:136,PG=Math.round(Math.max(26,Hh*.034)),ks=Hh<900?38:Hh<1200?44:50;
+      const mid=lg&&lg.width?Math.round(lg.left+lg.width/2):Math.round(W*.5),side=Math.round(PW/2+Math.max(24,W*.016));
+      const lw=mid-side-air,[pw,ph]=BKo()?.size?.()||[148,210],cols=lw>=560?3:2,gap=Math.max(22,Math.round(lw*.034)),tw=Math.floor((lw-gap*(cols-1))/cols),th=Math.round(tw*ph/(2*pw)),rh=th+56;
+      const rw=W-mid-side-air;Object.assign(plate.style,{left:(mid-PW/2)+'px',width:PW+'px',top:(barB+PG)+'px',height:(Hh-barB-2*PG)+'px'});plate.style.setProperty('--s',ks+'px');plate.querySelectorAll('.k').forEach(b=>b.style.setProperty('--s',ks+'px'));let h=Math.min(bot-top-120,rw/2*ph/pw);h=Math.max(160,Math.round(h));const w=Math.round(h*pw/ph);
       geo={top,bot:lbot,rbot:bot,air,mid,lw,cols,gap,tw,th,rh,rw,w,h};
       /* v318: room at the sides — the frame of the outer little spreads and the neighbours that part were cut by the edge */Object.assign(left.style,{left:(air-PAD)+'px',top:top+'px',width:(lw+2*PAD)+'px',height:(lbot-top)+'px'});Object.assign(grid.style,{left:PAD+'px',width:lw+'px'});
-      Object.assign(right.style,{left:(mid+18)+'px',top:top+'px',width:rw+'px',height:(bot-top)+'px'});
+      Object.assign(right.style,{left:(mid+side)+'px',top:top+'px',width:rw+'px',height:(bot-top)+'px'});
       const st=Math.round(Math.max(44,(bot-top-h)*.42));Object.assign(spEl.style,{width:2*w+'px',height:h+'px',left:Math.round((rw-2*w)/2)+'px',top:st+'px'});
       cap.style.top=(st-38)+'px';openB.style.top=(st+h+16)+'px';}
     const N=()=>items.length;
@@ -620,6 +637,8 @@
     const structSig=()=>secs().map(s=>s.id+(s.included===false?'-':'')+':'+(s.pages||[]).map(p=>(p.uid||p.id)+'/'+(p.photos||[]).length).join(',')).join('|');let builtSig='';
     function build(old){const B=BKo();n=B?.ready?.()||0;builtSig=structSig();readInfo();grid.innerHTML='';const seen=new Map(),uSig=i=>{const g=sigOf(i),c=(seen.get(g)||0)+1;seen.set(g,c);return g+'#'+c;};
       items.forEach((it,k)=>{const t=document.createElement('div');if(it.t==='sp'){t.className='hy-th';t.dataset.i=it.i;t.innerHTML=`<div class="hy-p hy-tl"></div><div class="hy-p hy-tr"></div>${lt}<i class="hy-hz"></i><u class="hy-chn"></u><em></em>`;t._sig=uSig(it.i);const o=old?.get(t._sig);if(o){t.children[0].innerHTML=o.l;t.children[1].innerHTML=o.r;t.classList.toggle('single',o.single);t.querySelector('.hy-chn').innerHTML=o.c;t.querySelector('em').innerHTML=o.e;t._pre=true;o.used=(o.used||0)+1;}}
+        else if(it.t==='blank'){t.className='hy-th hy-empty hy-blank';t.dataset.b=it.uid;t.dataset.s=it.sec.id;t._sig='b:'+it.uid;const ep=!!it.page?.isEpisodeStart,dc=it.page?.type==='document',pt=it.page?.type==='part';const nm=String(it.page?.title||'').replace(/^Глава\s*\d+\.?\s*/i,'');
+          t.innerHTML=`<div class="hy-eb"><b>${pt?'Часть':dc?'Документ':ep?'Новый эпизод':'Новый лист'}</b><span>${esc(ep&&nm&&nm!=='Новый эпизод'?nm:'')}</span><small>пока пусто — двойной щелчок, чтобы написать</small></div><button type="button" class="hy-del" title="Убрать пустой лист"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button><em><small>${esc(String(it.sec.title||'').replace(/\.\s.*$/,''))}</small></em>`;}
         else{t.className='hy-th hy-empty';t.dataset.e=it.sec.id;t._sig='e:'+it.sec.id;const m=String(it.sec.title||'').match(/^(Глава\s*\d+)\.?\s*(.*)$/i);t.innerHTML=`<div class="hy-eb"><b>${esc(m?m[1]:it.sec.title||'Глава')}</b><span>${esc(m&&m[2]?m[2]:'')}</span><small>пока пусто — перенесите сюда лист</small></div><button type="button" class="hy-del" title="Удалить пустую главу"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button><em><small>новая глава</small></em>`;}
         grid.appendChild(t);});
       layout();const order=[...Array(n).keys()].sort((a,b)=>Math.abs(a-cur)-Math.abs(b-cur));clearTimeout(fillT);let q=0;
@@ -659,11 +678,12 @@
     grid.addEventListener('pointerleave',()=>{if(carryD)return;hov=null;showZone(null);});
     left.addEventListener('wheel',e=>{if(!on)return;e.preventDefault();e.stopPropagation();const dy=e.deltaMode===1?e.deltaY*33:e.deltaY;scrollTo_(goal+dy);},{passive:false});
     spEl.addEventListener('click',toEditor);openB.addEventListener('click',toEditor);
-    grid.addEventListener('dblclick',e=>{const t=e.target.closest('.hy-th[data-i]');if(!t)return;const i=+t.dataset.i,r=t.getBoundingClientRect(),z=zoneOf(i,(e.clientX-r.left)/r.width);choose(i,false);
+    grid.addEventListener('dblclick',e=>{{const b=e.target.closest('.hy-blank');if(b){toEditor({sectionId:b.dataset.s,pageUid:b.dataset.b});return;}const ec=e.target.closest('.hy-empty[data-e]');if(ec){const sec=secs().find(x=>x.id===ec.dataset.e),pg=sec?.pages?.[0];if(pg)toEditor({sectionId:sec.id,pageUid:pg.uid||pg.id});return;}}
+      const t=e.target.closest('.hy-th[data-i]');if(!t)return;const i=+t.dataset.i,r=t.getBoundingClientRect(),z=zoneOf(i,(e.clientX-r.left)/r.width);choose(i,false);
       /* v318: a photograph pressed twice opens in the editor on its own sheet, itself at the top of the stack at the left */if(z?.what==='photo'&&z.ph.length===1){const P=info[i].pg.find(p=>p&&p.phId===z.ph[0]);if(P?.owner){window.__ocPileWant=z.ph[0];setTimeout(()=>{if(window.__ocPileWant===z.ph[0])window.__ocPileWant=null;},9000);toEditor(P.owner);return;}}
       /* v319: any sheet the editor writes opens from its little spread — the first pages, the part, the back cover too */if(!info[i].ch||z?.what==='section'||z?.what==='still'){const fx=(e.clientX-r.left)/r.width,P=info[i].pg[t.classList.contains('single')?1:fx<.5?0:1]||info[i].pg.find(Boolean),a=P?.owner||P?.any||info[i].any;if(a?.pageUid){toEditor(a);return;}}
       toEditor();});
-    grid.addEventListener('click',e=>{const b=e.target.closest('.hy-del');if(!b)return;e.stopPropagation();const id=b.closest('.hy-empty')?.dataset.e;if(!id)return;
+    grid.addEventListener('click',e=>{const b=e.target.closest('.hy-del');if(!b)return;e.stopPropagation();{const bl=b.closest('.hy-blank');if(bl){rebuild({action:'deletePage',sectionId:bl.dataset.s,pageUid:bl.dataset.b},null,()=>send({action:'undoDelete'}));return;}}const id=b.closest('.hy-empty')?.dataset.e;if(!id)return;
       rebuild({action:'deleteSection',sectionId:id},null,null);window.OCHERKI_SAY?.('Пустая глава удалена — её можно вернуть из корзины в «Ещё»');});
     // carrying: a little copy of what is taken follows the hand; the neighbours part where it will go, or a photograph it is held
     // over makes ready to change places with it
@@ -679,7 +699,9 @@
       Object.assign(g.style,{position:'fixed',left:x+'px',top:r.top+'px',width:w+'px',height:r.height+'px',transform:'none'});el.appendChild(g);
       document.documentElement.classList.add('hy-carry');carryD={z,g,dx:ev.clientX-x,dy:ev.clientY-r.top,ev,gap:-1,swap:null,into:null};const lit=z.side==='sheet'?sheetSpreads(z.uid):z.what==='section'?info.filter(x=>x.sid===z.sec).map(x=>x.i):[z.i];carryD.lit=lit;lit.forEach(k=>thOf(k)?.classList.add('taken'));showZone(null);rustle();carryAt(ev);}
     // the gap before item k: is it a place for what is carried?
-    function gapOk(k,z){const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info[it.i]:it?.t==='empty'?{sid:it.sec.id}:null,a=pv?.t==='sp'?info[pv.i]:null;return !!b&&b.sid!==z.sec&&(!a||(a.sid!==b.sid&&a.sid!==z.sec))&&(it?.t==='empty'||b.open||(a&&a.ch&&!b.ch));}
+    function gapOk(k,z){if(z.what==='new'){const it=items[k],pv=items[k-1],b=it?.t==='sp'?info[it.i]:it?.t==='blank'?{ch:true,sid:it.sec.id}:null,a=pv?.t==='sp'?info[pv.i]:pv?.t==='blank'?{ch:true,sid:pv.sec.id}:null;
+        if(z.kind==='photo')return !!photoTarget(k);if(z.kind==='chapter')return !!(a&&a.ch)&&!(b&&b.ch&&b.sid===a.sid);if(z.kind==='part')return !!(b&&b.ch);if(it?.t==='empty')return false;return !!(a&&a.ch)&&!(b&&b.open&&!(a&&a.ch));}
+const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info[it.i]:it?.t==='empty'?{sid:it.sec.id}:null,a=pv?.t==='sp'?info[pv.i]:null;return !!b&&b.sid!==z.sec&&(!a||(a.sid!==b.sid&&a.sid!==z.sec))&&(it?.t==='empty'||b.open||(a&&a.ch&&!b.ch));}
       if(it?.t==='empty')return false;const b=it?.t==='sp'?info[it.i]:null,a=pv?.t==='sp'?info[pv.i]:null;
       if(!(a&&a.ch)&&!(b&&b.ch))return false;if(b&&b.open&&!(a&&a.ch))return false;
       if(z.what==='sheet'){if(b&&b.open)return !!(a&&a.ch);const lit=carryD?.lit||[];if(b&&a&&lit.includes(b.i)&&lit.includes(a.i))return false;}
@@ -701,11 +723,12 @@
           cand.forEach(([cx,cy])=>{const dd=Math.hypot(ev.clientX-cx,(ev.clientY-cy)*1.6);if(dd<bd&&gapOk(k,d.z)){bd=dd;best=k;at={x:cx,y:cy};}});}
         if(bd>geo.tw*1.1||Date.now()-(d.blockAt||0)<60)best=-1;
         /* v318: the gap stays until the hand has clearly gone to another one (it jumped to and fro at the smallest move) */if(d.gap>=0&&best!==d.gap&&d.at&&gapOk(d.gap,d.z)&&Date.now()-(d.blockAt||0)>=60){const cd=Math.hypot(ev.clientX-d.at.x,(ev.clientY-d.at.y)*1.6);if(cd<geo.tw*.95&&(best<0||bd>cd-26)){best=d.gap;at=d.at;}}}
+      {const dk=plate.querySelector('.hy-kc[data-a="del"]'),r=dk?.getBoundingClientRect(),onDel=d.z.what!=='new'&&r&&ev.clientX>r.left-14&&ev.clientX<r.right+14&&ev.clientY>r.top-10&&ev.clientY<r.bottom+10;dk?.classList.toggle('hy-act',!!onDel);d.del=!!onDel;if(onDel){best=-1;swap=null;into=null;}}
       d.gap=best;d.at=at;
       if(d.swap?.el!==swap?.el||d.swap?.side!==swap?.side){d.swap?.el.classList.remove('sw0','sw1');if(swap)swap.el.classList.add('sw'+swap.side);}d.swap=swap;
       if(d.into!==into){grid.querySelector('.hy-empty.into')?.classList.remove('into');if(into)grid.querySelector(`.hy-empty[data-e="${CSS.escape(into)}"]`)?.classList.add('into');}d.into=into;
       part(best,at);
-      line.classList.toggle('on',best>=0);if(best>=0)Object.assign(line.style,{left:(at.x-L.left-1.5)+'px',top:(at.y-L.top-geo.th/2-6)+'px',height:(geo.th+12)+'px'});}
+      line.classList.toggle('on',best>=0);if(best>=0)Object.assign(line.style,{left:Math.max(3,Math.min(L.width-8,at.x-L.left-2.5))+'px',top:(at.y-L.top-geo.th/2-6)+'px',height:(geo.th+12)+'px'});}
     // the neighbours part to make room: those before the gap lean back, those after it lean on (the row's last and the next row's
     // first when the gap is at a row's end)
     let parted=-1;function part(k,at){if(k===parted)return;parted=k;const NN=N(),sh=Math.round(geo.gap*.5+10);
@@ -716,7 +739,8 @@
     function unpart(){parted=-2;[...grid.children].forEach(t=>{t.style.translate='';t.style.rotate='';});}
     function dropHy(d,ev){document.documentElement.classList.remove('hy-carry');line.classList.remove('on');grid.querySelectorAll('.taken').forEach(t=>t.classList.remove('taken'));d.swap?.el.classList.remove('sw0','sw1');grid.querySelector('.hy-empty.into')?.classList.remove('into');const z=d.z;
       const home=()=>{unpart();const t=thOf(z.i),r=t?.getBoundingClientRect();if(r)d.g.animate([{},{left:(z.side==='r'?r.left+r.width/2:r.left)+'px',top:r.top+'px',opacity:.2}],{duration:320,easing:'cubic-bezier(.3,.1,.2,1)',fill:'forwards'}).onfinish=()=>d.g.remove();else d.g.remove();};
-      let ok=false,land=null;
+      let ok=false,land=null;plate.querySelector('.hy-kc[data-a="del"]')?.classList.remove('hy-act');
+      if(d.del){unpart();if(delZone(z)){d.g.animate([{},{opacity:0,scale:.4}],{duration:380,easing:'ease-in',fill:'forwards'}).onfinish=()=>d.g.remove();}else home();return;}
       if(d.swap){ok=true;rebuild({action:'swapPhotos',a:z.ph[0],b:d.swap.id},{ph:z.ph[0]},()=>send({action:'swapPhotos',a:z.ph[0],b:d.swap.id}));const r=d.swap.el.getBoundingClientRect();land={x:r.left+(d.swap.side?r.width/2:0),y:r.top};}
       else if(d.into){ok=intoEmpty(z,d.into);const r=grid.querySelector(`.hy-empty[data-e="${CSS.escape(d.into)}"]`)?.getBoundingClientRect();if(r)land={x:r.left,y:r.top};}
       else if(d.gap>=0){ok=z.what==='section'?moveSec(z,d.gap):z.what==='sheet'?moveSheet(z,d.gap):movePhotos(z,d.gap);if(d.at)land={x:d.at.x-8,y:d.at.y-geo.th/2};}
@@ -802,6 +826,9 @@
         const oldSig=[...grid.children].map(t=>t._sig),cl=grid.cloneNode(true);cl.style.pointerEvents='none';cl.classList.add('hy-was');grid.after(cl);
         build(old);const nowSig=new Set([...grid.children].map(t=>t._sig));[...cl.children].forEach((c,q)=>{if(nowSig.has(oldSig[q]))c.remove();});
         cl.animate([{opacity:1},{opacity:0}],{duration:460,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>cl.remove();let k=cur;
+        let fresh=null;if(keep?.fresh){const nu=[];secs().forEach(x=>(x.pages||[]).forEach(p=>{const u=p.uid||p.id;if(!keep.fresh.has(u))nu.push({u,sid:x.id});}));fresh=nu[0]||null;
+          if(fresh){const sp=sheetSpreads(fresh.u);const elx=sp.length?thOf(sp[0]):grid.querySelector(`.hy-blank[data-b="${CSS.escape(fresh.u)}"]`)||grid.querySelector(`.hy-empty[data-e="${CSS.escape(fresh.sid)}"]`);if(sp.length)k=sp[0];
+            if(elx){elx.classList.add('hy-new');setTimeout(()=>elx.classList.remove('hy-new'),3200);const q=[...grid.children].indexOf(elx),sl=slotOf(q);if(sl.y-goal<0||sl.y+geo.th+40-goal>geo.bot-geo.top)scrollTo_(sl.y-geo.rh*.6);}}}
         if(keep?.uid){const s=sheetSpreads(keep.uid);if(s.length)k=s[0];}else if(keep?.ph){const f=info.find(x=>x.pg.some(p=>p&&p.phId===keep.ph));if(f)k=f.i;}else if(keep?.sec){const f=info.find(x=>x.sid===keep.sec);if(f)k=f.i;}
         const target=thOf(k),E='cubic-bezier(.22,.75,.25,1)';
         [...grid.children].forEach((t,q)=>{const o=old?.get(t._sig),r=t.getBoundingClientRect();
@@ -819,13 +846,20 @@
           const r=t.getBoundingClientRect(),dx=g.left+g.width/2-(r.left+r.width/2),dy=g.top+g.height/2-(r.top+r.height/2),s=Math.min(1,g.width/r.width);
           t.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`,opacity:0},{opacity:1,offset:.25},{transform:'none',opacity:1}],{duration:720,delay:Math.min(k,24)*18,easing:'cubic-bezier(.22,.7,.3,1)',fill:'backwards'});});
         right.animate([{opacity:0},{opacity:1}],{duration:560,delay:420,easing:'ease-out',fill:'backwards'});return;}
-      // v318: from the editor and from the book alike — a pile comes down from above and is dealt out, one after another
-      const L=left.getBoundingClientRect(),P={x:L.left+L.width/2,y:L.top+26+geo.th/2},E='cubic-bezier(.22,.75,.25,1)';let n0=0;
-      kids.forEach((t,k)=>{const r=t.getBoundingClientRect();if(r.bottom<L.top-10||r.top>L.bottom+10)return;const dx=P.x-(r.left+r.width/2),dy=P.y-(r.top+r.height/2),rot=((k*53)%7-3)*.9,q=n0++;
-        t.animate([{transform:`translate(${dx}px,${dy-innerHeight*.55}px) rotate(${rot}deg) scale(.86)`,opacity:0},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.86)`,opacity:1,offset:.38},{transform:'none',opacity:1}],{duration:980,delay:q*45,easing:E,fill:'backwards'});});
-      const R2=spEl.getBoundingClientRect(),sdx=P.x-(R2.left+R2.width/2),sdy=P.y-(R2.top+R2.height/2),ss=geo.tw/R2.width;
-      right.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:900,delay:200,easing:'ease-out',fill:'backwards'});
-      spEl.animate([{transform:`translate(${sdx}px,${sdy}px) scale(${ss})`},{transform:`translate(${sdx}px,${sdy}px) scale(${ss})`,offset:.3},{transform:'none'}],{duration:900,delay:200,easing:E,fill:'backwards'});}
+      // v320: the plate comes down from under the bar; then the little spreads come out from under it one after another, each to
+      // its place, and the big spread slides out from under it to the right
+      const PR=plate.getBoundingClientRect(),P={x:PR.left+PR.width/2,y:PR.top+PR.height*.45},L=left.getBoundingClientRect(),E='cubic-bezier(.22,.75,.25,1)';let n0=0;
+      plateMove(false,0,460);
+      left.style.webkitMaskImage='none';left.style.maskImage='none';left.style.overflow='visible';setTimeout(()=>{left.style.overflow='';paintScroll();},1700);
+      kids.forEach((t,k)=>{const r=t.getBoundingClientRect();if(r.bottom<L.top-10||r.top>L.bottom+10)return;const dx=P.x-(r.left+r.width/2),dy=P.y-(r.top+r.height/2),rot=((k*53)%7-3)*1.2,q=n0++;
+        t.animate([{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.32)`,opacity:0},{opacity:1,offset:.18},{transform:'none',opacity:1}],{duration:760,delay:380+q*40,easing:E,fill:'backwards'});});
+      const R2=spEl.getBoundingClientRect(),sdx=P.x-(R2.left+R2.width/2),sdy=P.y-(R2.top+R2.height/2);
+      spEl.animate([{transform:`translate(${sdx}px,${sdy}px) scale(.16)`,opacity:0},{opacity:1,offset:.2},{transform:'none',opacity:1}],{duration:820,delay:420,easing:E,fill:'backwards'});
+      [cap,openB].forEach(x=>x.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:1100,delay:200,easing:'ease-out',fill:'backwards'}));}
+    // v320: the plate goes up under the bar (up) or comes down from under it — its part above the bar's lower edge is never seen
+    function plateMove(up,delay,dur){const PR=plate.getBoundingClientRect(),barB=desk.bar?desk.bar.bottom:110,g=Math.max(0,PR.top-barB),dy=PR.height+g+6,e=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,F=[];
+      for(let i=0;i<=12;i++){const k=e(i/12),sft=(up?k:1-k)*dy;F.push({transform:`translateY(${-sft}px)`,clipPath:`inset(${Math.max(0,sft-g).toFixed(1)}px -30px -30px -30px)`});}
+      return plate.animate(F,{duration:dur,delay,easing:'linear',fill:up?'forwards':'backwards'});}
     function show(focusUid,how){const was=on;on=true;el.classList.add('on');measure();
       const fromBook=!was&&(H.classList.contains('bk-on')||H.classList.contains('bk-closing')||how==='book');
       const go=()=>{if(!on)return;build();let k=0;if(focusUid){const s=sheetSpreads(focusUid);if(s.length)k=s[0];else{const f=info.find(x=>x.pg.some(p=>p&&p.owner?.pageUid===focusUid));if(f)k=f.i;}}else if(view?.key){const f=info.find(x=>x.sid===view.key);if(f)k=f.i;}
@@ -833,31 +867,80 @@
         if(!was)arrive(fromBook,typeof how==='function'?how:null);
         let seen=false;try{seen=localStorage.getItem('ocherkiHySeen2')==='1';localStorage.setItem('ocherkiHySeen2','1');}catch(_){}if(!seen)setTimeout(()=>window.OCHERKI_SAY?.('Наведите на миниатюру: слева — левая страница, по центру — разворот, справа — правая. Перетащите между другими — они раздвинутся; на фото — поменяются местами. Двойной щелчок — открыть в редакторе'),1300);};
       if(BKo()?.fresh?.())go();else{left.style.opacity=0;right.style.opacity=0;setTimeout(()=>{left.style.opacity='';right.style.opacity='';go();},was?0:420);}}
-    function hide(ms){if(!on)return;on=false;clearTimeout(fillT);ms=ms||420;unpart();if(!sliding&&!gathered)[left,right].forEach(x=>{try{x.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease-in',fill:'forwards'});}catch(_){}});
-      setTimeout(()=>{if(on)return;el.classList.remove('on');[left,right,...grid.children].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));grid.innerHTML='';sliding=false;gathered=false;},ms+30);}
+    function hide(ms){if(!on)return;on=false;clearTimeout(fillT);ms=ms||420;unpart();if(!sliding&&!gathered)[left,right,plate].forEach(x=>{try{x.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease-in',fill:'forwards'});}catch(_){}});
+      setTimeout(()=>{if(on)return;el.classList.remove('on');[left,right,plate,spEl,cap,openB,...grid.children].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));grid.innerHTML='';sliding=false;gathered=false;},ms+30);}
     // on the way to the book: the little spreads come together into the big one (as a book is gathered), then it goes off to the left
     // v318: to the editor and to the book alike — the little spreads and the big one come together into one pile, as a book, and it
     // goes up under the bar
-    let gathered=false;function gather(){if(!on)return 0;if(gathered)return 0;gathered=true;const L=left.getBoundingClientRect(),P={x:L.left+L.width/2,y:L.top+26+geo.th/2},E='cubic-bezier(.45,.05,.35,1)';
+    // v320: to the editor and to the book alike — the little spreads, one after another, and the big spread fly in under the plate;
+    // then the plate goes up under the bar
+    let gathered=false;function gather(){if(!on)return 0;if(gathered)return 0;gathered=true;const PR=plate.getBoundingClientRect(),P={x:PR.left+PR.width/2,y:PR.top+PR.height*.45},L=left.getBoundingClientRect(),E='cubic-bezier(.5,.05,.35,1)';
       const kids=[...grid.children].filter(t=>{const r=t.getBoundingClientRect();if(r.bottom<L.top-10||r.top>L.bottom+10){t.style.opacity=0;return false;}return true;});
-      const up=-(P.y+geo.th+40);let T=0;
-      kids.forEach((t,q)=>{const r=t.getBoundingClientRect(),dx=P.x-(r.left+r.width/2),dy=P.y-(r.top+r.height/2),rot=((q*53)%7-3)*.9,delay=q*28;
-        t.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.86)`,opacity:1,offset:.55},{transform:`translate(${dx}px,${dy+up}px) rotate(${rot}deg) scale(.86)`,opacity:0}],{duration:900,delay,easing:E,fill:'forwards'});T=Math.max(T,delay+900);});
-      const R2=spEl.getBoundingClientRect(),sdx=P.x-(R2.left+R2.width/2),sdy=P.y-(R2.top+R2.height/2),ss=geo.tw/R2.width;
-      spEl.animate([{transform:'none',opacity:1},{transform:`translate(${sdx}px,${sdy}px) scale(${ss})`,opacity:1,offset:.55},{transform:`translate(${sdx}px,${sdy+up}px) scale(${ss})`,opacity:0}],{duration:900,delay:60,easing:E,fill:'forwards'});
-      [cap,openB].forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}));
-      left.style.webkitMaskImage='none';left.style.maskImage='none';left.style.overflow='visible';right.style.overflow='visible';setTimeout(()=>{left.style.overflow='';right.style.overflow='';},T+900);
-      return Math.min(T,1100);}
-    function slide(ms){if(!on||gathered)return;ms=ms||760;sliding=true;try{left.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'});right.animate([{translate:'0 0',opacity:1},{translate:'-60vw 0',opacity:0}],{duration:ms,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards'});}catch(_){}}
+      left.style.webkitMaskImage='none';left.style.maskImage='none';left.style.overflow='visible';right.style.overflow='visible';
+      let T=0;kids.forEach((t,q)=>{const r=t.getBoundingClientRect(),dx=P.x-(r.left+r.width/2),dy=P.y-(r.top+r.height/2),rot=((q*53)%7-3)*1.2,delay=Math.min(q,16)*22;
+        t.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.32)`,opacity:1,offset:.88},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.3)`,opacity:0}],{duration:600,delay,easing:E,fill:'forwards'});T=Math.max(T,delay+600);});
+      const R2=spEl.getBoundingClientRect(),sdx=P.x-(R2.left+R2.width/2),sdy=P.y-(R2.top+R2.height/2);
+      spEl.animate([{transform:'none',opacity:1},{transform:`translate(${sdx}px,${sdy}px) scale(.16)`,opacity:1,offset:.88},{transform:`translate(${sdx}px,${sdy}px) scale(.15)`,opacity:0}],{duration:640,delay:40,easing:E,fill:'forwards'});
+      [cap,openB].forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'}));
+      const up=Math.max(T,680)-80;plateMove(true,up,420);
+      setTimeout(()=>{left.style.overflow='';right.style.overflow='';},up+1400);
+      return Math.min(up+420,1100);}
+    // v320: to the book the same way as to the editor — everything goes in under the plate, and the plate up under the bar
+    function slide(ms){if(!on||gathered)return 0;sliding=true;return gather();}
     // into all the chapters: each little spread flies into its chapter's stack (the stacks' places are given)
     function toStacks(rectOf,ms){if(!on)return;gathered=true;const kids=[...grid.children],L=left.getBoundingClientRect();
       kids.forEach((t,k)=>{const it=items[k],x=it?.t==='sp'?info[it.i]:null,g=rectOf(x?.sid||(it?.sec?.id)||'',x?.i),r=t.getBoundingClientRect();if(!g||r.bottom<L.top-20||r.top>L.bottom+20){t.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'});return;}
         const dx=g.left+g.width/2-(r.left+r.width/2),dy=g.top+g.height/2-(r.top+r.height/2),s=Math.min(1,g.width/r.width);
         t.animate([{transform:'none',opacity:1},{opacity:1,offset:.75},{transform:`translate(${dx}px,${dy}px) scale(${s})`,opacity:0}],{duration:ms||680,delay:Math.min(k,24)*14,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'});});
-      left.style.webkitMaskImage='none';left.style.maskImage='none';left.style.overflow='visible';right.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});}
+      left.style.webkitMaskImage='none';left.style.maskImage='none';left.style.overflow='visible';right.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});plate.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});}
     addEventListener('message',e=>{const d=e.data||{};if(d.type==='OCHERKI_STRUCTURE_STATE'&&pend){clearTimeout(relaid.t);relaid.t=setTimeout(relaid,80);}});
     addEventListener('resize',()=>{if(on){measure();layout();lightBig();}});
     addEventListener('keydown',e=>{if(!on||carryD)return;if(e.key==='ArrowRight')choose(cur+1,true);else if(e.key==='ArrowLeft')choose(cur-1,true);else if(e.key==='Enter')toEditor();});
+    // ——— v320: the plate's keys. Pressed — the new thing goes after the chosen spread; carried — where it is let go between the
+    // little spreads (they part for it, as for a sheet carried); the bin takes what is chosen, or a little spread carried onto it
+    const allUids=()=>{const u=new Set();secs().forEach(x=>(x.pages||[]).forEach(p=>u.add(p.uid||p.id)));return u;};
+    const FWn=()=>frame()?.contentWindow;
+    const sheetOfItem=it=>it?.t==='blank'?{sectionId:it.sec.id,pageUid:it.uid}:it?.t==='sp'&&info[it.i].ch?(info[it.i].tx||info[it.i].own):null;
+    function afterOf(k){for(let q=k-1;q>=0;q--){const o=sheetOfItem(items[q]);if(o)return o;if(items[q]?.t==='sp'&&!info[items[q].i].ch)break;}return null;}
+    function beforeOf(k){for(let q=k;q<items.length;q++){const it=items[q];if(it?.t==='sp'&&info[it.i].open)return {chapter:info[it.i].sid};const o=sheetOfItem(it);if(o)return o;}return null;}
+    const firstSheet=()=>{const c=secs().find(x=>x.type==='chapter'&&x.included!==false&&(x.pages||[]).length);const p=c?.pages?.[0];return p?{sectionId:c.id,pageUid:p.uid||p.id}:null;};
+    function curAfter(){const f=info[cur];if(f?.ch)return f.tx||f.own||afterOf((kOf[cur]??0)+1);return null;}
+    let photoIn=null;
+    function pickPhotos(to){if(!to){window.OCHERKI_SAY?.('Фото ложится на лист главы — выберите разворот главы или перетащите «фото» на нужную миниатюру');return;}
+      if(!photoIn){photoIn=document.createElement('input');photoIn.type='file';photoIn.accept='image/*';photoIn.multiple=true;photoIn.hidden=true;el.appendChild(photoIn);}
+      photoIn.onchange=()=>{const fs=[...(photoIn.files||[])];photoIn.value='';if(!fs.length)return;
+        Promise.all(fs.map(f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>res({src:r.result,width:im.naturalWidth,height:im.naturalHeight});im.onerror=()=>res({src:r.result});im.src=r.result;};r.onerror=()=>res(null);r.readAsDataURL(f);}))).then(list=>{list=list.filter(Boolean);if(!list.length)return;
+          rebuild({action:'addPhotos',sectionId:to.sectionId,pageUid:to.pageUid,photos:list},{uid:to.pageUid},null);});};
+      photoIn.click();}
+    function addKind(kind,after,before){const fresh=allUids();
+      if(kind==='photo')return pickPhotos(after);
+      if(kind==='part'){const b=before||(after?beforeOf((kOf[cur]??0)+1):null);if(!b){window.OCHERKI_SAY?.('Часть встаёт перед листом главы — перетащите «часть» перед нужным разворотом');return;}
+        rebuild(b.chapter?{action:'addPart',beforeId:b.chapter}:{action:'addBefore',kind:'part',sectionId:b.sectionId,pageUid:b.pageUid},{fresh},null);return;}
+      const a=after||firstSheet();if(!a){window.OCHERKI_SAY?.('Сначала нужна глава');return;}
+      if(!after&&kind!=='chapter')window.OCHERKI_SAY?.('Выбран разворот не из главы — новое встанет в начало первой главы');
+      rebuild({action:'addAfter',kind,sectionId:a.sectionId,pageUid:a.pageUid},{fresh},null);}
+    function delZone(z){const f=z?info[z.i]:info[cur];if(!z){const o=f?.tx;z=o?{what:'sheet',uid:o.pageUid,sec:o.sectionId}:f?.ch?{what:'photo',ph:[...new Set(f.pg.filter(p=>p&&p.phId&&p.t!=='still').map(p=>p.phId))]}:null;}
+      if(!z||z.what==='still'||z.what==='open'||z.what==='section'&&!z.sec){window.OCHERKI_SAY?.(z?.what==='open'?'Начало главы убирается вместе с главой — в «Ещё» → корзина':'Эти страницы раскладываются сами — их не нужно убирать');return false;}
+      if(z.what==='section'){rebuild({action:'deleteSection',sectionId:z.sec},null,()=>send({action:'undoDelete'}));return true;}
+      if(z.what==='sheet'){rebuild({action:'deletePage',sectionId:z.sec,pageUid:z.uid},null,()=>send({action:'undoDelete'}));return true;}
+      if(z.what==='photo'&&z.ph?.length){rebuild({action:'removePhotos',ids:z.ph},null,()=>send({action:'restorePhotos'}));return true;}return false;}
+    plate.addEventListener('pointerdown',e=>{const kc=e.target.closest('.hy-kc');if(!kc||e.button!==0||busy||pend||!on)return;e.preventDefault();e.stopPropagation();const kind=kc.dataset.a,x0=e.clientX,y0=e.clientY;let moved=false;kc.classList.add('hy-act');
+      const canCarry=!['open','del'].includes(kind);
+      const mv=ev=>{if(!moved){if(!canCarry||Math.hypot(ev.clientX-x0,ev.clientY-y0)<7)return;moved=true;const r=kc.getBoundingClientRect(),g=document.createElement('div');g.className='hy-kfly'+(plate.classList.contains('is-night')?' is-night':'');g.innerHTML=kc.innerHTML;
+          Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});g.querySelectorAll('.k').forEach(b=>b.style.setProperty('--s',getComputedStyle(plate).getPropertyValue('--s')));el.appendChild(g);
+          document.documentElement.classList.add('hy-carry');carryD={z:{what:'new',kind},g,dx:ev.clientX-r.left,dy:ev.clientY-r.top,ev,gap:-1,swap:null,into:null,lit:[]};rustle();}
+        if(carryD&&!carryD.dead){carryD.ev=ev;if(!carryD.raf)carryD.raf=requestAnimationFrame(()=>{if(!carryD)return;carryD.raf=0;carryAt(carryD.ev);});}};
+      const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);kc.classList.remove('hy-act');
+        if(!moved){if(ev.type!=='pointerup')return;if(kind==='open')return toEditor();if(kind==='del')return void delZone(null);if(kind==='photo')return pickPhotos(curAfter());return addKind(kind,curAfter());}
+        const d=carryD;carryD=null;if(!d)return;document.documentElement.classList.remove('hy-carry');line.classList.remove('on');const k=d.gap;unpart();
+        const back=()=>{const r=kc.getBoundingClientRect();d.g.animate([{},{left:r.left+'px',top:r.top+'px',opacity:.1,rotate:'0deg'}],{duration:360,easing:'cubic-bezier(.3,.1,.2,1)',fill:'forwards'}).onfinish=()=>d.g.remove();};
+        if(k<0){back();return;}
+        const land=d.at?{x:d.at.x,y:d.at.y}:null;if(land)d.g.animate([{},{left:(land.x-d.g.offsetWidth/2)+'px',top:(land.y-geo.th/2)+'px',opacity:0,scale:.7}],{duration:420,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'}).onfinish=()=>d.g.remove();else d.g.remove();
+        if(kind==='photo'){const T=photoTarget(k);return pickPhotos(T?.to||null);}
+        if(kind==='part'){const b=beforeOf(k);return addKind('part',null,b);}
+        addKind(kind,afterOf(k)||(kind==='chapter'?null:beforeOf(k)?.chapter?null:null));};
+      addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);});
+    plate.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const kc=e.target.closest('.hy-kc');if(!kc)return;e.preventDefault();const kind=kc.dataset.a;if(kind==='open')toEditor();else if(kind==='del')delZone(null);else if(kind==='photo')pickPhotos(curAfter());else addKind(kind,curAfter());});
     return {show,hide,gather,slide,toStacks,isOn:()=>on,firstCh:()=>info.findIndex(x=>x.ch),uid:()=>sheetOfCur()?.pageUid||'',sheet:sheetOfCur,spread:()=>cur};})();
   setInterval(()=>{if(isOpen&&!busy)setBarTitle();},800);
   setInterval(()=>{if(isOpen&&!busy)readLook();},2000);

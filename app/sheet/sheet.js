@@ -3870,6 +3870,20 @@ window.addEventListener('message',e=>{
     else if(a === 'select') selectNode(d.sectionId, d.pageUid);
     else if(a === 'addPage') addPageFromHost();
     else if(a === 'addChapter') createChapter();
+    /* v320: from «Рукопись»'s plate — a part before the chosen sheet (or before a chapter); photographs taken away and given back */
+    else if(a === 'addAfter' || a === 'addBefore') { saveEditor(); const si = sections.findIndex(x => x.id === d.sectionId); if(si < 0) return;
+      const sec = sections[si], pi = (sec.pages||[]).findIndex(p => (p.uid||p.id) === d.pageUid); activeSection = si; sec.active = Math.max(0, pi);
+      const k = d.kind; if(k === 'episode') addEpisode(); else if(k === 'document') addDocumentPage(); else if(k === 'chapter') createChapter(); else if(k === 'part') createPart(); else addPageFromHost();
+      /* a sheet put in from the plate stays while still empty (a dashed card in «Рукопись» until it is written or taken away) */
+      try{ const np = currentPage(); if(np && k !== 'part') np.keepEmpty = true; }catch(_){}
+      persistSoon(); emitStructure(); }
+    else if(a === 'addPart') { if(d.beforeId) createPart(d.beforeId); else createPart(); }
+    else if(a === 'removePhotos') { saveEditor(); const ids = new Set((d.ids||[]).map(String)), took = [];
+      sections.forEach(sec => (sec.pages||[]).forEach(pg => { const list = pg.photos||[]; for(let i = list.length-1; i >= 0; i--){ if(ids.has(String(list[i]?.id))){ took.unshift({sectionId:sec.id, pageUid:pg.uid||pg.id, index:i, rec:list[i]}); list.splice(i,1); } } }));
+      if(took.length){ window.__ocPhotoBin = took; render(); persistSoon(); emitStructure(); } }
+    else if(a === 'restorePhotos') { const took = window.__ocPhotoBin||[]; window.__ocPhotoBin = null;
+      took.forEach(t => { const pg = sections.find(x => x.id === t.sectionId)?.pages?.find(x => (x.uid||x.id) === t.pageUid); if(!pg) return; if(!Array.isArray(pg.photos)) pg.photos = []; pg.photos.splice(Math.min(t.index, pg.photos.length), 0, t.rec); });
+      if(took.length){ render(); persistSoon(); emitStructure(); } }
     else if(a === 'addEpisode') addEpisode({atEnd:!!d.atEnd,sectionId:d.sectionId||''});
     else if(a === 'addDocument') addDocumentPage();
     else if(a === 'setPhotoLayout') {
@@ -4300,7 +4314,7 @@ window.LifeBookPageBlocks = {
   // a written one) that holds no words and no photos goes when it is left —
   // also when the author leaves the editor for «Рукопись» (it asks for the
   // state as it opens). The only sheet of a chapter stays.
-  function gone(s2,pg){return !!(s2&&s2.type==='chapter'&&!s2.sample&&s2.pages.length>1&&pg&&!pg.sample&&isEmpty(pg));}
+  function gone(s2,pg){return !!(s2&&s2.type==='chapter'&&!s2.sample&&s2.pages.length>1&&pg&&!pg.sample&&!pg.keepEmpty&&isEmpty(pg));}
   window.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OCHERKI_STRUCTURE_COMMAND'||d.action!=='requestState')return;
     try{try{saveEditor();}catch(_){}const sec=currentSection(),page=currentPage();if(gone(sec,page)){prev=null;window.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'deletePage',sectionId:sec.id,pageUid:page.uid||page.id},'*');}}catch(_){}});
 })();
