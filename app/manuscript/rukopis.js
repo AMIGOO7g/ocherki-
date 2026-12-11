@@ -579,6 +579,15 @@
     // v321: «Фото книги» — every photograph of the book in one row under the big spread; from here a photograph is carried onto a page
     const fs=document.createElement('div');fs.className='hy-fs';fs.innerHTML='<span class="hy-fs-k">фото<br>книги</span><button type="button" class="hy-fs-add" title="Добавить фото на выбранный лист"><b>+</b>фото</button><div class="hy-fs-rail"><div class="hy-fs-in"></div></div>';el.appendChild(fs);
     const fsIn=fs.querySelector('.hy-fs-in'),fsRail=fs.querySelector('.hy-fs-rail');let fsList=[],fsSig='',fsX=0,fsGoal=0,fsMax=0,fsRaf=0;
+    // v322: «Композиции разворота» over the big spread — thin while at rest (its name and «показать»), it opens on the press and lays
+    // out the spread's other compositions one by one (the boy with the kite stands on its edge meanwhile); a press shows one on the
+    // spread, «оставить» keeps it for the book
+    const cp=document.createElement('div');cp.className='hy-cp';cp.innerHTML='<span class="hy-cp-k">композиции разворота</span><div class="hy-cp-rail"><div class="hy-cp-in"></div></div><span class="hy-cp-say"></span><button type="button" class="hy-cp-ask">показать композиции</button><span class="hy-cp-acts"><button type="button" class="hy-cp-ok">оставить</button><button type="button" class="hy-cp-no">не надо</button><small class="hy-cp-ch"></small></span><button type="button" class="hy-cp-back">вернуть как было</button><button type="button" class="hy-cp-x" title="Свернуть" aria-label="Свернуть">⌃</button>';el.appendChild(cp);
+    const cpIn=cp.querySelector('.hy-cp-in'),cpSay=cp.querySelector('.hy-cp-say');let cpOpen=false,cpAt=-1,cpNow='',cpPick=null,cpT=0,cpN=0;
+    const kite=document.createElement('div');kite.className='hy-kite';kite.setAttribute('aria-hidden','true');kite.innerHTML='<img src="assets/book/kite.webp" alt="" draggable="false">';el.appendChild(kite);
+    // v322: the spread is leafed like the book — ‹ › at its foot with its line between them (the wheel over it leafs too)
+    const lfL=document.createElement('button'),lfR=document.createElement('button');[[lfL,-1,'‹','Предыдущий разворот'],[lfR,1,'›','Следующий разворот']].forEach(([b,d,t,a])=>{b.type='button';b.className='hy-lf';b.dataset.d=d;b.textContent=t;b.setAttribute('aria-label',a);right.appendChild(b);});
+    spEl.title='Двойной щелчок — открыть в редакторе';
     let on=false,n=0,cur=0,info=[],items=[],kOf=[],geo=null,off=0,offMax=0,hov=null,carryD=null,pend=null,fillT=0,sliding=false;
     const lt='<i class="bk-lt"><b class="bk-sun"></b><b class="bk-eve"></b><b class="bk-beam"></b></i>';
     const secs=()=>BKo()?.structure?.()?.sections||[];
@@ -614,12 +623,12 @@
       /* v320: the plate stands under the logo, the rows at its left, the spread at its right */const lg=document.querySelector('body>.oct .k[data-k="logo"]')?.getBoundingClientRect(),PW=Hh<900?112:Hh<1200?124:136,PG=Math.round(Math.max(26,Hh*.034)),ks=Hh<900?38:Hh<1200?44:50;
       const mid=lg&&lg.width?Math.round(lg.left+lg.width/2):Math.round(W*.5),side=Math.round(PW/2+Math.max(24,W*.016));
       const lw=mid-side-air,[pw,ph]=BKo()?.size?.()||[148,210],cols=lw>=560?3:2,gap=Math.max(22,Math.round(lw*.034)),tw=Math.floor((lw-gap*(cols-1))/cols),th=Math.round(tw*ph/(2*pw)),rh=th+56;
-      const rw=W-mid-side-air,fsH=Math.round(Math.max(118,Math.min(168,Hh*.15))),fsTop=Hh-PG-fsH,rbot=fsTop-12;Object.assign(plate.style,{left:(mid-PW/2)+'px',width:PW+'px',top:(barB+PG)+'px',height:(Hh-barB-2*PG)+'px'});plate.style.setProperty('--s',ks+'px');plate.querySelectorAll('.k').forEach(b=>b.style.setProperty('--s',ks+'px'));let h=Math.min(rbot-top-100,rw/2*ph/pw);h=Math.max(160,Math.round(h));const w=Math.round(h*pw/ph);
-      geo={top,bot:lbot,rbot:bot,air,mid,lw,cols,gap,tw,th,rh,rw,w,h};
+      const rw=W-mid-side-air,fsH=Math.round(Math.max(Hh<900?98:118,Math.min(168,Hh*.15))),fsTop=Hh-PG-fsH,rbot=fsTop-12;Object.assign(plate.style,{left:(mid-PW/2)+'px',width:PW+'px',top:(barB+PG)+'px',height:(Hh-barB-2*PG)+'px'});plate.style.setProperty('--s',ks+'px');plate.querySelectorAll('.k').forEach(b=>b.style.setProperty('--s',ks+'px'));/* v322: the compositions' plate over it (thin at rest), its line and the leaf keys at its foot */const cpTop=barB+PG,cpC=46,cpO=Math.round(Math.max(96,Math.min(140,fsH*.9))),rtop=cpTop+cpC+12,foot=48;let h=Math.min(rbot-rtop-foot,rw/2*ph/pw);h=Math.max(140,Math.round(h));const w=Math.round(h*pw/ph);
+      geo={top,bot:lbot,rbot:bot,air,mid,lw,cols,gap,tw,th,rh,rw,w,h,cpTop,cpC,cpO,rtop};
       /* v318: room at the sides — the frame of the outer little spreads and the neighbours that part were cut by the edge */Object.assign(left.style,{left:(air-PAD)+'px',top:top+'px',width:(lw+2*PAD)+'px',height:(lbot-top)+'px'});Object.assign(grid.style,{left:PAD+'px',width:lw+'px'});
-      Object.assign(right.style,{left:(mid+side)+'px',top:top+'px',width:rw+'px',height:(rbot-top)+'px'});Object.assign(fs.style,{left:(mid+side)+'px',width:rw+'px',top:fsTop+'px',height:fsH+'px'});fs.style.setProperty('--fh',Math.round(fsH-52)+'px');
-      const st=Math.round(Math.max(44,(rbot-top-h)*.42));Object.assign(spEl.style,{width:2*w+'px',height:h+'px',left:Math.round((rw-2*w)/2)+'px',top:st+'px'});
-      cap.style.top=(st-38)+'px';openB.style.top=(st+h+16)+'px';}
+      Object.assign(right.style,{left:(mid+side)+'px',top:rtop+'px',width:rw+'px',height:(rbot-rtop)+'px'});Object.assign(cp.style,{left:(mid+side)+'px',width:rw+'px',top:cpTop+'px',height:(cpOpen?cpO:cpC)+'px'});cp.style.setProperty('--ch',Math.round(cpO-46)+'px');cp.style.setProperty('--sar',String(2*pw/ph));Object.assign(fs.style,{left:(mid+side)+'px',width:rw+'px',top:fsTop+'px',height:fsH+'px'});fs.style.setProperty('--fh',Math.round(fsH-52)+'px');
+      const st=Math.round(Math.max(0,(rbot-rtop-foot-h)*.4));Object.assign(spEl.style,{width:2*w+'px',height:h+'px',left:Math.round((rw-2*w)/2)+'px',top:st+'px'});geo.st=st;
+      cap.style.top=(st+h+14)+'px';openB.style.top=(st+h+16)+'px';const sl=Math.round((rw-2*w)/2);lfL.style.left=(sl)+'px';lfR.style.left=(sl+2*w-38)+'px';lfL.style.top=lfR.style.top=(st+h+8)+'px';cpFit(true);}
     const N=()=>items.length;
     const slotOf=k=>{const c=k%geo.cols,r=Math.floor(k/geo.cols),m=Math.min(N(),geo.cols),used=m*geo.tw+(m-1)*geo.gap;return {x:Math.round((geo.lw-used)/2)+c*(geo.tw+geo.gap),y:26+r*geo.rh};};
     function layout(){if(!geo)return;const rows=Math.ceil(N()/geo.cols);offMax=Math.max(0,26+rows*geo.rh-(geo.bot-geo.top)+10);off=goal=Math.max(0,Math.min(offMax,off));
@@ -657,7 +666,7 @@
       const m=String(sp.title||'').match(/^(Глава\s*\d+)\.?\s*(.*)$/i),no=[sp.leftNo,sp.rightNo].filter(Boolean).join('–');
       const c=(m?`${esc(m[1])}${m[2]?' · <i>'+esc(m[2])+'</i>':''}`:esc(sp.title||(i===0?'Обложка':'Книга')))+(no?` · с. ${esc(no)}`:'');
       if(soft&&was!==i){const a=spEl.animate([{opacity:1},{opacity:0}],{duration:170,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{put();cap.innerHTML=c;a.cancel();spEl.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});};}else{put();cap.innerHTML=c;}
-      openB.style.visibility=info[i]?.own||info[i]?.tx?'visible':'hidden';
+      openB.style.visibility=info[i]?.own||info[i]?.tx?'visible':'hidden';if(was!==i){cpPick=null;cpClose();}else cpSync();lfL.classList.toggle('off',i<=0);lfR.classList.toggle('off',i>=n-1);
       fsCur(i);const s=slotOf(kOf[i]??0);if(s.y-goal<0)scrollTo_(s.y-26);else if(s.y+geo.th+40-goal>geo.bot-geo.top)scrollTo_(s.y+geo.th+50-(geo.bot-geo.top));}
     const sheetOfCur=()=>{const f=info[cur];return f?.tx||f?.own||(f?.any?.pageUid?f.any:null);};
     function toEditor(oo){const o=oo||sheetOfCur();if(!o)return;activeUid=o.pageUid;send({action:'select',sectionId:o.sectionId,pageUid:o.pageUid});setTimeout(()=>window.OCHERKI_SET_MODE?.('write'),60);}
@@ -680,7 +689,7 @@
       const k=z&&(z.i+'|'+z.side+'|'+z.uid);if(k!==hov){hov=k;showZone(z);}});
     grid.addEventListener('pointerleave',()=>{if(carryD)return;hov=null;showZone(null);});
     left.addEventListener('wheel',e=>{if(!on)return;e.preventDefault();e.stopPropagation();const dy=e.deltaMode===1?e.deltaY*33:e.deltaY;scrollTo_(goal+dy);},{passive:false});
-    spEl.addEventListener('click',toEditor);openB.addEventListener('click',toEditor);
+    spEl.addEventListener('dblclick',e=>{if(e.target.closest('img[data-frame-photo],[data-oc-quote]'))return;toEditor();});openB.addEventListener('click',toEditor);
     grid.addEventListener('dblclick',e=>{{const b=e.target.closest('.hy-blank');if(b){toEditor({sectionId:b.dataset.s,pageUid:b.dataset.b});return;}const ec=e.target.closest('.hy-empty[data-e]');if(ec){const sec=secs().find(x=>x.id===ec.dataset.e),pg=sec?.pages?.[0];if(pg)toEditor({sectionId:sec.id,pageUid:pg.uid||pg.id});return;}}
       const t=e.target.closest('.hy-th[data-i]');if(!t)return;const i=+t.dataset.i,r=t.getBoundingClientRect(),z=zoneOf(i,(e.clientX-r.left)/r.width);choose(i,false);
       /* v318: a photograph pressed twice opens in the editor on its own sheet, itself at the top of the stack at the left */if(z?.what==='photo'&&z.ph.length===1){const P=info[i].pg.find(p=>p&&p.phId===z.ph[0]);if(P?.owner){window.__ocPileWant=z.ph[0];setTimeout(()=>{if(window.__ocPileWant===z.ph[0])window.__ocPileWant=null;},9000);toEditor(P.owner);return;}}
@@ -698,7 +707,7 @@
       const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
         if(!moved){if(ev.type==='pointerup')choose(i,true);return;}const d=carryD;carryD=null;if(!d||d.dead)return;dropHy(d,ev);};
       addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);});
-    function startCarryHy(t,z,ev){const r=t.getBoundingClientRect(),half=z.side==='l'||z.side==='r',w=half?r.width/2:r.width,x=z.side==='r'?r.left+r.width/2:r.left;
+    function startCarryHy(t,z,ev){hintDone(1);const r=t.getBoundingClientRect(),half=z.side==='l'||z.side==='r',w=half?r.width/2:r.width,x=z.side==='r'?r.left+r.width/2:r.left;
       const g=t.cloneNode(true);g.className='hy-th hy-fly'+(half?' half '+z.side:'');g.querySelector('em')?.remove();g.querySelector('.hy-hz')?.remove();g.querySelector('.hy-chn')?.remove();g.querySelector('.bk-lt')?.remove();
       Object.assign(g.style,{position:'fixed',left:x+'px',top:r.top+'px',width:w+'px',height:r.height+'px',transform:'none'});el.appendChild(g);
       document.documentElement.classList.add('hy-carry');carryD={z,g,dx:ev.clientX-x,dy:ev.clientY-r.top,ev,gap:-1,swap:null,into:null};const lit=z.side==='sheet'?sheetSpreads(z.uid):z.what==='section'?info.filter(x=>x.sid===z.sec).map(x=>x.i):[z.i];carryD.lit=lit;lit.forEach(k=>thOf(k)?.classList.add('taken'));showZone(null);rustle();carryAt(ev);}
@@ -847,7 +856,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
         choose(k,'after');thOf(k)?.animate([{boxShadow:'0 0 0 3px rgba(196,154,84,.9)'},{boxShadow:'0 0 0 0 rgba(196,154,84,0)'}],{duration:1400,delay:500,easing:'ease-out'});},30);}
     // ——— coming and going
     // the rows come in one after another — from the right when the book was open (it goes off to the left), else rising softly
-    function arrive(fromBook,fromStacks){const kids=[...grid.children];[plate,grid,fs,spEl,cap,openB].forEach(x=>x.style.visibility='');
+    function arrive(fromBook,fromStacks){const kids=[...grid.children];[plate,grid,fs,cp,spEl,cap,openB].forEach(x=>x.style.visibility='');
       if(fromStacks){kids.forEach((t,k)=>{const it=items[k],x=it?.t==='sp'?info[it.i]:null,g=fromStacks(x?.sid||'',x?.i);if(!g){t.animate([{opacity:0},{opacity:1}],{duration:500,delay:300,easing:'ease-out',fill:'backwards'});return;}
           const r=t.getBoundingClientRect(),dx=g.left+g.width/2-(r.left+r.width/2),dy=g.top+g.height/2-(r.top+r.height/2),s=Math.min(1,g.width/r.width);
           t.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`,opacity:0},{opacity:1,offset:.25},{transform:'none',opacity:1}],{duration:720,delay:Math.min(k,24)*18,easing:'cubic-bezier(.22,.7,.3,1)',fill:'backwards'});});
@@ -862,20 +871,21 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       const R2=spEl.getBoundingClientRect(),sdx=P.x-(R2.left+R2.width/2),sdy=P.y-(R2.top+R2.height/2);
       spEl.animate([{transform:`translate(${sdx}px,${sdy}px) scale(.16)`,opacity:0},{opacity:1,offset:.2},{transform:'none',opacity:1}],{duration:820,delay:420,easing:E,fill:'backwards'});
       [cap,openB].forEach(x=>x.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:1100,delay:200,easing:'ease-out',fill:'backwards'}));
-      fs.animate([{transform:'translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:700,delay:700,easing:E,fill:'backwards'});}
+      fs.animate([{transform:'translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:700,delay:700,easing:E,fill:'backwards'});
+      cp.animate([{transform:'translateY(-30px)',opacity:0},{transform:'none',opacity:1}],{duration:700,delay:620,easing:E,fill:'backwards'});frameOn();setTimeout(hintNext,2600);}
     // v320: the plate goes up under the bar (up) or comes down from under it — its part above the bar's lower edge is never seen
     function plateMove(up,delay,dur){const PR=plate.getBoundingClientRect(),barB=desk.bar?desk.bar.bottom:110,g=Math.max(0,PR.top-barB),dy=PR.height+g+6,e=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,F=[];
       for(let i=0;i<=12;i++){const k=e(i/12),sft=(up?k:1-k)*dy;F.push({transform:`translateY(${-sft}px)`,clipPath:`inset(${Math.max(0,sft-g).toFixed(1)}px -30px -30px -30px)`});}
       return plate.animate(F,{duration:dur,delay,easing:'linear',fill:up?'forwards':'backwards'});}
-    function show(focusUid,how){const was=on;on=true;/* v321: nothing of it is seen before it comes (the plate showed, went, and came again; the rows stood up by the keys) */if(!was)[plate,grid,fs,spEl,cap,openB].forEach(x=>x.style.visibility='hidden');el.classList.add('on');measure();
+    function show(focusUid,how){const was=on;on=true;/* v321: nothing of it is seen before it comes (the plate showed, went, and came again; the rows stood up by the keys) */if(!was)[plate,grid,fs,cp,spEl,cap,openB].forEach(x=>x.style.visibility='hidden');el.classList.add('on');measure();
       const fromBook=!was&&(H.classList.contains('bk-on')||H.classList.contains('bk-closing')||how==='book');
       const go=()=>{if(!on)return;build();let k=0;if(focusUid){const s=sheetSpreads(focusUid);if(s.length)k=s[0];else{const f=info.find(x=>x.pg.some(p=>p&&p.owner?.pageUid===focusUid));if(f)k=f.i;}}else if(view?.key){const f=info.find(x=>x.sid===view.key);if(f)k=f.i;}
         if(typeof how==='number')k=how;choose(k,false);const s=slotOf(kOf[k]??0);off=goal=Math.max(0,Math.min(offMax,s.y-geo.rh));paintScroll();
         if(!was)arrive(fromBook,typeof how==='function'?how:null);
         let seen=false;try{seen=localStorage.getItem('ocherkiHySeen2')==='1';localStorage.setItem('ocherkiHySeen2','1');}catch(_){}if(!seen)setTimeout(()=>window.OCHERKI_SAY?.('Наведите на миниатюру: слева — левая страница, по центру — разворот, справа — правая. Перетащите между другими — они раздвинутся; на фото — поменяются местами. Двойной щелчок — открыть в редакторе'),1300);};
       if(BKo()?.fresh?.())go();else{left.style.opacity=0;right.style.opacity=0;setTimeout(()=>{left.style.opacity='';right.style.opacity='';go();},was?0:420);}}
-    function hide(ms){if(!on)return;on=false;clearTimeout(fillT);ms=ms||420;unpart();if(!sliding&&!gathered)[left,right,plate,fs].forEach(x=>{try{x.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease-in',fill:'forwards'});}catch(_){}});
-      setTimeout(()=>{if(on)return;el.classList.remove('on');if(pc){pc.card.remove();pc.veil.remove();pc=null;}[left,right,plate,fs,spEl,cap,openB,...grid.children].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));grid.innerHTML='';sliding=false;gathered=false;},ms+30);}
+    function hide(ms){if(!on)return;on=false;clearTimeout(fillT);ms=ms||420;unpart();if(!sliding&&!gathered)[left,right,plate,fs,cp].forEach(x=>{try{x.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease-in',fill:'forwards'});}catch(_){}});
+      setTimeout(()=>{if(on)return;el.classList.remove('on');if(pc){pc.card.remove();pc.veil.remove();pc=null;}cpClose(true);kite.classList.remove('on');if(hintEl){hintEl.remove();hintEl=null;}[left,right,plate,fs,cp,spEl,cap,openB,...grid.children].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));grid.innerHTML='';sliding=false;gathered=false;},ms+30);}
     // on the way to the book: the little spreads come together into the big one (as a book is gathered), then it goes off to the left
     // v318: to the editor and to the book alike — the little spreads and the big one come together into one pile, as a book, and it
     // goes up under the bar
@@ -888,7 +898,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
         t.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.32)`,opacity:1,offset:.88},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.3)`,opacity:0}],{duration:600,delay,easing:E,fill:'forwards'});T=Math.max(T,delay+600);});
       const R2=spEl.getBoundingClientRect(),sdx=P.x-(R2.left+R2.width/2),sdy=P.y-(R2.top+R2.height/2);
       spEl.animate([{transform:'none',opacity:1},{transform:`translate(${sdx}px,${sdy}px) scale(.16)`,opacity:1,offset:.88},{transform:`translate(${sdx}px,${sdy}px) scale(.15)`,opacity:0}],{duration:640,delay:40,easing:E,fill:'forwards'});
-      [cap,openB].forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'}));fs.animate([{transform:'none',opacity:1},{transform:'translateY(40px)',opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'});if(pc)closePc(true);
+      [cap,openB].forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'}));fs.animate([{transform:'none',opacity:1},{transform:'translateY(40px)',opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'});cp.animate([{transform:'none',opacity:1},{transform:'translateY(-30px)',opacity:0}],{duration:380,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'});kite.classList.remove('on');if(hintEl)hintEl.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'});if(pc)closePc(true);
       const up=Math.max(T,680)-80;plateMove(true,up,420);
       setTimeout(()=>{left.style.overflow='';right.style.overflow='';},up+1400);
       return Math.min(up+420,1100);}
@@ -899,10 +909,10 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       kids.forEach((t,k)=>{const it=items[k],x=it?.t==='sp'?info[it.i]:null,g=rectOf(x?.sid||(it?.sec?.id)||'',x?.i),r=t.getBoundingClientRect();if(!g||r.bottom<L.top-20||r.top>L.bottom+20){t.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'});return;}
         const dx=g.left+g.width/2-(r.left+r.width/2),dy=g.top+g.height/2-(r.top+r.height/2),s=Math.min(1,g.width/r.width);
         t.animate([{transform:'none',opacity:1},{opacity:1,offset:.75},{transform:`translate(${dx}px,${dy}px) scale(${s})`,opacity:0}],{duration:ms||680,delay:Math.min(k,24)*14,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'});});
-      left.style.webkitMaskImage='none';left.style.maskImage='none';left.style.overflow='visible';right.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});plate.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});fs.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});}
+      left.style.webkitMaskImage='none';left.style.maskImage='none';left.style.overflow='visible';right.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});plate.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});fs.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});cp.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});kite.classList.remove('on');if(hintEl)hintEl.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'});}
     addEventListener('message',e=>{const d=e.data||{};if(d.type==='OCHERKI_STRUCTURE_STATE'&&pend){clearTimeout(relaid.t);relaid.t=setTimeout(relaid,80);}});
     addEventListener('resize',()=>{if(on){measure();layout();lightBig();}});
-    addEventListener('keydown',e=>{if(!on||carryD||pc||/^(INPUT|TEXTAREA)$/.test(e.target?.tagName||''))return;if(e.key==='ArrowRight')choose(cur+1,true);else if(e.key==='ArrowLeft')choose(cur-1,true);else if(e.key==='Enter')toEditor();});
+    addEventListener('keydown',e=>{if(!on||carryD||pc||/^(INPUT|TEXTAREA)$/.test(e.target?.tagName||''))return;if(e.key==='ArrowRight')leaf(1);else if(e.key==='ArrowLeft')leaf(-1);else if(e.key==='Enter')toEditor();});
     // ——— v320: the plate's keys. Pressed — the new thing goes after the chosen spread; carried — where it is let go between the
     // little spreads (they part for it, as for a sheet carried); the bin takes what is chosen, or a little spread carried onto it
     const allUids=()=>{const u=new Set();secs().forEach(x=>(x.pages||[]).forEach(p=>u.add(p.uid||p.id)));return u;};
@@ -983,7 +993,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);c.classList.remove('pressed');
         if(!moved){if(ev.type==='pointerup')fsPress(c);return;}const d=carryD;carryD=null;if(!d||d.dead)return;dropHy(d,ev);};
       addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);});
-    function startStrip(c,ev){const id=c.dataset.id,x=fsList.find(y=>y.q.id===id),im=c.querySelector('img'),r=im.getBoundingClientRect();
+    function startStrip(c,ev){hintDone(2);const id=c.dataset.id,x=fsList.find(y=>y.q.id===id),im=c.querySelector('img'),r=im.getBoundingClientRect();
       const g=document.createElement('img');g.className='hy-fs-ghost';g.src=im.src;const hh=Math.round(r.height*1.35);Object.assign(g.style,{left:r.left+'px',top:r.top+'px',height:hh+'px'});el.appendChild(g);
       document.documentElement.classList.add('hy-carry');c.classList.add('gone');
       carryD={z:{what:'photo',ph:[id],strip:true,hero:x?.q?.portraitHero===true},g,dx:Math.min(r.width*.5,40),dy:Math.min(hh*.5,40),ev,gap:-1,swap:null,into:null,pg:null,lit:[],home:r,card:c};
@@ -1030,6 +1040,68 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       setTimeout(()=>{const r=o.c.querySelector('img').getBoundingClientRect();o.card.animate([{transform:'none',opacity:1},{transform:`translate(${r.left+r.width/2-o.cx}px,${r.top+r.height/2-o.cy}px) scale(${r.width/o.W},${r.height/o.Hc})`,opacity:.5}],{duration:480,easing:'cubic-bezier(.5,.05,.35,1)',fill:'forwards'}).onfinish=()=>{o.card.remove();o.c.classList.remove('gone');};
         o.veil.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards'}).onfinish=()=>o.veil.remove();},520);}
     addEventListener('keydown',e=>{if(pc&&e.key==='Escape'){e.stopPropagation();closePc(true);}},true);
+    // ——— v322: the compositions of the spread, over it
+    // the spread makes room for the open plate: it grows smaller from its foot (nothing else moves)
+    function cpFit(now){if(!geo)return;const need=cpOpen?Math.max(0,(geo.cpO-geo.cpC)-geo.st):0,k=need?Math.max(.6,(geo.h-need)/geo.h):1;spEl.style.transformOrigin='50% 100%';
+      if(now){spEl.style.transition='none';spEl.style.scale=k===1?'':String(k);void spEl.offsetWidth;spEl.style.transition='';}else spEl.style.scale=k===1?'':String(k);setTimeout(lightBig,520);}
+    const cpCard=(id,lab,now)=>`<button type="button" class="hy-cv wait${now?' now cur':''}" data-id="${esc(id)}" title="${esc(lab)}"><span class="hy-cv-p"><i class="hy-cv-l"></i><i class="hy-cv-r"></i></span><em>${now?'<b>сейчас</b>':esc(lab)}</em></button>`;
+    function cpMini(b,v){const [l,r]=b.querySelectorAll('.hy-cv-p>i');l.innerHTML=v.left||'';r.innerHTML=v.right||'';b.classList.toggle('single',!!v.single);b.classList.remove('wait');
+      const [pw,ph]=BKo()?.size?.()||[1000,1000];b.querySelectorAll('.page-canvas-host').forEach(h=>{const c=h.querySelector(':scope>.page-canvas');if(!c)return;const w=h.clientWidth,hh=h.clientHeight;if(!(w>1&&hh>1))return;const k=Math.min(w/pw,hh/ph);Object.assign(c.style,{width:pw+'px',height:ph+'px',transform:`scale(${k})`,transformOrigin:'0 0',left:Math.round((w-pw*k)/2)+'px',top:Math.round((hh-ph*k)/2)+'px'});});}
+    function cpSync(){const own=BKo()?.own?.(cur)||'auto';cp.classList.toggle('own',cpOpen&&own!=='auto'&&!cpPick);cp.classList.toggle('picking',!!cpPick);}
+    function cpShow(){if(!on||cpOpen||!geo)return;const c=BKo()?.compositions?.(cur);hintDone(3);
+      if(!c||!c.list.length){cpSay.textContent='у этого разворота других композиций нет';cp.classList.add('said');clearTimeout(cpSay.t);cpSay.t=setTimeout(()=>cp.classList.remove('said'),2600);return;}
+      cpOpen=true;cpAt=cur;cpNow=c.now;cpPick=null;const n0=++cpN;cp.classList.add('open');cp.animate([{height:geo.cpC+'px'},{height:geo.cpO+'px'}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)'});cp.style.height=geo.cpO+'px';cpFit();
+      const list=[{id:c.now,label:'сейчас'},...c.list.filter(x=>x.id!==c.now)];cpIn.innerHTML=list.map(x=>cpCard(x.id,x.label,x.id===c.now)).join('');
+      setTimeout(()=>{if(n0!==cpN)return;const t=BKo()?.thumb?.(cur),b=cpIn.querySelector('.hy-cv.now');if(t&&b){const tt=t.single&&!t.right&&t.left?{...t,left:'',right:t.left}:t;cpMini(b,tt);}},60);
+      cpIn.querySelectorAll('.hy-cv').forEach((b,k)=>b.animate([{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],{duration:380,delay:120+k*40,easing:'ease-out',fill:'backwards'}));
+      cpSync();const seen=new Set();try{const l=BKo()?.lookNow?.(cur);if(l)seen.add(l);}catch(_){}
+      setTimeout(()=>{if(n0!==cpN)return;if(cpIn.querySelector('.hy-cv.wait:not(.now)'))kitePlace(true);
+        const one=()=>{if(n0!==cpN||!cpOpen||cpAt!==cur)return;const b=cpIn.querySelector('.hy-cv.wait:not(.now)');if(!b){kite.classList.remove('on');cp.classList.remove('busy');setTimeout(()=>{if(n0===cpN&&cpOpen&&cpIn.querySelectorAll('.hy-cv:not(.gone)').length<=1){cpSay.textContent='других композиций у этого разворота нет';cp.classList.add('said');}},420);return;}cp.classList.add('busy');
+          if(carryD||turning){cpT=setTimeout(one,300);return;}const t0=performance.now();let v=null;try{v=BKo()?.variant?.(cur,b.dataset.id);}catch(_){v=null;}const cost=performance.now()-t0;
+          if(!v||(v.look&&seen.has(v.look))){b.classList.remove('wait');b.classList.add('gone');const w=b.getBoundingClientRect().width;b.animate([{opacity:1,width:w+'px'},{opacity:0,width:'0px',marginRight:'-14px'}],{duration:360,easing:'ease-in',fill:'forwards'}).onfinish=()=>b.remove();}
+          else{if(v.look)seen.add(v.look);cpMini(b,v.mini);b.classList.add('dev');setTimeout(()=>b.classList.remove('dev'),900);}
+          cpT=setTimeout(one,Math.max(260,Math.min(2000,cost*1.3)));};cpT=setTimeout(one,450);},420);}
+    function cpClose(now){clearTimeout(cpT);cpN++;kite.classList.remove('on');cp.classList.remove('busy');if(cpPick&&!now){cpPick=null;choose(cur,'after');}cpPick=null;if(!cpOpen){cpSync();return;}cpOpen=false;cp.classList.remove('open','picking','own','said');
+      if(now||!geo){cp.style.height=(geo?geo.cpC:46)+'px';cpIn.innerHTML='';cpFit(true);return;}
+      cp.animate([{height:geo.cpO+'px'},{height:geo.cpC+'px'}],{duration:380,easing:'cubic-bezier(.45,.05,.3,1)'});cp.style.height=geo.cpC+'px';const N0=cpN;setTimeout(()=>{if(!cpOpen&&cpN===N0)cpIn.innerHTML='';},400);cpFit();cpSync();}
+    function cpPreview(id){if(id===cpNow){if(cpPick){cpPick=null;choose(cur,'after');}cpSay.textContent='';cpIn.querySelectorAll('.hy-cv').forEach(b=>b.classList.toggle('cur',b.dataset.id===cpNow));cpSync();return;}
+      const v=BKo()?.variant?.(cur,id);if(!v)return;cpPick=id;[[Lp,v.full.left],[Rp,v.full.right]].forEach(([p,h])=>{p.querySelector('.bk-in').innerHTML=h?`<div class="bk-host">${h}</div>`:'';p.classList.toggle('blank',!h);});spEl.classList.toggle('single',!!v.single);BKo()?.scale?.();lightBig();
+      spEl.animate([{opacity:.45},{opacity:1}],{duration:300,easing:'ease-out'});const c=v.changed||0,w=c%10===1&&c%100!==11?'разворот':c%10>=2&&c%10<=4&&(c%100<10||c%100>=20)?'разворота':'разворотов';cp.querySelector('.hy-cp-ch').textContent=c?`текст перетечёт: изменятся ещё ${c} ${w}`:'изменится только этот разворот';
+      cpIn.querySelectorAll('.hy-cv').forEach(b=>b.classList.toggle('cur',b.dataset.id===id));cpSync();}
+    function cpKeep(id){const B=BKo();if(!B?.compose)return;let at=cur;try{at=B.compose(cur,id);}catch(_){}cpPick=null;const old=snapshot();cpClose(true);build(old);choose(Math.max(0,Math.min(n-1,at)),false);
+      window.OCHERKI_SHOW_TOAST?.(id==='auto'?'Как выберет книга':'Сохранено');}
+    cp.addEventListener('click',e=>{const t=e.target;if(t.closest('.hy-cp-ask'))return cpShow();if(t.closest('.hy-cp-x'))return cpClose();
+      const b=t.closest('.hy-cv');if(b){if(!b.classList.contains('wait'))cpPreview(b.dataset.id);return;}
+      if(t.closest('.hy-cp-ok')){if(cpPick)cpKeep(cpPick);return;}if(t.closest('.hy-cp-no'))return cpPreview(cpNow);if(t.closest('.hy-cp-back'))return cpKeep('auto');
+      if(!cpOpen&&!t.closest('button'))cpShow();});
+    cp.addEventListener('wheel',e=>{if(!cpOpen)return;const r=cp.querySelector('.hy-cp-rail');if(r.scrollWidth<=r.clientWidth)return;e.preventDefault();r.scrollLeft+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY);},{passive:false});
+    // the boy with the kite stands on the plate's upper edge while the compositions are laid out (as on «Так ляжет»)
+    function kitePlace(on1){if(!on1){kite.classList.remove('on');return;}const R=cp.getBoundingClientRect(),w=kite.offsetWidth||240;const fx=Math.min(R.right-150,R.left+R.width*.8);kite.style.left=Math.round(fx-w*.76)+'px';kite.style.top=Math.round(R.top-w*.863+6)+'px';kite.getBoundingClientRect();kite.classList.add('on');}
+    // ——— v322: the spread is leafed as the book is: a leaf turns over the spine
+    let turning=false,lastLeaf=0;
+    function leaf(d){if(!on||turning||carryD||pend||pc)return;const j=cur+d;if(j<0||j>=n)return;lastLeaf=performance.now();turnTo(j);}
+    function turnTo(j){const d=j>cur?1:-1,single0=spEl.classList.contains('single'),sp1=BKo()?.spread?.(j);if(!sp1)return choose(j,true);
+      if(single0||sp1.single||matchMedia('(prefers-reduced-motion: reduce)').matches)return choose(j,true);
+      turning=true;spEl.style.perspective='2400px';const W=spEl.offsetWidth/2;
+      const src=d>0?Rp:Lp,keep=d>0?Lp:Rp,g=src.cloneNode(true),cov=keep.cloneNode(true);g.classList.add('hy-turn');cov.classList.add('hy-turn');g.style.left=(d>0?W:0)+'px';cov.style.left=(d>0?0:W)+'px';
+      g.style.transformOrigin=d>0?'0 50%':'100% 50%';spEl.append(cov,g);choose(j,false);
+      const land=(d>0?Lp:Rp).cloneNode(true);land.classList.add('hy-turn');land.style.left=(d>0?0:W)+'px';land.style.transformOrigin=d>0?'100% 50%':'0 50%';land.style.visibility='hidden';spEl.append(land);
+      const T=300,fin=()=>{cov.remove();land.remove();g.remove();spEl.style.perspective='';turning=false;};
+      const a1=g.animate([{transform:'rotateY(0deg)',filter:'brightness(1)'},{transform:`rotateY(${d>0?-90:90}deg)`,filter:'brightness(.72)'}],{duration:T,easing:'cubic-bezier(.5,0,.75,.6)',fill:'forwards'});
+      a1.onfinish=()=>{g.remove();land.style.visibility='';const a2=land.animate([{transform:`rotateY(${d>0?90:-90}deg)`,filter:'brightness(.72)'},{transform:'rotateY(0deg)',filter:'brightness(1)'}],{duration:T,easing:'cubic-bezier(.25,.4,.5,1)',fill:'forwards'});a2.onfinish=fin;a2.oncancel=fin;};a1.oncancel=fin;
+      setTimeout(()=>{if(turning&&!spEl.contains(g)&&!spEl.contains(land))fin();},2*T+400);}
+    lfL.addEventListener('click',()=>leaf(-1));lfR.addEventListener('click',()=>leaf(1));
+    spEl.addEventListener('wheel',e=>{if(!on)return;e.preventDefault();const now=performance.now();if(now-lastLeaf<520)return;const v=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(v)<4)return;leaf(v>0?1:-1);},{passive:false});
+    // the photographs on the spread are moved and scaled in their frames as in the book; a quote changes by its pencil
+    let framed=false;function frameOn(){if(framed)return;try{BKo()?.framing?.(spEl);framed=true;}catch(_){}}
+    window.__ocRkRefresh=()=>{if(!on)return false;try{BKo()?.relayout?.();}catch(_){}const old=snapshot();build(old);choose(Math.min(cur,n-1),'after');return true;};
+    // ——— v322: three quiet words the first time «Рукопись» opens — each goes once what it tells has been done
+    const HINTS=[[1,'Перетащите миниатюру, чтобы поменять порядок листов',()=>left],[2,'Перетащите фото на страницу разворота',()=>fs],[3,'Нажмите — и выберите, как ляжет разворот',()=>cp]];
+    let hintEl=null,hintK=0;const hintSeen=k=>{try{return localStorage.getItem('ocherkiRkHint'+k)==='1';}catch(_){return true;}};
+    function hintNext(){if(!on||hintEl||gathered)return;const h=HINTS.find(x=>!hintSeen(x[0]));if(!h)return;hintK=h[0];const R=h[2]().getBoundingClientRect();hintEl=document.createElement('div');hintEl.className='hy-hintb k'+hintK;hintEl.innerHTML=`<span>${h[1]}</span><button type="button" aria-label="Понятно">×</button>`;el.appendChild(hintEl);
+      const w=hintEl.offsetWidth,hh=hintEl.offsetHeight;const x=R.left+R.width/2-w/2,y=hintK===3?R.bottom+10:hintK===1?R.top+6:R.top-hh-12;Object.assign(hintEl.style,{left:Math.max(12,Math.min(innerWidth-w-12,x))+'px',top:Math.max(12,y)+'px'});
+      hintEl.animate([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:500,easing:'ease-out'});hintEl.querySelector('button').addEventListener('click',()=>hintDone(hintK));}
+    function hintDone(k){try{localStorage.setItem('ocherkiRkHint'+k,'1');}catch(_){}if(hintEl&&hintK===k){const e=hintEl;hintEl=null;e.animate([{opacity:1},{opacity:0}],{duration:360,fill:'forwards'}).onfinish=()=>e.remove();setTimeout(hintNext,1600);}}
     return {show,hide,gather,slide,toStacks,isOn:()=>on,firstCh:()=>info.findIndex(x=>x.ch),uid:()=>sheetOfCur()?.pageUid||'',sheet:sheetOfCur,spread:()=>cur};})();
   setInterval(()=>{if(isOpen&&!busy)setBarTitle();},800);
   setInterval(()=>{if(isOpen&&!busy)readLook();},2000);

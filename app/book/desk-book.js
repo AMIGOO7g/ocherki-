@@ -740,7 +740,7 @@
     for(const raw of String(text||'').split(/\n+/)){const t=raw.trim();if(!t||(t.length<=70&&!/[.!?…»"”]$/u.test(t)))continue;
       for(const m of t.match(/[^.!?…]+[.!?…]+/gu)||[]){const s=m.trim().replace(/^[–—-]\s*/u,'');if(s.length<30||s.length>150||!/^[\p{Lu}«"]/u.test(s))continue;const k=key(s);if(seen.has(k))continue;seen.add(k);out.push(s);if(out.length>=6)return out;}}
     return out;};
-  document.addEventListener('click',e=>{const q=e.target.closest?.('[data-oc-quote]');if(!q||!q.closest('.bk-board,.bk-spread,.book-preview,.desk-book'))return;/* v309: a thumbnail only turns the book — the quote opens from the page itself */if(q.closest('.bk-strip,.bk-stripv'))return;
+  document.addEventListener('click',e=>{const q=e.target.closest?.('[data-oc-quote]');if(!q||!q.closest('.bk-board,.bk-spread,.book-preview,.desk-book,.rk-hy .hy-sp'))return;/* v309: a thumbnail only turns the book — the quote opens from the page itself */if(q.closest('.bk-strip,.bk-stripv'))return;
     const sec=q.dataset.ocSec,orig=q.dataset.ocQuote;if(!sec||!orig||!F()?.__ocQuoteChoice)return;e.preventDefault();e.stopPropagation();close();
     const alt=lines(F().__ocSectionText?.(sec),orig);
     box=document.createElement('div');box.className='oc-qedit';box.setAttribute('role','dialog');box.setAttribute('aria-label','Цитата');
@@ -753,7 +753,7 @@
     const set=t=>{F()?.__ocQuoteChoice?.(sec,key(orig),t);close();
       /* v307: the book shows the new words at once (they were kept but the book was not laid out again) */
       try{const s2=(window.__ocherkiLastStructure?.sections||[]).find(x=>x.id===sec);if(s2){const m=s2.quoteChoices&&typeof s2.quoteChoices==='object'?s2.quoteChoices:(s2.quoteChoices={});const k=key(orig);if(t===null)delete m[k];else m[k]=String(t||'');}
-        if(!window.__ocDeskRelayout?.())window.__ocherkiRebuildComposition?.('Ставлю цитату…');}catch(_){}};
+        if(window.__ocRkRefresh?.()){}else if(!window.__ocDeskRelayout?.())window.__ocherkiRebuildComposition?.('Ставлю цитату…');}catch(_){}};
     box.addEventListener('click',ev=>{ev.stopPropagation();const t=ev.target;if(t.closest('.x'))return close();
       const o=t.closest('.qe-o');if(o)return set(o.dataset.t);
       if(t.closest('.qe-go')){const v=box.querySelector('textarea').value.trim();if(v)set(v);return;}
