@@ -2178,7 +2178,7 @@ function caretInNewSheet(){setTimeout(()=>{try{if(window.__ocPhotoCardOpen?.())r
 // or a sheet carried in) and stayed there empty, with no way to take it away
 const ONE_SHEET_IDS=new Set(['cover','title','back-cover','endpaper','back-endpaper','dedication','epigraph','colophon']);
 function sheetIsEmpty(pg){return !String(pg?.text||'').split(/\n{2,}/).some(x=>x.trim()&&x!==FIELD_SKIP&&x.trim()!==SAMPLE_PREFIX)&&!(pg?.photos||[]).length;}
-function tidyOneSheetSections(){let changed=false;
+function tidyOneSheetSections(){let changed=false;/* v321: a hero's portrait lost its mark without the author taking it off (its years and note stayed) — it gets it back */sections.forEach(sec=>(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach(ph=>{if(ph&&ph.portraitHero!==true&&ph.heroOff!==true&&(String(ph.heroYears||'').trim()||String(ph.heroNote||'').trim()||ph.heroOn===true)){ph.portraitHero=true;changed=true;}})));
   // v283: a saved book loses its endpaper sheets; photographs laid there go to the album (kept, not lost)
   for(let i=sections.length-1;i>=0;i--){const sec=sections[i];if(!NO_SHEET_IDS.includes(sec?.id))continue;(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach(r=>{if(r&&r.src)(window.__ocLostPhotos=window.__ocLostPhotos||[]).push(r);}));sections.splice(i,1);changed=true;}sections.forEach(sec=>{if(!ONE_SHEET_IDS.has(sec.id)||!Array.isArray(sec.pages)||sec.pages.length<2)return;
   const keep=sec.pages.filter((pg,i)=>i===0||!sheetIsEmpty(pg));if(keep.length!==sec.pages.length){sec.pages=keep;sec.active=Math.min(sec.active||0,keep.length-1);changed=true;}});return changed;}
@@ -3878,6 +3878,11 @@ window.addEventListener('message',e=>{
       try{ const np = currentPage(); if(np && k !== 'part') np.keepEmpty = true; }catch(_){}
       persistSoon(); emitStructure(); }
     else if(a === 'addPart') { if(d.beforeId) createPart(d.beforeId); else createPart(); }
+    /* v321: a photograph's back filled in «Рукопись» («Фото книги») */
+    else if(a === 'updatePhoto') { let ph = null; sections.forEach(sec => (sec.pages||[]).forEach(pg => (pg.photos||[]).forEach(q => { if(String(q?.id) === String(d.id)) ph = q; })));
+      if(ph && d.fields){ ['people','year','place','caption','story','heroYears','heroNote'].forEach(k => { if(k in d.fields) ph[k] = String(d.fields[k] || ''); });
+        if('portraitHero' in d.fields){ const h = !!d.fields.portraitHero; if(h !== (ph.portraitHero === true)){ ph.portraitHero = h; if(h){ ph.heroOn = true; delete ph.heroOff; } else { ph.heroOff = true; delete ph.heroOn; } } }
+        persistSoon(); render(); emitStructure(); } }
     else if(a === 'removePhotos') { saveEditor(); const ids = new Set((d.ids||[]).map(String)), took = [];
       sections.forEach(sec => (sec.pages||[]).forEach(pg => { const list = pg.photos||[]; for(let i = list.length-1; i >= 0; i--){ if(ids.has(String(list[i]?.id))){ took.unshift({sectionId:sec.id, pageUid:pg.uid||pg.id, index:i, rec:list[i]}); list.splice(i,1); } } }));
       if(took.length){ window.__ocPhotoBin = took; render(); persistSoon(); emitStructure(); } }
@@ -4508,8 +4513,8 @@ window.OC_SHEET={
     const others=()=>{const sec=sections.find(sc=>(sc.pages||[]).some(pg=>(pg.photos||[]).includes(p)));const o=[];(sec?.pages||[]).forEach(pg=>(pg.photos||[]).forEach(q=>{if(q!==p&&q.portraitHero===true)o.push(q);}));return o;};
     const hs=card.querySelector('.ph-hsure');
     chk.addEventListener('change',()=>{/* v306: several heroes in a chapter (husband and wife) — no more «one hero, one chapter» */
-      p.portraitHero=chk.checked;heroSync();persist();});
-    card.querySelector('.ph-hyes').addEventListener('click',()=>{others().forEach(q=>{q.portraitHero=false;});p.portraitHero=true;chk.checked=true;hs.hidden=true;heroSync();persist();});
+      p.portraitHero=chk.checked;/* v321: the author's own choice, kept */if(chk.checked){p.heroOn=true;delete p.heroOff;}else{p.heroOff=true;delete p.heroOn;}heroSync();persist();});
+    card.querySelector('.ph-hyes').addEventListener('click',()=>{p.portraitHero=true;p.heroOn=true;chk.checked=true;hs.hidden=true;heroSync();persist();});
     card.querySelector('.ph-hno').addEventListener('click',()=>{hs.hidden=true;});card.querySelector('.ph-front img').addEventListener('load',heroSync);heroSync();
     tone.value=p.photoMode||'auto';tone.addEventListener('change',()=>{p.photoMode=tone.value;persist();});
     {const nc=card.querySelector('[data-b="noCaption"]');if(nc){nc.checked=p.noCaption===true;nc.addEventListener('change',()=>{p.noCaption=nc.checked;persist();});}}

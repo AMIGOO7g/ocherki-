@@ -527,3 +527,63 @@ html.sh-shell.sh-is-night .rk-hy .hy-hr{background:rgba(232,210,174,.22)}
 .rk-hy .hy-th.hy-new{outline:1.5px dashed rgba(150,105,50,.85);outline-offset:5px}
 /* v320: the line where a carried sheet will go — thicker, dark gold, seen on light paper and at the row's very edges */
 .rk-hy .hy-line{width:5px!important;border-radius:3px!important;background:linear-gradient(#a8782f,#7d5620)!important;box-shadow:0 0 0 1px rgba(255,244,214,.55),0 2px 10px rgba(80,52,16,.55),0 0 14px rgba(196,154,84,.7)!important}
+/* ——— v321: «Фото книги» — a brass plate under the big spread with every photograph of the book */
+.rk-hy .hy-fs{position:absolute;z-index:3;box-sizing:border-box;display:flex;align-items:center;border-radius:18px;padding:10px 14px 8px;isolation:isolate;pointer-events:auto;font-family:'CormorantCy',Georgia,serif;
+  border:3px solid transparent;background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box;
+  box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 3px 7px rgba(70,45,25,.4),0 5px 10px rgba(60,40,20,.26)}
+.rk-hy .hy-fs::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 3px 7px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+html.sh-shell.sh-is-night .rk-hy .hy-fs::before{opacity:1}
+.rk-hy .hy-fs-k{writing-mode:vertical-rl;rotate:180deg;font:600 10px/1.3 Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#8a4a16;margin-right:10px;text-align:center;flex:none}
+.rk-hy .hy-fs-add{flex:none;width:62px;height:calc(var(--fh,90px) - 4px);margin:0 12px 18px 0;border:1.5px dashed #a0784a;border-radius:6px;background:rgba(255,250,238,.35);display:grid;place-items:center;align-content:center;color:#7a5530;font:italic 15px/1.1 'CormorantCy',serif;cursor:pointer;transition:background .3s ease,transform .2s ease}
+.rk-hy .hy-fs-add b{display:block;font:300 28px/1 Georgia,serif}
+.rk-hy .hy-fs-add:hover{background:rgba(255,250,238,.7)}
+.rk-hy .hy-fs-rail{position:relative;flex:1;min-width:0;height:100%;overflow:visible;clip-path:inset(-260px 0 -12px 0)}
+.rk-hy .hy-fs-in{position:absolute;left:0;bottom:0;display:flex;gap:12px;align-items:flex-end;padding:0 4px;will-change:transform}
+.rk-hy .hy-fc{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:grab;touch-action:none;user-select:none;position:relative}
+.rk-hy .hy-fc img{height:var(--fh,90px);width:auto;max-width:calc(var(--fh,90px)*1.6);object-fit:cover;display:block;border:3px solid #fbf6ec;border-radius:2px;background:#ddd;
+  box-shadow:0 1px 1px rgba(0,0,0,.25),0 3px 8px rgba(60,40,20,.28);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.22,.75,.25,1),box-shadow .45s ease,opacity .4s ease,filter .4s ease}
+.rk-hy .hy-fc span{font:italic 13px 'CormorantCy',serif;color:#6a4a2e;white-space:nowrap;transition:opacity .3s ease}
+.rk-hy .hy-fc:hover{z-index:2}
+.rk-hy .hy-fc:hover img{transform:scale(1.75) translateY(-3px);box-shadow:0 6px 20px rgba(40,25,10,.42)}
+.rk-hy .hy-fc:hover span{opacity:0}
+.rk-hy .hy-fc.off img{opacity:.45;filter:grayscale(.45)}
+.rk-hy .hy-fc.hero img{outline:1.5px solid #b8893f;outline-offset:2px}
+.rk-hy .hy-fc.cur img{border-color:#e7c98f;box-shadow:0 0 0 2px #b8893f,0 3px 10px rgba(60,40,20,.35)}
+.rk-hy .hy-fc.cur span{color:#8a4a16;font-weight:600}
+.rk-hy .hy-fc.pressed img{transform:scale(.96)}
+.rk-hy .hy-fc.gone img{opacity:.15}
+html.sh-shell.sh-is-night .rk-hy .hy-fs-k{color:#d9b27a}
+html.sh-shell.sh-is-night .rk-hy .hy-fs-add{border-color:#9b7b52;color:#d9c29c;background:rgba(255,240,210,.05)}
+html.sh-shell.sh-is-night .rk-hy .hy-fc span{color:#d9c29c}
+html.sh-shell.sh-is-night .rk-hy .hy-fc.cur span{color:#f0cf8e}
+.rk-hy .hy-fs-ghost{position:fixed;z-index:60;pointer-events:none;rotate:-4deg;border:4px solid #fbf6ec;border-radius:2px;box-shadow:0 14px 28px rgba(40,25,10,.45)}
+/* where a photograph of the row will lie: the page itself is outlined */
+.rk-hy .hy-th.hy-tgt::after{content:"";position:absolute;top:-3px;bottom:-3px;width:50%;border:2.5px dashed #b07a2c;border-radius:4px;background:rgba(214,170,98,.2);pointer-events:none;z-index:6}
+.rk-hy .hy-th.hy-tgt.tg0::after{left:-3px}.rk-hy .hy-th.hy-tgt.tg1::after{right:-3px}
+.rk-hy .hy-th.single.hy-tgt::after{left:-3px;right:-3px;width:auto}
+.rk-hy .hy-sp>.hy-tgt,.rk-hy .hy-sp>.sw0,.rk-hy .hy-sp>.sw1{outline:2.5px dashed #b07a2c;outline-offset:-6px;box-shadow:inset 0 0 0 999px rgba(214,170,98,.16)}
+/* the card, large, its back in plain letters */
+.rk-hy .hy-pcv{position:fixed;inset:0;z-index:70;background:rgba(40,28,14,.22)}
+.rk-hy .hy-pc{position:fixed;z-index:71;perspective:1600px}
+.rk-hy .hy-pc-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.45,.05,.3,1)}
+.rk-hy .hy-pc-in.flip{transform:rotateY(180deg)}
+.rk-hy .hy-pc-f,.rk-hy .hy-pc-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;box-shadow:0 30px 60px rgba(30,20,8,.45)}
+.rk-hy .hy-pc-f{background:#fbf6ec;padding:12px;box-sizing:border-box;display:grid;place-items:center}
+.rk-hy .hy-pc-f img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.rk-hy .hy-pc-b{transform:rotateY(180deg);background:#f8f1e3;padding:18px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;color:#3d2a1a;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+.rk-hy .hy-pc-h{display:flex;justify-content:space-between;align-items:baseline;font:600 11px Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#8a4a16}
+.rk-hy .hy-pc-h em{font:italic 14px 'CormorantCy',serif;letter-spacing:0;text-transform:none;color:#7a5530}
+.rk-hy .hy-pc-g{display:grid;grid-template-columns:1fr 110px;gap:8px 14px}
+.rk-hy .hy-pc-g .w{grid-column:1/-1}
+.rk-hy .hy-pc label>span{display:block;font:13px Georgia,serif;color:#8a6a48;margin-bottom:2px}
+.rk-hy .hy-pc input:not([type]),.rk-hy .hy-pc textarea{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #cdb592;background:transparent;font:16px/1.35 Georgia,serif;color:#2e2014;padding:3px 0;outline:none;resize:none}
+.rk-hy .hy-pc input:not([type]):focus,.rk-hy .hy-pc textarea:focus{border-bottom-color:#8a4a16}
+.rk-hy .hy-pc-hero{display:flex;align-items:center;gap:8px;font:15px Georgia,serif;color:#3d2a1a;cursor:pointer;margin-top:2px}
+.rk-hy .hy-pc-hero input{width:16px;height:16px;accent-color:#8a5a2a}
+.rk-hy .hy-pc-hf{display:grid;grid-template-columns:150px 1fr;gap:8px 14px}
+.rk-hy .hy-pc-hf[hidden]{display:none}
+.rk-hy .hy-pc-btn{margin-top:auto;display:flex;justify-content:flex-end}
+.rk-hy .hy-pc-ok{border:1px solid #a87a45;background:linear-gradient(#f3e4c6,#e2c697);color:#4a2e16;font:italic 17px 'CormorantCy',serif;padding:5px 22px;border-radius:16px;cursor:pointer;box-shadow:0 2px 4px rgba(60,40,20,.25)}
+/* once turned, the back lies flat (a turned 3-D plane loses the pointer to the thumbnails under it) */
+.rk-hy .hy-pc-in.flip.done{transition:none;transform:none}.rk-hy .hy-pc-in.done>.hy-pc-f{display:none}.rk-hy .hy-pc-in.done>.hy-pc-b{transform:none}
+.rk-hy .hy-pc,.rk-hy .hy-pcv{pointer-events:auto}

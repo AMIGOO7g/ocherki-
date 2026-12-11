@@ -68,7 +68,7 @@
   const frame=()=>document.getElementById('v35SheetFrame');
   const bar=()=>document.querySelector('.wc.wc-w:not(.bq-car)');
   const send=cmd=>{try{frame()?.contentWindow?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',...cmd},'*');}catch(_){}};
-  let isOpen=false,busy=false,cur=0,n=0,geo=null,flipping=false;
+  let isOpen=false,busy=false,cur=0,n=0,geo=null,flipping=false,leafT=0;
 
   const board=document.createElement('div');board.className='bk-board bk-rest';
   const LT='<i class="bk-lt"><b class="bk-sun"></b><b class="bk-eve"></b><b class="bk-beam"></b></i>';
@@ -377,7 +377,7 @@
     openUid=uid;let side='right';cur=0;try{const pk=window.__ocherkiPeekPage?.(uid,fromMs?-1:(window.__ocherkiEditorRatio?.()??-1));if(pk){cur=Math.max(0,Math.min(n-1,pk.spread));side=pk.side;}}catch(_){}
     /* v316: from «Рукопись» the book opens on the spread chosen there */if(fromMs){const k=window.OCHERKI_MANUSCRIPT?.spread?.();if(Number.isInteger(k)&&k>=0&&k<n)cur=k;}
     const from=fromMs?null:paneRect();
-    H.classList.add('bk-on');measure();buildStrip();want0=cur;show(!fromMs&&!fromAr&&cur>0?0:cur);/* v286: from the editor the cover is laid at once (the open spread's words showed over the editor for a moment) */plates();setTitle();try{BK().framing?.(spreadEl);}catch(_){}
+    H.classList.add('bk-on');measure();buildStrip();want0=cur;show(!fromAr&&cur>0?0:cur);/* v321: from «Рукопись» too the book comes closed and opens with one leaf on the chosen spread *//* v286: from the editor the cover is laid at once (the open spread's words showed over the editor for a moment) */plates();setTitle();try{BK().framing?.(spreadEl);}catch(_){}
     board.style.transition='none';board.classList.add('on','bk-now');
     // v285: the heavy part (strip, plates, the spread) is done first with the book unseen; it moves only two frames later, in one
     // smooth movement (started in the same frame, the first part of its way was lost — the book came in with a jerk)
@@ -401,7 +401,8 @@
       clearTimeout(paneT);aside(true,0,fromMs);H.classList.add('bk-paneoff');if(fromMs){try{window.OCHERKI_MANUSCRIPT?.slideAway?.(620);}catch(_){}window.OCHERKI_MANUSCRIPT?.close?.(true);}
       board.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>board.style.transition=''));
       /* v291: from «Рукопись» the book comes in once the middle sheet has gone off (the screen clean first; they crossed) */
-      {const o={duration:760,delay:fromMs?440:0,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'};board.animate([{translate:'100vw 0px'},{translate:'0px 0px'}],o);ltPin(o);}}
+      {const o={duration:760,delay:fromMs?440:0,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'};board.animate([{translate:'100vw 0px'},{translate:'0px 0px'}],o);ltPin(o);}
+      if(fromMs&&want0>0){const tw=want0;clearTimeout(leafT);leafT=setTimeout(()=>{leafT=0;if(isOpen&&tw>0&&cur!==tw)turnTo(tw);},1450);}}
     else{// from the editor: the desk goes off to the left, «Так ляжет» fades, the book comes in closed from the right (its cover up)
       // and, once it lies, opens — one leaf, straight on the spread of the sheet being written
       aside(true,760);const p=pane(),target=want0;// v287: the spread the book opens on, kept before the cover is laid (v286 lost it: every book opened on its cover)
@@ -424,7 +425,7 @@
     setTimeout(()=>{busy=false;try{syncVars();syncNotes();}catch(_){}},1300);}
   // to: 'write' — the page goes back into «Так ляжет», the desk comes back from the left; 'manuscript' — the book goes off to the
   // right whole and «Рукопись» opens on the open spread's sheet under it
-  function close(to,after,tries=0){if(!isOpen){after?.();return;}if(!tries)J('книга','закрытие → '+(to||''));window.__ocherkiHideFrameTools?.();if((busy||flipping)&&tries<15){setTimeout(()=>close(to,after,tries+1),200);return;}busy=true;
+  function close(to,after,tries=0){if(!isOpen){after?.();return;}/* v321: closed before its one leaf to the chosen spread — that spread is still the one the sheet is on */if(leafT){clearTimeout(leafT);leafT=0;if(want0>0)cur=want0;}if(!tries)J('книга','закрытие → '+(to||''));window.__ocherkiHideFrameTools?.();if((busy||flipping)&&tries<15){setTimeout(()=>close(to,after,tries+1),200);return;}busy=true;
     // v286: the plates go back under the book first, then the book goes
     // v289: and before them the little spreads go back under the book's lower edge (the reverse of its coming)
     pmenu.hidden=true;cmenu.hidden=true;notes.classList.remove('unfold');wrapMode=false;wrapOff();
