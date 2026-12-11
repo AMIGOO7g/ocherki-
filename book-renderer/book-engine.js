@@ -1346,6 +1346,15 @@
       while(rest){
         const episode=pendingEpisode();
         if(episode&&episode.isPart){balanceChapterEnding(episode.offset);episode.opened=true;const pt=episode.part,uid=pt.page.uid||pt.page.id;
+          /* v318: as before an episode, the photographs of the sheets before a part are laid before it (a part carried in «Рукопись»
+             after a sheet came before that sheet's photographs) */
+          {const nr=(chapter.runs||[]).find(r=>r.start===pt.at),pi=nr?chapter.pages.indexOf(nr.page):(pt.at===Number.MAX_SAFE_INTEGER?chapter.pages.length:-1),mk=pos=>{usedPhotoIndices.add(pos);usedPhotoSources.add(imageSource(chapter.photos[pos]));return pos;};
+            const lg=pos=>P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:mk(pos),title:chapter.title});
+            const src=pos=>Number(chapter.photos[pos]._sourcePageIndex??-1);
+            const before=pi<0?[]:usablePhotoIndices.filter(pos=>!usedPhotoIndices.has(pos)&&!usedPhotoSources.has(imageSource(chapter.photos[pos]))&&!chapter.photos[pos]._episodeOpening&&src(pos)>=0&&src(pos)<pi);
+            while(before.length){const pos=before.shift();if(isPortraitHero(chapter.photos[pos])){mk(pos);placePortrait(pos,'');continue;}
+              const nx=before.length&&!isPortraitHero(chapter.photos[before[0]])?before.shift():null;
+              spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:lg(pos),right:nx!=null?lg(nx):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'pair'});}}
           const right=P('part',{master:'D01-PART',sectionId:chapter.sectionId,sourcePageUid:uid,partSign:pt.sign,partTitle:pt.title,partText:pt.text,partTop:pt.top,partFoot:pt.foot,meta:bookMeta});
           const left=pt.photos.length?P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,sourcePageUid:uid,source:{photos:pt.photos,title:''},photoIndex:0,title:''}):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:rest,avoidAccents:usedAccents.slice()});
           spreads.push({id:`d01_ipart_${uid}`,master:'D01-SPREAD-PART',sectionId:chapter.sectionId,left,right});continue;}

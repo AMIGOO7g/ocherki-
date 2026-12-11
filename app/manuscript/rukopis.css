@@ -466,3 +466,14 @@ html.sh-shell.sh-is-night .rk-hy .hy-empty{border-color:rgba(230,196,138,.45)}ht
 html.sh-shell.sh-is-night .rk-hy .hy-open{color:#e6c48a}html.sh-shell.sh-is-night .rk-hy .hy-open:hover{color:#f3dcb0}
 .rk-hy,.rk-hy *{-webkit-user-select:none;user-select:none}
 html.hy-carry,html.hy-carry *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
+/* v318: the neighbours part slowly and softly; a little spread rises a little under the hand and goes down when pressed */
+.rk-hy .hy-th{transition:translate .55s cubic-bezier(.22,.75,.25,1),rotate .55s cubic-bezier(.22,.75,.25,1),scale .22s ease,opacity .3s ease,box-shadow .3s ease}
+.rk-hy .hy-th[data-i]:hover{box-shadow:2px 6px 14px rgba(60,40,20,.32)}
+.rk-hy .hy-th.single[data-i]:hover{box-shadow:none}.rk-hy .hy-th.single[data-i]:hover .hy-tr{box-shadow:2px 6px 14px rgba(60,40,20,.32)}
+.rk-hy .hy-th.pressed{scale:.97;box-shadow:0 1px 3px rgba(60,40,20,.3)!important}
+.rk-hy .hy-sp{transition:opacity .25s ease,scale .22s ease,box-shadow .3s ease}
+.rk-hy .hy-sp:hover{box-shadow:0 14px 34px rgba(40,25,10,.34)}
+.rk-hy .hy-sp:active{scale:.985;box-shadow:0 6px 16px rgba(40,25,10,.3)}
+.rk-hy .hy-grid{overflow:visible}
+.rk-hy .hy-del{display:flex;align-items:center;justify-content:center;padding:0;font-size:0}
+.rk-hy .hy-del svg{width:10px;height:10px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none}

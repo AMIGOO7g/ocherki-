@@ -1387,3 +1387,9 @@ html body.host-night .kind-tab span{color:#3c2818}
 .paper.has-sign .editor-wrap{bottom:196px!important}
 .paper.has-sign.has-names .editor-wrap{bottom:312px!important}
 .paper.has-sign>.oc-names{bottom:194px}
+
+/* v318: the top sheet's tab is part of the sheet (it moved apart from it when the sheet moved): the sheet lets it out at its right
+   edge, the paper inside keeps clipping what it holds */
+html body #activeSheet{overflow:visible!important}
+html body #activeSheet>.paper{overflow:hidden}
+#activeSheet>.kind-tab{z-index:1;box-shadow:3px 3px 8px rgba(47,28,17,.16),inset 0 1px rgba(255,255,255,.6)}

@@ -1135,11 +1135,7 @@ function ribbonsV315(){/* v316: index tabs, as on an address book — each sheet
     if(!label){t?.remove();el.removeAttribute('data-kind');return;}
     if(!t){t=document.createElement('i');t.className='kind-tab';t.setAttribute('aria-hidden','true');t.innerHTML='<span></span>';el.appendChild(t);}
     el.dataset.kind=sheetKindV315(sec,pages[i],i)||'page';t.style.setProperty('--d',depth);if(t.firstChild.textContent!==label)t.firstChild.textContent=label;t.title=label;};
-  {/* v317: the top sheet clips what is outside it — its tab stands beside it, in its parent */const host=act?.parentElement;let t=host?.querySelector(':scope>.kind-tab.act');const lab=act?name(currentPageIndex()):'';
-    if(!lab||!act||act.classList.contains('ws-hidden')){t?.remove();}else{if(!t){t=document.createElement('i');t.className='kind-tab act';t.setAttribute('aria-hidden','true');t.innerHTML='<span></span>';host.appendChild(t);}
-      t.dataset.kind=sheetKindV315(sec,pages[currentPageIndex()],currentPageIndex())||'page';if(t.firstChild.textContent!==lab)t.firstChild.textContent=lab;
-      Object.assign(t.style,{left:(act.offsetLeft+act.offsetWidth-1)+'px',top:(act.offsetTop+56)+'px'});}
-    act?.querySelector(':scope>.kind-tab')?.remove();}ghostEls.forEach(({el})=>{const m=String(el.className).match(/\bg(\d)\b/);put(el,el.dataset.target!==undefined?+el.dataset.target:null,m?+m[1]:1);});}catch(_){}}
+  /* v318: the top sheet's tab is part of it (it moves and turns with the sheet): the sheet no longer clips, its paper does */document.querySelectorAll('.kind-tab.act').forEach(t=>t.remove());put(act,currentPageIndex(),0);ghostEls.forEach(({el})=>{const m=String(el.className).match(/\bg(\d)\b/);put(el,el.dataset.target!==undefined?+el.dataset.target:null,m?+m[1]:1);});}catch(_){}}
 
 /* v313: a first page whose text was erased to nothing comes back as its sample (pale on the sheet, «образец» in «Так ляжет»); never in print */
 window.__ocAutoSamples=AUTO_PAGE_SAMPLES;
@@ -3936,6 +3932,11 @@ window.addEventListener('message',e=>{
     else if(a === 'renameEpisode') { /* names are edited in the sheet only */ }
     else if(a === 'renamePage') { /* names are edited in the sheet only */ }
     else if(a === 'reorderChapters') reorderChapters(d.ids);
+    /* v318: a part standing between chapters (its own section) is carried in «Рукопись» before another chapter */
+    else if(a === 'moveSection'){saveEditor();const i=sections.findIndex(x=>x.id===d.sectionId),sec=sections[i];if(!sec||sec.type!=='part')return;
+      const rest=sections.filter(x=>x!==sec);let at=d.beforeId?rest.findIndex(x=>x.id===d.beforeId):rest.length;if(at<0)return;
+      const prev=rest[at-1],next=rest[at];if((prev&&prev.type==='part')||(next&&next.type==='part')){try{parent.dispatchEvent(new CustomEvent('oc-note',{detail:{key:'part-twice',text:'Две части подряд не ставятся: между ними нужен хотя бы один разворот.'}}));}catch(_){}return;}
+      rest.splice(at,0,sec);sections.splice(0,sections.length,...rest);activeSection=sections.indexOf(sec);persistSoon();render();emitStructure();}
     else if(a === 'reorderPages'){if(d.keepPhotos)keepPhotosV317(d.sectionId,d.keepPhotos);reorderPages(d.sectionId, d.ids);}
     /* v317: two photographs change places (each takes the other's sheet and place) */
     else if(a === 'swapPhotos'){saveEditor();let A=null,B=null;sections.forEach(sec=>(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach((ph,k)=>{if(String(ph.id)===String(d.a))A={pg,k};if(String(ph.id)===String(d.b))B={pg,k};})));

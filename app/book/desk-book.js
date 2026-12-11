@@ -672,7 +672,7 @@
   // what the bell's own plate asks of a note while the book is closed or open: the same as the book's plate does
   function noteDo(a,d){d=d||{};
     if(a==='keep'){const set=okSet();set.add(String(d.p||''));try{localStorage.setItem(okKey,JSON.stringify([...set]));}catch(_){}if(isOpen)syncNotes();return;}
-    const goSheet=g=>{if(!g)return;if(isOpen){noteGo=g;close('write');}else{send({action:'select',sectionId:g.sectionId,pageUid:g.pageUid});window.OCHERKI_MANUSCRIPT?.preset?.(g.pageUid);}};
+    const goSheet=g=>{if(!g)return;if(isOpen){noteGo=g;close('write');}else{send({action:'select',sectionId:g.sectionId,pageUid:g.pageUid});window.OCHERKI_MANUSCRIPT?.preset?.(g.pageUid);/* v318: from «Рукопись» the way goes to the editor first (it stayed open over the photo) */if(window.OCHERKI_MANUSCRIPT?.isOpen?.())window.OCHERKI_SET_MODE?.('write');}};
     if(a==='text'&&d.ph){const home=photoHome(d.ph);if(home){window.__ocPileWant=d.ph;window.__ocPileRep=true;setTimeout(()=>{if(window.__ocPileWant===d.ph)window.__ocPileWant=null;},9000);goSheet(home);return;}}
     if((a==='go'||a==='text')&&d.sec){const sec=(window.__ocherkiLastStructure?.sections||[]).find(x=>x.id===d.sec),pg=sec?.pages?.[0];if(pg){goSheet({sectionId:sec.id,pageUid:pg.uid||pg.id});return;}}
     const s=+d.s;if(!(s>=0))return;
