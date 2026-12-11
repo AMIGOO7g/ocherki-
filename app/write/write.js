@@ -976,7 +976,7 @@
       // the tabs' resting place (their box on the screen moves while they drop in at the start: the name's plate landed on «Так ляжет»)
       const te=left.querySelector('.ws-tabs'),tb=te?{top:b.top+te.offsetTop,width:te.offsetWidth,height:te.offsetHeight}:null;
       {const n=(document.getElementById('projectTitle')?.textContent||'').trim()||'Очерки жизни',bb=pl.querySelector('b');if(bb.textContent!==n)bb.textContent=n;}
-      pl.style.setProperty('--ws-w',b.w+'px');if(peek&&pg&&tb&&tb.width){const w=Math.round(Math.min(tb.width,pg.width));Object.assign(pl.style,{left:Math.round(pg.left+pg.width/2-w/2)+'px',top:Math.round(tb.top)+'px',width:w+'px',height:Math.round(tb.height)+'px'});pl.classList.add('on');}
+      pl.style.setProperty('--ws-w',b.w+'px');if(peek&&pg&&tb&&tb.width){const w=Math.round(Math.min(tb.width,pg.width)),h1=Math.round(Math.max(34,Math.min(46,b.w*.14)));/* v317: one row high, as it was (the stack's plate has two rows now), level with its lower edge */Object.assign(pl.style,{left:Math.round(pg.left+pg.width/2-w/2)+'px',top:Math.round(tb.top+tb.height-h1)+'px',width:w+'px',height:h1+'px'});pl.classList.add('on');}
       else pl.classList.remove('on');}
     // the clock stands under the stack: it does not wait for the book's page
     if(c){const pv=c.querySelector('.clock-pivot');

@@ -1135,7 +1135,11 @@ function ribbonsV315(){/* v316: index tabs, as on an address book — each sheet
     if(!label){t?.remove();el.removeAttribute('data-kind');return;}
     if(!t){t=document.createElement('i');t.className='kind-tab';t.setAttribute('aria-hidden','true');t.innerHTML='<span></span>';el.appendChild(t);}
     el.dataset.kind=sheetKindV315(sec,pages[i],i)||'page';t.style.setProperty('--d',depth);if(t.firstChild.textContent!==label)t.firstChild.textContent=label;t.title=label;};
-  put(act,currentPageIndex(),0);ghostEls.forEach(({el})=>{const m=String(el.className).match(/\bg(\d)\b/);put(el,el.dataset.target!==undefined?+el.dataset.target:null,m?+m[1]:1);});}catch(_){}}
+  {/* v317: the top sheet clips what is outside it — its tab stands beside it, in its parent */const host=act?.parentElement;let t=host?.querySelector(':scope>.kind-tab.act');const lab=act?name(currentPageIndex()):'';
+    if(!lab||!act||act.classList.contains('ws-hidden')){t?.remove();}else{if(!t){t=document.createElement('i');t.className='kind-tab act';t.setAttribute('aria-hidden','true');t.innerHTML='<span></span>';host.appendChild(t);}
+      t.dataset.kind=sheetKindV315(sec,pages[currentPageIndex()],currentPageIndex())||'page';if(t.firstChild.textContent!==lab)t.firstChild.textContent=lab;
+      Object.assign(t.style,{left:(act.offsetLeft+act.offsetWidth-1)+'px',top:(act.offsetTop+56)+'px'});}
+    act?.querySelector(':scope>.kind-tab')?.remove();}ghostEls.forEach(({el})=>{const m=String(el.className).match(/\bg(\d)\b/);put(el,el.dataset.target!==undefined?+el.dataset.target:null,m?+m[1]:1);});}catch(_){}}
 
 /* v313: a first page whose text was erased to nothing comes back as its sample (pale on the sheet, «образец» in «Так ляжет»); never in print */
 window.__ocAutoSamples=AUTO_PAGE_SAMPLES;
@@ -3553,6 +3557,7 @@ window.addEventListener('message',e=>{
             src: String(photo?.src || ''),
             // v277: a photo replaced where it opened its chapter keeps that place
             openingPin: photo?.openingPin === true,
+            manualPlace: photo?.manualPlace === true, noOpen: photo?.noOpen === true, /* v317: put there by hand in «Рукопись» */
             caption: String(photo?.caption || ''),
             year: String(photo?.year || ''),
             place: String(photo?.place || ''),
@@ -3795,6 +3800,12 @@ window.addEventListener('message',e=>{
     persistSoon();emitStructure();
   }
 
+  /* v317: a sheet carried in «Рукопись» takes its words and its opening photograph; its other photographs stay where they lie in the
+     book — they pass to the sheet before it (they are laid after that one's words, where they were) */
+  function keepPhotosV317(sectionId,k){try{const sec=sections.find(x=>x.id===sectionId);if(!sec)return;const at=(sec.pages||[]).findIndex(pg=>(pg.uid||pg.id)===k.pageUid);if(at<1)return;
+    const pg=sec.pages[at],prev=sec.pages[at-1],stay=new Set((k.stay||[]).map(String));if(!stay.size)return;
+    const go=(pg.photos||[]).filter(ph=>stay.has(String(ph.id)));if(!go.length)return;pg.photos=(pg.photos||[]).filter(ph=>!stay.has(String(ph.id)));
+    prev.photos=Array.isArray(prev.photos)?prev.photos:[];go.forEach(ph=>{ph.manualPlace=true;prev.photos.push(ph);});prev.userEdited=true;}catch(_){}}
   function reorderPages(sectionId, pageIds){
     if(!Array.isArray(pageIds) || !pageIds.length) return;
     saveEditor();
@@ -3925,12 +3936,16 @@ window.addEventListener('message',e=>{
     else if(a === 'renameEpisode') { /* names are edited in the sheet only */ }
     else if(a === 'renamePage') { /* names are edited in the sheet only */ }
     else if(a === 'reorderChapters') reorderChapters(d.ids);
-    else if(a === 'reorderPages') reorderPages(d.sectionId, d.ids);
+    else if(a === 'reorderPages'){if(d.keepPhotos)keepPhotosV317(d.sectionId,d.keepPhotos);reorderPages(d.sectionId, d.ids);}
+    /* v317: two photographs change places (each takes the other's sheet and place) */
+    else if(a === 'swapPhotos'){saveEditor();let A=null,B=null;sections.forEach(sec=>(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach((ph,k)=>{if(String(ph.id)===String(d.a))A={pg,k};if(String(ph.id)===String(d.b))B={pg,k};})));
+      if(A&&B&&!(A.pg===B.pg&&A.k===B.k)){const pa=A.pg.photos[A.k],pb=B.pg.photos[B.k];A.pg.photos[A.k]=pb;B.pg.photos[B.k]=pa;pa.manualPlace=true;pb.manualPlace=true;A.pg.userEdited=true;B.pg.userEdited=true;persistSoon();render();emitStructure();}}
     /* v314: a photograph carried from one sheet to another in the laid-out chapter («разложить листы») */
     else if(a === 'movePhoto') {
       saveEditor();let from=null,to=null;sections.forEach(sec=>(sec.pages||[]).forEach(pg=>{const k=pg.uid||pg.id;if(k===d.fromPageUid)from=pg;if(k===d.toPageUid)to=pg;}));
       const i=(from?.photos||[]).findIndex(ph=>String(ph.id||'')===String(d.photoId));
       /* v315: within one sheet — the photo takes another place in its order */
+      if(from&&i>=0){from.photos[i].manualPlace=true;if(d.noOpen)from.photos[i].noOpen=true;}/* v317: placed by hand in «Рукопись» — the director keeps it where it was put */
       if(from&&to&&from===to&&i>=0&&Number.isInteger(d.toIndex)){const [ph]=from.photos.splice(i,1);const at=Math.max(0,Math.min(from.photos.length,d.toIndex>i?d.toIndex-1:d.toIndex));from.photos.splice(at,0,ph);from.userEdited=true;persistSoon();render();emitStructure();}
       else if(from&&to&&from!==to&&i>=0){const [ph]=from.photos.splice(i,1);to.photos=Array.isArray(to.photos)?to.photos:[];const at=Number.isInteger(d.toIndex)?Math.max(0,Math.min(to.photos.length,d.toIndex)):to.photos.length;to.photos.splice(at,0,ph);
         from.userEdited=true;to.userEdited=true;if(to.sample&&!String(to.text||'').trim())to.sample=false;persistSoon();render();emitStructure();}
@@ -4044,7 +4059,7 @@ window.addEventListener('message',e=>{
       if(section){ saveEditor(); section.included = true; (section.pages || []).forEach(page => { if(page.included === false) page.included = true; }); persistSoon(); render(); emitStructure(); }
     }
     else if(a === 'movePage') {
-      saveEditor();
+      saveEditor();if(d.keepPhotos)keepPhotosV317(d.sectionId,d.keepPhotos);
       const from = sections.find(item => item.id === d.sectionId), to = sections.find(item => item.id === d.toSectionId);
       const index = (from?.pages || []).findIndex(item => (item.uid || item.id) === d.pageUid);
       if(from && to && from !== to && index >= 0 && from.pages.length > 1){

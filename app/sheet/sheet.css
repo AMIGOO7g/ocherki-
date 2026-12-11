@@ -1364,12 +1364,19 @@ html .editor[data-page-type="dedication"]>p:is([data-i="1"],[data-i="2"]),html .
 
 /* v315: sheet-type ribbons (глава / часть / эпизод / документ) on each sheet's right edge — the strip the stack shows */
 /* v316: index tabs at the sheets' right edge, a step lower for each sheet further down the stack */
-.sheet>.kind-tab{position:absolute;left:100%;top:calc(64px + var(--d,0) * 82px);width:22px;height:74px;z-index:1;pointer-events:auto;cursor:pointer;
-  background:linear-gradient(90deg,#e6dac4,#f3eadb 30%,#efe5d2);border:1px solid rgba(120,92,60,.28);border-left:0;border-radius:0 7px 7px 0;
-  box-shadow:2px 2px 4px rgba(60,40,20,.18),inset 4px 0 5px -3px rgba(60,40,20,.28);display:flex;align-items:center;justify-content:center}
-.sheet>.kind-tab span{writing-mode:vertical-rl;font:italic 12px/1 Georgia,'CormorantCy',serif;letter-spacing:.03em;color:#6b5038;white-space:nowrap;overflow:hidden;max-height:66px}
-.sheet[data-kind=chapter]>.kind-tab span,.sheet[data-kind=part]>.kind-tab span{font-weight:600;color:#7a5428}
-.sheet.ghost>.kind-tab:hover{translate:3px 0}
+.kind-tab{position:absolute;left:calc(100% - 1px);top:calc(56px + var(--d,0) * 66px);width:30px;height:104px;z-index:1;pointer-events:auto;cursor:pointer;box-sizing:border-box;
+  /* v317: of the sheet's own paper and in its own shade (a lower sheet is darker, so is its tab): one piece with the sheet, no frame */
+  background:inherit;background-size:400% 100%;background-position:100% 0;box-shadow:inherit;border:1px solid transparent;border-color:inherit;border-left:0;border-radius:0 9px 9px 0;
+  display:flex;align-items:center;justify-content:center;transition:translate .52s cubic-bezier(.2,.8,.2,1),opacity .34s ease}
+.kind-tab span{writing-mode:vertical-rl;font:italic 14px/1 Georgia,'CormorantCy',serif;letter-spacing:.03em;color:#5e4430;white-space:nowrap;overflow:hidden;max-height:94px;pointer-events:none}
+.sheet[data-kind=chapter]>.kind-tab span,.sheet[data-kind=part]>.kind-tab span,.kind-tab.act[data-kind=chapter] span,.kind-tab.act[data-kind=part] span{font-weight:600;color:#6e4a22}
+/* the top sheet's tab: the sheet clips what is outside it, so it stands beside it, of the same paper */
+.kind-tab.act{z-index:9;background:linear-gradient(100deg,var(--paper2,#efe2cd),var(--paper,#f6ecdd));border-color:rgba(78,52,34,.15);box-shadow:3px 3px 8px rgba(47,28,17,.16);pointer-events:none}
+html body.host-night .kind-tab span{color:#3c2818}
+/* a sheet that slides out on hover keeps its tab where it was (it never goes under «Так ляжет») */
+.sheet.ghost.g1:hover>.kind-tab{translate:-14px 0}.sheet.ghost.g2:hover>.kind-tab{translate:-22px 0}.sheet.ghost.g3:hover>.kind-tab{translate:-26px 0}
+/* not under the small sheets at the left of the editor */
+.ws-left .kind-tab{display:none!important}
 
 /* v315: the closing line / signature field of the first pages */
 .paper>.oc-sign{position:absolute;left:58px;right:58px;bottom:124px;height:64px;z-index:15;border-top:1px dashed rgba(127,107,91,.35);padding-top:7px;box-sizing:border-box}

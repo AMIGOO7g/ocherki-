@@ -444,3 +444,25 @@ html.sh-shell.sh-is-night .rk-hy .hy-cap{color:#ecd6b0}html.sh-shell.sh-is-night
 .rk-hy .hy-hint{position:absolute;left:0;right:0;text-align:center;font:italic 14px 'CormorantCy',serif;color:#6a4a2e;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
 /* the writing desk's left plate and its cords go with the stack (nothing of it stands over the spreads) */
 html.rk-on .ws-left{opacity:0!important;transition:opacity .45s ease!important;pointer-events:none!important}
+/* v317: the neighbours part softly; the light lies from where each little spread is, moved only by the wheel */
+.rk-hy .hy-th{transition:translate .32s cubic-bezier(.22,.7,.3,1),rotate .32s cubic-bezier(.22,.7,.3,1),opacity .25s ease,box-shadow .25s ease}
+.rk-hy .hy-grid{will-change:transform}
+.rk-hy .hy-th>.bk-lt{background-position:calc(2px - var(--tx,0px)) calc(2px - var(--ty,0px) + var(--off,0px))!important}
+.rk-hy .hy-th.sw0 .hy-hz,.rk-hy .hy-th.sw1 .hy-hz{opacity:1;box-shadow:0 0 0 2px rgba(196,154,84,.95),0 0 18px rgba(196,154,84,.6)}
+.rk-hy .hy-th.sw0 .hy-hz{left:-3px;right:50%}.rk-hy .hy-th.sw1 .hy-hz{left:50%;right:-3px}
+.rk-hy .hy-th.single.sw1 .hy-hz{left:50%}
+.rk-hy .hy-th.sw0 .hy-tl,.rk-hy .hy-th.sw1 .hy-tr{transform:scale(.94);transition:transform .25s ease}
+/* a chapter still empty: a dashed spread */
+.rk-hy .hy-empty{background:none!important;box-shadow:none!important;border:1.5px dashed rgba(106,74,46,.55);border-radius:3px;cursor:default;transition:border-color .25s ease,background-color .25s ease}
+.rk-hy .hy-empty.into{border-color:#c49a54;background:rgba(196,154,84,.12)!important}
+.rk-hy .hy-eb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:6px;color:#5a3f26;font-family:'CormorantCy',serif}
+.rk-hy .hy-eb b{font:600 14px 'CormorantCy',serif;letter-spacing:.06em}.rk-hy .hy-eb span{font:italic 14px 'CormorantCy',serif}.rk-hy .hy-eb small{font:italic 12px 'CormorantCy',serif;opacity:.75}
+.rk-hy .hy-del{position:absolute;right:-9px;top:-9px;width:22px;height:22px;border-radius:50%;border:0;background:#efe4d0;color:#5a3f26;font:16px/22px serif;cursor:pointer;opacity:0;transition:opacity .2s ease;box-shadow:0 1px 4px rgba(40,25,10,.3)}
+.rk-hy .hy-empty:hover .hy-del{opacity:1}
+html.sh-shell.sh-is-night .rk-hy .hy-empty{border-color:rgba(230,196,138,.45)}html.sh-shell.sh-is-night .rk-hy .hy-eb{color:#e0c8a2}
+/* «открыть в редакторе» under the chosen spread */
+.rk-hy .hy-open{position:absolute;left:50%;translate:-50% 0;border:0;background:none;cursor:pointer;font:italic 16px 'CormorantCy',serif;letter-spacing:.03em;color:#6a4a2e;padding:6px 14px;border-radius:999px;transition:color .25s ease,background-color .25s ease}
+.rk-hy .hy-open:hover{background:rgba(196,154,84,.16);color:#3a2614}
+html.sh-shell.sh-is-night .rk-hy .hy-open{color:#e6c48a}html.sh-shell.sh-is-night .rk-hy .hy-open:hover{color:#f3dcb0}
+.rk-hy,.rk-hy *{-webkit-user-select:none;user-select:none}
+html.hy-carry,html.hy-carry *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}

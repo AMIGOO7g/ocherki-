@@ -726,7 +726,7 @@
         // own shows the episode's name in the text, as a small heading
         // between two invisible marks (U+2063), so it can be found in the book.
         const label=String(page.episode||'').replace(/^\s*Эпизод\s+\d+[.:]?\s*/iu,'').trim();
-        const photoOpening=page.isEpisodeStart===true&&(page.photos||[]).some(photo=>imageSource(photo)&&photo.portraitHero!==true&&!String(photo.heroName||'').trim());
+        const photoOpening=page.isEpisodeStart===true&&(page.photos||[]).some(photo=>imageSource(photo)&&photo.portraitHero!==true&&photo.noOpen!==true&&!String(photo.heroName||'').trim());
         // v126: a sheet that starts a new episode (a new name) opens it in the book even without a photograph.
         // a sheet begun as an episode opens it — whatever its name (two «Новый эпизод» one after another opened only with a photograph)
         const opensEpisode=runIndex>0&&!page.sample&&page.isEpisodeStart===true&&rawText.trim()&&!photoOpening&&!isContinuation(previousText,rawText,page);
@@ -1067,7 +1067,7 @@
       const episodes=chapter.runs.filter(run=>run.page?.isEpisodeStart===true&&run.start>0&&String(run.page.text||'').trim()).map(run=>{
         // A photo marked as the hero's portrait keeps its own spread: it never
         // opens an episode.
-        const photoPosition=chapter.photos.findIndex(photo=>photo._sourcePageUid===run.sourcePageUid&&imageSource(photo)&&photo.portraitHero!==true&&!String(photo.heroName||'').trim());
+        const photoPosition=chapter.photos.findIndex(photo=>photo._sourcePageUid===run.sourcePageUid&&imageSource(photo)&&photo.portraitHero!==true&&photo.noOpen!==true&&/* v317: a photograph that only came along with a sheet carried in «Рукопись» does not open its episode */!String(photo.heroName||'').trim());
         if(photoPosition<0&&!run.opensEpisode)return null;
         const photo=photoPosition>=0?chapter.photos[photoPosition]:null,story=String(photo?.story||'').trim().match(/^[^.!?…]+[.!?…]?/u)?.[0]||'';
         if(photo)photo._episodeOpening=true;
@@ -1359,7 +1359,7 @@
           // facing the episode title, a long handwritten line and the text.
           // v306: the book keeps the manuscript's order — the photos of the sheets before this episode are laid before it opens (the
           // episode came first and they all piled up after it)
-          {const before=usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(imageSource(chapter.photos[position]))&&!chapter.photos[position]._episodeOpening&&(Number(chapter.photos[position]._sourcePageIndex||0)<episode.pageIndex||(Number(chapter.photos[position]._sourcePageIndex||0)===episode.pageIndex&&isPortraitHero(chapter.photos[position])))); /* v310: a hero's portrait laid on the episode's own sheet opens before the episode */
+          {const before=usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(imageSource(chapter.photos[position]))&&!chapter.photos[position]._episodeOpening&&(Number(chapter.photos[position]._sourcePageIndex||0)<episode.pageIndex||(Number(chapter.photos[position]._sourcePageIndex||0)===episode.pageIndex&&isPortraitHero(chapter.photos[position])&&chapter.photos[position].manualPlace!==true))); /* v310: a hero's portrait laid on the episode's own sheet opens before the episode */
             const mark=position=>{usedPhotoIndices.add(position);usedPhotoSources.add(imageSource(chapter.photos[position]));return position;};
             const large=position=>P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:mark(position),title:chapter.title});
             const last=spreads[spreads.length-1];
@@ -1435,11 +1435,13 @@
           const take=photoPosition=>{usedPhotoIndices.add(photoPosition);usedPhotoSources.add(imageSource(chapter.photos[photoPosition]));return photoPosition;};
           const wide=unused.filter(photoPosition=>photoAspect(chapter.photos[photoPosition])>=1.45);
           // Wide frames are kept for a panorama; other beats use them last.
-          const ordinaryAll=[...unused.filter(photoPosition=>!wide.includes(photoPosition)),...wide].sort(byAuthor);
+          // v317: where the author put photographs by hand in «Рукопись» they come in the order they lie (the director chooses only how)
+          const keepOrder=authorPhoto==null&&chapter.photos.some(photo=>photo?.manualPlace===true);
+          const ordinaryAll=keepOrder?unused.slice():[...unused.filter(photoPosition=>!wide.includes(photoPosition)),...wide].sort(byAuthor);
           // Multi-photo beats draw from one tone only; unknown tone fits either.
           const toneGroup=tone=>ordinaryAll.filter(photoPosition=>{const t=toneOf(chapter.photos[photoPosition]);return !t||t===tone;});
           const firstTone=ordinaryAll.map(photoPosition=>toneOf(chapter.photos[photoPosition])).find(Boolean)||'';
-          const ordinary=firstTone?(toneGroup(firstTone).length>=2?toneGroup(firstTone):toneGroup(firstTone==='bw'?'color':'bw').length>=2?toneGroup(firstTone==='bw'?'color':'bw'):ordinaryAll):ordinaryAll;
+          const ordinary=keepOrder?ordinaryAll:firstTone?(toneGroup(firstTone).length>=2?toneGroup(firstTone):toneGroup(firstTone==='bw'?'color':'bw').length>=2?toneGroup(firstTone==='bw'?'color':'bw'):ordinaryAll):ordinaryAll;
           // H-SPREAD needs a horizontal frame and enough text for both pages
           // under it (roughly 1200 characters a page at this geometry).
           // The spread window is very wide, so only clearly horizontal frames
@@ -1499,6 +1501,7 @@
             if(candidate==='t12')return t12Eligible(chapter.photos[photoPosition]);
             if(['single','fade','overlay','darkside','darkfade','darkgrad','two','three','pair','mosaic','quoteband','darkpair','textphotos'].includes(candidate))return ordinary.includes(photoPosition);
             return true;};
+          if(keepOrder&&unused.length){const first=unused[0],own=eligible.filter(([candidate])=>beatTakes(candidate,first)&&!['rail','t12','t07'].includes(candidate)||(['panorama','hspread'].includes(candidate)&&spreadable.includes(first)));if(own.length)eligible.splice(0,eligible.length,...own);}
           const beatOptionsByPhoto={};
           unused.forEach(photoPosition=>{const id=chapter.photos[photoPosition]?.id;if(id)beatOptionsByPhoto[id]=beatOptions.filter(candidate=>beatTakes(candidate,photoPosition));});
           let pick=photoBeatRandom()*eligible.reduce((sum,[,weight])=>sum+weight,0);
