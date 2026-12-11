@@ -26,25 +26,25 @@ const MULTI_FIELD_PLACEHOLDERS={
   cover:['Название книги','Короткий подзаголовок','Имя автора','Нижняя подпись на обложке (необязательно)','Семейная хроника','Год (необязательно)'],
   'back-cover':['Текст на задней обложке','Нижняя подпись (необязательно)'],
   title:['Название книги','Подзаголовок книги','Строка вверху — автор, годы или пусто','Семейная история','Город','Год','Очерки жизни'],
-  dedication:['Текст посвящения','От кого (необязательно)','Имена — каждое с новой строки, можно «Наталья — супруга»'],
+  dedication:['Текст посвящения','От кого (необязательно)','Имена через запятую: Фёдору, Сотирии, Николаю'],
   part:['XIX','Название части','Несколько строк о времени (необязательно)','Мелкая строка вверху страницы (необязательно)','Мелкая строка внизу страницы (необязательно)'],
   epigraph:['Текст цитаты','Источник или автор (необязательно)'],
   colophon:['Составитель','Дизайн и вёрстка','Год издания','Место издания']
 };
 // v255: the fields in the order they stand on the page, and a quiet note above each saying what the line is
-const MULTI_FIELD_ORDER={cover:[4,5,2,0,1,3],title:[2,3,0,1,4,5,6],dedication:[0,2,1]};
+const MULTI_FIELD_ORDER={cover:[4,5,2,0,1,3],title:[2,3,0,1,4,5,6],dedication:[0,1,2]};/* v314: the signature under the words, then the names in one line */
 const MULTI_FIELD_LABELS={
   cover:['Название','Подзаголовок','Автор — над названием, как в книгах','Подпись внизу обложки','Надпись вверху слева','Год — вверху справа'],
   'back-cover':['Текст задней обложки','Подпись внизу'],
   title:['Название','Подзаголовок','Надзаголовок — строка вверху титула (необязательно)','Надпись над названием','Город — внизу титула','Год издания','Шмуцтитул (страница слева) — надпись вверху'],
-  dedication:['Посвящение','Подпись','Имена — каждое с новой строки, через тире кто это (необязательно)'],
+  dedication:['Посвящение','Подпись — например, автор (необязательно)','Имена — через запятую; в книге мало имён встанут столбиком, много — строкой'],
   part:['Знак — век, год или слово: XIX, 1941, Детство','Название части','О времени — несколько строк'],
   epigraph:['Цитата','Источник'],
   colophon:['Составитель','Дизайн и вёрстка','Год издания','Место издания']
 };
 function multiFieldOrder(t){const n=(MULTI_FIELD_PLACEHOLDERS[t]||[]).length;return MULTI_FIELD_ORDER[t]||Array.from({length:n},(_,i)=>i);}
 // v305: these fields keep their paragraphs (a dedication or an epigraph can be several lines); the others stay one line
-const MULTI_LINE_FIELDS={part:[2],dedication:[0,2],epigraph:[0],'back-cover':[0]};
+const MULTI_LINE_FIELDS={part:[2],dedication:[0],epigraph:[0],'back-cover':[0]};
 function MULTI_LINE_FIELD(t,i){return !!(MULTI_LINE_FIELDS[t]||[]).includes(i);}
 // v305: a note paragraph is kept between two invisible marks (U+2062) in the page's own text, so it goes into the book as it is
 const NOTE_MARK='\u2062';
@@ -358,6 +358,14 @@ function fixOwnTextSamples(){const def=new Set(Object.values(AUTO_PAGE_SAMPLES||
 // (2) a front page renamed «Посвящается» that holds only names gives them to «Посвящение» (its «Имена»), and a long text written into
 // «Посвящение» that is no dedication («Как создаётся книга?…») goes to «Вступление» — each page then does its own job
 /* v313: the first pages are not renamed any more — each comes back to its own name (the look is the page's, not the name's) */
+/* v314: two parts side by side before a chapter (one left from an old build: the same words, one without its photo) become one —
+   the photos, the longer words and the rest are kept */
+/* v314: the dedication's names, kept one per line before, become one line with commas (the field is one line now) */
+function namesLineV314(){const d=sections.find(x=>x.id==='dedication')?.pages?.[0];if(!d||d.sample)return;const f=String(d.text||'').split(/\n{2,}/);if(f.length<3)return;const n=f[2].split(/\n+/).map(x=>x.trim()).filter(Boolean);if(n.length>1){f[2]=n.join(', ');d.text=f.join('\n\n');}}
+function mergePartsV314(){for(let i=sections.length-2;i>=0;i--){const a=sections[i],b=sections[i+1];if(a?.type!=='part'||b?.type!=='part')continue;
+  const pa=a.pages?.[0]||{},pb=b.pages?.[0]||{};const keep=(pb.photos||[]).length>=(pa.photos||[]).length?b:a,drop=keep===a?b:a;const pk=keep.pages[0],pd=drop.pages[0]||{};
+  if(!(pk.photos||[]).length&&(pd.photos||[]).length)pk.photos=pd.photos;if(String(pd.text||'').trim().length>String(pk.text||'').trim().length&&!pd.sample){pk.text=pd.text;pk.sample=false;pk.userEdited=true;}
+  if(keep.included===false&&drop.included!==false)keep.included=true;const di=sections.indexOf(drop);sections.splice(di,1);if(activeSection>di)activeSection--;if(activeSection>=sections.length)activeSection=sections.length-1;}}
 function tidyFrontV313(){const NAMES={about:'Об этой книге',intro:'Вступление',author:'От автора',thanks:'Благодарности',dedication:'Посвящение',epigraph:'Эпиграф',afterword:'Послесловие'};
   for(const sec of sections){const n=NAMES[sec?.id];if(!n)continue;sec.title=n;(sec.pages||[]).forEach(pg=>{if(pg)pg.title=n;});}}
 function tidyFrontV311(){const dd0=sections.find(x=>x.id==='dedication');if(!dd0||dd0.v311)return;dd0.v311=1;
@@ -379,6 +387,8 @@ function normalizeBookHierarchy(){
   try{fixOwnTextSamples();}catch(_){}
   try{tidyFrontV311();}catch(_){}
   try{tidyFrontV313();}catch(_){}
+  try{mergePartsV314();}catch(_){}
+  try{namesLineV314();}catch(_){}
   try{const ti=sections.findIndex(x=>x.id==='thanks'),fc=sections.findIndex(x=>x.type==='chapter');if(ti>fc&&fc>=0){const di=sections.findIndex(x=>x.id==='dedication');const [t]=sections.splice(ti,1);sections.splice(di>=0&&di<fc?di:fc,0,t);}}catch(_){} // v310: «Благодарности» live among the first pages
   sections.forEach(sec=>{
     if(sec.type!=='chapter') return;
@@ -1095,7 +1105,11 @@ function restoreFrontSample(){try{const sec=sections[activeSection],pg=sec?.page
   const def=AUTO_PAGE_SAMPLES[sec.id];if(!def||pg.sample===true||(pg.photos||[]).length)return;
   if(String(pg.text||'').replace(/[\s\u2063]+/g,'').replace(new RegExp(FIELD_SKIP.trim()||'\u0000','g'),''))return;
   pg.text=def;pg.sample=true;pg.userEdited=false;pg._userEdited=false;}catch(_){}}
-function render(){setTimeout(()=>{try{paintNoteMarksSoon();}catch(_){}},60);restoreFrontSample();
+/* v314: a first page's words always fit the sheet — the letters grow smaller instead of the sheet scrolling (no sheet scrolls) */
+function fitFormV314(){try{const t=editor.dataset.pageType||'';if(!/^(dedication|epigraph)$/.test(t)){editor.style.removeProperty('--fit');return;}
+  let k=1;editor.style.setProperty('--fit','1');let n=0;while(editor.scrollHeight>editor.clientHeight+2&&k>.5&&n++<12){k-=.05;editor.style.setProperty('--fit',k.toFixed(2));}}catch(_){}}
+editor.addEventListener('input',()=>requestAnimationFrame(fitFormV314));
+function render(){setTimeout(()=>{try{paintNoteMarksSoon();}catch(_){}},60);restoreFrontSample();setTimeout(fitFormV314,30);setTimeout(fitFormV314,400);
   if(!recoverEditorInteraction()) return;
   syncEmbeddedSize();
   updateMeasureStyle();
@@ -1287,9 +1301,12 @@ function clearSampleParagraphAt(target){
 }
 
 let saveTimer;
+/* v314: the pale sample stays on the sheet until the first letter is typed (it went at the first press — nobody saw where the
+   sample in «Так ляжет» came from); the caret waits at its start */
+const caretAtStartV314=()=>{try{const r=document.createRange();r.selectNodeContents(editor);r.collapse(true);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}catch(_){}};
 editor.addEventListener('focus',()=>{
   if(isMultiFieldPageType(editor.dataset.pageType)) return;
-  if(clearSampleTextIfNeeded()) placeCaretEnd(editor);
+  if(editorShowsSample()) caretAtStartV314();
 });
 editor.addEventListener('mousedown',e=>{
   if(isMultiFieldPageType(editor.dataset.pageType)){
@@ -1299,9 +1316,8 @@ editor.addEventListener('mousedown',e=>{
   }
   if(editorShowsSample()){
     e.preventDefault();
-    clearSampleTextIfNeeded();
     editor.focus();
-    placeCaretEnd(editor);
+    caretAtStartV314();
   }
 });
 editor.addEventListener('beforeinput',e=>{
@@ -1586,7 +1602,7 @@ editor.addEventListener('paste',event=>{
     keepSheetStill();const p=currentPage();try{flowCurrentPageOverflow(p);}catch(_){}keepSheetStill();}
 },true);
 // the sheet itself never scrolls: whatever the browser does to bring the caret into view is undone before it is painted
-const SCROLL_FORM=/^(dedication|epigraph|part)$/;/* v313: these sheets scroll inside themselves (a long list of names) */
+const SCROLL_FORM=/^$/;/* v314: no sheet scrolls inside itself (v313 let three of them) — a sheet is one page, as on paper */
 function keepSheetStill(){let n=SCROLL_FORM.test(editor.dataset.pageType||'')?editor.parentElement:editor;while(n&&n!==document.body){if(n.scrollTop)n.scrollTop=0;if(n.scrollLeft)n.scrollLeft=0;n=n.parentElement;}}
 editor.addEventListener('scroll',keepSheetStill);document.querySelector('.editor-wrap')?.addEventListener('scroll',keepSheetStill);
 editor.addEventListener('paste',()=>{
@@ -3661,7 +3677,7 @@ window.addEventListener('message',e=>{
     if(targetIndex===activeSection){render();}else{goSection(targetIndex,targetIndex>activeSection?1:-1);}
     setTimeout(emitStructure,900);
   }
-  window.__ocAddPart=createPart;window.__ocAddPartBefore=id=>createPart(id);
+  window.__ocAddPart=createPart;window.__ocAddChapter=()=>createChapter();window.__ocAddPartBefore=id=>createPart(id);
   function transitionToNode(sectionId,pageUid){
     saveEditor();
     const si=sections.findIndex(s=>s.id===sectionId);
@@ -3871,6 +3887,13 @@ window.addEventListener('message',e=>{
     else if(a === 'renamePage') { /* names are edited in the sheet only */ }
     else if(a === 'reorderChapters') reorderChapters(d.ids);
     else if(a === 'reorderPages') reorderPages(d.sectionId, d.ids);
+    /* v314: a photograph carried from one sheet to another in the laid-out chapter («разложить листы») */
+    else if(a === 'movePhoto') {
+      saveEditor();let from=null,to=null;sections.forEach(sec=>(sec.pages||[]).forEach(pg=>{const k=pg.uid||pg.id;if(k===d.fromPageUid)from=pg;if(k===d.toPageUid)to=pg;}));
+      const i=(from?.photos||[]).findIndex(ph=>String(ph.id||'')===String(d.photoId));
+      if(from&&to&&from!==to&&i>=0){const [ph]=from.photos.splice(i,1);to.photos=Array.isArray(to.photos)?to.photos:[];const at=Number.isInteger(d.toIndex)?Math.max(0,Math.min(to.photos.length,d.toIndex)):to.photos.length;to.photos.splice(at,0,ph);
+        from.userEdited=true;to.userEdited=true;if(to.sample&&!String(to.text||'').trim())to.sample=false;persistSoon();render();emitStructure();}
+    }
     // «Рукопись»: a new sheet at the end of a chapter, and a sheet carried
     // to another chapter (the chapter it leaves keeps at least one sheet).
     // v100: a story from the family archive becomes a new sheet of a chapter.
@@ -4122,7 +4145,7 @@ window.LifeBookPageBlocks = {
 /*@block [" id=\"sheet-keys-script\"", ""]*/
 (()=>{const box=document.getElementById('sheetKeys');if(!box)return;
   const click=id=>document.getElementById(id)?.click();
-  const acts={part:()=>window.__ocAddPart?.(),note:()=>toggleNoteParagraph(),photo:()=>click('addPhotoBtn'),page:()=>click('newPageBtn'),quote:()=>click('addQuoteBtn'),date:()=>click('addDateBtn'),episode:()=>click('newEpisodeBtn'),document:()=>click('addDocumentBtn'),
+  const acts={chapter:()=>window.__ocAddChapter?.(),part:()=>window.__ocAddPart?.(),note:()=>toggleNoteParagraph(),photo:()=>click('addPhotoBtn'),page:()=>click('newPageBtn'),quote:()=>click('addQuoteBtn'),date:()=>click('addDateBtn'),episode:()=>click('newEpisodeBtn'),document:()=>click('addDocumentBtn'),
     view:()=>{try{const p=typeof currentPage==='function'?currentPage():null;window.parent.postMessage({type:'OCHERKI_VIEW_IN_BOOK',pageUid:String(p?.uid||p?.id||'')},'*');}catch(e){}}};
   const more=box.querySelector('[data-act="more"]');
   const setOpen=on=>{box.classList.toggle('is-open',on);more.setAttribute('aria-expanded',on?'true':'false');};

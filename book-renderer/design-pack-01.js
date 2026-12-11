@@ -107,7 +107,7 @@
      more as one centered line run with commas; one font, no indent */
   const dedicationHtml = (value, extraNames) => { const esc = escapeHtml; const lines = String(value || '').replace(/\r/g, '').split(/\n+/).map(line => line.replace(/[ \t\u00a0]+/g, ' ').trim()).filter(Boolean);
     const isName = line => line.length <= 48 && !/[.!?…:;]$/.test(line); let cut = lines.length; while (cut > 0 && isName(lines[cut - 1])) cut--;
-    const body = lines.slice(0, cut), names = lines.slice(cut).concat(String(extraNames || '').split(/\n+/).map(x => x.trim()).filter(Boolean));
+    const body = lines.slice(0, cut), names = lines.slice(cut).concat(String(extraNames || '').split(/\n+|,\s*/).map(x => x.trim()).filter(Boolean));
     const run = names.length > 7; const namesHtml = names.length ? `<div class="dpk-ded-names ${run ? 'is-run' : 'is-col'}">${run ? `<p>${names.map(esc).join(', ')}</p>` : names.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : '';
     return { body: body.map(line => `<p>${esc(line)}</p>`).join(''), names: namesHtml, size: (body.join(' ').length + names.join(', ').length) > 420 ? ' is-long' : '' }; };
   const matterHtml = (value, names) => { const esc = escapeHtml;
@@ -1268,10 +1268,13 @@
       const sameHead=page.album||!!String(page.title||'').trim();
       const ownNames=String(source.names||page.names||'').trim();
       const seen0=String(page.title||source.title||'').toLowerCase();const fm=matterHtml(own(page,'text')?page.text:source.text||'',!ownNames&&(page.kind==='thanks'||String(page.sectionId||source.id||'')==='thanks'));
-      if(ownNames){const nl=ownNames.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(line=>{const m=line.match(/^(.+?)\s+[—–-]\s+(.+)$/);return `<div class="dpk-name">${m?`<b>${esc(m[1])}</b><span>${esc(m[2])}</span>`:`<b>${esc(line)}</b>`}</div>`;}).join('');fm.list=nl?`<div class="dpk-names">${nl}</div>`:'';}
+      if(ownNames){const nl=ownNames.split(/\n+|,\s*/).map(x=>x.trim()).filter(Boolean).map(line=>{const m=line.match(/^(.+?)\s+[—–-]\s+(.+)$/);return `<div class="dpk-name">${m?`<b>${esc(m[1])}</b><span>${esc(m[2])}</span>`:`<b>${esc(line)}</b>`}</div>`;}).join('');fm.list=nl?`<div class="dpk-names">${nl}</div>`:'';}
       // v309: the layout follows the name the author sees on the sheet (a renamed «От автора» may be a thanks page, «Вступление» may be «От автора»)
       const sid=String(page.sectionId||source.id||''),role2={author:'author-note',thanks:'thanks',about:'about',intro:'intro'}[sid]||page.kind;/* v312: each first page keeps its own layout whatever its name — the name is only the heading's words */
       const lay=role2==='author-note'?' dpk-author':role2==='thanks'?' dpk-thanks-col':'';
+      /* v314: a short closing line keeps its own place — «P.S.» on its own line, «С уважением, Александр!» and the like set to the right in gold */
+      if(fm.body&&role2!=='thanks'){const ps=fm.body.match(/<p>[^<]*<\/p>/g)||[];let seenPs=false;fm.body=ps.map((tag,i)=>{const t=tag.slice(3,-4).trim();if(/^P\.?\s?S\.?$/i.test(t)){seenPs=true;return `<p class="dpk-ps">${t}</p>`;}
+        const tail=i>=ps.length-3&&t.length<=60&&i>0&&(ps.length-i)<=2;return tail?`<p class="dpk-sign-line">${t}</p>`:tag;}).join('');}
       /* v312: no layout by the page's name (a renamed page became a dedication) */
       return article(masters[page.kind] || 'D01-FINAL', `<div class="dpk-running">${esc(meta.title || 'Семейная хроника')}</div><div class="dpk-centered dpk-final-copy${fm.size}${role2==='about'?' dpk-about':''}${lay}${page.frontTop?' dpk-top':''}">${sameHead?'':`<div class="dpk-kicker">${label}</div>`}<h2>${title || esc(meta.title || '')}</h2><div class="dpk-short-rule"></div>${fm.body?`<div class="dpk-final-text">${fm.body}</div>`:''}${fm.list}</div>${folio}`); /* v306: no signature put in by itself («Александр · 2026») — the author signs in the text */
     }

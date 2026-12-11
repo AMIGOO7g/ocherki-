@@ -746,7 +746,8 @@
         if (!(sign || title || text || photos.length) || page.sample === true) return;
         const next = allPages.slice(index + 1).find(other => other.type !== 'part' && runs.some(run => run.page === other && run.end > run.start));
         const run = next && runs.find(r => r.page === next);
-        if (run && run.start > 0) innerParts.push({ at: run.start, page, sign, title, text, top, foot, photos }); });
+        /* v314: a part standing last in its chapter is printed at the chapter's end (it was never printed) */
+        if (run && run.start > 0) innerParts.push({ at: run.start, page, sign, title, text, top, foot, photos }); else if (!next && index > 0) innerParts.push({ at: Number.MAX_SAFE_INTEGER, page, sign, title, text, top, foot, photos }); });
       return {
         sectionId: section.id, sourcePageUid: first.uid, runs, innerParts,
         title: cleanTitle(section.title || first.title, `Глава ${chapterIndex + 1}`),
@@ -1388,6 +1389,8 @@
             const free=lastOpeningQuote?usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(imageSource(chapter.photos[position]))&&!isPortraitHero(chapter.photos[position])&&!String(chapter.photos[position]?.layoutPreference||'').replace('auto','')):[];
             if(free.length){const position=free[0],photo=chapter.photos[position];usedPhotoIndices.add(position);usedPhotoSources.add(imageSource(photo));
               photoPage=P('episode-photo',{layout:'episode-photo',master:'D01-EPISODE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:position,handCaption:[String(photo.caption||'').trim(),String(photo.year||'').trim()].filter(Boolean).join(', '),title:chapter.title,pageFormat:meta.format||'square'});}
+            /* v314: no free photo after a quote-opening either — the pause page (a quote of another look) instead of the same quote page twice */
+            else if(lastOpeningQuote)photoPage=P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:String(chapter.text||'').slice(episode.offset,episode.offset+4000),avoidAccents:usedAccents.slice()});
             else photoPage=P('quote',{layout:'quote',master:'D01-QUOTE',sectionId:chapter.sectionId,source:chapter,quote:episode.quote||episode.line||episode.title,quoteTone:'light'});
           }
           // v307: the author may give the episode's photo the whole page (a map, a large picture) instead of the small one
@@ -1732,6 +1735,11 @@
         textSpreadStreak++;
       }
       balanceChapterEnding();
+      /* v314: parts left after the chapter's words (one set last) open their spread here */
+      (episodes||[]).filter(item=>item&&item.isPart&&!item.opened).forEach(item=>{item.opened=true;const pt=item.part,uid=pt.page.uid||pt.page.id;
+        const right=P('part',{master:'D01-PART',sectionId:chapter.sectionId,sourcePageUid:uid,partSign:pt.sign,partTitle:pt.title,partText:pt.text,partTop:pt.top,partFoot:pt.foot,meta:bookMeta});
+        const left=pt.photos.length?P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,sourcePageUid:uid,source:{photos:pt.photos,title:''},photoIndex:0,title:''}):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()});
+        spreads.push({id:`d01_ipart_${uid}`,master:'D01-SPREAD-PART',sectionId:chapter.sectionId,left,right});});
       // The last text page of the chapter and of every episode: a short tail is
       // shared by both columns (the fewest lines per column that still hold it
       // all) and closed by a small gold ending mark, instead of one short

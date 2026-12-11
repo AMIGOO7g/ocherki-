@@ -1573,3 +1573,6 @@ html.sh-shell.sh-is-night .ws-left.ph-sheet .ws-s,html.sh-shell.sh-is-night .ws-
 .oc-chpick .cp-addpart button{position:relative;border:0;background:transparent;font:italic 11.5px/1 Georgia,serif;color:rgba(120,80,40,.0);padding:0 8px;cursor:pointer;transition:color .2s ease,background .2s ease}
 .oc-chpick .cp-addpart:hover button{color:#8a5a2a;background:#f3e8d6;border-radius:8px}
 .oc-chpick .cp-addpart:hover::before{border-top-color:rgba(140,95,45,.55)}
+/* v314: an old print (torn edge) turned over — its face, hidden behind the back, still took the presses: nothing on the back answered */
+.ph.flip .ph-front,.ph.flip .ph-front *{pointer-events:none!important}
+.ph:not(.flip) .ph-back,.ph:not(.flip) .ph-back *{pointer-events:none!important}

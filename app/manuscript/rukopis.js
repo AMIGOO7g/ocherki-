@@ -191,7 +191,7 @@
   function go(to){if(!G)return;to=Math.max(0,Math.min(order.length-1,to));if(to===center)return;center=to;H.classList.add('rk-mv');clearTimeout(go.t);go.t=setTimeout(()=>H.classList.remove('rk-mv'),900);rustle();layFan();}
   // the plate over the pile: the chapter, where we are in it; a press shows all the chapters
   function renderPlate(){if(!G)return;const pl=desk.plate;Object.assign(plate.style,{left:pl.left+'px',top:pl.top+'px',width:pl.width+'px',height:pl.height+'px'});
-    const h=`<b>${esc(G.word)}</b>${G.name?`<i>${esc(G.name)}</i>`:''}<span class="rk-mv">${order.length>1?`<button type="button" data-mv="-1" title="Переложить этот лист на место раньше"${center<=0?' disabled':''}>‹</button>`:''}${center+1} из ${order.length}${order.length>1?`<button type="button" data-mv="1" title="Переложить этот лист на место позже"${center>=order.length-1?' disabled':''}>›</button>`:''}</span><button type="button" class="rk-del" data-del title="Убрать этот лист (его можно вернуть)">×</button>`;if(plate._h!==h){plate._h=h;plate.innerHTML=h;}}
+    const h=`<b>${esc(G.word)}</b>${G.name?`<i>${esc(G.name)}</i>`:''}<span class="rk-mv">${order.length>1?`<button type="button" data-mv="-1" title="Переложить этот лист на место раньше"${center<=0?' disabled':''}>‹</button>`:''}${center+1} из ${order.length}${order.length>1?`<button type="button" data-mv="1" title="Переложить этот лист на место позже"${center>=order.length-1?' disabled':''}>›</button>`:''}</span>${G.kind==='chapter'&&order.length>1?'<button type="button" class="rk-solk" data-sol title="Все листы главы крупно на столе: переставляйте листы и переносите фото с листа на лист">разложить листы</button>':''}<button type="button" class="rk-del" data-del title="Убрать этот лист (его можно вернуть)">×</button>`;if(plate._h!==h){plate._h=h;plate.innerHTML=h;}}
   function renderTabs(){const gs=groups();{const tp=desk.bar?desk.bar.bottom+24:140;Object.assign(tabs.style,{left:desk.tabs.left+'px',width:desk.tabs.width+'px',top:tp+'px',maxHeight:Math.max(200,innerHeight-tp-36)+'px'});}
     /* v297: from chapter to chapter the plates stay where they are — only the lit one changes, smoothly (they were laid anew and
        cascaded in again: they went away with the middle sheet) */
@@ -300,7 +300,7 @@
   addEventListener('resize',()=>{if(isOpen){const wasOn=H.classList.contains('rk-on');H.classList.remove('rk-hide');measureDesk();if(wasOn)H.classList.add('rk-hide');render();}});
   // v256: ‹ › by the sheet's number lay the middle sheet one place earlier or later (moving a sheet was found only by carrying it and
   // holding it over the pile)
-  plate.addEventListener('click',e=>{if(e.target.closest?.('[data-del]')){e.stopPropagation();if(!G||drag)return;const uid=order[center];if(uid)removeSheet(uid,fan.querySelector(sel(uid)));return;}const mv=e.target.closest?.('[data-mv]');if(mv){e.stopPropagation();if(mv.disabled||!G||drag)return;const uid=order[center],to=center+(+mv.dataset.mv);if(!uid||to<0||to>=order.length)return;
+  plate.addEventListener('click',e=>{if(e.target.closest?.('[data-sol]')){e.stopPropagation();if(G?.sec&&!drag)window.OCHERKI_SOL?.open(G.sec.id);return;}if(e.target.closest?.('[data-del]')){e.stopPropagation();if(!G||drag)return;const uid=order[center];if(uid)removeSheet(uid,fan.querySelector(sel(uid)));return;}const mv=e.target.closest?.('[data-mv]');if(mv){e.stopPropagation();if(mv.disabled||!G||drag)return;const uid=order[center],to=center+(+mv.dataset.mv);if(!uid||to<0||to>=order.length)return;
     const ids=order.slice();ids.splice(center,1);ids.splice(to,0,uid);rustle();commitOrder(ids,uid);renderPlate();return;}back();});
 
   // ——— «вернуть»: every move can be taken back for a few seconds
@@ -528,7 +528,7 @@
   window.OCHERKI_DESK_LIGHT={beam:()=>{measureDesk();const P=desk.paper;return beamOf({x:0,y:0,w:innerWidth,h:innerHeight},{x:P.left,y:P.top,w:P.width,h:P.height});},paper:()=>{measureDesk();return Object.assign({},desk.paper);}};
   let preset='';
   window.OCHERKI_MANUSCRIPT={open,close,back,gather,ungather,slideAway,preset:u=>{preset=String(u||'');activeUid=preset||activeUid;},centerUid:()=>view&&G?order[center]||'':'',isOpen:()=>isOpen,freeze:()=>{},activeUid:()=>activeUid,
-    frontPick:()=>activeUid?{pageUid:activeUid}:null,flyToEditor:()=>false,sheetOf:()=>null};
+    frontPick:()=>activeUid?{pageUid:activeUid}:null,groupKey:()=>G?.key||'',structure:()=>st,send:cmd=>send(cmd),flyToEditor:()=>false,sheetOf:()=>null};
 })();
 // v256: a print taken up from the middle sheet leaves its place there (it stayed on the sheet while the card flew out), and lies
 // there again once the card has come down onto it

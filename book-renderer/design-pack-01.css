@@ -3391,3 +3391,12 @@ html body .dpk-page.dpk-final .dpk-name b,html body .dpk-page.dpk-final .dpk-nam
 html body .dpk-page:is(.dpk-chapter-photo,.dpk-photo,.dpk-large-photo,.dpk-three-photo,.dpk-panorama,.dpk-document-image) > .dpk-caption:not(.dpk-inline-caption):not(.dpk-photo-rail-caption):not(.dpk-caption-line){white-space:normal!important;text-overflow:clip!important;overflow:hidden!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-height:16px!important;max-height:32px!important;max-width:none!important;width:auto!important}
 html body .dpk-page.left:is(.dpk-chapter-photo,.dpk-photo,.dpk-large-photo,.dpk-three-photo,.dpk-panorama,.dpk-document-image) > .dpk-caption:not(.dpk-inline-caption):not(.dpk-photo-rail-caption):not(.dpk-caption-line){left:96px!important;right:36px!important}
 html body .dpk-page.right:is(.dpk-chapter-photo,.dpk-photo,.dpk-large-photo,.dpk-three-photo,.dpk-panorama,.dpk-document-image) > .dpk-caption:not(.dpk-inline-caption):not(.dpk-photo-rail-caption):not(.dpk-caption-line){left:36px!important;right:96px!important}
+
+/* v314: «Об этой книге», «Вступление» — the words set as the book's own text: justified, the first line of each paragraph indented,
+   the last line of a paragraph to the left (it was centred line by line); the block stands a little below the middle's top, not raised.
+   «P.S.» stands on its own line, the closing lines go to the right in the signature's gold */
+body .dpk-page.dpk-final .dpk-final-copy:not(.dpk-author):not(.dpk-thanks-col) .dpk-final-text p{text-align:justify!important;text-align-last:left!important;hyphens:auto!important;text-indent:1.4em!important}
+body .dpk-page.dpk-final .dpk-final-copy:not(.dpk-author):not(.dpk-thanks-col) .dpk-final-text p:first-child{text-indent:0!important}
+body .dpk-page.dpk-final .dpk-centered.dpk-final-copy:not(.dpk-top){transform:translateY(-46%)!important}
+html body .dpk-page.dpk-final .dpk-final-copy:not(.dpk-x1):not(.dpk-x2):not(.dpk-x3) .dpk-final-text p.dpk-ps{text-align:left!important;text-indent:0!important;margin-top:10px!important;font-weight:600}
+html body .dpk-page.dpk-final .dpk-final-copy:not(.dpk-x1):not(.dpk-x2):not(.dpk-x3) .dpk-final-text p.dpk-sign-line{text-align:right!important;text-align-last:right!important;text-indent:0!important;color:var(--dpk-accent,#9a7a46)!important;margin-top:6px!important}
