@@ -34,15 +34,29 @@
     full(html){html=String(html||'');for(const [copy,full] of back)if(html.includes(copy))html=html.split(copy).join(full);return html;},
     // the copy itself, made now when it is not ready (for a light copy of the book)
     async ensure(src){if(!big(src))return src;let c=OcScreen.get(src);if(!c){try{await make(src);}catch(_){}c=OcScreen.get(src);}return c||src;},
-    // v308: a light copy of the book — every photo as a JPEG at most 1200 px long, sounds and films left out
-    async lighten(value){const memo=new Map(),info={photos:0,dropped:0};
+    // v308: a light copy of the book — every photo as a JPEG at most 1200 px long, sounds and films left out.
+    // v319: photos written inside a text (an <img> in a sheet's HTML) are made small too; a photo the browser cannot read is
+    // kept only when it is small, else it stands as a grey card of its size (the light copy is for checking, not for print).
+    // long=64 makes the check file: the whole book with each photo as a tiny copy of itself (well under a megabyte)
+    async lighten(value,long=1200,q=.8){const memo=new Map(),info={photos:0,dropped:0,unread:0};
+      const grey=(w,h)=>{const c=document.createElement('canvas'),k=Math.min(1,long/Math.max(w||4,h||3));c.width=Math.max(1,Math.round((w||4)*k));c.height=Math.max(1,Math.round((h||3)*k));const g=c.getContext('2d');g.fillStyle='#b9ad9a';g.fillRect(0,0,c.width,c.height);const j=c.toDataURL('image/jpeg',.6);c.width=c.height=0;return j;};
+      async function bitmap(blob){try{return await createImageBitmap(blob);}catch(_){}
+        const u=URL.createObjectURL(blob);try{const im=new Image();im.src=u;await im.decode();return im;}catch(_){return null;}finally{setTimeout(()=>URL.revokeObjectURL(u),2000);}}
       async function small(src){if(memo.has(src))return memo.get(src);let out=src;
-        try{const blob=await (await fetch(clean(src))).blob();let bmp=await createImageBitmap(blob);const w=bmp.width,h=bmp.height,s=Math.min(1,1200/Math.max(w,h));
-          const W=Math.max(1,Math.round(w*s)),H=Math.max(1,Math.round(h*s));if(s<1){bmp.close?.();bmp=await createImageBitmap(blob,{resizeWidth:W,resizeHeight:H,resizeQuality:'high'});}
-          const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(bmp,0,0);bmp.close?.();
-          const j=c.toDataURL('image/jpeg',.8);c.width=c.height=0;if(j.length<src.length)out=j;info.photos++;}catch(_){}
+        try{const blob=await (await fetch(clean(src))).blob();const bmp=await bitmap(blob);
+          if(!bmp){info.unread++;out=src.length>300*1024?grey(4,3):src;}
+          else{const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight,s=Math.min(1,long/Math.max(w,h));const W=Math.max(1,Math.round(w*s)),H=Math.max(1,Math.round(h*s));
+            const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(bmp,0,0,W,H);bmp.close?.();
+            const j=c.toDataURL('image/jpeg',q);c.width=c.height=0;if(j.length<src.length)out=j;info.photos++;}}
+        catch(_){info.unread++;if(src.length>300*1024)out=grey(4,3);}
         memo.set(src,out);return out;}
-      const out=await (async function walk(v){if(typeof v==='string'){if(/^data:(audio|video)\//.test(v)){info.dropped++;return '';}return v.startsWith('data:image/')&&v.length>60*1024&&!v.startsWith('data:image/svg')?await small(v):v;}
+      const IMG=/data:image\/(?!svg)[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/gi;
+      async function str(v){if(/^data:(audio|video)\//.test(v)){info.dropped++;return '';}
+        if(v.startsWith('data:image/')){return !v.startsWith('data:image/svg')&&v.length>(long<200?2048:60*1024)?await small(v):v;}
+        if(v.length>60*1024&&v.includes('data:image/')){const parts=v.match(IMG)||[];for(const m of new Set(parts))if(m.length>(long<200?2048:60*1024))v=v.split(m).join(await small(m));
+          v=v.replace(/data:(audio|video)\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/gi,()=>{info.dropped++;return '';});}
+        return v;}
+      const out=await (async function walk(v){if(typeof v==='string')return str(v);
         if(Array.isArray(v)){const r=[];for(const x of v)r.push(await walk(x));return r;}if(v&&typeof v==='object'){const o={};for(const [k,x] of Object.entries(v))o[k]=await walk(x);return o;}return v;})(value);
       OcScreen.lastLight=info;return out;},
     // v308: how dark the right half of a photo is (0 black … 1 white) — the contents list stands there; measured once, then the book is laid anew

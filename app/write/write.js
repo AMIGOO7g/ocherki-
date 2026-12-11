@@ -1219,7 +1219,7 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   async function fill(){let books=[];try{books=await S()?.list()||[];}catch(_){}const cur=active();
     if(!books.some(b=>b.id===cur))books.unshift({id:cur,title:'Эта книга',savedAt:Date.now()});
     books.sort((a,b)=>(b.id===cur)-(a.id===cur)||(b.savedAt||0)-(a.savedAt||0));
-    box.innerHTML='<div class="sh-h"><b>Мои книги</b><span class="sh-file"><button type="button" class="op" data-export>Сохранить книгу в файл</button><button type="button" class="op" data-export-light title="Фото уменьшены — файл небольшой, его можно прислать для проверки">Лёгкая копия для проверки</button><button type="button" class="op" data-import>Открыть книгу из файла</button><input type="file" accept=".json,.ocherki,application/json" hidden></span><button type="button" class="sh-x" aria-label="Закрыть">×</button></div><div class="sh-fnote" hidden></div><div class="sh-row">'+
+    box.innerHTML='<div class="sh-h"><b>Мои книги</b><span class="sh-file"><button type="button" class="op" data-export>Сохранить книгу в файл</button><button type="button" class="op" data-export-light title="Фото уменьшены — файл небольшой, его можно прислать для проверки">Лёгкая копия для проверки</button><button type="button" class="op" data-export-check title="Вся книга с крошечными копиями фото — меньше мегабайта, чтобы прислать для проверки">Файл для проверки</button><button type="button" class="op" data-import>Открыть книгу из файла</button><input type="file" accept=".json,.ocherki,application/json" hidden></span><button type="button" class="sh-x" aria-label="Закрыть">×</button></div><div class="sh-fnote" hidden></div><div class="sh-row">'+
       '<div class="sh-bk sh-new"><button type="button" class="sh-cov" data-new><span>+</span><em>Новая книга</em></button><form class="sh-ask" hidden><input type="text" maxlength="80" placeholder="Название книги" aria-label="Название новой книги"><div><button type="submit" class="op">Начать</button><button type="button" class="op" data-cancel>Отмена</button></div></form></div>'+
       books.map(b=>`<div class="sh-bk${b.id===cur?' cur':''}" data-id="${esc(b.id)}"><button type="button" class="sh-cov" data-open="${esc(b.id)}"><strong>${esc(b.title||'Книга без названия')}</strong></button>
         <div class="sh-tag">${b.id===cur?'<em>открыта сейчас</em>':`сохранена ${esc(when(b.savedAt)||'—')}`}${b.pages?` · ${b.pages} стр.`:''}</div>
@@ -1229,6 +1229,7 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   box.addEventListener('click',async e=>{const t=e.target;
     if(t.closest('.sh-x')){close();return;}
     // v306: the open book as one file (text and every photo) — a spare copy, and the way to send the book to be looked at
+    if(t.closest('[data-export-check]')){exportBook('check');return;}
     if(t.closest('[data-export-light]')){exportBook(true);return;}
     if(t.closest('[data-export]')){exportBook();return;}
     if(t.closest('[data-import]')){box.querySelector('.sh-file input')?.click();return;}
@@ -1242,13 +1243,13 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
     // the new book is born with its name on the cover and the title page (the constructor's own way of starting a book)
     try{localStorage.setItem('ocherkiLifeProjectDraft',JSON.stringify({setupId:'shelf-'+id,title,subtitle:'',author:''}));}catch(_){}go(id);});
   const note=(m,ok)=>{const n=box.querySelector('.sh-fnote');if(!n)return;n.hidden=!m;n.textContent=m||'';n.classList.toggle('bad',ok===false);};
-  async function exportBook(light){const id=active();note(light?'Уменьшаю фото и собираю лёгкую копию…':'Собираю книгу в файл…');
+  async function exportBook(light){const id=active();note(light==='check'?'Собираю файл для проверки…':light?'Уменьшаю фото и собираю лёгкую копию…':'Собираю книгу в файл…');
     try{await document.getElementById('v35SheetFrame')?.contentWindow?.__ocherkiPersistNow?.();}catch(_){}
-    try{let rec=await S()?.load(id);if(!rec)throw 0;if(light&&window.OcScreen)rec=await window.OcScreen.lighten(rec);
+    try{let rec=await S()?.load(id);if(!rec)throw 0;if(light&&window.OcScreen)rec=light==='check'?await window.OcScreen.lighten(rec,64,.6):await window.OcScreen.lighten(rec);
       const title=String(rec.book?.title||'книга').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'книга',d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       const blob=new Blob([JSON.stringify({ocherkiBook:1,exportedAt:Date.now(),id,record:rec})],{type:'application/json'});
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title+' '+day+(light?' лёгкая':'')+'.ocherki.json';document.body.append(a);a.click();
-      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);note('Файл сохранён в «Загрузки»: '+a.download+' · '+Math.max(1,Math.round(blob.size/1048576))+' МБ'+(light&&window.OcScreen?.lastLight?' · фото уменьшено: '+window.OcScreen.lastLight.photos+(window.OcScreen.lastLight.dropped?' · музыка и видео не вошли: '+window.OcScreen.lastLight.dropped:''):''),true);
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title+' '+day+(light==='check'?' проверка':light?' лёгкая':'')+'.ocherki.json';document.body.append(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);note('Файл сохранён в «Загрузки»: '+a.download+' · '+(blob.size<1048576?Math.max(1,Math.round(blob.size/1024))+' КБ':Math.round(blob.size/1048576)+' МБ')+(light&&window.OcScreen?.lastLight?' · фото уменьшено: '+window.OcScreen.lastLight.photos+(window.OcScreen.lastLight.dropped?' · музыка и видео не вошли: '+window.OcScreen.lastLight.dropped:''):''),true);
     }catch(_){note('Не удалось собрать файл книги',false);}}
   box.addEventListener('change',e=>{const inp=e.target.closest('.sh-file input');if(!inp?.files?.[0])return;const f=inp.files[0];inp.value='';note('Открываю «'+f.name+'»…');
     f.text().then(async txt=>{const data=JSON.parse(txt),rec=data?.record||data;if(!rec||!Array.isArray(rec.sections)||!rec.sections.length)throw 0;

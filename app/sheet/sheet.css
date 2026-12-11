@@ -1374,7 +1374,7 @@ html .editor[data-page-type="dedication"]>p:is([data-i="1"],[data-i="2"]),html .
 .kind-tab.act{z-index:9;background:linear-gradient(100deg,var(--paper2,#efe2cd),var(--paper,#f6ecdd));border-color:rgba(78,52,34,.15);box-shadow:3px 3px 8px rgba(47,28,17,.16);pointer-events:none}
 html body.host-night .kind-tab span{color:#3c2818}
 /* a sheet that slides out on hover keeps its tab where it was (it never goes under «Так ляжет») */
-.sheet.ghost.g1:hover>.kind-tab{translate:-14px 0}.sheet.ghost.g2:hover>.kind-tab{translate:-22px 0}.sheet.ghost.g3:hover>.kind-tab{translate:-26px 0}
+
 /* not under the small sheets at the left of the editor */
 .ws-left .kind-tab{display:none!important}
 
@@ -1393,3 +1393,13 @@ html body.host-night .kind-tab span{color:#3c2818}
 html body #activeSheet{overflow:visible!important}
 html body #activeSheet>.paper{overflow:hidden}
 #activeSheet>.kind-tab{z-index:1;box-shadow:3px 3px 8px rgba(47,28,17,.16),inset 0 1px rgba(255,255,255,.6)}
+
+/* v319: the tab is one piece with its sheet — it goes where the sheet goes (it no longer stays behind when a sheet slides out), and
+   its paper is the sheet's own picture continued past the edge, with the same shade at night */
+html body .sheet>.kind-tab{translate:none!important;background:inherit;background-size:var(--sw,400%) var(--sh,100%);background-position:calc(1px - var(--sw,0px)) calc(0px - var(--tt,0px));background-repeat:no-repeat;border:0;overflow:hidden}
+html body .sheet>.kind-tab::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);
+  background-size:var(--sw,100%) var(--sh,100%);background-position:calc(1px - var(--sw,0px)) calc(0px - var(--tt,0px));background-repeat:no-repeat}
+html body .sheet.ghost>.kind-tab::before{mix-blend-mode:multiply;background-image:linear-gradient(180deg,rgba(240,225,200,.04) 0%,rgba(225,200,165,.16) 25%,rgba(190,150,105,.36) 50%,rgba(150,108,66,.56) 75%,rgba(115,80,46,.70) 100%)}
+html body.host-night .sheet.ghost>.kind-tab::before{opacity:1}
+html body.host-night .sheet.active>.kind-tab{background:#e9e2d8 url("../../assets/keeper/sheet-paper.jpg") right center/cover!important}
+.kind-tab span{position:relative;z-index:1}

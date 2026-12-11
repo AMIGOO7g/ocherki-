@@ -1134,7 +1134,7 @@ function ribbonsV315(){/* v316: index tabs, as on an address book — each sheet
   const put=(el,i,depth)=>{if(!el)return;el.querySelector(':scope>.kind-ribbon')?.remove();let t=el.querySelector(':scope>.kind-tab');const label=i==null?'':name(i);
     if(!label){t?.remove();el.removeAttribute('data-kind');return;}
     if(!t){t=document.createElement('i');t.className='kind-tab';t.setAttribute('aria-hidden','true');t.innerHTML='<span></span>';el.appendChild(t);}
-    el.dataset.kind=sheetKindV315(sec,pages[i],i)||'page';t.style.setProperty('--d',depth);if(t.firstChild.textContent!==label)t.firstChild.textContent=label;t.title=label;};
+    el.dataset.kind=sheetKindV315(sec,pages[i],i)||'page';t.style.setProperty('--d',depth);/* v319: the tab is the sheet's paper going on past its edge — its picture continues the sheet's */{const w=el.offsetWidth,h=el.offsetHeight;if(w&&h){t.style.setProperty('--sw',w+'px');t.style.setProperty('--sh',h+'px');t.style.setProperty('--tt',(56+depth*66)+'px');}}if(t.firstChild.textContent!==label)t.firstChild.textContent=label;t.title=label;};
   /* v318: the top sheet's tab is part of it (it moves and turns with the sheet): the sheet no longer clips, its paper does */document.querySelectorAll('.kind-tab.act').forEach(t=>t.remove());put(act,currentPageIndex(),0);ghostEls.forEach(({el})=>{const m=String(el.className).match(/\bg(\d)\b/);put(el,el.dataset.target!==undefined?+el.dataset.target:null,m?+m[1]:1);});}catch(_){}}
 
 /* v313: a first page whose text was erased to nothing comes back as its sample (pale on the sheet, «образец» in «Так ляжет»); never in print */
