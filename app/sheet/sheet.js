@@ -1124,13 +1124,18 @@ function updateStack(){
    документ (grey); a plain sheet has none */
 function sheetKindV315(sec,p,i){if(!sec||!p)return'';if(sec.type==='part')return'part';if(sec.type!=='chapter')return'';
   if(p.type==='document'||p.bookRole==='document')return'doc';if(i===0)return'chapter';if(p.isEpisodeStart===true)return'episode';return'';}
-function ribbonsV315(){try{const sec=currentSection(),pages=currentPages(),act=document.getElementById('activeSheet');
-  const put=(el,i)=>{if(!el)return;let r=el.querySelector(':scope>.kind-ribbon');const k=i==null?'':sheetKindV315(sec,pages[i],i);
-    if(!k){if(r)r.remove();el.removeAttribute('data-kind');return;}
-    if(!r){r=document.createElement('i');r.className='kind-ribbon';r.setAttribute('aria-hidden','true');el.appendChild(r);}
-    el.dataset.kind=k;r.textContent=k==='chapter'?String(chapterNumberFor(sec)||''):'';
-    r.title={chapter:'Начало главы',part:'Часть',episode:'Начало эпизода',doc:'Документ'}[k];};
-  put(act,currentPageIndex());ghostEls.forEach(({el})=>put(el,el.dataset.target!==undefined?+el.dataset.target:null));}catch(_){}}
+function ribbonsV315(){/* v316: index tabs, as on an address book — each sheet's own tab comes out from under it at its right edge, one step
+  lower than the sheet over it (a staircase), all of one paper; a press on a sheet's tab opens it (the ribbons of v315 are gone) */
+  try{const sec=currentSection(),pages=currentPages(),act=document.getElementById('activeSheet');
+  const name=i=>{const p=pages[i];if(!sec||!p)return'';const k=sheetKindV315(sec,p,i);
+    if(k==='part')return'Часть';if(k==='chapter')return`Глава ${chapterNumberFor(sec)||''}`.trim();if(k==='doc')return'Документ';
+    if(k==='episode'){const m=String(p.episode||'').match(/^Эпизод\s*(\d+)/i);return m?`Эпизод ${m[1]}`:'Эпизод';}
+    if(sec.type!=='chapter')return String(sec.title||'').slice(0,16);return`Лист ${i+1}`;};
+  const put=(el,i,depth)=>{if(!el)return;el.querySelector(':scope>.kind-ribbon')?.remove();let t=el.querySelector(':scope>.kind-tab');const label=i==null?'':name(i);
+    if(!label){t?.remove();el.removeAttribute('data-kind');return;}
+    if(!t){t=document.createElement('i');t.className='kind-tab';t.setAttribute('aria-hidden','true');t.innerHTML='<span></span>';el.appendChild(t);}
+    el.dataset.kind=sheetKindV315(sec,pages[i],i)||'page';t.style.setProperty('--d',depth);if(t.firstChild.textContent!==label)t.firstChild.textContent=label;t.title=label;};
+  put(act,currentPageIndex(),0);ghostEls.forEach(({el})=>{const m=String(el.className).match(/\bg(\d)\b/);put(el,el.dataset.target!==undefined?+el.dataset.target:null,m?+m[1]:1);});}catch(_){}}
 
 /* v313: a first page whose text was erased to nothing comes back as its sample (pale on the sheet, «образец» in «Так ляжет»); never in print */
 window.__ocAutoSamples=AUTO_PAGE_SAMPLES;

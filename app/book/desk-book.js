@@ -375,6 +375,7 @@
     // the spread of the sheet being written — or of the one in the middle of «Рукопись» (and on which side its page lies)
     let uid='';try{uid=(fromMs&&window.OCHERKI_MANUSCRIPT?.centerUid?.())||frame()?.contentWindow?.currentPage?.()?.uid||'';}catch(_){}
     openUid=uid;let side='right';cur=0;try{const pk=window.__ocherkiPeekPage?.(uid,fromMs?-1:(window.__ocherkiEditorRatio?.()??-1));if(pk){cur=Math.max(0,Math.min(n-1,pk.spread));side=pk.side;}}catch(_){}
+    /* v316: from «Рукопись» the book opens on the spread chosen there */if(fromMs){const k=window.OCHERKI_MANUSCRIPT?.spread?.();if(Number.isInteger(k)&&k>=0&&k<n)cur=k;}
     const from=fromMs?null:paneRect();
     H.classList.add('bk-on');measure();buildStrip();want0=cur;show(!fromMs&&!fromAr&&cur>0?0:cur);/* v286: from the editor the cover is laid at once (the open spread's words showed over the editor for a moment) */plates();setTitle();try{BK().framing?.(spreadEl);}catch(_){}
     board.style.transition='none';board.classList.add('on','bk-now');

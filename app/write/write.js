@@ -650,7 +650,7 @@
   const left=document.createElement('div');left.className='ws-left';left.setAttribute('aria-label','Чистые листы');
   const TI={page:'<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4"/>',episode:'<path d="M7 3h10v18l-5-4-5 4z"/>',document:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/>',photo:'<rect x="3" y="6" width="18" height="13" rx="1.5"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>',fn:'<path d="M7 4.5h10v15.5l-5 1.5-5-1.5z"/><circle cx="12" cy="8" r="1.3"/><path d="M11 13.2l1.6-1.2v6"/>'};
   // v197: the kinds of a clean sheet are chosen on a small brass bar over the stack, the same make as the big one
-  const tabs=`<div class="ws-tabs" role="tablist"><i class="nf"></i>${[['page','лист'],['episode','эпизод'],['document','документ'],['photo','фото'],['fn','пояснение']].map(([k,l],i)=>`<button type="button" role="tab" data-t="${k}" class="${i?'':'on'}"><svg viewBox="0 0 24 24">${TI[k]}</svg><span>${l}</span></button>`).join('')}</div>`;
+  const tabs=`<div class="ws-tabs" role="tablist"><i class="nf"></i>${[['page','лист'],['episode','эпизод'],['document','документ'],['photo','фото'],['fn','пояснение']].map(([k,l],i)=>`<button type="button" role="tab" data-t="${k}" class="${i?'':'on'}"><svg viewBox="0 0 24 24">${TI[k]}</svg><span>${l}</span></button>`).join('')}<i class="ws-br"></i>${[['part','часть','<path d="M5 4h14M5 20h14"/><path d="M9 8h6v8H9z"/>'],['chapter','новая глава','<path d="M4 5c3-1 5-1 8 1v14c-3-2-5-2-8-1z"/><path d="M20 5c-3-1-5-1-8 1v14c3-2 5-2 8-1z"/>'],['order','переставить','<path d="M7 4v16M4 7l3-3 3 3"/><path d="M17 20V4M14 17l3 3 3-3"/>']].map(([k,l,ic])=>`<button type="button" class="ws-x" data-x="${k}"><svg viewBox="0 0 24 24">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
   left.innerHTML=tabs+`<i class="ws-s ws-s3"><i class="ws-pk"></i><i class="ws-lt"><b class="ws-e"></b></i></i><i class="ws-s ws-s2"><i class="ws-pk"></i><i class="ws-lt"><b class="ws-e"></b></i></i>
     <div class="ws-s ws-top" title="Потяните лист на стол"><i class="ws-pk"></i><i class="ws-lt"><b class="ws-e"></b></i>
       <div class="ws-nav"><span class="ws-cnt"></span><button type="button" data-q="-1">‹ назад</button><button type="button" data-q="1">дальше ›</button></div>
@@ -673,6 +673,8 @@
   let kind='page';
   // the kind is chosen on the tabs
   left.querySelector('.ws-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;e.stopPropagation();if(b.dataset.t!==kind)turnTo(b.dataset.t);});
+  /* v316: what the «+» held, plainly on the plate's second row — a part, a new chapter, and the book's order («Рукопись») */
+  left.querySelector('.ws-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;e.stopPropagation();const x=b.dataset.x;if(x==='order'){window.OCHERKI_SET_MODE?.('manuscript');return;}document.querySelector(`.wc-add [data-a="${x}"]`)?.click();});
   // v209 — each kind of clean sheet has its own face on the stack: an episode's name / when / where, a document's scan and
   // transcript, the book's photographs as a contact sheet (taken one by one onto the open sheet)
   const OC=()=>{try{return FW2()?.OC_SHEET;}catch(_){return null;}};const FW2=()=>document.getElementById('v35SheetFrame')?.contentWindow;
