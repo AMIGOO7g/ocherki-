@@ -1,7 +1,8 @@
 (function(global){
   'use strict';
   const pack=global.OcherkiDesignPackLayout,renderer=()=>global.OcherkiBookRenderer;
-  const clone=value=>JSON.parse(JSON.stringify(value));
+  /* v325: a deep copy that shares the (unchangeable) strings: through JSON every photograph was written out and read back again */
+  const clone=(v=>{const seen=new Map();const walk=v=>{if(!v||typeof v!=='object')return v;if(typeof v.toJSON==='function')return v.toJSON();if(Array.isArray(v)){const a=new Array(v.length);for(let i=0;i<v.length;i++){const x=walk(v[i]);a[i]=x===undefined||typeof x==='function'?null:x;}return a;}const o={};for(const k of Object.keys(v)){const x=walk(v[k]);if(x!==undefined&&typeof x!=='function')o[k]=x;}return o;};return walk(v);});
   const escape=value=>String(value??'').replace(/[&<>"'\r]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','\r':'&#13;'}[c]));
   const image=(source,index=0)=>{const p=source?.photos?.[index];return String(p?.src||p?.dataUrl||p?.dataURL||p?.url||p?.preview||p?.objectUrl||'');};
   // The caption under a photo: its own caption, or who is on it, then year and place.

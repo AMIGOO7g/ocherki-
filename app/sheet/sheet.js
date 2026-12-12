@@ -4444,13 +4444,15 @@ window.OC_SHEET={
   const printPose=(c,g)=>{const r=c.getBoundingClientRect(),t=getComputedStyle(c).transform,m=new DOMMatrix(t==='none'?undefined:t);const pose=poseAt(r,Math.atan2(m.b,m.a)*180/Math.PI,c.offsetWidth||r.width,g);poseAspect=c.offsetWidth&&c.offsetHeight?c.offsetHeight/c.offsetWidth:null;return pose;};
   // v257: the shape changes by trimming the card's top and bottom (its size stays: changing the height every frame made it tremble)
   const shapeTo=(card,g,asp)=>{const h=asp?Math.min(g.H,g.W*asp):g.H,d=Math.max(0,(g.H-h)/2);card.style.clipPath=d>0.5?`inset(${d.toFixed(1)}px -80px ${d.toFixed(1)}px -80px)`:'inset(-80px -80px -80px -80px)';};
-  const place=()=>{const a=document.getElementById('activeSheet'),s=a.getBoundingClientRect(),o=off();const VH=(HD.defaultView||window).innerHeight;const W=Math.round(Math.min(s.width*.9,560)),H=Math.round(Math.min(VH*.88,W*1.62));return {W,H,L:o.x+s.left+(s.width-W)/2,T:Math.round((VH-H)/2+12)};};
+  let cardMid=false;/* v325: opened from the Рукопись — the card comes out in the middle of the screen (the sheet is not there) */
+  const place=()=>{const VH=(HD.defaultView||window).innerHeight;if(cardMid){const VW=(HD.defaultView||window).innerWidth,W=Math.round(Math.min(VW*.9,560)),H=Math.round(Math.min(VH*.88,W*1.62));return {W,H,L:Math.round((VW-W)/2),T:Math.round((VH-H)/2)};}
+    const a=document.getElementById('activeSheet'),s=a.getBoundingClientRect(),o=off();const W=Math.round(Math.min(s.width*.9,560)),H=Math.round(Math.min(VH*.88,W*1.62));return {W,H,L:o.x+s.left+(s.width-W)/2,T:Math.round((VH-H)/2+12)};};
   // the card leaves: face up first, all the way; then to where it goes (its pose given by «to»), fading into the print there
   // v213: it comes down slowly onto its place, settles, and only then fades into the print there (the print shows again under it)
   // v258: the card sets off home while it is still turning face up (it turned, stood still, then flew — it did not feel like a
   // photograph in the hand)
   const HOME_AT=430;
-  const close=(to,after)=>{if(!open)return;const o=open;open=null;o.card.classList.remove('flip');o.bg.classList.remove('on');tellHost(false);
+  const close=(to,after)=>{if(!open)return;const o=open;open=null;if(!to&&o.home)to=rectPose(o.home);o.card.classList.remove('flip');o.bg.classList.remove('on');tellHost(false);
     // v285: back to the stack the card becomes the print it lies as there (its white frame and cut edge go on the way), so it lands
     // as that very print: the stack shows it under the card, and the card goes in one short moment — one landing, no blink
     const toPile=to===pileTo||(!to&&o.pile);
@@ -4465,17 +4467,18 @@ window.OC_SHEET={
         o.card.appendChild(lt);try{lt.animate([{opacity:0},{opacity:0,offset:.25},{opacity:1}],{duration:900,easing:'ease-in',fill:'forwards'});o.card.querySelector('.ph-front')?.classList.add('ph-lit');}catch(_){}}}
       // v255: the print it goes back to lies under the bar's plate: once the card has come down to about half its size on the way,
       // it goes under the plate (it flew over the plate and then blinked under it)
-      const w0=o.card.getBoundingClientRect().width,t0=performance.now();const under=()=>{if(!o.card.isConnected)return;const w=o.card.getBoundingClientRect().width;
+      const w0=o.card.getBoundingClientRect().width,t0=performance.now();const under=()=>{if(o.home)return;if(!o.card.isConnected)return;const w=o.card.getBoundingClientRect().width;
         if(w<w0*.55||performance.now()-t0>700){o.card.style.zIndex='2147483149';return;}requestAnimationFrame(under);};requestAnimationFrame(under);},HOME_AT);
     setTimeout(()=>{after&&after();if(toPile)requestAnimationFrame(()=>requestAnimationFrame(()=>o.card.classList.add('fade')));else o.card.classList.add('fade');},HOME_AT+900);
     setTimeout(()=>{o.card.remove();o.bg.remove();},HOME_AT+900+480);};
   const openCard=(p,from,opts)=>{if(!p||open)return;const g=place();
     // v257: the cover's photograph has no back to fill (nothing of it is printed on the cover): it is only looked at, a press puts it back
-    const coverCard=!opts.album&&['cover','back-cover'].includes(currentSection()?.id);/* v289: the back cover's photo too: «заменить фото» on its face, no turning */
+    const coverCard=!opts.album&&!opts.hy&&['cover','back-cover'].includes(currentSection()?.id);/* v289: the back cover's photo too: «заменить фото» on its face, no turning */
     const bg=HD.createElement('div');bg.className='ph-bg'+(opts.noVeil?' ph-bg-clear':'');HD.body.appendChild(bg);
     const card=HD.createElement('div');card.className='ph';Object.assign(card.style,{left:g.L+'px',top:g.T+'px',width:g.W+'px',height:g.H+'px'});
     card.style.setProperty('--phx',(-g.L)+'px');card.style.setProperty('--phy',(-g.T)+'px');
-    const doc=!opts.album&&currentPage()?.type==='document';
+    const pgOf=()=>opts.page||currentPage(),phOf=()=>opts.page?(opts.page.photos||(opts.page.photos=[])):currentPhotos();cardMid=!!opts.hy;
+    const doc=!opts.album&&pgOf()?.type==='document';
     card.innerHTML=`<div class="ph-in"><div class="ph-front"><img alt=""></div><div class="ph-back"><div class="ph-h"><span>оборот фотографии</span><button type="button" class="ph-ret2">↺ лицом</button></div>
       <label><span>кто на фото</span><input data-k="people" autocomplete="off"></label><i class="ph-tip">В книге: подпись под фото (если «подпись в книге» пустая) и страница «Кто на фото».</i>
       <div class="ph-two"><label><span>когда</span><input data-k="year" autocomplete="off"></label><label><span>где</span><input data-k="place" autocomplete="off"></label></div><i class="ph-tip">В книге: в подписи под фото — «1952, Владикавказ».</i>
@@ -4485,12 +4488,12 @@ window.OC_SHEET={
       <label class="ph-line ph-tone"><span>тон фото</span><select data-s="photoMode"><option value="auto">как есть</option><option value="color">цветная</option><option value="bw">чёрно-белая</option></select></label>
       <label class="ph-line ph-chk"><span>портрет героя книги</span><input type="checkbox" data-b="portraitHero"></label><i class="ph-tip">Героев в главе может быть несколько — каждый портрет встанет в книге по порядку стопки.</i><div class="ph-sure ph-hsure" hidden><span>В этой главе уже есть портрет героя. Один герой — одна глава: сделать портретом это фото вместо прежнего?</span><button type="button" class="ph-yes ph-hyes">да, заменить</button><button type="button" class="ph-no ph-hno">оставить прежний</button></div>
       <div class="ph-hero" hidden><div class="ph-two"><label><span>годы жизни · под именем</span><input data-k="heroYears" autocomplete="off" placeholder="1901 – 1982"></label><label><span>кто для семьи · под годами</span><input data-k="heroRole" autocomplete="off" placeholder="хранительница дома"></label></div><label class="ph-hnote"><span>строка в самом низу страницы с портретом</span><input data-k="heroNote" autocomplete="off" placeholder="например: «К сожалению, фотографии Фёдора не сохранилось»"></label><div class="ph-hint"></div></div>
-      <div class="ph-tools">${opts.album?'':'<button type="button" class="ph-rep">заменить фото</button><button type="button" class="ph-first" title="Положить наверх стопки — в книге это фото пойдёт первым">сделать первым</button><button type="button" class="ph-mv" data-mv="-1" title="На одно место раньше в книге">выше</button><button type="button" class="ph-mv" data-mv="1" title="На одно место позже в книге">ниже</button>'}<button type="button" class="ph-mark"></button>${opts.album?'':'<button type="button" class="ph-pair"></button>'}</div>
+      <div class="ph-tools">${opts.album||opts.hy?(opts.hy?'<button type="button" class="ph-rep">заменить фото</button>':''):'<button type="button" class="ph-rep">заменить фото</button><button type="button" class="ph-first" title="Положить наверх стопки — в книге это фото пойдёт первым">сделать первым</button><button type="button" class="ph-mv" data-mv="-1" title="На одно место раньше в книге">выше</button><button type="button" class="ph-mv" data-mv="1" title="На одно место позже в книге">ниже</button>'}<button type="button" class="ph-mark"></button>${opts.album?'':'<button type="button" class="ph-pair"></button>'}</div>
       <div class="ph-tipbar" aria-live="polite"></div>
-      <div class="ph-act">${opts.album?'<button type="button" class="ph-ret">вернуть в альбом</button><span class="ph-st"></span><button type="button" class="ph-lay">положить на лист</button>':'<button type="button" class="ph-ret">вернуть в стопку</button><span class="ph-st"></span><button type="button" class="ph-del">удалить из главы</button>'}</div>
+      <div class="ph-act">${opts.album?'<button type="button" class="ph-ret">вернуть в альбом</button><span class="ph-st"></span><button type="button" class="ph-lay">положить на лист</button>':(opts.hy?'<button type="button" class="ph-ret">готово</button>':'<button type="button" class="ph-ret">вернуть в стопку</button>')+'<span class="ph-st"></span><button type="button" class="ph-del">удалить из главы</button>'}</div>
       ${opts.album?'<div class="ph-act ph-act2"><button type="button" class="ph-del">удалить из альбома</button></div>':''}
       <div class="ph-sure" hidden><span>${opts.album?(inBook(p)?'Удалить это фото из альбома? Оно уйдёт и с листов книги.':'Удалить это фото из альбома?'):'Удалить это фото из главы?'}</span><button type="button" class="ph-yes">да, удалить</button><button type="button" class="ph-no">нет, оставить</button></div></div></div>`;
-    card.querySelector('.ph-front img').src=p.src;
+    /* v325: the screen copy when there is one (the original of 7000 px was decoded for the card each time) */card.querySelector('.ph-front img').src=(()=>{try{return (window.OcScreen||HD.defaultView.OcScreen)?.get?.(p.src)||p.src;}catch(_){return p.src;}})();
     card.querySelectorAll('[data-k]').forEach(x=>{x.value=p[x.dataset.k]||'';x.addEventListener('input',()=>{p[x.dataset.k]=x.value.trim();persist();if(x.dataset.k==='year')zig();});});
     // v285: an old print (before 1970, or «начало века») has the cut edge of its time — small teeth all round; a newer one a plain edge
     const zig=()=>{const fr=card.querySelector('.ph-front');if(!fr)return;const y=String(p.year||''),m=y.match(/1[89]\d\d/),old=m?+m[0]<1970:/век|нач|XIX|19[0-6]0-?е/i.test(y)&&!/XXI/i.test(y);
@@ -4498,11 +4501,11 @@ window.OC_SHEET={
       const run=(x0,y0,x1,y1,nx,ny)=>{const n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/st));for(let i=0;i<n;i++){const t=i/n,k=i%2?d:0;pts.push(`${(x0+(x1-x0)*t+nx*k).toFixed(1)}px ${(y0+(y1-y0)*t+ny*k).toFixed(1)}px`);}};
       run(0,0,w,0,0,1);run(w,0,w,h,-1,0);run(w,h,0,h,0,-1);run(0,h,0,0,1,0);zg.style.clipPath=`polygon(${pts.join(',')})`;};
     requestAnimationFrame(zig);try{new ResizeObserver(zig).observe(card.querySelector('.ph-front'));}catch(_){}
-    {const pg=currentPage(),x=card.querySelector('[data-x="explanation"]');if(x&&pg){x.value=pg.explanation||p.explanation||'';x.addEventListener('input',()=>{pg.explanation=x.value.trim();persist();});}}
+    {const pg=pgOf(),x=card.querySelector('[data-x="explanation"]');if(x&&pg){x.value=pg.explanation||p.explanation||'';x.addEventListener('input',()=>{pg.explanation=x.value.trim();persist();});}}
     // v213 — all that the old card held: the source, the tone, the hero's portrait (years, who for the family), the photograph
     // replaced, the people marked, «было — стало», its state. The marker and the pair picker open over the sheet: the card steps
     // aside meanwhile and comes back with what was done
-    const pageOf=currentPage();
+    const pageOf=pgOf();
     const hero=card.querySelector('.ph-hero'),hint=card.querySelector('.ph-hint'),chk=card.querySelector('[data-b="portraitHero"]'),tone=card.querySelector('[data-s="photoMode"]');
     const HINT='Только снимок одного человека — портрет или в полный рост. Книга откроет им главу на целый разворот; имя — из «кто на фото».';
     const heroSync=()=>{hero.hidden=!chk.checked;const im=card.querySelector('.ph-front img'),w=im.naturalWidth||0,h=im.naturalHeight||0,wide=w&&h&&w/h>1.15;
@@ -4533,7 +4536,7 @@ window.OC_SHEET={
     {const first=card.querySelector('.ph-first');const ph0=currentPhotos();if(first&&ph0.indexOf(p)===0)first.hidden=true;
       first?.addEventListener('click',()=>{const ph=currentPhotos(),i=ph.indexOf(p),pg=currentPage();if(i>0){ph.splice(i,1);ph.unshift(p);pg.photoOffset=0;pg.userEdited=true;}
         first.hidden=true;try{persistSoon();window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}card.querySelector('.ph-ret')?.click();setTimeout(()=>{try{renderPhotos();}catch(_){}},700);});}
-    poseAspect=null;const fromPose=from(g),fromAsp=poseAspect;card.style.transform=fromPose;shapeTo(card,g,fromAsp);HD.body.appendChild(card);open={card,bg,p,g,from:fromPose,fromAsp,back:opts.back,pile:!!opts.pile&&!!hostPile()};tellHost(true);opts.taken?.();
+    poseAspect=null;const fromPose=from(g),fromAsp=poseAspect;card.style.transform=fromPose;shapeTo(card,g,fromAsp);HD.body.appendChild(card);open={card,bg,p,g,from:fromPose,fromAsp,back:opts.back,home:opts.home||null,pile:!!opts.pile&&!!hostPile()};tellHost(true);opts.taken?.();
     requestAnimationFrame(()=>requestAnimationFrame(()=>{card.classList.add('fly');card.style.transform='none';shapeTo(card,g,null);bg.classList.add('on');setTimeout(()=>{if(open&&open.card===card&&!coverCard)card.classList.add('flip');},430);}));
     card.addEventListener('click',e=>e.stopPropagation());
     // the hint of the field being written in shows in one quiet line kept for it (nothing above it moves)
@@ -4547,7 +4550,7 @@ window.OC_SHEET={
     // «удалить»: from the pile — off this sheet; from the album — out of the album and off every sheet that holds it
     {const sure=card.querySelector('.ph-sure');card.querySelector('.ph-del').addEventListener('click',()=>{sure.hidden=false;});card.querySelector('.ph-no').addEventListener('click',()=>{sure.hidden=true;});
       card.querySelector('.ph-yes').addEventListener('click',()=>{const o=open;if(!o)return;open=null;
-        if(opts.album)dropEverywhere(o.p);else{const ph=currentPhotos(),i=ph.indexOf(o.p),pg=currentPage();if(i>=0)ph.splice(i,1);pg.photoOffset=Math.min(pg.photoOffset||0,Math.max(0,ph.length-1));
+        if(opts.album)dropEverywhere(o.p);else{const ph=phOf(),i=ph.indexOf(o.p),pg=pgOf();if(i>=0)ph.splice(i,1);pg.photoOffset=Math.min(pg.photoOffset||0,Math.max(0,ph.length-1));
           // v292: the photograph dissolves into dust where it is (it crumpled into a ball); «вернуть фото» gathers the dust back into the stack's top print
           const PP=HD.defaultView?.OCHERKI_PAPER,im=o.card.querySelector('.ph-front img');if(PP&&i>=0){const r=(im||o.card).getBoundingClientRect(),rec=o.p;
             o.card.style.transition='none';o.card.style.visibility='hidden';
@@ -4557,6 +4560,13 @@ window.OC_SHEET={
         o.card.classList.add('gone');o.bg.classList.remove('on');tellHost(false);
         /* v291: the stack is given back its hand (it waited for the card to come back, and stood still after a delete) */if(!opts.album){try{opts.back?.();}catch(_){}}
         setTimeout(()=>{o.card.remove();o.bg.remove();renderPhotos();persist();window.__OCHERKI_EMIT_STRUCTURE?.();if(opts.album)opts.laid?.();},520);});}};
+  /* v325: the Рукопись opens the very same card (its flight, its turn, its back) for a photo of its strip: from where the photo lies
+     there, and back down onto its place in the strip (home() gives where that place is when the card goes back) */
+  const rectPose=fn=>g=>{const r=fn();if(!r||!(r.width>2))return null;const o=off();poseAspect=r.height/r.width;return poseAt({left:r.left-o.x,top:r.top-o.y,width:r.width,height:r.height},0,r.width,g);};
+  window.OC_PHOTO_CARD={open(id,fromRect,o){o=o||{};if(open)return false;let p=null,pg=null;(sections||[]).forEach(sc=>(sc.pages||[]).forEach(q=>(q.photos||[]).forEach(x=>{if(!p&&x&&String(x.id)===String(id)){p=x;pg=q;}})));
+      if(!p){const al=Array.isArray(albumPhotos)?albumPhotos:[];p=al.find(x=>String(x?.id)===String(id))||null;}if(!p)return false;
+      const fr=()=>fromRect;openCard(p,g=>rectPose(fr)(g)||'none',{hy:true,page:pg,home:o.home||fr,back:()=>{try{o.done?.();}catch(_){}},taken:o.taken});return true;},
+    isOpen:()=>!!open,close(){if(open)close(null,open.back);}};
   // v220 — the solitaire: all the photographs of the sheet laid out over the desk in rows (the pile keeps the last three and
   // «+N»). A press on a print opens its card over the solitaire (it comes back there); a print dragged to another place
   // changes the order; «собрать в стопку» (or a press beside the prints) gathers them back into the pile

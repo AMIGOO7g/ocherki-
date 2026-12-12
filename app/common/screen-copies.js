@@ -11,14 +11,19 @@
   const idbPut=(k,v)=>open().then(d=>{try{d&&d.transaction('c','readwrite').objectStore('c').put(v,k);}catch(_){}});
   const big=s=>typeof s==='string'&&s.length>MIN&&s.startsWith('data:image/');
   const clean=s=>s.replace(/#.*$/,'');
-  function set(k,full,copy){byKey.set(k,copy);back.set(copy,full);}
+  /* v325: the original's file size and type read from its text (no decoding): the little copies of the Рукопись find the screen copy
+     of the same photograph by them and are made from it (each 7000 px photo was decoded once more for every little copy) */
+  const bodyOf=s=>{const c=s.indexOf(',');if(c<0)return '';let n=s.length-c-1,pad=s.endsWith('==')?2:s.endsWith('=')?1:0;return Math.floor(n*3/4)-pad+'|'+s.slice(5,s.indexOf(';'));};
+  const copyByBody=new Map();
+  function set(k,full,copy){byKey.set(k,copy);back.set(copy,full);try{copyByBody.set(bodyOf(full),copy);window.dispatchEvent(new Event('oc-copy'));}catch(_){}}
   async function make(full){
     const k=keyOf(full);
     const kept=await idbGet(k);if(kept){set(k,full,kept);return;}
     const blob=await (await fetch(clean(full))).blob();
-    let bmp=await createImageBitmap(blob);const w=bmp.width,h=bmp.height,s=Math.min(1,LONG/Math.max(w,h));
-    if(s>=.8){bmp.close?.();byKey.set(k,null);return;}
-    const W=Math.round(w*s),H=Math.round(h*s);bmp.close?.();bmp=await createImageBitmap(blob,{resizeWidth:W,resizeHeight:H,resizeQuality:'high'});
+    /* v325: the size from the file's head, one decoding already at the copy's size (the 7000 px photo was decoded twice) */
+    let wh=await dims(blob),bmp;if(!wh){bmp=await createImageBitmap(blob);wh=[bmp.width,bmp.height];bmp.close?.();}const [w,h]=wh,s=Math.min(1,LONG/Math.max(w,h));
+    if(s>=.8){byKey.set(k,null);return;}
+    const W0=Math.round(w*s);bmp=await createImageBitmap(blob,{resizeWidth:W0,resizeQuality:'high',imageOrientation:'from-image'});const W=bmp.width,H=bmp.height;
     const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(bmp,0,0);bmp.close?.();
     const copy=c.toDataURL('image/jpeg',Q);c.width=c.height=0;set(k,full,copy);idbPut(k,copy);
   }
@@ -30,7 +35,13 @@
     want(src){if(!big(src)||queued.has(src)||byKey.has(keyOf(src)))return;queued.add(src);queue.push(src);idle(pump);},
     scan(value){(function walk(v){if(typeof v==='string'){if(big(v))OcScreen.want(v);}else if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')for(const x of Object.values(v))walk(x);})(value);},
     // a copy of a structure where each original photo stands as its screen copy (when one is ready)
-    swap(value){return JSON.parse(JSON.stringify(value||{},(k,v)=>{if(big(v)){const c=OcScreen.get(v);if(c)return c;OcScreen.want(v);}return v;}));},
+    /* v325: walked as objects — a photo not yet copied stays the same string, shared, not copied (through JSON the whole book with
+       its originals was written out as one text and read back on every laying out: two gigabytes for a moment, and the page fell) */
+    swap(value){const seen=new Map();const walk=v=>{if(typeof v==='string'){if(big(v)){const c=OcScreen.get(v);if(c)return c;OcScreen.want(v);}return v;}
+        if(!v||typeof v!=='object')return v;if(typeof v.toJSON==='function'&&!(v instanceof Date))v=v.toJSON();if(v instanceof Date)return v.toJSON();
+        if(Array.isArray(v)){const a=new Array(v.length);for(let i=0;i<v.length;i++){const x=walk(v[i]);a[i]=x===undefined||typeof x==='function'||typeof x==='symbol'?null:x;}return a;}
+        const o={};for(const k of Object.keys(v)){const x=walk(v[k]);if(x!==undefined&&typeof x!=='function'&&typeof x!=='symbol')o[k]=x;}return o;};
+      return walk(value||{});},
     full(html){html=String(html||'');for(const [copy,full] of back)if(html.includes(copy))html=html.split(copy).join(full);return html;},
     // the copy itself, made now when it is not ready (for a light copy of the book)
     async ensure(src){if(!big(src))return src;let c=OcScreen.get(src);if(!c){try{await make(src);}catch(_){}c=OcScreen.get(src);}return c||src;},
@@ -66,19 +77,42 @@
         clearTimeout(toneT);toneT=setTimeout(()=>{try{if(document.documentElement.classList.contains('bk-on')&&window.__ocDeskRelayout)window.__ocDeskRelayout();else window.__ocherkiPeekSig='';}catch(_){}},60);}catch(_){}};im.src=src;return null;},
     /* v324: a tiny copy (about 420 px) of any photo link — data: or blob: — for the little pages of the Рукопись and its photo
        strip. Made one at a time in free time, kept as a blob link in memory; null until ready ('oc-tiny' is sent when one is). */
-    tiny(src,long){long=long||420;src=String(src||'').replace(/&amp;/g,'&');if(!src||(!src.startsWith('data:image/')&&!src.startsWith('blob:'))||src.startsWith('data:image/svg'))return src||null;if(src.startsWith('data:')&&src.length<40000)return src;
+    tiny(src,long){long=long||420;src=String(src||'').replace(/&amp;/g,'&');if(!src||(!src.startsWith('data:image/')&&!src.startsWith('blob:'))||src.startsWith('data:image/svg'))return src||null;if(src.startsWith('data:')&&src.length<40000)return src;if(src.startsWith('blob:')&&(window.OC_SMALL_LINKS||window.parent?.OC_SMALL_LINKS)?.has?.(src))return src;
       const k=long+'|'+(src.length>300?keyOf(src):src);const got=tinies.get(k);if(got)return got;if(got===undefined){tinies.set(k,null);(long>600?tq.unshift.bind(tq):tq.push.bind(tq))([k,src,long]);tpump();}return null;},
-    tinyHtml(html,long){html=String(html||'');let miss=0;const out=html.replace(/(url\((?:&quot;|["'])?|src=")((?:blob:|data:image\/(?!svg))[^"')&]+(?:&amp;[^"')&]*)*)/g,(m,pre,u)=>{const t=OcScreen.tiny(u,long);if(t)return pre+t;miss++;return pre+(long>600?(OcScreen.tiny(u)||TRANSP):TRANSP);});return {html:out,miss};},
+    /* v325: a photo whose little copy is not ready stands as an empty picture marked «#ocw<n>»; OcScreen.upgrade puts the copy in
+       its place when it is ready (the page was drawn anew each time a copy came: everything on it blinked) */
+    tinyHtml(html,long){html=String(html||'');let miss=0;const out=html.replace(/(url\((?:&quot;|["'])?|src=")((?:blob:|data:image\/(?!svg))[^"')&#]+(?:&amp;[^"')&#]*)*)/g,(m,pre,u)=>{const t=OcScreen.tiny(u,long);if(t)return pre+t;miss++;
+        const n=++waitN;waits.set(n,[u,long]);if(waits.size>6000)waits.delete(waits.keys().next().value);const ph=long>600?(OcScreen.tiny(u)||TRANSP):TRANSP;return pre+ph+'#ocw'+n;});return {html:out,miss};},
+    upgrade(root){let left=0;if(!root)return 0;root.querySelectorAll('img[src*="#ocw"],[style*="#ocw"]').forEach(el=>{const isImg=el.tagName==='IMG';const a=isImg?el.getAttribute('src'):el.getAttribute('style');
+        const out=a.replace(/([^"'()\s]*)#ocw(\d+)/g,(m,ph,n)=>{const w=waits.get(+n);if(!w)return ph;const t=OcScreen.tiny(w[0],w[1]);if(!t){left++;return m;}return t;});
+        if(out===a)return;const blank=a.includes(TRANSP);if(isImg)el.setAttribute('src',out);else el.setAttribute('style',out);
+        if(blank)try{el.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});}catch(_){}});return left;},
     stats(){return {ready:[...byKey.values()].filter(Boolean).length,queued:queue.length,tiny:tq.length+(tbusy?1:0)};}
   };
   const TRANSP='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-  const tinies=new Map(),tq=[];let tbusy=false,tT=0;
-  async function tmake(k,src,long){const blob=await (await fetch(src)).blob();let bmp=await createImageBitmap(blob);const w=bmp.width,h=bmp.height,s=Math.min(1,(long||420)/Math.max(w,h));bmp.close?.();
+  const tinies=new Map(),tq=[],waits=new Map();let waitN=0;let tbusy=false,tT=0;
+  /* v325: the size is read from the file's head (a JPEG's or PNG's first bytes), and the picture is decoded once, already small (it was
+     decoded whole first only to learn its size: a 7000 px photo twice for every copy). The same picture under another link (the book
+     links it anew after each laying out) is made once */
+  const byBody=new Map();
+  async function dims(blob){try{const b=new Uint8Array(await blob.slice(0,Math.min(blob.size,262144)).arrayBuffer());
+      if(b[0]===0x89&&b[1]===0x50)return [b[16]<<24|b[17]<<16|b[18]<<8|b[19],b[20]<<24|b[21]<<16|b[22]<<8|b[23]];
+      if(b[0]===0xFF&&b[1]===0xD8){let i=2;while(i+9<b.length){if(b[i]!==0xFF){i++;continue;}const m=b[i+1];if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC){const h=b[i+5]<<8|b[i+6],w=b[i+7]<<8|b[i+8];let o=1;
+          /* EXIF turns are not read here: a turned phone photo is drawn by createImageBitmap upright, so a wrong guess only sizes it a little off */return w&&h?[w,h,o]:null;}i+=2+(b[i+2]<<8|b[i+3]);}}}catch(_){}return null;}
+  async function tmake(k,src,long){let blob=await (await fetch(src)).blob();long=long||420;
+    const body=long+'|'+blob.size+'|'+blob.type;const same=byBody.get(body);if(same){tinies.set(k,same);return;}
+    {const cp=copyByBody.get(blob.size+'|'+blob.type);if(cp&&cp!==src)blob=await (await fetch(cp)).blob();
+      /* a big original whose screen copy is still being made waits for it (a little while at most) */
+      else if(blob.size>MIN&&(queue.length||busy)&&(tries.get(k)||0)<40){tries.set(k,(tries.get(k)||0)+1);throw LATER;}}
+    let wh=await dims(blob),bmp;if(!wh){bmp=await createImageBitmap(blob);wh=[bmp.width,bmp.height];bmp.close?.();}
+    const [w,h]=wh,s=Math.min(1,long/Math.max(w,h));
     if(s>=.85&&blob.size<(long>600?600000:120000)){tinies.set(k,src);return;}
-    const W=Math.max(1,Math.round(w*s)),H=Math.max(1,Math.round(h*s));bmp=await createImageBitmap(blob,{resizeWidth:W,resizeHeight:H,resizeQuality:'medium'});
-    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(bmp,0,0);bmp.close?.();
-    const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));c.width=c.height=0;tinies.set(k,out?URL.createObjectURL(out):src);}
-  function tpump(){if(tbusy||!tq.length)return;tbusy=true;const [k,src,long]=tq.shift();
-    tmake(k,src,long).catch(()=>tinies.set(k,src)).finally(()=>{tbusy=false;clearTimeout(tT);tT=setTimeout(()=>{try{window.dispatchEvent(new Event('oc-tiny'));}catch(_){}},tq.length?400:30);if(tq.length)setTimeout(tpump,0);});}
+    const W=Math.max(1,Math.round(w*s)),H=Math.max(1,Math.round(h*s));bmp=await createImageBitmap(blob,{resizeWidth:W,resizeQuality:'medium',imageOrientation:'from-image'});/* only the width: a photo turned by its EXIF keeps its proportions */
+    const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0);bmp.close?.();
+    const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));c.width=c.height=0;const u=out?URL.createObjectURL(out):src;tinies.set(k,u);if(out)byBody.set(body,u);}
+  const LATER=new Error('later'),tries=new Map();
+  function tpump(){if(tbusy||!tq.length)return;tbusy=true;const it=tq.shift(),[k,src,long]=it;
+    tmake(k,src,long).catch(e=>{if(e===LATER){tq.push(it);return;}tinies.set(k,src);}).finally(()=>{tbusy=false;clearTimeout(tT);tT=setTimeout(()=>{try{window.dispatchEvent(new Event('oc-tiny'));}catch(_){}},tq.length?400:30);if(tq.length)setTimeout(tpump,tq.every(x=>(tries.get(x[0])||0)>0&&!tinies.get(x[0]))?350:0);});}
+  window.addEventListener('oc-copy',()=>setTimeout(tpump,0));
   window.OcScreen=OcScreen;
 })();

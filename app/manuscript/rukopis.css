@@ -534,7 +534,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-hr{background:rgba(232,210,174,.22)}
 .rk-hy .hy-fs::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 3px 7px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 html.sh-shell.sh-is-night .rk-hy .hy-fs::before{opacity:1}
 .rk-hy .hy-fs-k{writing-mode:vertical-rl;rotate:180deg;font:600 10px/1.3 Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#8a4a16;margin-right:10px;text-align:center;flex:none}
-.rk-hy .hy-fs-add{flex:none;width:62px;height:calc(var(--fh,90px) - 4px);margin:0 12px 18px 0;border:1.5px dashed #a0784a;border-radius:6px;background:rgba(255,250,238,.35);display:grid;place-items:center;align-content:center;color:#7a5530;font:italic 15px/1.1 'CormorantCy',serif;cursor:pointer;transition:background .3s ease,transform .2s ease}
+.rk-hy .hy-fs-add{flex:none;width:62px;height:calc(var(--fh,90px) - 2px);margin:0 12px 14px 0;border:1.5px dashed #a0784a;border-radius:6px;background:rgba(255,250,238,.35);display:grid;place-items:center;align-content:center;color:#7a5530;font:italic 15px/1.1 'CormorantCy',serif;cursor:pointer;transition:background .3s ease,transform .2s ease}
 .rk-hy .hy-fs-add b{display:block;font:300 28px/1 Georgia,serif}
 .rk-hy .hy-fs-add:hover{background:rgba(255,250,238,.7)}
 .rk-hy .hy-fs-rail{position:relative;flex:1;min-width:0;height:100%;overflow:visible;clip-path:inset(-260px 0 -12px 0)}
@@ -563,32 +563,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-fc.cur span{color:#f0cf8e}
 .rk-hy .hy-th.single.hy-tgt::after{left:-3px;right:-3px;width:auto}
 .rk-hy .hy-sp>.hy-tgt,.rk-hy .hy-sp>.sw0,.rk-hy .hy-sp>.sw1{outline:2.5px dashed #b07a2c;outline-offset:-6px;box-shadow:inset 0 0 0 999px rgba(214,170,98,.16)}
 /* the card, large, its back in plain letters */
-.rk-hy.hy-pcw{position:fixed;inset:0;z-index:2147483200;pointer-events:none;display:block}
-.rk-hy .hy-pcv{position:fixed;inset:0;z-index:70;background:rgba(40,28,14,.26);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-html.sh-shell.sh-is-night .rk-hy .hy-pcv{background:rgba(6,4,2,.45)}
-.rk-hy .hy-pc{position:fixed;z-index:71;perspective:1600px}
-.rk-hy .hy-pc-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.45,.05,.3,1)}
-.rk-hy .hy-pc-in.flip{transform:rotateY(180deg)}
-.rk-hy .hy-pc-f,.rk-hy .hy-pc-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;box-shadow:0 30px 60px rgba(30,20,8,.45)}
-.rk-hy .hy-pc-f{background:#fbf6ec;padding:12px;box-sizing:border-box;display:grid;place-items:center}
-.rk-hy .hy-pc-f img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.rk-hy .hy-pc-b{transform:rotateY(180deg);background:#f8f1e3;padding:18px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;color:#3d2a1a;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
-.rk-hy .hy-pc-h{display:flex;justify-content:space-between;align-items:baseline;font:600 11px Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#8a4a16}
-.rk-hy .hy-pc-h em{font:italic 14px 'CormorantCy',serif;letter-spacing:0;text-transform:none;color:#7a5530}
-.rk-hy .hy-pc-g{display:grid;grid-template-columns:1fr 110px;gap:8px 14px}
-.rk-hy .hy-pc-g .w{grid-column:1/-1}
-.rk-hy .hy-pc label>span{display:block;font:13px Georgia,serif;color:#8a6a48;margin-bottom:2px}
-.rk-hy .hy-pc input:not([type]),.rk-hy .hy-pc textarea{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #cdb592;background:transparent;font:16px/1.35 Georgia,serif;color:#2e2014;padding:3px 0;outline:none;resize:none}
-.rk-hy .hy-pc input:not([type]):focus,.rk-hy .hy-pc textarea:focus{border-bottom-color:#8a4a16}
-.rk-hy .hy-pc-hero{display:flex;align-items:center;gap:8px;font:15px Georgia,serif;color:#3d2a1a;cursor:pointer;margin-top:2px}
-.rk-hy .hy-pc-hero input{width:16px;height:16px;accent-color:#8a5a2a}
-.rk-hy .hy-pc-hf{display:grid;grid-template-columns:150px 1fr;gap:8px 14px}
-.rk-hy .hy-pc-hf[hidden]{display:none}
-.rk-hy .hy-pc-btn{margin-top:auto;display:flex;justify-content:flex-end}
-.rk-hy .hy-pc-ok{border:1px solid #a87a45;background:linear-gradient(#f3e4c6,#e2c697);color:#4a2e16;font:italic 17px 'CormorantCy',serif;padding:5px 22px;border-radius:16px;cursor:pointer;box-shadow:0 2px 4px rgba(60,40,20,.25)}
 /* once turned, the back lies flat (a turned 3-D plane loses the pointer to the thumbnails under it) */
-.rk-hy .hy-pc-in.flip.done{transition:none;transform:none}.rk-hy .hy-pc-in.done>.hy-pc-f{display:none}.rk-hy .hy-pc-in.done>.hy-pc-b{transform:none}
-.rk-hy .hy-pc,.rk-hy .hy-pcv{pointer-events:auto}
 /* ——— v322: «Композиции разворота» over the big spread: thin at rest, open on the press */
 .rk-hy .hy-cp{position:absolute;z-index:3;box-sizing:border-box;display:flex;align-items:center;gap:14px;border-radius:18px;padding:0 14px 0 18px;isolation:isolate;pointer-events:auto;overflow:hidden;font-family:'CormorantCy',Georgia,serif;cursor:pointer;
   border:3px solid transparent;background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box;
@@ -681,21 +656,8 @@ html.sh-shell.sh-is-night .rk-hy .hy-cv em{background:rgba(40,30,20,.9)}
 .rk-hy .hy-fs-rail{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%)}
 
 /* v323: the large card's back is written in letters to match its size */
-.rk-hy .hy-pc-b{padding:30px 40px;gap:14px}
-.rk-hy .hy-pc-h{font-size:14px}
-.rk-hy .hy-pc-h em{font:italic 18px 'CormorantCy',Georgia,serif;letter-spacing:0;text-transform:none}
-.rk-hy .hy-pc-g{grid-template-columns:1fr 150px;gap:14px 22px}
-.rk-hy .hy-pc-g label>span,.rk-hy .hy-pc-hf label>span{font-size:13px!important}
-.rk-hy .hy-pc-b input,.rk-hy .hy-pc-b textarea{font-size:21px!important;padding:4px 2px!important}
-.rk-hy .hy-pc-hero span{font-size:15px!important}
-.rk-hy .hy-pc-ok{font-size:19px!important;padding:6px 26px!important}
 
 /* v324: the photo card as the editor's — the photograph in a white margin, its back on the sheet's paper; the same flight and turn */
-.rk-hy .hy-pc-in{transition:transform .78s cubic-bezier(.45,.05,.25,1)}
-.rk-hy .hy-pc-f,.rk-hy .hy-pc-b{border-radius:2px;box-shadow:0 2px 4px rgba(40,25,10,.3),0 26px 50px -10px rgba(40,25,10,.45)}
-.rk-hy .hy-pc-f{background:#fbf7ef;padding:14px}
-.rk-hy .hy-pc-f img{width:100%;height:100%;object-fit:cover}
-.rk-hy .hy-pc-b{background:#fbf5e8 url("../../assets/keeper/sheet-paper.jpg") center/cover;color:#4a3324}
 /* v324: the very photograph a carried one will take the place of; the other one on its page steps back */
 .rk-hy img.hy-slot{outline:3px solid rgba(214,168,88,.95);outline-offset:-3px;box-shadow:0 0 0 9999px rgba(0,0,0,0);filter:brightness(1.06);transition:outline-color .15s ease,filter .15s ease}
 .rk-hy .hy-slotpg img[data-frame-photo]:not(.hy-slot){filter:brightness(.82) saturate(.8);transition:filter .2s ease}
@@ -705,3 +667,21 @@ html.sh-shell.sh-is-night .rk-hy .hy-cv em{background:rgba(40,30,20,.9)}
 .rk-hy .hy-kc{transition:transform .3s cubic-bezier(.22,.75,.25,1),filter .3s ease}
 .rk-hy .hy-kc:hover{transform:translateY(-3px);filter:brightness(1.05)}
 .rk-hy .hy-kc:active{transform:translateY(0) scale(.97)}
+/* v325: a photograph flying home — its place in the strip is open and empty until it lands */
+.rk-hy .hy-fc.fly img{opacity:0}
+.rk-hy .hy-fc.fly span{opacity:0}
+/* v325: the chosen little spread — one gliding frame (as in the book's row of spreads), not a frame drawn on each */
+.rk-hy .hy-th.cur{outline:none}
+.rk-hy .hy-ring{position:absolute;left:0;top:0;width:0;height:0;margin:-6px 0 0 -6px;padding:6px;box-sizing:content-box;border:2px solid #c49a54;border-radius:3px;pointer-events:none;z-index:3;opacity:0;
+  transition:left .55s cubic-bezier(.22,.75,.25,1),top .55s cubic-bezier(.22,.75,.25,1),width .55s cubic-bezier(.22,.75,.25,1),height .55s cubic-bezier(.22,.75,.25,1),opacity .3s ease;translate:-2px -2px}
+html.sh-shell.sh-is-night .rk-hy .hy-ring{border-color:#d6aa6e}
+html.hy-carry .rk-hy .hy-ring{opacity:0!important}
+/* v325: a blank sheet, an empty chapter, an empty part answer the hand as the little spreads do */
+.rk-hy .hy-th.hy-empty{cursor:pointer}
+.rk-hy .hy-th.hy-empty:hover{translate:0 -3px;border-color:#a87a45;background:rgba(255,250,238,.28)!important;box-shadow:2px 6px 14px rgba(60,40,20,.18)!important}
+.rk-hy .hy-th.hy-empty.pressed{scale:.97}
+/* v325: the big spread always lies with its shadow (it came only under the hand) */
+.rk-hy .hy-sp{box-shadow:0 14px 34px rgba(40,25,10,.34)}
+/* v325: «показать композиции» — a brass button, seen at once */
+.rk-hy .hy-cp-ask{background:linear-gradient(#d9b57a,#b88a4c);border-color:#8a6232;color:#2e1a08;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,240,210,.6),0 2px 5px rgba(60,40,20,.35)}
+.rk-hy .hy-cp-ask:hover{filter:brightness(1.06);translate:0 -1px}
