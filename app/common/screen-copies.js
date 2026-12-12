@@ -64,7 +64,21 @@
       const im=new Image();im.decoding='async';im.onload=()=>{try{const c=document.createElement('canvas');c.width=24;c.height=24;const g=c.getContext('2d',{willReadFrequently:true});const w=im.naturalWidth,h=im.naturalHeight;
         g.drawImage(im,w*.5,h*.08,w*.5,h*.84,0,0,24,24);const d=g.getImageData(0,0,24,24).data;let s=0,n=0;for(let i=0;i<d.length;i+=4){s+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;n++;}tones.set(k,n?s/n:null);
         clearTimeout(toneT);toneT=setTimeout(()=>{try{if(document.documentElement.classList.contains('bk-on')&&window.__ocDeskRelayout)window.__ocDeskRelayout();else window.__ocherkiPeekSig='';}catch(_){}},60);}catch(_){}};im.src=src;return null;},
-    stats(){return {ready:[...byKey.values()].filter(Boolean).length,queued:queue.length};}
+    /* v324: a tiny copy (about 420 px) of any photo link — data: or blob: — for the little pages of the Рукопись and its photo
+       strip. Made one at a time in free time, kept as a blob link in memory; null until ready ('oc-tiny' is sent when one is). */
+    tiny(src,long){long=long||420;src=String(src||'').replace(/&amp;/g,'&');if(!src||(!src.startsWith('data:image/')&&!src.startsWith('blob:'))||src.startsWith('data:image/svg'))return src||null;if(src.startsWith('data:')&&src.length<40000)return src;
+      const k=long+'|'+(src.length>300?keyOf(src):src);const got=tinies.get(k);if(got)return got;if(got===undefined){tinies.set(k,null);(long>600?tq.unshift.bind(tq):tq.push.bind(tq))([k,src,long]);tpump();}return null;},
+    tinyHtml(html,long){html=String(html||'');let miss=0;const out=html.replace(/(url\((?:&quot;|["'])?|src=")((?:blob:|data:image\/(?!svg))[^"')&]+(?:&amp;[^"')&]*)*)/g,(m,pre,u)=>{const t=OcScreen.tiny(u,long);if(t)return pre+t;miss++;return pre+(long>600?(OcScreen.tiny(u)||TRANSP):TRANSP);});return {html:out,miss};},
+    stats(){return {ready:[...byKey.values()].filter(Boolean).length,queued:queue.length,tiny:tq.length+(tbusy?1:0)};}
   };
+  const TRANSP='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  const tinies=new Map(),tq=[];let tbusy=false,tT=0;
+  async function tmake(k,src,long){const blob=await (await fetch(src)).blob();let bmp=await createImageBitmap(blob);const w=bmp.width,h=bmp.height,s=Math.min(1,(long||420)/Math.max(w,h));bmp.close?.();
+    if(s>=.85&&blob.size<(long>600?600000:120000)){tinies.set(k,src);return;}
+    const W=Math.max(1,Math.round(w*s)),H=Math.max(1,Math.round(h*s));bmp=await createImageBitmap(blob,{resizeWidth:W,resizeHeight:H,resizeQuality:'medium'});
+    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(bmp,0,0);bmp.close?.();
+    const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));c.width=c.height=0;tinies.set(k,out?URL.createObjectURL(out):src);}
+  function tpump(){if(tbusy||!tq.length)return;tbusy=true;const [k,src,long]=tq.shift();
+    tmake(k,src,long).catch(()=>tinies.set(k,src)).finally(()=>{tbusy=false;clearTimeout(tT);tT=setTimeout(()=>{try{window.dispatchEvent(new Event('oc-tiny'));}catch(_){}},tq.length?400:30);if(tq.length)setTimeout(tpump,0);});}
   window.OcScreen=OcScreen;
 })();
