@@ -373,6 +373,21 @@ function fixOwnTextSamples(){const def=new Set(Object.values(AUTO_PAGE_SAMPLES||
    the photos, the longer words and the rest are kept */
 /* v314: the dedication's names, kept one per line before, become one line with commas (the field is one line now) */
 function namesLineV314(){const d=sections.find(x=>x.id==='dedication')?.pages?.[0];if(!d||d.sample)return;const f=String(d.text||'').split(/\n{2,}/);if(f.length<3)return;const n=f[2].split(/\n+/).map(x=>x.trim()).filter(Boolean);if(n.length>1){f[2]=n.join(', ');d.text=f.join('\n\n');}}
+/* v326: a part takes no photographs but its own background, chosen in the editor. Photographs that came onto a part by a move in
+   «Рукопись» (they bear its marks) go back to a sheet with words: to the one that names the person on the photograph, else to the
+   sheet after the part, else the one before it. A portrait stays a portrait. An empty sheet left inside a part's own section goes. */
+const isPartPg=(sec,pg)=>pg&&(pg.type==='part'||sec?.type==='part');
+function homeForPhotoV326(sec,pi,ph){const names=String(ph?.people||'').replace(/^Фото:.*$/,'').trim();
+  if(names.length>=4){for(const s2 of sections){if(s2.type!=='chapter')continue;for(const pg of (s2.pages||[])){if(isPartPg(s2,pg))continue;const t=String(pg.text||'')+' '+String(pg.title||'')+' '+String(pg.episode||'');if(t.includes(names))return pg;}}}
+  const L=sec?.pages||[];for(let k=pi+1;k<L.length;k++)if(!isPartPg(sec,L[k]))return L[k];for(let k=pi-1;k>=0;k--)if(!isPartPg(sec,L[k]))return L[k];
+  const si=sections.indexOf(sec);for(let k=si+1;k<sections.length;k++){const s2=sections[k];if(s2.type==='chapter'){const pg=(s2.pages||[]).find(q=>!isPartPg(s2,q));if(pg)return pg;}}return null;}
+function partPhotosV326(){
+  sections.forEach(sec=>{(sec.pages||[]).forEach((pg,pi)=>{if(!isPartPg(sec,pg)||!(pg.photos||[]).length)return;
+    const own=pg.photos.find(ph=>!ph.noOpen&&!ph.manualPlace)||null;const away=pg.photos.filter(ph=>ph!==own);if(!away.length)return;
+    pg.photos=own?[own]:[];away.forEach(ph=>{const to=homeForPhotoV326(sec,pi,ph);if(!to){pg.photos.push(ph);return;}to.photos=Array.isArray(to.photos)?to.photos:[];to.photos.push(ph);to.userEdited=true;});});});
+  sections.forEach(sec=>{if(sec.type!=='part'||(sec.pages||[]).length<2)return;sec.pages=sec.pages.filter(pg=>pg.type==='part'||String(pg.text||'').replace(/<[^>]*>|\s|&nbsp;/g,'').length||(pg.photos||[]).length);if(!sec.pages.length)sec.pages=[{type:'part',title:'Часть',text:'',photos:[]}];});}
+const HIST_ACTS_V326=new Set(['addChapter','addAfter','addBefore','addPart','removePhotos','restorePhotos','addEpisode','addDocument','setPhotoLayout','reorderChapters','moveSection','reorderPages','swapPhotos','movePhoto','addStoryPage','addPageAt','addPhotos','deletePage','excludeSection','includeSection','movePage','addPage']);
+function cloneV326(v){if(Array.isArray(v))return v.map(cloneV326);if(v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype){const o={};for(const k in v)o[k]=cloneV326(v[k]);return o;}return v;}
 function mergePartsV314(){
   /* v315: a part stranded among the first pages (between the epigraph and the contents…) is not printed: it goes to the part that
      opens the next chapter (its words fill that one if it is empty), or, when the chapter has no part, it moves to stand right before it */
@@ -409,6 +424,7 @@ function normalizeBookHierarchy(){
   try{tidyFrontV311();}catch(_){}
   try{tidyFrontV313();}catch(_){}
   try{mergePartsV314();}catch(_){}
+  try{partPhotosV326();}catch(_){}
   try{namesLineV314();}catch(_){}
   try{const ti=sections.findIndex(x=>x.id==='thanks'),fc=sections.findIndex(x=>x.type==='chapter');if(ti>fc&&fc>=0){const di=sections.findIndex(x=>x.id==='dedication');const [t]=sections.splice(ti,1);sections.splice(di>=0&&di<fc?di:fc,0,t);}}catch(_){} // v310: «Благодарности» live among the first pages
   sections.forEach(sec=>{
@@ -3864,6 +3880,15 @@ window.addEventListener('message',e=>{
     const d = e.data || {};
     if(d.type !== 'OCHERKI_STRUCTURE_COMMAND') return;
     const a = d.action;
+    /* v326: «назад / вперёд» for every change of the book's order (a copy of the structure; the words and pictures are shared, not copied) */
+    if(a === 'histUndo' || a === 'histRedo'){ const H=window.__ocHistV326||(window.__ocHistV326={back:[],fwd:[]}),from=a==='histUndo'?H.back:H.fwd,to=a==='histUndo'?H.fwd:H.back;
+      if(!from.length){ parent?.postMessage({type:'OCHERKI_HISTORY',back:H.back.length,fwd:H.fwd.length,none:a},'*'); return; }
+      try{saveEditor();}catch(_){} to.push(cloneV326(sections)); const s=from.pop(); sections.splice(0,sections.length,...s);
+      persistSoon(); render(); emitStructure(); parent?.postMessage({type:'OCHERKI_HISTORY',back:H.back.length,fwd:H.fwd.length,did:a},'*'); return; }
+    if(HIST_ACTS_V326.has(a) && !d.noHistory){ const H=window.__ocHistV326||(window.__ocHistV326={back:[],fwd:[]}); const now=Date.now();
+      /* one carry sends several commands at once: they are one step */
+      if(!H.at||now-H.at>400){ try{saveEditor();}catch(_){} H.back.push(cloneV326(sections)); if(H.back.length>40)H.back.shift(); H.fwd.length=0; }
+      H.at=now; setTimeout(()=>parent?.postMessage({type:'OCHERKI_HISTORY',back:H.back.length,fwd:H.fwd.length},'*'),0); }
     if(a === 'requestState') emitStructure();
     // v126: the words just typed go to the constructor at once (before «показать в книге» lays the page).
     else if(a === 'flush'){ try{ writeEditorToPage(); }catch(_){ } emitStructure(); }
@@ -3967,7 +3992,9 @@ window.addEventListener('message',e=>{
       /* v315: within one sheet — the photo takes another place in its order */
       if(from&&i>=0){from.photos[i].manualPlace=true;if(d.noOpen)from.photos[i].noOpen=true;}/* v317: placed by hand in «Рукопись» — the director keeps it where it was put */
       if(from&&to&&from===to&&i>=0&&Number.isInteger(d.toIndex)){const [ph]=from.photos.splice(i,1);const at=Math.max(0,Math.min(from.photos.length,d.toIndex>i?d.toIndex-1:d.toIndex));from.photos.splice(at,0,ph);from.userEdited=true;persistSoon();render();emitStructure();}
-      else if(from&&to&&from!==to&&i>=0){const [ph]=from.photos.splice(i,1);to.photos=Array.isArray(to.photos)?to.photos:[];const at=Number.isInteger(d.toIndex)?Math.max(0,Math.min(to.photos.length,d.toIndex)):to.photos.length;to.photos.splice(at,0,ph);
+      /* v326: a part takes no photograph by a move — it goes to the sheet with words next to it */
+      if(to&&from!==to){let ts=null,ti=-1;sections.forEach(sec=>(sec.pages||[]).forEach((pg,k)=>{if(pg===to){ts=sec;ti=k;}}));if(ts&&isPartPg(ts,to))to=homeForPhotoV326(ts,ti,from?.photos?.[i])||null;if(to===from)to=null;}
+      if(from&&to&&from!==to&&i>=0){const [ph]=from.photos.splice(i,1);to.photos=Array.isArray(to.photos)?to.photos:[];const at=Number.isInteger(d.toIndex)?Math.max(0,Math.min(to.photos.length,d.toIndex)):to.photos.length;to.photos.splice(at,0,ph);
         from.userEdited=true;to.userEdited=true;if(to.sample&&!String(to.text||'').trim())to.sample=false;persistSoon();render();emitStructure();}
     }
     // «Рукопись»: a new sheet at the end of a chapter, and a sheet carried
@@ -4082,8 +4109,9 @@ window.addEventListener('message',e=>{
       saveEditor();if(d.keepPhotos)keepPhotosV317(d.sectionId,d.keepPhotos);
       const from = sections.find(item => item.id === d.sectionId), to = sections.find(item => item.id === d.toSectionId);
       const index = (from?.pages || []).findIndex(item => (item.uid || item.id) === d.pageUid);
-      if(from && to && from !== to && index >= 0 && from.pages.length > 1){
+      if(from && to && from !== to && index >= 0 && (from.pages.length > 1 || from.type === 'part')){
         const [page] = from.pages.splice(index, 1);
+        if(from.type === 'part'){ page.type = 'part'; if(!from.pages.length) sections.splice(sections.indexOf(from), 1); } /* v326: a part carried into a chapter */
         if(page.type === 'chapter' && to.type === 'chapter') page.title = to.title;
         const at = Number.isInteger(d.toIndex) ? Math.max(0, Math.min(to.pages.length, d.toIndex)) : to.pages.length;
         to.pages.splice(at, 0, page);
@@ -4455,13 +4483,13 @@ window.OC_SHEET={
   const close=(to,after)=>{if(!open)return;const o=open;open=null;if(!to&&o.home)to=rectPose(o.home);o.card.classList.remove('flip');o.bg.classList.remove('on');tellHost(false);
     // v285: back to the stack the card becomes the print it lies as there (its white frame and cut edge go on the way), so it lands
     // as that very print: the stack shows it under the card, and the card goes in one short moment — one landing, no blink
-    const toPile=to===pileTo||(!to&&o.pile);
+    const toPile=to===pileTo||(!to&&o.pile)||!!o.home;/* v326: into the strip of «Рукопись» too it lands as the print it becomes there (its white frame went last: a blink) */
     setTimeout(()=>{o.card.classList.add('fly','home');o.card.classList.toggle('to-pile',toPile);poseAspect=null;o.card.style.transform=to?to(o.g):o.from;shapeTo(o.card,o.g,to?poseAspect:o.fromAsp);
       // v286: on its way to the stack the picture is cut as the print there is cut (it was cut for the tall card, so at the very end
       // the picture inside seemed to shrink as the print took its place)
       {const asp=to?poseAspect:o.fromAsp;if(toPile&&asp)o.card.style.setProperty('--band',Math.round(Math.min(o.g.H,o.g.W*asp))+'px');}
       // v287: the window's light of the stack is on the card already as it comes down (it came on only once the card had gone: a flicker)
-      {const hp=toPile?hostPile():null,sh=hp?.shade;if(sh){const g=o.g,sc=hp.width/g.W,W=HD.defaultView.innerWidth,Hh=HD.defaultView.innerHeight,cx=hp.left+hp.width/2,cy=hp.top+hp.height/2;
+      {const hp=toPile&&!o.home?hostPile():null,sh=hp?.shade;if(sh){const g=o.g,sc=hp.width/g.W,W=HD.defaultView.innerWidth,Hh=HD.defaultView.innerHeight,cx=hp.left+hp.width/2,cy=hp.top+hp.height/2;
         const lt=HD.createElement('i');lt.className='ws-lt ph-lt';lt.innerHTML='<b class="ws-e"></b>';
         lt.style.cssText=`--ox:${(g.W/2+(sh.x-cx)/sc).toFixed(1)}px;--oy:${(g.H/2+(sh.y-cy)/sc).toFixed(1)}px;--sw:${(W*sh.k/sc).toFixed(1)}px;--sh:${(Hh*sh.k/sc).toFixed(1)}px`;
         o.card.appendChild(lt);try{lt.animate([{opacity:0},{opacity:0,offset:.25},{opacity:1}],{duration:900,easing:'ease-in',fill:'forwards'});o.card.querySelector('.ph-front')?.classList.add('ph-lit');}catch(_){}}}

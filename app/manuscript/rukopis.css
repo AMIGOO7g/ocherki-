@@ -685,3 +685,23 @@ html.hy-carry .rk-hy .hy-ring{opacity:0!important}
 /* v325: «показать композиции» — a brass button, seen at once */
 .rk-hy .hy-cp-ask{background:linear-gradient(#d9b57a,#b88a4c);border-color:#8a6232;color:#2e1a08;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,240,210,.6),0 2px 5px rgba(60,40,20,.35)}
 .rk-hy .hy-cp-ask:hover{filter:brightness(1.06);translate:0 -1px}
+/* v326: where the photograph goes — the half-page is lit warm and the photo to be replaced is framed clearly */
+.rk-hy .hy-th.sw0 .hy-hz,.rk-hy .hy-th.sw1 .hy-hz{background:rgba(232,190,110,.28);box-shadow:0 0 0 2.5px rgba(196,140,60,.95),0 0 22px rgba(214,160,80,.7)!important;transition:opacity .2s ease}
+.rk-hy .hy-sp>.sw0,.rk-hy .hy-sp>.sw1{outline:3px solid rgba(196,140,60,.9)!important;outline-offset:-4px;box-shadow:inset 0 0 0 999px rgba(232,190,110,.18),0 0 26px rgba(214,160,80,.55)!important}
+.rk-hy img.hy-slot{outline:4px solid rgba(214,160,70,1)!important;outline-offset:-4px;filter:brightness(1.1) sepia(.15)}
+.rk-hy .hy-cv-p{transition:box-shadow .3s ease,transform .3s ease,opacity .5s ease}
+.rk-hy .hy-cv-p>i{background:#fbf6ec}
+/* v326: the page under the hand on the big spread is lit softly */
+.rk-hy .hy-sp>.bk-pg{transition:outline-color .3s ease}
+.rk-hy .hy-sp>.bk-pg{outline:2px solid transparent;outline-offset:-5px}
+.rk-hy .hy-sp:not(.single)>.bk-pg:hover,.rk-hy .hy-sp.single>.hy-R:hover{outline-color:rgba(196,154,84,.6)}
+html.hy-carry .rk-hy .hy-sp>.bk-pg:hover{outline-color:transparent}
+
+/* v326: «назад / вперёд» on the plate */
+.rk-hy .hy-hist{display:flex;gap:4px;justify-content:center;width:100%;flex:none}
+.rk-hy .hy-hist button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;width:44px;padding:4px 0;border-radius:10px;color:#6b4a2b;transition:opacity .35s ease,background .25s ease,transform .25s cubic-bezier(.22,.75,.25,1)}
+.rk-hy .hy-hist button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rk-hy .hy-hist button b{font:italic 400 12px/1 'CormorantCy',Georgia,serif}
+.rk-hy .hy-hist button:hover:not([disabled]){background:rgba(120,80,40,.10);transform:translateY(-1px)}
+.rk-hy .hy-hist button[disabled]{opacity:.32;cursor:default}
+html.sh-shell.sh-is-night .rk-hy .hy-hist button{color:#e8d2ae}
