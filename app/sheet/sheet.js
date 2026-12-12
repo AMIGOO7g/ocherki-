@@ -3689,7 +3689,7 @@ window.addEventListener('message',e=>{
   }
 
   // v305: «Часть» — a half-title sheet set before the chapter that is open (or before the first chapter)
-  function createPart(beforeId){
+  function createPart(beforeId,force){
     saveEditor();
     /* v313: «+ → часть» on a chapter's later sheet sets a part inside the chapter, before this sheet; two parts never stand
        side by side — between them at least one spread of text or photos */
@@ -3697,9 +3697,9 @@ window.addEventListener('message',e=>{
       const twice=()=>{try{parent.dispatchEvent(new CustomEvent('oc-note',{detail:{key:'part-twice',text:'Рядом уже стоит часть. Две части подряд не ставятся: между ними нужен хотя бы один разворот — текст или фото.'}}));}catch(_){}};
       const hasBody=p=>p&&p.type!=='part'&&p.included!==false&&!p.sample&&(String(p.text||'').trim()||(p.photos||[]).length);
       if(!beforeId&&sec?.type==='chapter'&&k>0){
-        if(sec.pages[k]?.type==='part'){twice();return;}
+        if(!force&&sec.pages[k]?.type==='part'){twice();return;}
         let j=k-1;while(j>=0&&!hasBody(sec.pages[j])&&sec.pages[j]?.type!=='part')j--;
-        if(j>=0&&sec.pages[j]?.type==='part'){twice();return;}
+        if(!force&&j>=0&&sec.pages[j]?.type==='part'){twice();return;}
         sec.pages.splice(k,0,{uid:makeId('page'),type:'part',title:'Часть',episode:'',sample:true,text:'',photos:[],photoOffset:0,included:true,userCreated:true});
         sec.active=k;closePhotoImmediate?.();render();animatePageChange?.(k);emitStructure();return;}}
     const section={id:makeId('part'),title:'Часть',type:'part',auto:false,active:0,included:true,
@@ -3708,7 +3708,7 @@ window.addEventListener('message',e=>{
     if(at<0)at=sections[activeSection]?.type==='chapter'?activeSection:sections.findIndex((s,i)=>i>=activeSection&&s.type==='chapter');
     if(at<0)at=sections.findIndex(s=>s.type==='chapter');if(at<0)at=sections.length;
     /* v312: never two parts in a row — the part already standing before this chapter opens, and a balloon says why */
-    {if(sections[at-1]?.type==='part'){const pi=at-1;
+    {if(!force&&sections[at-1]?.type==='part'){const pi=at-1;
         try{parent.dispatchEvent(new CustomEvent('oc-note',{detail:{key:'part-twice',text:'Перед этой главой уже стоит часть — она открыта. Две части подряд не ставятся: между ними нужен хотя бы один разворот — текст или фото.'}}));}catch(_){}
         goSection(pi,pi>activeSection?1:-1);return;}}
     sections.splice(at,0,section);
@@ -3873,11 +3873,11 @@ window.addEventListener('message',e=>{
     /* v320: from «Рукопись»'s plate — a part before the chosen sheet (or before a chapter); photographs taken away and given back */
     else if(a === 'addAfter' || a === 'addBefore') { saveEditor(); const si = sections.findIndex(x => x.id === d.sectionId); if(si < 0) return;
       const sec = sections[si], pi = (sec.pages||[]).findIndex(p => (p.uid||p.id) === d.pageUid); activeSection = si; sec.active = Math.max(0, pi);
-      const k = d.kind; if(k === 'episode') addEpisode(); else if(k === 'document') addDocumentPage(); else if(k === 'chapter') createChapter(); else if(k === 'part') createPart(); else addPageFromHost();
+      const k = d.kind; if(k === 'episode') addEpisode(); else if(k === 'document') addDocumentPage(); else if(k === 'chapter') createChapter(); else if(k === 'part') createPart(undefined, !!d.force); else addPageFromHost();
       /* a sheet put in from the plate stays while still empty (a dashed card in «Рукопись» until it is written or taken away) */
       try{ const np = currentPage(); if(np && k !== 'part') np.keepEmpty = true; }catch(_){}
       persistSoon(); emitStructure(); }
-    else if(a === 'addPart') { if(d.beforeId) createPart(d.beforeId); else createPart(); }
+    else if(a === 'addPart') { if(d.beforeId) createPart(d.beforeId, !!d.force); else createPart(undefined, !!d.force); }
     /* v321: a photograph's back filled in «Рукопись» («Фото книги») */
     else if(a === 'updatePhoto') { let ph = null; sections.forEach(sec => (sec.pages||[]).forEach(pg => (pg.photos||[]).forEach(q => { if(String(q?.id) === String(d.id)) ph = q; })));
       if(ph && d.fields){ ['people','year','place','caption','story','heroYears','heroNote'].forEach(k => { if(k in d.fields) ph[k] = String(d.fields[k] || ''); });
