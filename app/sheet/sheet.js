@@ -386,7 +386,7 @@ function partPhotosV326(){
     const own=pg.photos.find(ph=>!ph.noOpen&&!ph.manualPlace)||null;const away=pg.photos.filter(ph=>ph!==own);if(!away.length)return;
     pg.photos=own?[own]:[];away.forEach(ph=>{const to=homeForPhotoV326(sec,pi,ph);if(!to){pg.photos.push(ph);return;}to.photos=Array.isArray(to.photos)?to.photos:[];to.photos.push(ph);to.userEdited=true;});});});
   sections.forEach(sec=>{if(sec.type!=='part'||(sec.pages||[]).length<2)return;sec.pages=sec.pages.filter(pg=>pg.type==='part'||String(pg.text||'').replace(/<[^>]*>|\s|&nbsp;/g,'').length||(pg.photos||[]).length);if(!sec.pages.length)sec.pages=[{type:'part',title:'Часть',text:'',photos:[]}];});}
-const HIST_ACTS_V326=new Set(['addChapter','addAfter','addBefore','addPart','removePhotos','restorePhotos','addEpisode','addDocument','setPhotoLayout','reorderChapters','moveSection','reorderPages','swapPhotos','movePhoto','addStoryPage','addPageAt','addPhotos','deletePage','excludeSection','includeSection','movePage','addPage']);
+const HIST_ACTS_V326=new Set(['setPartPhoto','addChapter','addAfter','addBefore','addPart','removePhotos','restorePhotos','addEpisode','addDocument','setPhotoLayout','reorderChapters','moveSection','reorderPages','swapPhotos','movePhoto','addStoryPage','addPageAt','addPhotos','deletePage','excludeSection','includeSection','movePage','addPage']);
 function cloneV326(v){if(Array.isArray(v))return v.map(cloneV326);if(v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype){const o={};for(const k in v)o[k]=cloneV326(v[k]);return o;}return v;}
 function mergePartsV314(){
   /* v315: a part stranded among the first pages (between the epigraph and the contents…) is not printed: it goes to the part that
@@ -3570,7 +3570,7 @@ window.addEventListener('message',e=>{
             src: String(photo?.src || ''),
             // v277: a photo replaced where it opened its chapter keeps that place
             openingPin: photo?.openingPin === true,
-            manualPlace: photo?.manualPlace === true, noOpen: photo?.noOpen === true, /* v317: put there by hand in «Рукопись» */
+            manualPlace: photo?.manualPlace === true, noOpen: photo?.noOpen === true, locked: photo?.locked === true, outOfBook: photo?.outOfBook === true, /* v328: the lock */ /* v317: put there by hand in «Рукопись» */
             caption: String(photo?.caption || ''),
             year: String(photo?.year || ''),
             place: String(photo?.place || ''),
@@ -3887,6 +3887,11 @@ window.addEventListener('message',e=>{
       try{saveEditor();}catch(_){} to.push(cloneV326(sections)); const s=from.pop(); sections.splice(0,sections.length,...s);
       persistSoon(); render(); emitStructure(); parent?.postMessage({type:'OCHERKI_HISTORY',back:H.back.length,fwd:H.fwd.length,did:a},'*'); return; }
     /* v327: a flag of a sheet (the episode opens without a photograph) */
+    /* v328: a flag of one photograph (the lock) */
+    if(a === 'setPhotoFlag'){ const H=window.__ocHistV326||(window.__ocHistV326={back:[],fwd:[]}); try{saveEditor();}catch(_){} H.back.push(cloneV326(sections)); H.fwd.length=0;
+      let ph=null; sections.forEach(sec=>(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach(x=>{if(String(x.id)===String(d.photoId))ph=x;})));
+      if(ph&&/^[a-zA-Z]+$/.test(String(d.key||''))){ if(d.value)ph[d.key]=d.value; else delete ph[d.key]; persistSoon(); render(); emitStructure(); }
+      parent?.postMessage({type:'OCHERKI_HISTORY',back:H.back.length,fwd:H.fwd.length},'*'); return; }
     if(a === 'setPageFlag'){ const H=window.__ocHistV326||(window.__ocHistV326={back:[],fwd:[]}); try{saveEditor();}catch(_){} H.back.push(cloneV326(sections)); H.fwd.length=0;
       const sec=sections.find(x=>x.id===d.sectionId),pg=(sec?.pages||[]).find(x=>(x.uid||x.id)===d.pageUid); if(pg&&/^[a-zA-Z]+$/.test(String(d.key||''))){ if(d.value)pg[d.key]=d.value; else delete pg[d.key]; persistSoon(); render(); emitStructure(); }
       parent?.postMessage({type:'OCHERKI_HISTORY',back:H.back.length,fwd:H.fwd.length},'*'); return; }
@@ -3988,14 +3993,25 @@ window.addEventListener('message',e=>{
       rest.splice(at,0,sec);sections.splice(0,sections.length,...rest);activeSection=sections.indexOf(sec);persistSoon();render();emitStructure();}
     else if(a === 'reorderPages'){if(d.keepPhotos)keepPhotosV317(d.sectionId,d.keepPhotos);reorderPages(d.sectionId, d.ids);}
     /* v317: two photographs change places (each takes the other's sheet and place) */
+    /* v328: a photograph put on a part becomes its background; the old background goes back to the strip (out of the book) */
+    else if(a === 'setPartPhoto'){saveEditor();let ph=null,from=null;sections.forEach(sec=>(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach((x,k)=>{if(String(x.id)===String(d.photoId)){ph=x;from={pg,k};}})));
+      let ps=null,pp=null,pi=-1;sections.forEach(sec=>(sec.pages||[]).forEach((pg,k)=>{if((pg.uid||pg.id)===d.pageUid){ps=sec;pp=pg;pi=k;}}));
+      if(ph&&pp&&from.pg!==pp){from.pg.photos.splice(from.k,1);pp.photos=Array.isArray(pp.photos)?pp.photos:[];
+        const old=pp.photos.filter(x=>x.portraitHero!==true);pp.photos=pp.photos.filter(x=>x.portraitHero===true);
+        old.forEach(x=>{const to=homeForPhotoV326(ps,pi,x)||from.pg;x.outOfBook=true;delete x.noOpen;to.photos=Array.isArray(to.photos)?to.photos:[];to.photos.push(x);to.userEdited=true;});
+        delete ph.noOpen;delete ph.manualPlace;delete ph.outOfBook;pp.photos.unshift(ph);pp.userEdited=true;from.pg.userEdited=true;persistSoon();render();emitStructure();}}
     else if(a === 'swapPhotos'){saveEditor();let A=null,B=null;sections.forEach(sec=>(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach((ph,k)=>{if(String(ph.id)===String(d.a))A={pg,k};if(String(ph.id)===String(d.b))B={pg,k};})));
-      if(A&&B&&!(A.pg===B.pg&&A.k===B.k)){const pa=A.pg.photos[A.k],pb=B.pg.photos[B.k];A.pg.photos[A.k]=pb;B.pg.photos[B.k]=pa;pa.manualPlace=true;pb.manualPlace=true;A.pg.userEdited=true;B.pg.userEdited=true;persistSoon();render();emitStructure();}}
+      if(A&&B&&!(A.pg===B.pg&&A.k===B.k)){const pa=A.pg.photos[A.k],pb=B.pg.photos[B.k];
+        /* v328: a locked photograph stays where it is */if((pa.locked&&A.pg!==B.pg)||(pb.locked&&A.pg!==B.pg)){window.parent?.postMessage({type:'OCHERKI_SAY_FROM_SHEET',text:'Фото закреплено замочком — сначала откройте замочек'},'*');return;}
+        /* v328: the place keeps its role (an episode's opening photo, a composition chosen for the place): the photo put there takes it */
+        ['noOpen','openingPin','layoutPreference','_episodeOpening','outOfBook'/* the place out of the book stays out */].forEach(key=>{const x=pa[key],y=pb[key];if(y===undefined)delete pa[key];else pa[key]=y;if(x===undefined)delete pb[key];else pb[key]=x;});
+        A.pg.photos[A.k]=pb;B.pg.photos[B.k]=pa;pa.manualPlace=true;pb.manualPlace=true;A.pg.userEdited=true;B.pg.userEdited=true;persistSoon();render();emitStructure();}}
     /* v314: a photograph carried from one sheet to another in the laid-out chapter («разложить листы») */
     else if(a === 'movePhoto') {
       saveEditor();let from=null,to=null;sections.forEach(sec=>(sec.pages||[]).forEach(pg=>{const k=pg.uid||pg.id;if(k===d.fromPageUid)from=pg;if(k===d.toPageUid)to=pg;}));
       const i=(from?.photos||[]).findIndex(ph=>String(ph.id||'')===String(d.photoId));
       /* v315: within one sheet — the photo takes another place in its order */
-      if(from&&i>=0){from.photos[i].manualPlace=true;if(d.noOpen)from.photos[i].noOpen=true;}/* v317: placed by hand in «Рукопись» — the director keeps it where it was put */
+      if(from&&i>=0){delete from.photos[i].outOfBook;/* v328: put back into the book */from.photos[i].manualPlace=true;if(d.noOpen)from.photos[i].noOpen=true;else if(d.opening){const ph=from.photos[i];delete ph.noOpen;if(d.opening==='chapter'){const ts=sections.find(x=>x.id===d.toSectionId);(ts?.pages||[]).forEach(pg=>(pg.photos||[]).forEach(x=>{delete x.openingPin;}));ph.openingPin=true;}}/* v328: put on an opening by hand — it opens */}/* v317: placed by hand in «Рукопись» — the director keeps it where it was put */
       if(from&&to&&from===to&&i>=0&&Number.isInteger(d.toIndex)){const [ph]=from.photos.splice(i,1);const at=Math.max(0,Math.min(from.photos.length,d.toIndex>i?d.toIndex-1:d.toIndex));from.photos.splice(at,0,ph);from.userEdited=true;persistSoon();render();emitStructure();}
       /* v326: a part takes no photograph by a move — it goes to the sheet with words next to it */
       if(to&&from!==to){let ts=null,ti=-1;sections.forEach(sec=>(sec.pages||[]).forEach((pg,k)=>{if(pg===to){ts=sec;ti=k;}}));if(ts&&isPartPg(ts,to))to=homeForPhotoV326(ts,ti,from?.photos?.[i])||null;if(to===from)to=null;}

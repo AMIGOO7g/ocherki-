@@ -651,7 +651,7 @@
     /* v325: one frame for the chosen little spread — it glides from the old one to the new, as in the book's row */
     function ringSync(now){const t=thOf(cur);if(!t||!geo){ring.style.opacity='0';return;}const sg=t.classList.contains('single'),x=grid.offsetLeft+t.offsetLeft+(sg?t.offsetWidth/2:0),y=grid.offsetTop+t.offsetTop,w=sg?t.offsetWidth/2:t.offsetWidth,h=t.offsetHeight;
       if(now||ring.style.opacity!=='1'){ring.style.transition='none';Object.assign(ring.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});void ring.offsetWidth;ring.style.transition='';}else Object.assign(ring.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});ring.style.opacity='1';}
-    function lightBig(){[Lp,Rp].forEach(p=>{const r=p.getBoundingClientRect();p.querySelector('.bk-lt').style.backgroundPosition=`${2-r.left}px ${2-r.top}px`;});}
+    function lightBig(){[Lp,Rp].forEach(p=>{const r=p.getBoundingClientRect();p.querySelector('.bk-lt').style.backgroundPosition=`${2-r.left}px ${2-r.top}px`;});clearTimeout(lightBig.t);lightBig.t=setTimeout(()=>{try{lockMarks();}catch(_){}},420);}
     // the little spreads: drawn nearest the chosen one first, the rest while the hands rest
     /* v324: each little spread is known by what stands on it — a front page, a quote, a part by its sheet and kind (they all were «still:» told apart only by count: one sheet put before them and the cards flew to each other's places) */const sigOf=i=>(info[i]?.pg||[]).map(p=>p?p.t+':'+(p.phId||p.owner?.pageUid||((p.sid||'')+'/'+(p.kind||'')+'/'+(p.any?.pageUid||''))):'-').join('|');
     // v319: what the book is made of now (its sheets and their photographs) — when it changed while «Рукопись» stood open (a sheet
@@ -761,7 +761,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       d.gap=best;d.at=at;
       if(d.pg?.el!==pgT?.el||d.pg?.side!==pgT?.side){d.pg?.el.classList.remove('hy-tgt','tg0','tg1');if(pgT)pgT.el.classList.add('hy-tgt','tg'+pgT.side);}d.pg=pgT;
       if(d.swap?.el!==swap?.el||d.swap?.side!==swap?.side||d.swap?.img!==swap?.img){d.swap?.el.classList.remove('sw0','sw1');d.swap?.img?.classList.remove('hy-slot');d.swap?.host?.classList.remove('hy-slotpg');if(swap){if(swap.img){swap.img.classList.add('hy-slot');swap.host?.classList.add('hy-slotpg');}/* v326: the whole half where it goes is lit, not only a thin line round the photo */swap.el.classList.add('sw'+swap.side);}}d.swap=swap;
-      {let cue=el.querySelector('.hy-cue');if(!cue){cue=document.createElement('div');cue.className='hy-cue';el.appendChild(cue);}const t=d.z.what==='photo'?(swap?'заменить':pgT?'добавить к листу':''):'';cue.textContent=t;cue.classList.toggle('on',!!t);if(t)Object.assign(cue.style,{left:(ev.clientX+16)+'px',top:(ev.clientY+18)+'px'});}
+      {let cue=el.querySelector('.hy-cue');if(!cue){cue=document.createElement('div');cue.className='hy-cue';el.appendChild(cue);}const t=d.z.what==='photo'?(swap?'заменить':pgT?.part?'фон части':pgT?'добавить к листу':''):'';cue.textContent=t;cue.classList.toggle('on',!!t);if(t)Object.assign(cue.style,{left:(ev.clientX+16)+'px',top:(ev.clientY+18)+'px'});}
       if(d.into!==into){grid.querySelector('.hy-empty.into')?.classList.remove('into');if(into)grid.querySelector(`.hy-empty[data-e="${CSS.escape(into)}"]`)?.classList.add('into');}d.into=into;
       part(best,at);
       line.classList.toggle('on',best>=0);if(best>=0)Object.assign(line.style,{left:Math.max(3,Math.min(L.width-8,at.x-L.left-2.5))+'px',top:(at.y-L.top-geo.th/2-6)+'px',height:(geo.th+12)+'px'});}
@@ -871,12 +871,15 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
           window.OCHERKI_SAY?.(`Режиссёр: ${why}${no?' ('+no+')':''}. Поменять композицию?`,'поменять',()=>{if(n0!==advN||!on)return;choose(i,false);cpKeep(alt.id);const at=cur;
             setTimeout(()=>window.OCHERKI_SAY?.('Композиция поменяна','вернуть как было',()=>{if(!on)return;choose(at,false);cpKeep('auto');}),900);});
           return;}},1600);}
-    function rebuild(cmd,keep,undo,g){pend={keep,t0:performance.now(),old:snapshot(),g};advise();(Array.isArray(cmd)?cmd:[cmd]).forEach(c=>send(c));send({action:'requestState'});
+    function rebuild(cmd,keep,undo,g){pend={keep,t0:performance.now(),old:snapshot(),g};advise();busyShow();(Array.isArray(cmd)?cmd:[cmd]).forEach(c=>send(c));send({action:'requestState'});
       if(undo)offerUndo('Перенесено',()=>{undo();pend={keep,t0:performance.now(),old:snapshot()};send({action:'requestState'});});
       clearTimeout(rebuild.t);rebuild.t=setTimeout(()=>{if(pend)relaid();},1800);}
     // v318: the book laid anew — no veil and no blank: each little spread goes from where it stood to its new place, the carried one
     // settles into its own (it waited there), the new ones come up softly
-    function relaid(){if(!pend)return;if(settling){setTimeout(relaid,90);return;}const {keep,g}=pend;const old=pend.g?pend.old:snapshot();pend=null;setTimeout(()=>{parted=-2;
+    /* v328: while the director re-lays the book, the big spread dims softly and the boy with the kite stands on the plate (only if it takes longer than a moment) */
+    let busyT=0;function busyShow(){clearTimeout(busyT);busyT=setTimeout(()=>{if(!pend||!on)return;spEl.classList.add('hy-relay');if(!cpOpen)kitePlace(true);busyHide.k=1;},380);}
+    function busyHide(){clearTimeout(busyT);document.querySelectorAll('.hy-relay').forEach(x=>x.classList.remove('hy-relay'));if(busyHide.k&&!cpOpen)kitePlace(false);busyHide.k=0;}
+    function relaid(){if(!pend)return;busyHide();if(settling){setTimeout(relaid,90);return;}const {keep,g}=pend;const old=pend.g?pend.old:snapshot();pend=null;setTimeout(()=>{parted=-2;
         /* v319: the old little spreads stay over the new ones a moment and fade — what is the same does not blink, what changed changes softly */
         const cl=grid.cloneNode(false);cl.style.pointerEvents='none';cl.classList.add('hy-was');grid.after(cl);
         build(old,cl);
@@ -1039,12 +1042,12 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
     function fsFill(){const map=new Map();info.forEach(f=>(f.pg||[]).forEach(p=>{if(p?.phId&&!map.has(p.phId))map.set(p.phId,f.i);}));
       const list=[];secs().forEach(s=>{if(s.included===false)return;(s.pages||[]).forEach(p=>(p.photos||[]).forEach(q=>{if(q&&q.id&&photoFull(q))list.push({q,sid:s.id,uid:p.uid||p.id});}));});
       list.forEach((x,k)=>{x.i=map.has(x.q.id)?map.get(x.q.id):null;x.k=k;});list.sort((a,b)=>(a.i??1e6)-(b.i??1e6)||a.k-b.k);
-      const sig=list.map(x=>x.q.id+':'+(x.i??'')+':'+(x.q.portraitHero?1:0)+':'+photoFull(x.q).length).join('|');fsList=list;if(sig===fsSig){fsLabels();fsCur(cur,true);return;}fsSig=sig;
+      const sig=list.map(x=>x.q.id+':'+(x.i??'')+':'+(x.q.portraitHero?1:0)+':'+(x.q.locked?1:0)+':'+photoFull(x.q).length).join('|');fsList=list;if(sig===fsSig){fsLabels();fsCur(cur,true);return;}fsSig=sig;
       /* v325: the cards that stay are the same cards — they glide to their new places (the strip was laid anew and everything jumped) */
       const old=new Map([...fsIn.children].map(c=>[c.dataset.id,c])),R0=new Map([...fsIn.children].map(c=>[c,c.getBoundingClientRect().left])),tmp=document.createElement('div');
       list.forEach(x=>{const id=String(x.q.id),src=photoSrc(x.q),tt=`${String(x.q.people||x.q.caption||'').trim()||'фото'} — щелчок: открыть, перетащите — на страницу`;let c=old.get(id);
         if(!c){tmp.innerHTML=`<div class="hy-fc" data-id="${esc(id)}"><img alt="" draggable="false" src="${esc(src)}"><span></span></div>`;c=tmp.firstElementChild;}else{old.delete(id);const im=c.querySelector('img');if(im&&im.getAttribute('src')!==src)im.src=src;}
-        c.classList.toggle('off',x.i==null);c.classList.toggle('hero',!!x.q.portraitHero);c.classList.toggle('fly',fsFly.has(id));if(x.i!=null)c.dataset.i=x.i;else delete c.dataset.i;if(c.title!==tt)c.title=tt;
+        c.classList.toggle('off',x.i==null);c.classList.toggle('hero',!!x.q.portraitHero);c.classList.toggle('locked',!!x.q.locked);c.classList.toggle('fly',fsFly.has(id));if(x.i!=null)c.dataset.i=x.i;else delete c.dataset.i;if(c.title!==tt)c.title=tt;
         if(fsIn.lastElementChild!==c||c.parentNode!==fsIn)fsIn.appendChild(c);});
       old.forEach(c=>c.remove());
       [...fsIn.children].forEach(c=>{const o=R0.get(c);if(o==null||c.classList.contains('fly'))return;const dx=o-c.getBoundingClientRect().left;if(Math.abs(dx)>1)c.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:560,easing:'cubic-bezier(.22,.75,.25,1)'});});
@@ -1066,8 +1069,11 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       const over=document.elementsFromPoint(ev.clientX,ev.clientY);const th=over.find(e=>e.classList?.contains('hy-th')&&e.dataset?.i&&!e.classList.contains('hy-fly'));
       if(th){const r=th.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width,fy=(ev.clientY-r.top)/r.height;if(fy<.12||fy>.88)return null;const f=info[+th.dataset.i],single=th.classList.contains('single'),side=single?1:fx<.5?0:1;pages.push({f,side,el:th});}
       else{for(const [p,side] of [[Lp,0],[Rp,1]]){const r=p.getBoundingClientRect();if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){const f=info[cur];const single=spEl.classList.contains('single');pages.push({f,side:single?1:side,el:p,big:true});}}}
-      const o=pages[0];if(!o||!o.f||!o.f.ch)return null;const P=o.f.pg[o.side];if(!P)return null;
-      if(P.t==='hero'||isPartUid(P.owner?.pageUid))return null;
+      const o=pages[0];if(!o||!o.f)return null;
+      /* v328: a part's spread (either half) takes the photograph as the part's background */{const PP=o.f.pg.find(x=>x&&isPartUid(x.owner?.pageUid));if(PP)return d.z.hero?null:{kind:'pg',owner:PP.owner,side:o.f.pg.indexOf(PP),el:o.el,part:true};}
+      if(!o.f.ch)return null;const P=o.f.pg[o.side];if(!P)return null;
+      if(P.t==='hero')return null;
+      /* v328: a part takes the photograph as its background */if(isPartUid(P.owner?.pageUid))return d.z.hero?null:{kind:'pg',owner:P.owner,side:o.side,el:o.el,part:true};
       /* v325: a page that already has photographs — the nearest one is replaced (a new spread only for an empty page) */
       {const ims=[...o.el.querySelectorAll('img[data-frame-photo]')].filter(im=>!im.closest('.hy-fly,.hy-was')&&(o.big||(o.el.classList.contains('single')?true:(im.closest('.hy-tl')?0:1)===o.side))&&String(im.dataset.framePhoto)!==String(d.z.ph[0]));
         let best=null,bd=1e9;ims.forEach(im=>{const r=im.getBoundingClientRect();if(!(r.width>2))return;const dx=Math.max(r.left-ev.clientX,0,ev.clientX-r.right),dy=Math.max(r.top-ev.clientY,0,ev.clientY-r.bottom),dd=Math.hypot(dx,dy);if(dd<bd){bd=dd;best=im;}});
@@ -1075,7 +1081,8 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
           if(own&&!isPartUid(own.pageUid)&&Q?.t!=='hero'&&!d.z.hero&&secs().some(s=>s.id===own.sectionId&&s.type==='chapter')){const host=best.closest('.hy-p,.bk-page,.hy-pg')||o.el;return {kind:'swap',i:o.big?cur:+o.el.dataset.i,side:o.side,id,el:o.el,img:best,host};}
           return null;}}
       if((P.t==='photo'||P.t==='pano')&&P.phId)return null;
-      if((P.t==='text'||P.t==='open')&&P.owner?.pageUid)return {kind:'pg',owner:P.owner,side:o.side,el:o.el};return null;}
+      if((P.t==='text'||P.t==='open')&&P.owner?.pageUid)return {kind:'pg',owner:P.owner,side:o.side,el:o.el,i:o.big?cur:+o.el.dataset.i};
+      /* v328: the opening's empty half (a quote where a photo would stand) takes the photo too */if(o.f.pg.some(x=>x&&x.t==='open'&&x.owner?.pageUid)){const Q=o.f.pg.find(x=>x&&x.t==='open'&&x.owner?.pageUid);return {kind:'pg',owner:Q.owner,side:o.side,el:o.el,i:o.big?cur:+o.el.dataset.i};}return null;}
     // carrying out of the row
     fsIn.addEventListener('pointerdown',e=>{if(e.button!==0||busy||pend)return;const c=e.target.closest('.hy-fc');if(!c)return;e.preventDefault();const x0=e.clientX,y0=e.clientY;let moved=false;c.classList.add('pressed');
       const mv=ev=>{if(!moved){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<7)return;moved=true;startStrip(c,ev);}
@@ -1105,7 +1112,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       const sh=fsGoal-fsX;x1=q.left-sh;y1=q.top;w1=q.width||60;h1=q.height||45;}
       const im=document.createElement('img');im.src=to?(srcImg?.currentSrc||srcImg?.src||ci?.src||''):(ci.currentSrc||ci.src);im.className='hy-xfly';const w=Math.min(Math.max(from.width,w1),260),h=w*h1/w1,x0=from.left+from.width/2-w/2,y0=from.top+from.height/2-h/2;
       Object.assign(im.style,{left:'0px',top:'0px',width:w+'px',height:h+'px',transformOrigin:'0 0',transform:`translate(${x0}px,${y0}px)`,willChange:'transform'});document.body.appendChild(im);
-      const k=w1/w,N=24,fr=[];for(let n=0;n<=N;n++){const t=n/N,e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,mx=(x0+x1)/2,my=Math.min(y0,y1)-80;
+      const k=w1/w,N=24,fr=[];for(let n=0;n<=N;n++){const t=n/N,e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,mx=(x0+x1)/2,my=(y0+y1)/2-Math.min(40,Math.abs(y1-y0)*.15);/* v328: a soft arc towards where it goes (it went up first) */
         const x=(1-e)*(1-e)*x0+2*(1-e)*e*mx+e*e*x1,y=(1-e)*(1-e)*y0+2*(1-e)*e*my+e*e*y1,sc=1+(k-1)*e,rot=Math.sin(Math.PI*e)*-5,lift=Math.sin(Math.PI*e);
         fr.push({transform:`translate(${x}px,${y}px) rotate(${rot}deg) scale(${sc})`,boxShadow:`0 ${4+16*lift}px ${10+26*lift}px rgba(40,25,10,${.22+.16*lift})`,offset:t});}
       const T=to?820:1000;im.animate(fr,{duration:T,easing:'linear',fill:'forwards'}).onfinish=()=>{fsFly.delete(id);const c2=fsIn.querySelector(`.hy-fc[data-id="${CSS.escape(id)}"]`);c2?.classList.remove('fly');card?.classList.remove('fly');
@@ -1115,8 +1122,10 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       let ok=false,land=null;const box=e=>{const r=e.getBoundingClientRect();return r;};
       if(d.swap){ok=true;const r=box(d.swap.el),half=d.swap.el.classList.contains('hy-th')&&!d.swap.el.classList.contains('single');land={x:r.left+(half&&d.swap.side?r.width/2:0)+r.width*(half?.25:.5)-20,y:r.top+r.height*.3};
         {const sid=d.swap.id;flyOut(sid,d.swap.img?.getBoundingClientRect()||r,()=>rebuild({action:'swapPhotos',a:id,b:sid},{ph:id},()=>send({action:'swapPhotos',a:id,b:sid})),d.swap.img,placeOf(id));}}
+      else if(d.pg?.part){ok=true;const r=box(d.pg.el);land={x:r.left+r.width*(d.pg.side?.75:.25)-20,y:r.top+r.height*.3};const old=(info.flatMap(x=>x.pg).find(x=>x&&x.owner?.pageUid===d.pg.owner.pageUid&&x.phId)||{}).phId;
+        const go=()=>rebuild({action:'setPartPhoto',sectionId:d.pg.owner.sectionId,pageUid:d.pg.owner.pageUid,photoId:id},{ph:id},()=>send({action:'histUndo'}));if(old){const im=spEl.querySelector(`img[data-frame-photo="${CSS.escape(String(old))}"]`)||grid.querySelector(`img[data-frame-photo="${CSS.escape(String(old))}"]`);flyOut(old,im?.getBoundingClientRect()||r,go,im);}else go();}
       else if(d.pg){const fr=fromOf(id);if(fr){ok=true;const r=box(d.pg.el),half=d.pg.el.classList.contains('hy-th')&&!d.pg.el.classList.contains('single');land={x:r.left+(half&&d.pg.side?r.width/2:0)+r.width*(half?.25:.5)-20,y:r.top+r.height*.3};
-        rebuild({action:'movePhoto',fromSectionId:fr.sectionId,fromPageUid:fr.pageUid,toSectionId:d.pg.owner.sectionId,toPageUid:d.pg.owner.pageUid,photoId:id,toIndex:0,noOpen:true},{ph:id},()=>send({action:'movePhoto',fromSectionId:d.pg.owner.sectionId,fromPageUid:d.pg.owner.pageUid,toSectionId:fr.sectionId,toPageUid:fr.pageUid,photoId:id,toIndex:0}));}}
+        rebuild({action:'movePhoto',fromSectionId:fr.sectionId,fromPageUid:fr.pageUid,toSectionId:d.pg.owner.sectionId,toPageUid:d.pg.owner.pageUid,photoId:id,toIndex:0,...(m=>/SPREAD-CHAPTER$/.test(m)?{opening:'chapter'}:/EPISODE-OPENING/.test(m)?{opening:'episode'}:{noOpen:true})(String((window.__ocherkiSpreads||[])[d.pg.i]?.master||''))/* v328: put on an opening, it opens */},{ph:id},()=>send({action:'movePhoto',fromSectionId:d.pg.owner.sectionId,fromPageUid:d.pg.owner.pageUid,toSectionId:fr.sectionId,toPageUid:fr.pageUid,photoId:id,toIndex:0}));}}
       else if(d.gap>=0){ok=movePhotos(z,d.gap);if(d.at)land={x:d.at.x-20,y:d.at.y-30};}
       if(!ok){back();return;}
       const g=d.g;if(land)g.animate([{},{left:land.x+'px',top:land.y+'px',rotate:'0deg',opacity:.85}],{duration:420,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
@@ -1132,6 +1141,34 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       const ok=api.open(id,{left:r.left,top:r.top,width:r.width,height:r.height},{home,taken:()=>c.classList.add('gone'),done:()=>{fsIn.querySelectorAll('.hy-fc.gone').forEach(x=>x.classList.remove('gone'));pc=null;}});
       if(ok)pc={api,c};}
     function closePc(){if(pc)try{pc.api.close();}catch(_){pc=null;}}
+    /* v328: the photo's own little tools, where it lies (the strip, the open spread): a lock and a cross.
+       The lock keeps the photograph on its sheet; the cross takes it out of the book (it waits at the strip's end, «не в книге»);
+       a photo not in the book is deleted altogether by its cross (into dust, «вернуть»). */
+    const phRec=id=>{id=String(id);for(const s1 of secs())for(const p1 of s1.pages||[])for(const q of p1.photos||[])if(String(q?.id)===id)return q;return null;};
+    const phx=document.createElement('div');phx.className='hy-phx';phx.innerHTML='<button type="button" class="lk" title="Закрепить фото на этом листе"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="sh" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button><button type="button" class="rm" title="Убрать из книги"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+    el.append(phx);let phxOn=null,phxT=0;
+    function phxShow(img,id,inBook){clearTimeout(phxT);const r=img.getBoundingClientRect(),R=el.getBoundingClientRect();if(!(r.width>24))return;const q=phRec(id);phxOn={img,id:String(id),inBook};
+      phx.classList.toggle('locked',!!q?.locked);phx.classList.toggle('off',!inBook);phx.querySelector('.lk').title=q?.locked?'Открыть замочек':'Закрепить фото на этом листе';phx.querySelector('.rm').title=inBook?'Убрать из книги':'Удалить фото совсем';
+      phx.style.left=Math.round(r.right-R.left-phx.offsetWidth-4)+'px';phx.style.top=Math.round(r.top-R.top+4)+'px';phx.classList.add('on');}
+    function phxHide(now){clearTimeout(phxT);phxT=setTimeout(()=>{phx.classList.remove('on');phxOn=null;},now?0:260);}
+    el.addEventListener('pointerover',e=>{if(!on||carryD||pend||turning)return;if(e.target.closest('.hy-phx')){clearTimeout(phxT);return;}
+      const c=e.target.closest('.hy-fc');if(c&&fsIn.contains(c)){const im=c.querySelector('img');if(im)return phxShow(im,c.dataset.id,c.dataset.i!=null);}
+      const im=e.target.closest?.('img[data-frame-photo]');if(im&&spEl.contains(im))return phxShow(im,im.dataset.framePhoto,true);phxHide();});
+    el.addEventListener('pointerleave',()=>phxHide());
+    phx.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();},true);
+    phx.addEventListener('click',e=>{e.stopPropagation();const o=phxOn;if(!o||pend)return;const q=phRec(o.id);
+      if(e.target.closest('.lk')){const v=!q?.locked;phx.classList.toggle('locked',v);rebuild({action:'setPhotoFlag',photoId:o.id,key:'locked',value:v},{ph:o.id},()=>send({action:'setPhotoFlag',photoId:o.id,key:'locked',value:!v}));
+        window.OCHERKI_SHOW_TOAST?.(v?'Фото закреплено на своём листе':'Замочек открыт');return;}
+      if(e.target.closest('.rm')){phxHide(true);
+        if(q?.locked){window.OCHERKI_SAY?.('Фото закреплено замочком — сначала откройте замочек');return;}
+        if(o.inBook){flyOut(o.id,o.img.getBoundingClientRect(),()=>rebuild({action:'setPhotoFlag',photoId:o.id,key:'outOfBook',value:true},{ph:o.id},()=>send({action:'setPhotoFlag',photoId:o.id,key:'outOfBook',value:false})),o.img);return;}
+        const r=o.img.getBoundingClientRect(),PP2=window.OCHERKI_PAPER,c=o.img.closest('.hy-fc');if(c)c.classList.add('gone');
+        if(PP2?.dust)try{PP2.dust({label:'вернуть фото',hold:120,rect:{left:r.left,top:r.top,width:r.width,height:r.height},rot:0,undo:()=>rebuild({action:'restorePhotos'},null,null)});}catch(_){}
+        rebuild({action:'removePhotos',ids:[o.id]},null,()=>send({action:'restorePhotos'}));}});
+    /* the locked photographs show their lock on the open spread */
+    function lockMarks(){el.querySelectorAll('.hy-lkm').forEach(x=>x.remove());if(!on)return;const R=el.getBoundingClientRect();
+      spEl.querySelectorAll('img[data-frame-photo]').forEach(im=>{if(!phRec(im.dataset.framePhoto)?.locked)return;const r=im.getBoundingClientRect();if(!(r.width>10))return;const b=document.createElement('i');b.className='hy-lkm';b.style.left=Math.round(r.left-R.left)+'px';b.style.top=Math.round(r.top-R.top)+'px';b.style.width=Math.round(r.width)+'px';b.style.height=Math.round(r.height)+'px';el.append(b);});}
+    addEventListener('message',e=>{if(e.data?.type==='OCHERKI_SAY_FROM_SHEET'&&on)window.OCHERKI_SAY?.(String(e.data.text||''));});
     addEventListener('keydown',e=>{if(pc&&e.key==='Escape'){e.stopPropagation();closePc();}},true);
     // ——— v322: the compositions of the spread, over it
     // the spread makes room for the open plate: it grows smaller from its foot (nothing else moves)
@@ -1150,29 +1187,41 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
        spread (the boy came, the strip blinked, and only then «других нет») */
     const cpKnown=new Map();let cpProbeT=0;
     function cpKey(i){return i+'|'+(builtSig||'');}
+    /* v328: all the other compositions of the spread are tried quietly beforehand (only those that differ from what stands);
+       the plate then shows exactly them — no card appears to vanish again and the row no longer slides to the left */
+    let cpRun=null;
+    function cpProbeRun(i,cb){const k=cpKey(i);if(cpKnown.has(k)){cb?.(cpKnown.get(k));return;}if(cpRun&&cpRun.k===k){if(cb)cpRun.cbs.push(cb);return;}
+      let c=null;try{c=BKo()?.compositions?.(i);}catch(_){}if(!c||!c.list.length){const v={n:0,vars:[]};cpKnown.set(k,v);cb?.(v);return;}
+      const seen=new Set();try{const l=BKo()?.lookNow?.(i);if(l)seen.add(l);}catch(_){}const ids=c.list.filter(x=>x.id!==c.now),vars=[];let j=0;const run={k,cbs:cb?[cb]:[]};cpRun=run;
+      const idle=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>16}),30));
+      const step=dl=>{if(cpRun!==run)return;if(carryD||turning||pend){setTimeout(()=>idle(step),300);return;}const t0=performance.now();
+        while(j<ids.length&&(performance.now()-t0<40||!dl)){const x=ids[j++];let v=null;try{v=BKo()?.variant?.(i,x.id);}catch(_){}if(v&&!(v.look&&seen.has(v.look))){if(v.look)seen.add(v.look);vars.push({id:x.id,label:x.label,mini:v.mini});}if(dl&&dl.timeRemaining()<6)break;}
+        if(j<ids.length){idle(step);return;}const res={n:vars.length,vars};cpKnown.set(k,res);cpRun=null;run.cbs.forEach(f=>{try{f(res);}catch(_){}});if(i===cur)cpMark();};
+      idle(step);}
     function cpProbe(){clearTimeout(cpProbeT);const i=cur,k=cpKey(i);if(!on||cpKnown.has(k))return cpMark();
-      cpProbeT=setTimeout(()=>{if(!on||i!==cur||cpOpen||carryD||turning||pend)return cpProbe();let c=null;try{c=BKo()?.compositions?.(i);}catch(_){}
-        if(!c||!c.list.length){cpKnown.set(k,0);return cpMark();}
-        const seen=new Set();try{const l=BKo()?.lookNow?.(i);if(l)seen.add(l);}catch(_){}const ids=c.list.filter(x=>x.id!==c.now).map(x=>x.id);let n=0,j=0;
-        const step=dl=>{while(j<ids.length&&(!dl||dl.timeRemaining()>8)){if(i!==cur||!on||cpOpen)return;let v=null;try{v=BKo()?.variant?.(i,ids[j]);}catch(_){}j++;if(v&&!(v.look&&seen.has(v.look))){if(v.look)seen.add(v.look);n++;}if(n)break;}
-          if(n||j>=ids.length){cpKnown.set(k,n);cpMark();return;}(window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>16}),40)))(step);};
-        (window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>16}),40)))(step);},900);}
-    function cpMark(){const v=cpKnown.get(cpKey(cur));if(v===0)cp.classList.add('none');const none=cp.classList.contains('none');const a=cp.querySelector('.hy-cp-ask');if(a){const t=none?'других композиций нет':'показать композиции';if(a.textContent!==t)a.textContent=t;}}
+      cpProbeT=setTimeout(()=>{if(!on||i!==cur||cpOpen||carryD||turning||pend)return cpProbe();cpProbeRun(i);},900);}
+    function cpMark(){const v=cpKnown.get(cpKey(cur));if(v&&v.n===0)cp.classList.add('none');const none=cp.classList.contains('none');const a=cp.querySelector('.hy-cp-ask');if(a){const t=none?'других композиций нет':'показать композиции';if(a.textContent!==t)a.textContent=t;}}
     function cpSync(){const own=BKo()?.own?.(cur)||'auto';cpProbe();cp.classList.toggle('own',cpOpen&&own!=='auto'&&!cpPick);cp.classList.toggle('picking',!!cpPick);}
     function cpShow(){if(!on||cpOpen||!geo)return;const c=BKo()?.compositions?.(cur);hintDone(3);
-      if(!c||!c.list.length||cpKnown.get(cpKey(cur))===0){cpSay.textContent='у этого разворота других композиций нет';cp.classList.add('said');clearTimeout(cpSay.t);cpSay.t=setTimeout(()=>cp.classList.remove('said'),2600);return;}
+      if(!c||!c.list.length||cpKnown.get(cpKey(cur))?.n===0){cpSay.textContent='у этого разворота других композиций нет';cp.classList.add('said');clearTimeout(cpSay.t);cpSay.t=setTimeout(()=>cp.classList.remove('said'),2600);return;}
       cpOpen=true;cpAt=cur;cpNow=c.now;cpPick=null;const n0=++cpN;cp.classList.add('open');cp.animate([{height:geo.cpC+'px'},{height:geo.cpO+'px'}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)'});cp.style.height=geo.cpO+'px';cpFit();
-      const list=[{id:c.now,label:'сейчас'},...c.list.filter(x=>x.id!==c.now)];cpIn.innerHTML=list.map(x=>cpCard(x.id,x.label,x.id===c.now)).join('');
-      setTimeout(()=>{if(n0!==cpN)return;const t=BKo()?.thumb?.(cur),b=cpIn.querySelector('.hy-cv.now');if(t&&b){const tt=t.single&&!t.right&&t.left?{...t,left:'',right:t.left}:t;cpMini(b,tt);}},60);
-      cpIn.querySelectorAll('.hy-cv').forEach((b,k)=>b.animate([{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],{duration:380,delay:120+k*40,easing:'ease-out',fill:'backwards'}));
-      cpSync();const seen=new Set();try{const l=BKo()?.lookNow?.(cur);if(l)seen.add(l);}catch(_){}
-      setTimeout(()=>{if(n0!==cpN)return;if(cpIn.querySelector('.hy-cv.wait:not(.now)'))kitePlace(true);
-        const one=()=>{if(n0!==cpN||!cpOpen||cpAt!==cur)return;const b=cpIn.querySelector('.hy-cv.wait:not(.now)');if(!b){kite.classList.remove('on');cp.classList.remove('busy');setTimeout(()=>{if(n0===cpN&&cpOpen&&cpIn.querySelectorAll('.hy-cv:not(.gone)').length<=1){cpSay.textContent='других композиций у этого разворота нет';cp.classList.add('said');}},420);return;}cp.classList.add('busy');
-          if(carryD||turning){cpT=setTimeout(one,300);return;}const t0=performance.now();let v=null;try{v=BKo()?.variant?.(cur,b.dataset.id);}catch(_){v=null;}const cost=performance.now()-t0;
-          if(!v||(v.look&&seen.has(v.look))){b.classList.remove('wait');b.classList.add('gone');const w=b.getBoundingClientRect().width;b.animate([{opacity:1,width:w+'px'},{opacity:0,width:'0px',marginRight:'-14px'}],{duration:360,easing:'ease-in',fill:'forwards'}).onfinish=()=>b.remove();}
-          else{if(v.look)seen.add(v.look);cpMini(b,v.mini,true);}
-          cpT=setTimeout(one,Math.max(260,Math.min(2000,cost*1.3)));};cpT=setTimeout(one,450);},420);}
-    function cpClose(now){clearTimeout(cpT);cpN++;kite.classList.remove('on');cp.classList.remove('busy');if(cpPick&&!now){cpPick=null;choose(cur,'after');}cpPick=null;if(!cpOpen){cpSync();return;}cpOpen=false;cp.classList.remove('open','picking','own','said');
+      const at=cur;cpSync();
+      const lay=res=>{if(n0!==cpN||!cpOpen||cpAt!==at)return;kitePlace(false);cp.classList.remove('busy');cpSay.textContent='';cp.classList.remove('said');
+        if(!res.n){cpSay.textContent='других композиций у этого разворота нет';cp.classList.add('said');setTimeout(()=>{if(n0===cpN&&cpOpen)cpClose();},1600);return;}
+        const list=[{id:c.now,label:'сейчас'},...res.vars];cpIn.innerHTML=list.map(x=>cpCard(x.id,x.label,x.id===c.now)).join('');
+        const t=BKo()?.thumb?.(cur),b0=cpIn.querySelector('.hy-cv.now');if(t&&b0){const tt=t.single&&!t.right&&t.left?{...t,left:'',right:t.left}:t;cpMini(b0,tt);}
+        cpIn.querySelectorAll('.hy-cv').forEach((b,k)=>{b.animate([{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],{duration:380,delay:60+k*50,easing:'ease-out',fill:'backwards'});
+          const v=res.vars[k-1];if(v)setTimeout(()=>{if(n0===cpN&&b.isConnected)cpMini(b,v.mini,true);},140+k*110);});
+        cpArrows();};
+      if(cpKnown.has(cpKey(at)))lay(cpKnown.get(cpKey(at)));
+      else{cpIn.innerHTML=cpCard(c.now,'сейчас',true)+[0,1,2].map(()=>'<button type="button" class="hy-cv wait ph"><span class="hy-cv-p"><i class="hy-cv-l"></i><i class="hy-cv-r"></i></span><em>&nbsp;</em></button>').join('');
+        const t=BKo()?.thumb?.(cur),b0=cpIn.querySelector('.hy-cv.now');if(t&&b0)cpMini(b0,t);cp.classList.add('busy');setTimeout(()=>{if(n0===cpN&&cpOpen)kitePlace(true);},200);
+        clearTimeout(cpProbeT);cpProbeRun(at,res=>setTimeout(()=>lay(res),cpIn.querySelector('.hy-cv.ph')?250:0));}}
+    /* v328: more than four — arrows at the plate's ends move along by one */
+    function cpArrows(){const r=cp.querySelector('.hy-cp-rail');let a=cp.querySelector('.hy-cp-ar');if(!a){a=document.createElement('span');a.className='hy-cp-ar';a.innerHTML='<button type="button" class="l" aria-label="Назад">‹</button><button type="button" class="r" aria-label="Дальше">›</button>';cp.appendChild(a);
+        a.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const w=(cpIn.querySelector('.hy-cv')?.getBoundingClientRect().width||160)+14;r.scrollBy({left:b.classList.contains('l')?-w:w,behavior:'smooth'});});r.addEventListener('scroll',()=>cpArrows.upd?.(),{passive:true});}
+      cpArrows.upd=()=>{const more=r.scrollWidth>r.clientWidth+4;a.classList.toggle('on',more&&cpOpen);a.querySelector('.l').disabled=r.scrollLeft<4;a.querySelector('.r').disabled=r.scrollLeft>r.scrollWidth-r.clientWidth-4;};requestAnimationFrame(cpArrows.upd);}
+    function cpClose(now){clearTimeout(cpT);cpN++;cp.querySelector('.hy-cp-ar')?.classList.remove('on');kite.classList.remove('on');cp.classList.remove('busy');if(cpPick&&!now){cpPick=null;choose(cur,'after');}cpPick=null;if(!cpOpen){cpSync();return;}cpOpen=false;cp.classList.remove('open','picking','own','said');
       if(now||!geo){cp.style.height=(geo?geo.cpC:46)+'px';cpIn.innerHTML='';cpRest();cpFit(true);return;}
       cp.animate([{height:geo.cpO+'px'},{height:geo.cpC+'px'}],{duration:380,easing:'cubic-bezier(.45,.05,.3,1)'});cp.style.height=geo.cpC+'px';const N0=cpN;setTimeout(()=>{if(!cpOpen&&cpN===N0)cpRest();},400);cpFit();cpSync();}
     function cpPreview(id){if(id===cpNow){if(cpPick){cpPick=null;choose(cur,'after');}cpSay.textContent='';cpIn.querySelectorAll('.hy-cv').forEach(b=>b.classList.toggle('cur',b.dataset.id===cpNow));cpSync();return;}

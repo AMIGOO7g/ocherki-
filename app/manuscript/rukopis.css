@@ -717,3 +717,36 @@ html.sh-shell.sh-is-night .rk-hy .hy-cap .hy-epf{color:#e8cf9f;background:rgba(4
 .rk-hy .hy-cp-t .hy-epf{all:unset;cursor:pointer;display:inline-block;margin-left:8px;padding:1px 10px;border-radius:999px;font:italic 13px/1.4 'CormorantCy',Georgia,serif;letter-spacing:0;text-transform:none;color:#7a4f22;background:rgba(255,248,234,.55);box-shadow:0 0 0 1px rgba(150,105,55,.35);transition:background .25s ease,box-shadow .25s ease}
 .rk-hy .hy-cp-t .hy-epf:hover{background:rgba(255,248,234,.95);box-shadow:0 0 0 1px rgba(150,105,55,.6)}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-t .hy-epf{color:#e8cf9f;background:rgba(40,30,20,.5);box-shadow:0 0 0 1px rgba(232,200,150,.3)}
+/* v328: the photo's own tools — a lock and a cross, where it lies */
+.rk-hy .hy-phx{position:absolute;z-index:60;display:flex;gap:5px;opacity:0;pointer-events:none;transform:translateY(-3px);transition:opacity .22s ease,transform .22s ease}
+.rk-hy .hy-phx.on{opacity:1;pointer-events:auto;transform:none}
+.rk-hy .hy-phx button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(120,86,52,.55);background:rgba(251,246,236,.94);color:#6a4a2e;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(60,40,20,.22);transition:background .2s ease,transform .2s ease}
+.rk-hy .hy-phx button:hover{background:#fff;transform:scale(1.08)}
+.rk-hy .hy-phx svg{width:15px;height:15px}
+.rk-hy .hy-phx .lk .sh{transform:translate(0,-2px);transition:transform .25s ease}
+.rk-hy .hy-phx.locked .lk{background:#7a5634;color:#fbf6ec;border-color:#7a5634}
+.rk-hy .hy-phx.locked .lk .sh{transform:none}
+.rk-hy .hy-phx.off .rm{color:#9a3b2a}
+.rk-hy .hy-fc.locked::after,.rk-hy .hy-lkm::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#7a5634 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf6ec' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='6' y='11' width='12' height='9' rx='1.5'/%3E%3Cpath d='M9 11V8a3 3 0 0 1 6 0v3'/%3E%3C/svg%3E") center/12px no-repeat;box-shadow:0 1px 4px rgba(40,25,10,.35)}
+.rk-hy .hy-fc.locked::after{left:5px;top:5px}
+.rk-hy .hy-fc.locked img{outline:1.5px solid rgba(122,86,52,.75);outline-offset:-4px}
+.rk-hy .hy-lkm{position:absolute;z-index:40;pointer-events:none;outline:1.5px solid rgba(122,86,52,.7);outline-offset:-3px;animation:hyLk .4s ease both}
+.rk-hy .hy-lkm::after{left:6px;top:6px}
+@keyframes hyLk{from{opacity:0}to{opacity:1}}
+.rk-hy .hy-fs-ghost{z-index:2147483000!important}/* v328: the carried photo goes over the little spreads */
+/* v328: the plate's arrows (more than four compositions) and «вернуть как было» under the plate, not over the last card */
+.rk-hy .hy-cp-ar{position:absolute;left:0;right:0;top:50%;height:0;pointer-events:none;opacity:0;transition:opacity .3s ease}
+.rk-hy .hy-cp-ar.on{opacity:1}
+.rk-hy .hy-cp-ar button{position:absolute;top:-17px;width:34px;height:34px;border-radius:50%;border:1px solid #a87a45;background:linear-gradient(#f6ead2,#e2c697);color:#4a2e16;font:22px/1 'CormorantCy',serif;cursor:pointer;pointer-events:auto;box-shadow:0 2px 8px rgba(60,40,20,.25);transition:opacity .25s ease}
+.rk-hy .hy-cp-ar:not(.on) button{pointer-events:none}
+.rk-hy .hy-cp-ar .l{left:-17px}.rk-hy .hy-cp-ar .r{right:-17px}
+.rk-hy .hy-cp-ar button:disabled{opacity:.25;cursor:default}
+.rk-hy .hy-cp.own .hy-cp-back{position:absolute;right:18px;bottom:-34px;z-index:3}
+.rk-hy .hy-cv.ph .hy-cv-p{background:linear-gradient(90deg,rgba(251,246,236,.5),rgba(251,246,236,.85),rgba(251,246,236,.5));background-size:200% 100%;animation:hyPh 1.4s ease-in-out infinite}
+@keyframes hyPh{from{background-position:100% 0}to{background-position:-100% 0}}
+/* v328: a document without its scan says so in «Рукопись» (never in the book): drop a photo of the document onto it */
+.rk-hy .dpk-page.dpk-noscan{position:relative}
+.rk-hy .dpk-page.dpk-noscan::after{content:'нет скана · перетащите сюда фото документа';position:absolute;left:50%;bottom:7%;transform:translateX(-50%);white-space:nowrap;font:italic 46px 'CormorantCy',serif;color:#8a5a2e;background:rgba(251,244,230,.94);border:3px dashed rgba(138,90,46,.6);border-radius:999px;padding:12px 40px;z-index:5;pointer-events:none}
+.rk-hy .hy-th .dpk-page.dpk-noscan::after{content:'нет скана';font-size:110px;padding:18px 60px;border-width:6px;bottom:8%}
+/* v328: re-laying indicator */
+.rk-hy .hy-relay{transition:filter .45s ease,opacity .45s ease;filter:brightness(.88) saturate(.85);opacity:.82}

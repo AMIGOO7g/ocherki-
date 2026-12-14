@@ -760,7 +760,7 @@
         // A group photo with people marked on it («Кто на фото») gets its
         // own spread and stays out of the ordinary photo rhythm.
         // v271: a document's scan belongs to the document's own spread only (it came back once more among the chapter's photos)
-        photos: (paired => pages.flatMap((page,pageIndex) => (page.type === 'document' || page.bookRole === 'document' ? [] : [...partHeroes(page), ...(page.photos || [])]).map(photo => ({ ...photo, _sourcePageUid:page.uid||page.id||section.id, _sourcePageIndex:pageIndex }))).filter(photo => !isWhoPhoto(photo) && !paired.has(String(photo.id))))(pairedIds(pages.flatMap(page => page.photos || []))),
+        photos: (paired => pages.flatMap((page,pageIndex) => (page.type === 'document' || page.bookRole === 'document' ? [] : [...partHeroes(page), ...(page.photos || [])].filter(photo => photo?.outOfBook !== true /* v328: taken out of the book in «Рукопись» — kept on its sheet */)).map(photo => ({ ...photo, _sourcePageUid:page.uid||page.id||section.id, _sourcePageIndex:pageIndex }))).filter(photo => !isWhoPhoto(photo) && !paired.has(String(photo.id))))(pairedIds(pages.flatMap(page => page.photos || []))),
         whoPhotos: pages.flatMap((page,pageIndex) => (page.photos || []).map(photo => ({ ...photo, _sourcePageUid:page.uid||page.id||section.id, _sourcePageIndex:pageIndex }))).filter(isWhoPhoto),
         // «Было — стало»: two photos paired with each other in this chapter.
         pairs: thenNowPairs(pages.flatMap(page => page.photos || [])),
@@ -1266,6 +1266,7 @@
       // v327: the second spread mirrors from chapter to chapter (odd chapters: photographs on the right, even: on the left)
       const ctxMirror=Boolean(detail)&&chapterNoOf(chapter.sectionId)%2===0;
       if(ctxMirror)detail.ctxMirror=true;
+      if(fixedText.ctxQuoteFill)fixedText.quoteSide=ctxMirror?'right':'left';
       if(fixedText.text||detail)spreads.push({id:`d01_chapter_${index+1}_${detail?'ctx_detail':'text_fallback'}`,master:detail?'D01-SPREAD-POST-OPENING-CTX':'D01-SPREAD-POST-OPENING-TEXT',sectionId:chapter.sectionId,left:ctxMirror?detail:fixedText,right:ctxMirror?fixedText:detail||textFallback,fixedRhythm:true,ctxSkipped:!detail,ctxMirror});
       const usablePhotoIndices=chapter.photos.map((photo,photoPosition)=>imageSource(photo)?photoPosition:-1).filter(photoPosition=>photoPosition>=0);
       let portraitGiven=false;
@@ -1307,8 +1308,11 @@
       }
       let textSpreadStreak=detail?0:(fixedText.text?1:0);
       let darkFadeInserted=false;
+      /* v328: a photograph belongs to its sheet — it is never laid before the text has reached its sheet, nor past an episode */
+      const reachedSheet=()=>{let k=0;for(const run of chapter.runs){if(run.start<=sourceOffset){const q=chapter.pages.indexOf(run.page);if(q>k)k=q;}}return k;};
+      const reached=photoPosition=>{const q=Number(chapter.photos[photoPosition]?._sourcePageIndex??0);return q<=reachedSheet()&&q<nextWall();};
       const nextVisualPhoto=()=>{
-        const wall=nextWall();const unused=usablePhotoIndices.find(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition]))&&!isPortraitHero(chapter.photos[photoPosition])&&!(Number(chapter.photos[photoPosition]._sourcePageIndex??-1)>=wall));
+        const wall=nextWall();const unused=usablePhotoIndices.find(photoPosition=>reached(photoPosition)&&!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition]))&&!isPortraitHero(chapter.photos[photoPosition])&&!(Number(chapter.photos[photoPosition]._sourcePageIndex??-1)>=wall));
         if(unused!=null){usedPhotoIndices.add(unused);usedPhotoSources.add(photoKey(chapter.photos[unused]));return unused;}
         return -1;
       };
@@ -1368,6 +1372,8 @@
         for(const item of chain)delete item.page.balanceTrial;
       }
       while(rest){
+        /* v328: only blank lines left before the next episode or part (the sheets' joining) — no page is made of them */
+        {const nx=episodes.find(item=>!item.opened&&item.offset>sourceOffset&&item.offset<Number.MAX_SAFE_INTEGER);if(nx&&!chapter.text.slice(sourceOffset,nx.offset).replace(/[\s\u2060-\u2064]/gu,''))nx.offset=sourceOffset;/* the episode takes them in */}
         const episode=pendingEpisode();
         if(episode&&episode.isPart){balanceChapterEnding(episode.offset);episodeStart(episode);episode.opened=true;const pt=episode.part,uid=pt.page.uid||pt.page.id;
           /* v318: as before an episode, the photographs of the sheets before a part are laid before it (a part carried in «Рукопись»
@@ -1400,26 +1406,33 @@
             // v307: these spreads have their choices too (a long photo may take the whole spread), and a wide photo alone on a
             // spread breaks the run of pairs (all the spreads looked alike)
             const longPhoto=position=>photoAspect(chapter.photos[position])>=1.3,pref=position=>String(chapter.photos[position]?.layoutPreference||'');
-            const optsFor=list=>{const by={};list.forEach(q=>{const id=chapter.photos[q]?.id;if(id)by[id]=longPhoto(q)?['pair','panorama']:['pair'];});return by;};
+            const optsFor=list=>{const by={};list.forEach(q=>{const id=chapter.photos[q]?.id;if(id)by[id]=[...['pair','quoteband','photoquote','closing3'],...(longPhoto(q)?['panorama']:[])];});return by;};/* v328: two photographs alone have their choices too */
             let lastWide=false;
             while(before.length){const position=before.shift();
               if(isPortraitHero(chapter.photos[position])){mark(position);placePortrait(position,Number(chapter.photos[position]._sourcePageIndex)===episode.pageIndex?[episode.title,episode.line].map(x=>String(x||'').trim()).find(x=>x&&x.length<=48):'');continue;}
               if(longPhoto(position)&&pref(position)!=='pair'&&(pref(position)==='panorama'||(!lastWide&&photoAspect(chapter.photos[position])>=1.45))){mark(position);lastWide=true;
                 const base={layout:'panorama',master:'D01-PANORAMA',sectionId:chapter.sectionId,source:chapter,photoIndex:position,panorama:true,title:chapter.title};
-                spreads.push({master:'D01-SPREAD-PANORAMA',sectionId:chapter.sectionId,left:P('photo',{...base,panoramaSide:'left'}),right:P('photo',{...base,panoramaSide:'right',hideCaption:true}),fixedRhythm:true,beat:'panorama',beatOptions:['pair','panorama'],beatOptionsByPhoto:optsFor([position])});continue;}
+                spreads.push({master:'D01-SPREAD-PANORAMA',sectionId:chapter.sectionId,left:P('photo',{...base,panoramaSide:'left'}),right:P('photo',{...base,panoramaSide:'right',hideCaption:true}),fixedRhythm:true,beat:'panorama',beatOptions:['pair','quoteband','photoquote','closing3','panorama'],beatOptionsByPhoto:optsFor([position])});continue;}
               lastWide=false;
+              /* v328: the author's choice for these photographs — a photo with a quote, the quote band, both on one page facing a quote */
+              {const w=pref(position);if(['quoteband','photoquote','closing3'].includes(w)){const allOpts=['pair','quoteband','photoquote','closing3','panorama'];const pausePg=()=>P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()});
+                const nx=w!=='photoquote'&&before.length&&!isPortraitHero(chapter.photos[before[0]])?before.shift():null;
+                if(w==='photoquote'||nx==null){spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:large(position),right:pausePg(),fixedRhythm:true,beat:'photoquote',beatOptions:allOpts,beatOptionsByPhoto:optsFor([position])});continue;}
+                if(w==='quoteband'){const shared={layout:'x-quote-band',master:'D01-X-QUOTE-BAND',sectionId:chapter.sectionId,source:chapter,title:chapter.title};mark(position);mark(nx);
+                  spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:P('quote-band',{...shared,photoIndex:position,quoteSource:chapter.text,avoidAccents:usedAccents.slice(),bandSide:'left'}),right:P('quote-band',{...shared,photoIndex:nx,bandSide:'right'}),fixedRhythm:true,beat:'quoteband',beatOptions:allOpts,beatOptionsByPhoto:optsFor([position,nx])});continue;}
+                mark(position);mark(nx);spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:P('two-photo',{layout:'photo-duo',master:'D01-TWO-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndices:[position,nx],title:chapter.title}),right:pausePg(),fixedRhythm:true,beat:'closing3',beatOptions:allOpts,beatOptionsByPhoto:optsFor([position,nx])});continue;}}
               /* v315: photo spreads in a row are not all alike — the second of a run lays three or four photos together on one page
                  (as the album does) beside a large one, the third gives one photo the soft oval; then the pairs come again */
               const plain=q=>q!=null&&!isPortraitHero(chapter.photos[q])&&!(pref(q)==='panorama'&&longPhoto(q))&&!pref(q).replace('auto','');
               const prevSp=spreads[spreads.length-1],prevPair=prevSp?.sectionId===chapter.sectionId&&prevSp.beat==='pair';photoRunV315=prevPair?photoRunV315+1:0;
               if(photoRunV315%3===1&&plain(position)){const group=[position];while(group.length<4&&before.length&&plain(before[0]))group.push(before.shift());
                 if(group.length>=3){const big=before.length&&plain(before[0])?before.shift():null;group.forEach(mark);
-                  spreads.push({master:'D01-SPREAD-PHOTO-MOSAIC',sectionId:chapter.sectionId,left:P('mosaic',{layout:'mosaic',master:'D01-MOSAIC',sectionId:chapter.sectionId,source:chapter,photoIndices:group,title:chapter.title}),right:big!=null?large(big):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'mosaic',beatOptions:['pair','panorama'],beatOptionsByPhoto:optsFor(group)});continue;}
+                  spreads.push({master:'D01-SPREAD-PHOTO-MOSAIC',sectionId:chapter.sectionId,left:P('mosaic',{layout:'mosaic',master:'D01-MOSAIC',sectionId:chapter.sectionId,source:chapter,photoIndices:group,title:chapter.title}),right:big!=null?large(big):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'mosaic',beatOptions:['pair','quoteband','photoquote','closing3','panorama'],beatOptionsByPhoto:optsFor(group)});continue;}
                 for(let q=group.length-1;q>=1;q--)before.unshift(group[q]);}
               if(photoRunV315%3!==0&&plain(position)){const next=before.length&&plain(before[0])?before.shift():null;
-                spreads.push({master:'D01-SPREAD-PHOTO-VIGNETTE',sectionId:chapter.sectionId,left:P('vignette',{layout:'x-vignette',master:'D01-X-VIGNETTE',sectionId:chapter.sectionId,source:chapter,photoIndex:mark(position),title:chapter.title,pageFormat:meta.format||'square'}),right:next!=null?large(next):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'vignette',beatOptions:['pair','panorama'],beatOptionsByPhoto:optsFor([position])});continue;}
+                spreads.push({master:'D01-SPREAD-PHOTO-VIGNETTE',sectionId:chapter.sectionId,left:P('vignette',{layout:'x-vignette',master:'D01-X-VIGNETTE',sectionId:chapter.sectionId,source:chapter,photoIndex:mark(position),title:chapter.title,pageFormat:meta.format||'square'}),right:next!=null?large(next):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'vignette',beatOptions:['pair','quoteband','photoquote','closing3','panorama'],beatOptionsByPhoto:optsFor([position])});continue;}
               const next=before.length&&!isPortraitHero(chapter.photos[before[0]])&&!(pref(before[0])==='panorama'&&longPhoto(before[0]))?before.shift():null;
-              spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:large(position),right:next!=null?large(next):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'pair',beatOptions:['pair','panorama'],beatOptionsByPhoto:optsFor([position,next].filter(q=>q!=null))});}}
+              spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:large(position),right:next!=null?large(next):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'pair',beatOptions:['pair','quoteband','photoquote','closing3','panorama'],beatOptionsByPhoto:optsFor([position,next].filter(q=>q!=null))});}}
           episode.opened=true;
           const photoIndex=episode.photoPosition;
           let photoPage;
@@ -1429,7 +1442,7 @@
           // v274: unless the last opening was a quote too: then a free photo of the chapter opens it, with its caption by hand
           // (a photo the author chose a composition for is left to that composition)
           else{
-            const free=lastOpeningQuote?usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(photoKey(chapter.photos[position]))&&!isPortraitHero(chapter.photos[position])&&!String(chapter.photos[position]?.layoutPreference||'').replace('auto','')):[];
+            const free=lastOpeningQuote?usablePhotoIndices.filter(position=>/* v328: only a photo of the episode's own sheet */Number(chapter.photos[position]?._sourcePageIndex??-1)===episode.pageIndex&&!usedPhotoIndices.has(position)&&!usedPhotoSources.has(photoKey(chapter.photos[position]))&&!isPortraitHero(chapter.photos[position])&&!String(chapter.photos[position]?.layoutPreference||'').replace('auto','')):[];
             if(free.length){const position=free[0],photo=chapter.photos[position];usedPhotoIndices.add(position);usedPhotoSources.add(photoKey(photo));
               photoPage=P('episode-photo',{layout:'episode-photo',master:'D01-EPISODE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:position,handCaption:[String(photo.caption||'').trim(),String(photo.year||'').trim()].filter(Boolean).join(', '),title:chapter.title,pageFormat:meta.format||'square'});}
             /* v314: no free photo after a quote-opening either — the pause page (a quote of another look) instead of the same quote page twice */
@@ -1445,7 +1458,7 @@
           textSpreadStreak=0;
           continue;
         }
-        const unusedNow=usablePhotoIndices.filter(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition])));
+        const unusedNow=usablePhotoIndices.filter(photoPosition=>reached(photoPosition)&&!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition])));
         const photoBeatAvailable=unusedNow.some(photoPosition=>!isPortraitHero(chapter.photos[photoPosition]))||(unusedNow.some(photoPosition=>isPortraitHero(chapter.photos[photoPosition])&&!chapter.photos[photoPosition]._episodeOpening));
         // The chapter's last text (about one spread, ~7000 characters) goes beside a waiting
         // photo rather than leaving the photos to pile up after it.
@@ -1457,7 +1470,7 @@
         const photoPressure=unusedNow.length/1.6>Math.max(1,rest.length/3900);
         // A demo/acceptance book with a list of required beats places them without waiting for text spreads.
         if(photoBeatAvailable&&(textSpreadStreak>=textSpreadsBetweenPhotos||lastTextWithPhoto||photoPressure||forcedBeatQueue.length>0)){
-          const free=usablePhotoIndices.filter(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition])));
+          const free=usablePhotoIndices.filter(photoPosition=>reached(photoPosition)&&!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition])));
           const portraitHeroes=free.filter(photoPosition=>isPortraitHero(chapter.photos[photoPosition])&&!chapter.photos[photoPosition]._episodeOpening);
           const unused=free.filter(photoPosition=>!portraitHeroes.includes(photoPosition));
           // A photo the author gave a composition goes into it itself: it leads
@@ -1895,8 +1908,14 @@
         if(current.trim())pages.push(current.trim());
         return pages.length?pages:[String(text||'')];
       };
+      /* v328: a short document without a scan and without an explanation takes one page — two such stand on one spread
+         (a spread with one line on the left and an empty page on the right read as unfinished) */
+      let soloDoc=null;const flushSolo=()=>{if(!soloDoc)return;spreads.push({master:'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:soloDoc,right:P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),docSolo:true});soloDoc=null;};
       for(const document of chapter.documents){
         const source={...document,photos:document.photos||[]};
+        if(!source.photos.length&&!String(document.explanation||document.comment||'').trim()&&splitDocument(document.text).length<=1){const pg=P('document',{layout:'document-letter',master:'D01-DOCUMENT',source,title:document.title,text:document.text||'',noScan:true});
+          if(soloDoc){spreads.push({master:'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:soloDoc,right:pg,docSolo:true});soloDoc=null;}else soloDoc=pg;continue;}
+        flushSolo();
         const parts=source.photos.length?[]:splitDocument(document.text);
         if(parts.length>1){
           const pages=parts.map((copy,index)=>P('document',{layout:'document-letter',master:'D01-DOCUMENT',source,title:index?`${document.title||'Архивный документ'} · продолжение`:document.title,text:copy}));
@@ -1904,8 +1923,9 @@
           for(let at=0;at<pages.length;at+=2)spreads.push({master:at?'D01-SPREAD-DOCUMENT-CONTINUATION':'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:pages[at],right:pages[at+1]||P('blank',{meta:bookMeta})});
           continue;
         }
-        spreads.push({master:'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:P('document',{layout:'document-letter',master:'D01-DOCUMENT',source,title:document.title,text:document.text||''}),right:P('document-comment',{master:'D01-DOCUMENT-COMMENT',source,title:document.title,text:document.explanation||document.comment||'',transcript:(source.photos.length?String(document.text||''):''),note:String(document.explanation||document.comment||'')})});
+        spreads.push({master:'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:P('document',{layout:'document-letter',master:'D01-DOCUMENT',source,title:document.title,text:document.text||'',noScan:!source.photos.length}),right:P('document-comment',{master:'D01-DOCUMENT-COMMENT',source,title:document.title,text:document.explanation||document.comment||'',transcript:(source.photos.length?String(document.text||''):''),note:String(document.explanation||document.comment||'')})});
       }
+      flushSolo();
       // «Кто на фото»: the group photo with small numbers on the left page,
       // the names by number, the caption and the photo's story on the right.
       chapter.pairs.forEach(([then,now])=>{

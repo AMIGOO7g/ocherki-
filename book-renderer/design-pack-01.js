@@ -1226,7 +1226,7 @@
     if (role === 'quote') {
       const tone = String(page.quoteTone || '').toLowerCase() === 'light' ? 'dpk-light-quote' : 'dpk-dark';
       const pickedQ = page.quote || (ctx.quoteFrom ? ctx.quoteFrom(source) : '') || '', ownQ = quoteFix(source, pickedQ);
-      return article('D01-QUOTE', `<div class="dpk-centered">${ownQ || !pickedQ ? `<div class="dpk-quote-mark">“</div><blockquote${pickedQ ? quoteAttrs(page, pickedQ) : ''}>${pickedQ ? esc(ownQ) : (quote || title)}</blockquote>` : ''}</div>${folio}`, tone);
+      return article('D01-QUOTE', `<div class="dpk-centered">${ownQ || !pickedQ ? `<div class="dpk-quote-mark">“</div><blockquote${pickedQ ? quoteAttrs(page, pickedQ) : ''}>${pickedQ ? esc(ownQ) : (quote || title)}</blockquote>` : ''}</div>${folio}`, tone + (page.quoteSide ? ` dpk-q-${page.quoteSide}` : ''));/* v328: the quote stands away from the spine */
     }
     if (role === 'document') {
       const documentImage = ctx.image ? ctx.image(source, page.photoIndex || 0) : '';
@@ -1236,7 +1236,7 @@
       const letter = own(page, 'text') ? page.text : source.text || '';
       // v277: one size of hand for the whole letter (by its whole length) — a page that continues it was set larger by its own shortness
       const letterAll = Math.max(letter.length, String(source.text || '').length), letterSize = Array.isArray(page.letterSize) ? page.letterSize : [22, 34]; void letterAll; // v300: one hand for every document
-      return article('D01-DOCUMENT', `<div class="dpk-document-transcript" style="--dpk-hand-size:${letterSize[0]}px;--dpk-rule:${letterSize[1]}px"><div class="dpk-document-transcript-head"><span>Документ</span><strong>${title || 'Архивный документ'}</strong></div><p>${paragraphsHtml(letter, esc, cleanText)}</p><div class="dpk-document-source">Из семейного архива${inferred.date ? ` · ${esc(inferred.date)}` : ''}</div></div>${folio}`, 'dpk-document-text-page');
+      return article('D01-DOCUMENT', `<div class="dpk-document-transcript" style="--dpk-hand-size:${letterSize[0]}px;--dpk-rule:${letterSize[1]}px"><div class="dpk-document-transcript-head"><span>Документ</span><strong>${title || 'Архивный документ'}</strong></div><p>${paragraphsHtml(letter, esc, cleanText)}</p><div class="dpk-document-source">Из семейного архива${inferred.date ? ` · ${esc(inferred.date)}` : ''}</div></div>${folio}`, 'dpk-document-text-page' + (page.noScan ? ' dpk-noscan' : ''));/* v328: marked in «Рукопись» only */
     }
     if (role === 'document-comment') {
       const documentDate=esc([inferred.place,inferred.date].filter(Boolean).join(', '));

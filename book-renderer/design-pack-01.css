@@ -3402,3 +3402,7 @@ html body .dpk-page.dpk-final .dpk-final-copy:not(.dpk-x1):not(.dpk-x2):not(.dpk
 html body .dpk-page.dpk-final .dpk-final-copy:not(.dpk-x1):not(.dpk-x2):not(.dpk-x3) .dpk-final-text p.dpk-sign-line{text-align:right!important;text-align-last:right!important;text-indent:0!important;color:var(--dpk-accent,#9a7a46)!important;margin-top:6px!important}
 /* v320: the heading over «текст и фото снизу» at the size of an episode's title elsewhere */
 body .dpk-page.dpk-x-text-photos .dpk-x-head{font-size:30px!important}
+/* v328: a quote facing the photographs stands away from the spine (towards the page's outer edge) */
+body .dpk-page.dpk-quote.dpk-q-right .dpk-centered{left:34%!important;right:70px!important;text-align:right!important}
+body .dpk-page.dpk-quote.dpk-q-left .dpk-centered{left:70px!important;right:34%!important;text-align:left!important}
+body .dpk-page.dpk-quote.dpk-q-right .dpk-quote-mark{margin-left:auto!important}
