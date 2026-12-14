@@ -3535,6 +3535,7 @@ window.addEventListener('message',e=>{
           title: page.title || section.title || 'Лист',
           episode: page.episode || '',
           episodeLine: String(page.episodeLine || '').trim(),
+          noPhotoOpen: page.noPhotoOpen === true,
           // Sentences glued without a space («побуждениями.Александр», as
           // text pasted from a website often is) get their space back, so a
           // justified line does not stretch around one long «word».
@@ -3885,6 +3886,10 @@ window.addEventListener('message',e=>{
       if(!from.length){ parent?.postMessage({type:'OCHERKI_HISTORY',back:H.back.length,fwd:H.fwd.length,none:a},'*'); return; }
       try{saveEditor();}catch(_){} to.push(cloneV326(sections)); const s=from.pop(); sections.splice(0,sections.length,...s);
       persistSoon(); render(); emitStructure(); parent?.postMessage({type:'OCHERKI_HISTORY',back:H.back.length,fwd:H.fwd.length,did:a},'*'); return; }
+    /* v327: a flag of a sheet (the episode opens without a photograph) */
+    if(a === 'setPageFlag'){ const H=window.__ocHistV326||(window.__ocHistV326={back:[],fwd:[]}); try{saveEditor();}catch(_){} H.back.push(cloneV326(sections)); H.fwd.length=0;
+      const sec=sections.find(x=>x.id===d.sectionId),pg=(sec?.pages||[]).find(x=>(x.uid||x.id)===d.pageUid); if(pg&&/^[a-zA-Z]+$/.test(String(d.key||''))){ if(d.value)pg[d.key]=d.value; else delete pg[d.key]; persistSoon(); render(); emitStructure(); }
+      parent?.postMessage({type:'OCHERKI_HISTORY',back:H.back.length,fwd:H.fwd.length},'*'); return; }
     if(HIST_ACTS_V326.has(a) && !d.noHistory){ const H=window.__ocHistV326||(window.__ocHistV326={back:[],fwd:[]}); const now=Date.now();
       /* one carry sends several commands at once: they are one step */
       if(!H.at||now-H.at>400){ try{saveEditor();}catch(_){} H.back.push(cloneV326(sections)); if(H.back.length>40)H.back.shift(); H.fwd.length=0; }

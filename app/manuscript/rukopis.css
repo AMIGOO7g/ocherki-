@@ -705,3 +705,15 @@ html.hy-carry .rk-hy .hy-sp>.bk-pg:hover{outline-color:transparent}
 .rk-hy .hy-hist button:hover:not([disabled]){background:rgba(120,80,40,.10);transform:translateY(-1px)}
 .rk-hy .hy-hist button[disabled]{opacity:.32;cursor:default}
 html.sh-shell.sh-is-night .rk-hy .hy-hist button{color:#e8d2ae}
+/* v327: the fading edges of the strip no longer cut the top of a lifted photograph (the mask covered the rail's own height only) */
+.rk-hy .hy-fs-rail{box-sizing:content-box;padding:40px 0 10px;margin:-40px 0 -10px}
+/* v327: a spread with no other compositions says so on its button at once, quietly */
+.rk-hy .hy-cp.none .hy-cp-ask{opacity:.55;cursor:default;box-shadow:none;filter:saturate(.6)}
+.rk-hy .hy-cp .hy-cp-ask{transition:opacity .5s ease,filter .5s ease}
+/* v327: «открыть без фото / с фото» on an episode's opening */
+.rk-hy .hy-cap .hy-epf{all:unset;cursor:pointer;margin-left:10px;padding:2px 10px;border-radius:999px;font:italic 13px/1.4 'CormorantCy',Georgia,serif;color:#7a4f22;background:rgba(255,248,234,.55);box-shadow:0 0 0 1px rgba(150,105,55,.35);transition:background .25s ease,box-shadow .25s ease;pointer-events:auto}
+.rk-hy .hy-cap .hy-epf:hover{background:rgba(255,248,234,.9);box-shadow:0 0 0 1px rgba(150,105,55,.6)}
+html.sh-shell.sh-is-night .rk-hy .hy-cap .hy-epf{color:#e8cf9f;background:rgba(40,30,20,.5);box-shadow:0 0 0 1px rgba(232,200,150,.3)}
+.rk-hy .hy-cp-t .hy-epf{all:unset;cursor:pointer;display:inline-block;margin-left:8px;padding:1px 10px;border-radius:999px;font:italic 13px/1.4 'CormorantCy',Georgia,serif;letter-spacing:0;text-transform:none;color:#7a4f22;background:rgba(255,248,234,.55);box-shadow:0 0 0 1px rgba(150,105,55,.35);transition:background .25s ease,box-shadow .25s ease}
+.rk-hy .hy-cp-t .hy-epf:hover{background:rgba(255,248,234,.95);box-shadow:0 0 0 1px rgba(150,105,55,.6)}
+html.sh-shell.sh-is-night .rk-hy .hy-cp-t .hy-epf{color:#e8cf9f;background:rgba(40,30,20,.5);box-shadow:0 0 0 1px rgba(232,200,150,.3)}

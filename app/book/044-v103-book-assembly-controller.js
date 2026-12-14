@@ -246,7 +246,7 @@
         page.uid,page.id,page.type,page.title,page.episode,page.episodeLine,page.included,fastFingerprint(JSON.stringify(page.footnotes||[])),
         fastFingerprint(page.text),fastFingerprint(page.semanticHtml),page.quote,page.eraDate,page.dateLabel,
         page.dateMode,page.dateWatermark,page.bookRole,page.continuation,
-        page.isEpisodeStart,page.dropCapPreference,page.explanation,
+        page.isEpisodeStart,page.noPhotoOpen,page.dropCapPreference,page.explanation,
         page.openingLeftVariant,page.openingInitialText,page.importantLine,page.marginNote,page.inlineQuote,
         page.ctxHandwrittenNote,
         JSON.stringify(page.editorialOverrides||{}),
@@ -775,7 +775,7 @@
           photoCount:Number(p.photoCount)||0,
           wordCount:Number(p.wordCount)||0,
           userEdited:!!p.userEdited, sample:p.sample===true,
-          isEpisodeStart:p.isEpisodeStart===true,
+          isEpisodeStart:p.isEpisodeStart===true,noPhotoOpen:p.noPhotoOpen===true,
           openingLeftVariant:String(p.openingLeftVariant||p.chapterOpeningVariant||'').trim().toLowerCase(),
           openingInitialText:String(p.openingInitialText||p.initialText||'').trim(),
           importantLine:String(p.importantLine||p.emphasis||p.important||'').trim(),
@@ -3234,7 +3234,7 @@
     const sheetWidth=spreadMode?size[0]*2:size[0];
     // Page mode keeps the canonical rule: @page{size:${size[0]}mm ${size[1]}mm;margin:0}
     const [,pageHeight]=currentPageSize();
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261212-v326"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261212-v327"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
 .book-preview-spread.is-cover::after,.book-preview-spread.is-cover::before{display:none!important}
 .book-preview-spread>.book-preview-half.is-ghost{visibility:hidden!important;background:none!important;box-shadow:none!important;pointer-events:none}
 </style>

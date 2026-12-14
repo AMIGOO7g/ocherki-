@@ -1403,3 +1403,8 @@ html body .sheet.ghost>.kind-tab::before{mix-blend-mode:multiply;background-imag
 html body.host-night .sheet.ghost>.kind-tab::before{opacity:1}
 html body.host-night .sheet.active>.kind-tab{background:#e9e2d8 url("../../assets/keeper/sheet-paper.jpg") right center/cover!important}
 .kind-tab span{position:relative;z-index:1}
+/* v327: the bookmarks of the sheets are solid — of their own sheet's paper, nothing seen through them */
+html body .sheet.ghost.g2,html body .sheet.ghost.g3{opacity:1}
+html body .sheet.ghost.g2.stack-cascade-in,html body .sheet.ghost.g3.stack-cascade-in{--stack-end-opacity:1}
+html body .sheet>.kind-tab{background-color:#efe3cf}
+html body.host-night .sheet>.kind-tab{background-color:#d9cdbb}

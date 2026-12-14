@@ -1071,8 +1071,8 @@
       const episodes=chapter.runs.filter(run=>run.page?.isEpisodeStart===true&&run.start>0&&String(run.page.text||'').trim()).map(run=>{
         // A photo marked as the hero's portrait keeps its own spread: it never
         // opens an episode.
-        const photoPosition=chapter.photos.findIndex(photo=>photo._sourcePageUid===run.sourcePageUid&&imageSource(photo)&&photo.portraitHero!==true&&photo.noOpen!==true&&/* v317: a photograph that only came along with a sheet carried in «Рукопись» does not open its episode */!String(photo.heroName||'').trim());
-        if(photoPosition<0&&!run.opensEpisode)return null;
+        /* v327: «без фото» — the episode opens without a photograph when its sheet says so (its photographs stay in its text) */const photoPosition=run.page?.noPhotoOpen===true?-1:chapter.photos.findIndex(photo=>photo._sourcePageUid===run.sourcePageUid&&imageSource(photo)&&photo.portraitHero!==true&&photo.noOpen!==true&&/* v317: a photograph that only came along with a sheet carried in «Рукопись» does not open its episode */!String(photo.heroName||'').trim());
+        if(photoPosition<0&&!run.opensEpisode&&run.page?.noPhotoOpen!==true)return null;
         const photo=photoPosition>=0?chapter.photos[photoPosition]:null,story=String(photo?.story||'').trim().match(/^[^.!?…]+[.!?…]?/u)?.[0]||'';
         if(photo)photo._episodeOpening=true;
         return {offset:run.start+(run.text.length-String(run.page.text).length),photoPosition,opened:false,pageIndex:chapter.pages.indexOf(run.page),
@@ -1084,6 +1084,16 @@
       // v313: a part inside the chapter stops the text where its next sheet begins, like an episode, and comes before it
       (chapter.innerParts||[]).forEach(part=>{const at=episodes.findIndex(item=>item.offset>=part.at);episodes.splice(at<0?episodes.length:at,0,{offset:part.at,opened:false,isPart:true,part});});
       const pendingEpisode=()=>episodes.find(item=>!item.opened&&item.offset===sourceOffset);
+      /* v327: an episode is a wall — the director's chance and its counters start anew at each episode, from that episode's own
+         photographs, so a change in one episode does not lay the others anew; and a photograph is never pulled from a later episode */
+      const wallOf=item=>item?.isPart?chapter.pages.indexOf(item.part?.page):item?.pageIndex;
+      const nextWall=()=>{for(const item of episodes){if(item.opened)continue;const w=wallOf(item);if(Number.isInteger(w)&&w>=0)return w;}return Infinity;};
+      const episodeSeed=(from,to,key)=>textSeed(String(chapter.sectionId)+'|'+key+'|'+chapter.photos.filter(photo=>{const s=Number(photo._sourcePageIndex??-1);return s>=from&&s<to;}).map(photo=>photo.id||'').join(','))||1;
+      photoBeatSeed=episodeSeed(-1,nextWall(),'0');
+      const episodeStart=item=>{const k=episodes.indexOf(item),w=wallOf(item),base=Math.max(0,chapterNoOf(chapter.sectionId)-1)+k+1;
+        let to=Infinity;for(const other of episodes.slice(k+1)){const x=wallOf(other);if(Number.isInteger(x)&&x>=0){to=x;break;}}
+        photoBeatSeed=episodeSeed(Number.isInteger(w)?w:0,to,String(w));bookCycleStep=base;darkNotes=base;accentBeat=base;soloStep=base;openStep=base;
+        lastAccentAt=-9;lastDarkAt=-99;lastPhotoBeat='';recentPhotoBeats=[];portraitCount=base;t10Count=base;t12Count=base;};
       const consume = (page,side) => {
         const boundary=episodes.find(item=>!item.opened&&item.offset>sourceOffset)?.offset;
         const whole=rest,limit=boundary!=null?rest.slice(0,boundary-sourceOffset):rest;rest=limit;
@@ -1132,6 +1142,8 @@
       const assetId=(photo,position)=>String(photo?.id||imageSource(photo)||`photo-${position}`);
       const detailIndex=chapter.photos.findIndex((photo,photoPosition)=>{
         if(isPortraitHero(photo))return false;
+        // v327: the episode is a wall — the chapter's second spread never takes an episode's photographs
+        if(Number(photo?._sourcePageIndex??-1)>=nextWall())return false;
         if(photoPosition===photoIndex||!imageSource(photo)||photoIndex>=0&&imageSource(photo)===imageSource(chapter.photos[photoIndex]))return false;
         return true;
       });
@@ -1236,7 +1248,12 @@
       };
       // With no text left after the opening page the detail spread would face
       // an empty page: it is left out and its photos close the chapter.
-      const detail=fixedText.text&&ctxPhoto&&(secondaryPhoto||ctxNote)?P('ctx-detail-sq',{
+      // v327: the second spread is always there — with no words left after the opening page its left page is a quote
+      if(!fixedText.text&&ctxPhoto&&(secondaryPhoto||ctxNote)){
+        const q=String(fixedInput.quote||fixedInput.pullQuote||chapter.first.quote||chapter.first.pullQuote||chapter.title||'').trim();
+        if(q)fixedText=P('quote',{layout:'quote',master:'D01-QUOTE',sectionId:chapter.sectionId,source:chapter,quote:q,quoteTone:'light',ctxQuoteFill:true});
+      }
+      const detail=(fixedText.text||fixedText.ctxQuoteFill)&&ctxPhoto&&(secondaryPhoto||ctxNote)?P('ctx-detail-sq',{
         layout:'ctx-detail-sq',master:'D01-CTX-DETAIL-SQ',sectionId:chapter.sectionId,source:chapter,
         photoIndex:ctxPhotoIndex,secondaryPhotoIndex:secondaryPhotoIndex>=0?secondaryPhotoIndex:null,
         mainPhotoAssetId:assetId(ctxPhoto,ctxPhotoIndex),secondaryPhotoAssetId:secondaryPhoto?assetId(secondaryPhoto,secondaryPhotoIndex):null,
@@ -1246,7 +1263,10 @@
       }):null;
       if(detail){usedPhotoIndices.add(ctxPhotoIndex);usedPhotoSources.add(photoKey(ctxPhoto));if(secondaryPhoto){usedPhotoIndices.add(secondaryPhotoIndex);usedPhotoSources.add(photoKey(secondaryPhoto));}}
       const textFallback=detail?null:nextTextPage('right');
-      if(fixedText.text)spreads.push({id:`d01_chapter_${index+1}_${detail?'ctx_detail':'text_fallback'}`,master:detail?'D01-SPREAD-POST-OPENING-CTX':'D01-SPREAD-POST-OPENING-TEXT',sectionId:chapter.sectionId,left:fixedText,right:detail||textFallback,fixedRhythm:true,ctxSkipped:!detail});
+      // v327: the second spread mirrors from chapter to chapter (odd chapters: photographs on the right, even: on the left)
+      const ctxMirror=Boolean(detail)&&chapterNoOf(chapter.sectionId)%2===0;
+      if(ctxMirror)detail.ctxMirror=true;
+      if(fixedText.text||detail)spreads.push({id:`d01_chapter_${index+1}_${detail?'ctx_detail':'text_fallback'}`,master:detail?'D01-SPREAD-POST-OPENING-CTX':'D01-SPREAD-POST-OPENING-TEXT',sectionId:chapter.sectionId,left:ctxMirror?detail:fixedText,right:ctxMirror?fixedText:detail||textFallback,fixedRhythm:true,ctxSkipped:!detail,ctxMirror});
       const usablePhotoIndices=chapter.photos.map((photo,photoPosition)=>imageSource(photo)?photoPosition:-1).filter(photoPosition=>photoPosition>=0);
       let portraitGiven=false;
       // P01 — the hero's portrait (the author ticked «Портрет героя»): portrait
@@ -1288,7 +1308,7 @@
       let textSpreadStreak=detail?0:(fixedText.text?1:0);
       let darkFadeInserted=false;
       const nextVisualPhoto=()=>{
-        const unused=usablePhotoIndices.find(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition]))&&!isPortraitHero(chapter.photos[photoPosition]));
+        const wall=nextWall();const unused=usablePhotoIndices.find(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition]))&&!isPortraitHero(chapter.photos[photoPosition])&&!(Number(chapter.photos[photoPosition]._sourcePageIndex??-1)>=wall));
         if(unused!=null){usedPhotoIndices.add(unused);usedPhotoSources.add(photoKey(chapter.photos[unused]));return unused;}
         return -1;
       };
@@ -1349,7 +1369,7 @@
       }
       while(rest){
         const episode=pendingEpisode();
-        if(episode&&episode.isPart){balanceChapterEnding(episode.offset);episode.opened=true;const pt=episode.part,uid=pt.page.uid||pt.page.id;
+        if(episode&&episode.isPart){balanceChapterEnding(episode.offset);episodeStart(episode);episode.opened=true;const pt=episode.part,uid=pt.page.uid||pt.page.id;
           /* v318: as before an episode, the photographs of the sheets before a part are laid before it (a part carried in «Рукопись»
              after a sheet came before that sheet's photographs) */
           {const nr=(chapter.runs||[]).find(r=>r.start===pt.at),pi=nr?chapter.pages.indexOf(nr.page):(pt.at===Number.MAX_SAFE_INTEGER?chapter.pages.length:-1),mk=pos=>{usedPhotoIndices.add(pos);usedPhotoSources.add(photoKey(chapter.photos[pos]));return pos;};
@@ -1364,7 +1384,7 @@
           spreads.push({id:`d01_ipart_${uid}`,master:'D01-SPREAD-PART',sectionId:chapter.sectionId,left,right});continue;}
         if(episode){
           // Close the previous episode's text as at a chapter end.
-          balanceChapterEnding(episode.offset);
+          balanceChapterEnding(episode.offset);episodeStart(episode);
           // The pause beside the closed text quotes it as it now stands.
           const closing=spreads.at(-1);
           if(closing?.right?.kind==='t08-pause'&&closing.left?.text){closing.right.quoteSource=closing.left.text;closing.right.avoidAccents=usedAccents.slice();}
