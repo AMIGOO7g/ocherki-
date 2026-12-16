@@ -534,7 +534,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-hr{background:rgba(232,210,174,.22)}
 .rk-hy .hy-fs::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 3px 7px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 html.sh-shell.sh-is-night .rk-hy .hy-fs::before{opacity:1}
 .rk-hy .hy-fs-k{writing-mode:vertical-rl;rotate:180deg;font:600 10px/1.3 Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#8a4a16;margin-right:10px;text-align:center;flex:none}
-.rk-hy .hy-fs-add{flex:none;width:62px;height:calc(var(--fh,90px) - 2px);margin:0 12px 14px 0;border:1.5px dashed #a0784a;border-radius:6px;background:rgba(255,250,238,.35);display:grid;place-items:center;align-content:center;color:#7a5530;font:italic 15px/1.1 'CormorantCy',serif;cursor:pointer;transition:background .3s ease,transform .2s ease}
+.rk-hy .hy-fs-add{flex:none;width:62px;height:var(--fh,90px);margin:0 12px 0 0;position:relative;top:4px;box-sizing:border-box;border:1.5px dashed #a0784a;border-radius:6px;background:rgba(255,250,238,.35);display:grid;place-items:center;align-content:center;color:#7a5530;font:italic 15px/1.1 'CormorantCy',serif;cursor:pointer;transition:background .3s ease,transform .2s ease}
 .rk-hy .hy-fs-add b{display:block;font:300 28px/1 Georgia,serif}
 .rk-hy .hy-fs-add:hover{background:rgba(255,250,238,.7)}
 .rk-hy .hy-fs-rail{position:relative;flex:1;min-width:0;height:100%;overflow:visible;clip-path:inset(-260px 0 -12px 0)}
@@ -633,7 +633,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-hintb{background:#2c241c;color:#ecd6b0;box-
 .rk-hy .hy-cp-ch{display:block;max-width:150px;text-align:center;font:italic 12px/1.2 'CormorantCy',serif;color:#7a5530}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-ch{color:#d9c29c}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-no{color:#e7cfa4;border-color:rgba(217,178,122,.55)}
-.hy-xfly{position:fixed;z-index:2147483060;pointer-events:none;object-fit:cover;border:3px solid #fbf7ef;box-shadow:0 10px 24px rgba(40,25,10,.35);border-radius:2px}
+.hy-xfly{position:fixed;z-index:2147483620;pointer-events:none;object-fit:cover;border:3px solid #fbf7ef;box-shadow:0 10px 24px rgba(40,25,10,.35);border-radius:2px}
 
 /* v323: the compositions' plate always open, as tall as «Фото книги»; the line under the spread goes into it */
 .rk-hy .hy-cap{display:none!important}
@@ -750,3 +750,37 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp-t .hy-epf{color:#e8cf9f;background:rgba(
 .rk-hy .hy-th .dpk-page.dpk-noscan::after{content:'нет скана';font-size:110px;padding:18px 60px;border-width:6px;bottom:8%}
 /* v328: re-laying indicator */
 .rk-hy .hy-relay{transition:filter .45s ease,opacity .45s ease;filter:brightness(.88) saturate(.85);opacity:.82}
+/* v329: the sheets seen under the little spreads */
+.rk-hy .hy-th>.hy-shb{position:absolute;left:4px;right:4px;top:calc(100% + 2px);height:3px;border-radius:2px;pointer-events:none;transition:opacity .4s ease,background-color 2.45s cubic-bezier(.37,0,.63,1);opacity:.75}
+.rk-hy .hy-th>.hy-shb.t0{background:#a7794a}.rk-hy .hy-th>.hy-shb.t1{background:#7f8a66}
+.rk-hy .hy-th>.hy-shn{position:absolute;left:-6px;right:-6px;top:calc(100% + 26px);font:italic 600 12.5px 'CormorantCy',serif;letter-spacing:.02em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+.rk-hy .hy-th>.hy-shn.t0{color:#8a5a2e}.rk-hy .hy-th>.hy-shn.t1{color:#5f6a48}
+html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shb.t0{background:#d9b27a}html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shb.t1{background:#b9c49a}
+html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shn.t0{color:#e6c48a}html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shn.t1{color:#cdd6ae}
+.rk-hy .hy-th.hy-same>.hy-shb{opacity:1;height:4px}
+.rk-hy .hy-th.hy-same{box-shadow:0 0 0 2px rgba(196,150,86,.55),0 8px 20px rgba(60,40,20,.18)}
+/* v329: what a change touched glows a moment */
+.rk-hy .hy-th{transition:translate .55s cubic-bezier(.22,.75,.25,1),rotate .55s cubic-bezier(.22,.75,.25,1),scale .22s ease,opacity .3s ease,box-shadow .9s ease}
+.rk-hy .hy-th.hy-chg{box-shadow:0 0 0 3px rgba(222,170,86,.85),0 0 26px 6px rgba(240,196,110,.55)}
+/* v329: the lock and the cross ride on the card; the lock has its own colour (deep green) once closed */
+.rk-hy .hy-fc>.hy-phx.in-card{left:auto;right:-6px;top:-10px;transform:none;transition:opacity .22s ease,transform .3s cubic-bezier(.22,.75,.25,1)}
+.rk-hy .hy-fc:hover>.hy-phx.in-card{transform:translateY(-9px)}
+.rk-hy .hy-phx button{width:24px;height:24px;background:rgba(251,246,236,.97)}
+.rk-hy .hy-phx.locked .lk{background:#4f6b55;color:#f3efe2;border-color:#4f6b55}
+.rk-hy .hy-fc.locked::after,.rk-hy .hy-lkm::after{background-color:#4f6b55!important}
+.rk-hy .hy-lkm{outline-color:rgba(79,107,85,.75)!important}
+.rk-hy .hy-fc.locked::after{transition:transform .3s cubic-bezier(.22,.75,.25,1)}.rk-hy .hy-fc.locked:hover::after{transform:translateY(-8px)}
+/* v329: while a photo is carried, the frame tools of the big spread step aside, and the place it would take is framed clearly */
+html.hy-carry .photo-frame-tools{display:none!important}
+.hy-bigtg{position:fixed;z-index:2147483590;pointer-events:none;border:3px solid rgba(222,170,86,.95);border-radius:3px;box-shadow:0 0 0 9999px rgba(20,12,4,.0),0 0 28px 6px rgba(240,196,110,.6),inset 0 0 0 999px rgba(240,200,120,.16);opacity:0;transition:opacity .18s ease,left .12s ease,top .12s ease,width .12s ease,height .12s ease}
+.hy-bigtg.on{opacity:1}
+.hy-bigtg b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:italic 600 17px 'CormorantCy',serif;color:#3a2412;background:rgba(251,244,230,.95);border-radius:999px;padding:5px 16px;white-space:nowrap;box-shadow:0 3px 10px rgba(40,25,10,.3)}
+html.hy-bigon .hy-cue{opacity:0!important}
+/* v329: the director thinking — three dots on the open spread and its little one */
+.rk-hy .hy-dots{position:absolute;left:50%;top:50%;z-index:40;display:flex;gap:7px;padding:9px 14px;border-radius:20px;background:rgba(40,28,18,.72);box-shadow:0 4px 14px rgba(0,0,0,.35);transform:translate(-50%,-50%) scale(.85);opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none}
+.rk-hy .hy-dots.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.rk-hy .hy-dots b{width:8px;height:8px;border-radius:50%;background:#e7c98f;animation:hyDot 1.1s ease-in-out infinite}
+.rk-hy .hy-dots b:nth-child(2){animation-delay:.18s}.rk-hy .hy-dots b:nth-child(3){animation-delay:.36s}
+.rk-hy .hy-th .hy-dots{padding:6px 10px;gap:5px}.rk-hy .hy-th .hy-dots b{width:6px;height:6px}
+@keyframes hyDot{0%,100%{opacity:.3;transform:translateY(0)}45%{opacity:1;transform:translateY(-4px)}}
+.rk-hy .hy-relay .hy-dots{filter:none}

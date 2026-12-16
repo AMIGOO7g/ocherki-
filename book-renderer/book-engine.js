@@ -1289,9 +1289,11 @@
         const right=heroName||heroYears||heroRole||heroNote
           ?P('p01-text',{...shared,layout:'p01-text',master:'D01-P01-TEXT',heroName,heroYears,heroRole,heroNote})
           :nextTextPage('right')||P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()});
-        spreads.push({master:'D01-SPREAD-P01',sectionId:chapter.sectionId,
-          left:P('p01-portrait',{...shared,layout:'p01-portrait',master:'D01-P01-PORTRAIT'}),
-          right,fixedRhythm:true,beat:'p01'});
+        /* v329: a portrait spread close after another (within two spreads) is laid mirrored — the name on the left, the portrait on the right */
+        const portraitPg=P('p01-portrait',{...shared,layout:'p01-portrait',master:'D01-P01-PORTRAIT'});
+        const near=spreads.slice(-3).some(x=>x?.beat==='p01'&&!x.p01Mirror)&&right.kind==='p01-text';
+        if(near){portraitPg.p01Mirror=true;right.p01Mirror=true;}
+        spreads.push({master:'D01-SPREAD-P01',sectionId:chapter.sectionId,left:near?right:portraitPg,right:near?portraitPg:right,fixedRhythm:true,beat:'p01',p01Mirror:near||undefined});
         portraitGiven=true;
       };
       // Accent budget: per chapter at most one angled-card spread (T10, beside
@@ -1872,6 +1874,10 @@
           const first=left[0],wish=String(chapter.photos[first]?.layoutPreference||''),isWide=photoAspect(chapter.photos[first])>=1.45;
           const options=[...(left.length>=2?['pair','quoteband']:[]),...(left.length>=3?['closing3']:[]),'photoquote',...(isWide?['panorama']:[])];
           let choice=options.includes(wish)?wish:left.length===1?'photoquote':left.length===2||left.length===4?'pair':'closing3';
+          /* v329: never more than two photo spreads running — a third gathers three or four photographs on one page, facing a quote */
+          {let run=0;for(let k=spreads.length-1;k>=0&&spreads[k].sectionId===chapter.sectionId&&/PHOTO-CLOSING|PANORAMA|PHOTO-MOSAIC|PHOTO-VIGNETTE|LARGE-PHOTO/.test(spreads[k].master);k--)run++;
+            if(run>=2&&left.length>=3&&!options.includes(wish)){const group=left.splice(0,Math.min(4,left.length)).map(mark);
+              closing(P('mosaic',{layout:'mosaic',master:'D01-MOSAIC',sectionId:chapter.sectionId,source:chapter,photoIndices:group,title:chapter.title}),left.length?large(left.shift()):pause(),'mosaic',options,{master:'D01-SPREAD-PHOTO-MOSAIC'});continue;}}
           /* v315: never the same closing spread twice running (four photos made two identical pairs) unless the author chose it */
           {const prev=spreads[spreads.length-1],prevBeat=prev?.sectionId===chapter.sectionId?prev.beat:'';
             if(!options.includes(wish)&&choice===prevBeat){const alt=['closing3','quoteband','pair','photoquote'].find(x=>x!==prevBeat&&options.includes(x)&&!(x==='photoquote'&&prevBeat==='photoquote'));if(alt)choice=alt;}}
@@ -1893,6 +1899,10 @@
           closing(P('two-photo',{layout:'photo-duo',master:'D01-TWO-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndices:pair,title:chapter.title}),left.length?large(left.shift()):pause(),'closing3',options);
         }
       }
+      /* v329: two spreads alike running (a photo and a quote, twice) — the second is laid mirrored: the quote first, the photo after */
+      {const sym=new Set(['large-photo','t08-pause','quote']);const sig=x=>x&&x.left&&x.right?x.left.kind+'|'+x.right.kind:'';
+        for(let k=spreads.length-1;k>0&&spreads[k].sectionId===chapter.sectionId;k--){const a2=spreads[k],b2=spreads[k-1];
+          if(b2.sectionId!==chapter.sectionId||a2.mirrored||b2.mirrored)continue;if(sig(a2)&&sig(a2)===sig(b2)&&a2.left.kind!==a2.right.kind&&sym.has(a2.left.kind)&&sym.has(a2.right.kind)&&!/EPISODE|CHAPTER|P01|PANORAMA/.test(a2.master)){const t=a2.left;a2.left=a2.right;a2.right=t;a2.mirrored=true;}}}
       // Document/photos retain their existing masters; manuscript text is never routed through them.
       // A long transcript continues on the following pages at its usual size
       // (cut at sentence ends, as full as a text page).

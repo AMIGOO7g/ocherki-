@@ -425,7 +425,7 @@
     setTimeout(()=>{busy=false;try{syncVars();syncNotes();}catch(_){}},1300);}
   // to: 'write' — the page goes back into «Так ляжет», the desk comes back from the left; 'manuscript' — the book goes off to the
   // right whole and «Рукопись» opens on the open spread's sheet under it
-  function close(to,after,tries=0){if(!isOpen){after?.();return;}/* v321: closed before its one leaf to the chosen spread — that spread is still the one the sheet is on */if(leafT){clearTimeout(leafT);leafT=0;if(want0>0)cur=want0;}if(!tries)J('книга','закрытие → '+(to||''));window.__ocherkiHideFrameTools?.();if((busy||flipping)&&tries<15){setTimeout(()=>close(to,after,tries+1),200);return;}busy=true;
+  function close(to,after,tries=0){if(!isOpen){after?.();return;}/* v321: closed before its one leaf to the chosen spread — that spread is still the one the sheet is on */if(leafT){clearTimeout(leafT);leafT=0;if(want0>0)cur=want0;}/* v329: «Рукопись» opens on the spread the book was open at */if(typeof cur==='number')window.__ocherkiBookAt=cur;if(!tries)J('книга','закрытие → '+(to||''));window.__ocherkiHideFrameTools?.();if((busy||flipping)&&tries<15){setTimeout(()=>close(to,after,tries+1),200);return;}busy=true;
     // v286: the plates go back under the book first, then the book goes
     // v289: and before them the little spreads go back under the book's lower edge (the reverse of its coming)
     pmenu.hidden=true;cmenu.hidden=true;notes.classList.remove('unfold');wrapMode=false;wrapOff();
