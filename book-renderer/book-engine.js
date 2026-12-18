@@ -815,7 +815,7 @@
     // contents (always on a right page), the thanks, the dedication, the epigraph; the pages pair into spreads. The contents take only
     // the photo laid on their own sheet (the cover's photo came onto the contents by itself): it lies across both pages under a veil
     {
-      const contentsPhoto=(byId('contents')?.pages||[]).flatMap(page=>page?.photos||[]).find(photo=>imageSource(photo));
+      const contentsPhoto=(byId('contents')?.pages||[]).flatMap(page=>page?.photos||[]).find(photo=>imageSource(photo)&&photo.outOfBook!==true);
       const allText = id => (byId(id)?.pages||[]).filter(page=>page&&page.included!==false&&!page.sample&&String(page.text||'').trim()).map(page=>String(page.text).trim()).join('\n\n');
       const matterAll = (id,kind,master,title) => { if(!hasMatter(id)) return null; const section=byId(id), source=section?.pages?.find(page=>page.included!==false)||{}; const more=allText(id); return P(kind,{master,title:source.title||section.title||title,text:source.sample?String(source.text??''):(more||String(source.text??'')),source,meta:bookMeta}); };
       const contentsBook = contentsPhoto ? P('contents-right',{meta:bookMeta,items:contentsPage.items,tocSource:{photos:[contentsPhoto],title:''}}) : contentsPage;
@@ -1126,7 +1126,8 @@
       // v277: the photo the author put in place of the opening one opens the chapter, whatever its proportions
       const pinned=chapter.photos.findIndex(photo=>photo?.openingPin===true&&heroEligible(photo));
       const heroIndex = pinned>=0 ? pinned : firstPageIndex!=null ? firstPageIndex : chapter.photos.findIndex(photo=>openingFits(photo,1.05));
-      const photoIndex = heroIndex >= 0 ? heroIndex : chapter.photos.findIndex(photo=>heroEligible(photo)&&!isPortraitHero(photo));
+      /* v332: the opening the author left without a photograph stays without one (no other photo is pulled onto it) */const openBare=chapter.pages?.[0]?.noPhotoOpen===true&&pinned<0;
+      const photoIndex = openBare ? -1 : heroIndex >= 0 ? heroIndex : chapter.photos.findIndex(photo=>heroEligible(photo)&&!isPortraitHero(photo));
       const openingQuote = String(chapter.first.quote || chapter.first.pullQuote || chapter.title);
       const left = photoIndex >= 0
         ? P('chapter',{layout:'chapter-photo',master:'D01-CHAPTER-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex,chapterNo:chapterNoOf(chapter.sectionId),title:chapter.title})
@@ -1282,19 +1283,20 @@
         // A photo not yet measured (edgeTone empty) keeps the old rotation.
         const edgeTone=String(photo.edgeTone||'');
         const veryLight=Number(photo?.inferred?.brightness)>.6; /* v308: a very light photograph stands on the light page unless the author chose the dark */
-        let variant=String(photo.heroVariant||(veryLight||edgeTone==='light'||edgeTone==='mid'?'A':edgeTone==='dark'?'C':['A','C'][portraitCount++%2])).toUpperCase()==='C'?'C':'A';
+        /* v332: the author's choice may carry the side too — «AL»/«CL» portrait on the left, «AR»/«CR» on the right (mirrored) */const hvRaw=String(photo.heroVariant||'').toUpperCase(),heroSide=/^[AC][LR]$/.test(hvRaw)?hvRaw[1]:'';
+        let variant=String(hvRaw.slice(0,1)||(veryLight||edgeTone==='light'||edgeTone==='mid'?'A':edgeTone==='dark'?'C':['A','C'][portraitCount++%2])).toUpperCase()==='C'?'C':'A';
         if(variant==='C')(chapterAccents.dark++,lastDarkAt=spreads.length);
         const shared={sectionId:chapter.sectionId,source:chapter,photoIndex,p01Variant:variant,pageFormat:meta.format||'square',title:chapter.title};
         const heroName=String(photo.heroName||photo.people||photo.caption||nameHint||'').trim(),heroYears=String(photo.heroYears||photo.year||'').trim(),heroRole=String(photo.heroRole||'').trim(),heroNote=String(photo.heroNote||'').trim();
         // Without a name, years or role the right page would stand empty:
         // the chapter's text goes on there instead (or a quiet quote).
-        /* v331: the name/years page by the portrait (the photo's caption written there by hand) is not laid any more — the author did not want it;
-           the chapter's text goes on beside the portrait, or a quiet pause */
-        void heroName;void heroYears;void heroRole;void heroNote;
-        const right=nextTextPage('right')||P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()});
+        /* v332: the name/years page by the portrait is back (it was taken away in v331 by mistake) */
+        const right=heroName||heroYears||heroRole||heroNote
+          ?P('p01-text',{...shared,layout:'p01-text',master:'D01-P01-TEXT',heroName,heroYears,heroRole,heroNote})
+          :nextTextPage('right')||P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()});
         /* v329: a portrait spread close after another (within two spreads) is laid mirrored — the name on the left, the portrait on the right */
         const portraitPg=P('p01-portrait',{...shared,layout:'p01-portrait',master:'D01-P01-PORTRAIT'});
-        const near=spreads.slice(-3).some(x=>x?.beat==='p01'&&!x.p01Mirror)&&right.kind==='p01-text';
+        const near=heroSide==='R'?true:heroSide==='L'?false:spreads.slice(-3).some(x=>x?.beat==='p01'&&!x.p01Mirror)&&right.kind==='p01-text';
         if(near){portraitPg.p01Mirror=true;right.p01Mirror=true;}
         spreads.push({master:'D01-SPREAD-P01',sectionId:chapter.sectionId,left:near?right:portraitPg,right:near?portraitPg:right,fixedRhythm:true,beat:'p01',p01Mirror:near||undefined});
         portraitGiven=true;

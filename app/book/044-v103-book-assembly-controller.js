@@ -108,6 +108,7 @@
     const x=frameNum(photo.frameX),y=frameNum(photo.frameY);
     return {x:Number.isFinite(x)?x:50,y:Number.isFinite(y)?y:50,zoom:Math.min(3,Math.max(.5,Number(photo.frameZoom)||1))};
   }
+  let frameGlide=false;
   function applyFrame(id,frame,save=true){
     for(const photo of framePhotos(id)){
       if(frame){photo.frameX=frame.x;photo.frameY=frame.y;photo.frameZoom=frame.zoom;}
@@ -115,7 +116,8 @@
     }
     // the old book's spread and the book on the desk (and the leaf turning over it) show the same framing
     document.querySelectorAll(`:is(#bookPreviewSpread,.bk-board .bk-spread,.bq-curl.bk-curl,.rk-hy .hy-sp) img[data-frame-photo="${CSS.escape(id)}"]`).forEach(img=>{if(img.closest('.dpk-doc-whole'))return;/* v331: the Рукопись's open spread shows the shift too (it did not move there) */
-      img.style.removeProperty('object-position');img.style.removeProperty('transform');img.style.removeProperty('transform-origin');img.style.removeProperty('object-fit');
+      if(frameGlide){img.style.setProperty('transition','transform .26s cubic-bezier(.3,.7,.3,1), object-position .26s cubic-bezier(.3,.7,.3,1)');clearTimeout(img._fgT);img._fgT=setTimeout(()=>img.style.removeProperty('transition'),320);}
+       img.style.removeProperty('object-position');img.style.removeProperty('transform');img.style.removeProperty('transform-origin');img.style.removeProperty('object-fit');
       // v305: one step below «fill» shows the whole photo (nothing cut off), the rest of the frame in the page's own colour
       if(frame&&frame.zoom<1)img.style.setProperty('object-fit','contain','important');
       if(!frame)return;
@@ -172,8 +174,8 @@
       const id=frameTarget.dataset.framePhoto,frame=frameOf(id),kind=button.dataset.frame;
       if(kind==='shift'){frameShift=frameShift===id?'':id;syncShift();return;}
       if(kind==='reset'){applyFrame(id,null);return;}
-      frame.zoom=kind==='out'&&frame.zoom<=1?.5:kind==='in'&&frame.zoom<1?1:Math.round(Math.min(3,Math.max(1,frame.zoom+(kind==='in'?.15:-.15)))*100)/100;
-      applyFrame(id,frame);
+      /* v332: small steps (5%) that glide (the 15% jumps were too coarse) */frame.zoom=kind==='out'&&frame.zoom<=1?.5:kind==='in'&&frame.zoom<1?1:Math.round(Math.min(3,Math.max(1,frame.zoom+(kind==='in'?.05:-.05)))*100)/100;
+      frameGlide=true;applyFrame(id,frame);frameGlide=false;
     });}
     const pick=event=>{const img=event.target.closest?.('img[data-frame-photo]');return img&&img.dataset.framePhoto&&!img.closest('.dpk-doc-whole')?img:null;};/* v331: a document scan is never shifted or cut */
     previewSpread.addEventListener('mouseover',event=>{const img=pick(event);if(img)showFrameTools(img);});
@@ -2628,6 +2630,9 @@
   // v234: the book on the desk («Книга», app/book/desk-book.js) reads the laid-out book through this: its spreads, their pages as
   // the director draws them, the page's size, the format and the photographs' colour (a change lays the book out again)
   const sectionTitleOf=id=>{const sec=(structure?.sections||[]).find(x=>x.id===id);return sec?String(sec.title||''):'';};
+  /* v332: the hero's composition — its page (light A / dark C) and side (left L / right R) */
+  function heroIdOf(sp){const v=String([sp?.left,sp?.right].find(p=>p?.p01Variant)?.p01Variant||'C');return (v==='A'?'hero-light':'hero-dark')+(sp?.p01Mirror?'-r':'');}
+  function heroWant(id){return (/^hero-light/.test(id)?'A':'C')+(/-r$/.test(id)?'R':'L');}
   window.__ocherkiBook={
     ready:()=>quietAssemble()?bookSpreads.length:0,
     // the book as it is laid out now, without laying it out (0 when it is not up to date)
@@ -2667,7 +2672,7 @@
     // the spread's compositions (as the old book offered them): those that fit, and the one it has now; none — the spread has no photo
     compositions(i){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return null;const own=String(ref.photo.layoutPreference||'auto').toLowerCase();
       // v276: the hero's portrait tells which of its two pages it lies on now
-      if(sp.beat==='p01'){const v=String([sp.left,sp.right].find(p=>p?.p01Variant)?.p01Variant||'C');return {now:v==='A'?'hero-light':'hero-dark',list:compositionChoices(sp).map(x=>({id:x.id,label:x.label}))};}
+      if(sp.beat==='p01')return {now:heroIdOf(sp),list:compositionChoices(sp).map(x=>({id:x.id,label:x.label}))};
       if(sp.beat==='episode')return {now:own==='episode-large'?'episode-large':'episode-small',list:compositionChoices(sp).map(x=>({id:x.id,label:x.label}))};
       return {now:own!=='auto'?own:String(sp.beat||'auto'),list:compositionChoices(sp).filter(x=>x.ok&&x.id!=='auto').map(x=>({id:x.id,label:x.label}))};},
     // a spread laid out in another composition: its photo keeps the choice (the sheet is told too), the book is laid out anew; the
@@ -2677,8 +2682,8 @@
     compose(i,id){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return i;const {page,photo,photoIndex}=ref;
       // v276: the hero's portrait on a dark or a light page is the photo's own setting, not a composition
       // v277: «вернуть как было» on the hero's spread gives the choice back to the book (the portrait's own page)
-      if(id==='auto'&&photo.heroVariant)id=photo.heroVariant==='A'?'hero-light':'hero-dark',photo.__heroBack=true;
-      if(/^hero-/.test(id)){const want=photo.__heroBack?'':id==='hero-light'?'A':'C',pid=String(photo.id||'');delete photo.__heroBack;photo.heroVariant=want;
+      if(id==='auto'&&photo.heroVariant)id='hero-back',photo.__heroBack=true;
+      if(/^hero-/.test(id)){const want=photo.__heroBack?'':heroWant(id),pid=String(photo.id||'');delete photo.__heroBack;photo.heroVariant=want;
         (structure?.sections||[]).forEach(x=>(x.pages||[]).forEach(pg=>(pg.photos||[]).forEach(ph=>{if(pid&&String(ph.id||'')===pid)ph.heroVariant=want;})));
         try{document.getElementById('v35SheetFrame')?.contentWindow?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'setPhotoProps',photoId:pid,props:{heroVariant:want}},'*');}catch(_){}
         window.__ocherkiPeekSig='';quietAssemble();return i;}
@@ -2693,7 +2698,7 @@
     // of the chapter after it would change. Kept per spread and composition until the book changes.
     variant(i,id){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return null;const bk=bookKey(),key=bk+'|'+i+'|'+id;if(variantCache.bk!==bk){variantCache.clear();variantCache.bk=bk;lookCache.clear();}if(variantCache.has(key)){const v=variantCache.get(key);variantCache.delete(key);variantCache.set(key,v);return v;}
       const sec=(structure?.sections||[]).find(x=>x.id===ref.page.sectionId);if(!sec)return null;const pid=String(ref.photo.id||''),src=String(ref.photo.src||'');
-      const stand=ocDeep(sec);(stand.pages||[]).forEach(pg=>(pg.photos||[]).forEach(ph=>{if((pid&&String(ph.id||'')===pid)||(!pid&&ph.src===src)){if(/^hero-/.test(id))ph.heroVariant=id==='hero-light'?'A':'C';else ph.layoutPreference=id;}}));
+      const stand=ocDeep(sec);(stand.pages||[]).forEach(pg=>(pg.photos||[]).forEach(ph=>{if((pid&&String(ph.id||'')===pid)||(!pid&&ph.src===src)){if(/^hero-/.test(id))ph.heroVariant=heroWant(id);else ph.layoutPreference=id;}}));
       const before=localSpreads(sec),after=localSpreads(sec,stand);if(!after)return null;
       const holds=x=>spreadPhotoRefs(x).some(r=>pid?String(r.photo.id||'')===pid:r.photo.src===src);
       /* v290: the same photograph may stand on several sheets of the chapter (one picture put in twice): the spread is found by which of
@@ -2706,13 +2711,16 @@
       const host=(pg,side,kind)=>pg?slimPhotos(pageCanvasHost(pg,side,kind,kind==='preview')):'';
       const res={single:!!v.single||!v.left||!v.right,mini:{left:host(v.left,'left','mini'),right:host(v.right,'right','mini')},full:{left:host(v.left,'left','preview'),right:host(v.right,'right','preview')},changed,master:v.master};
       /* v290: how it looks, to tell a variant that comes out the same as another (a composition the spread cannot hold falls back to one it can) */res.look=lookOf(res.mini.left,res.mini.right);
+      /* v332: its composition apart from the photographs in it — the director tells two spreads of one composition by it */res.shape=shapeOf(v);
       /* v291: only the last few dozen are kept (each holds four pages with their photographs; the cache grew with every spread turned and every format) */
       variantCache.set(key,res);while(variantCache.size>36)variantCache.delete(variantCache.keys().next().value);return res;},
     // v290: how the spread looks as it lies now (its little picture), to set beside its variants
     lookNow(i){const sp=bookSpreads[i];if(!sp)return '';const bk=bookKey();if(lookCache.bk!==bk){lookCache.clear();lookCache.bk=bk;}const k=i+'|'+(sp.master||'');if(lookCache.has(k))return lookCache.get(k);
       const h=(pg,side)=>pg?pageCanvasHost(pg,side,'mini',false):'';const v=lookOf(h(sp.left,'left'),h(sp.right,'right'));lookCache.set(k,v);return v;},
+    // v332: the composition the spread lies in now, apart from its photographs
+    shapeNow(i){return shapeOf(bookSpreads[i]);},
     // v276: the spread's photo back to the director's own choice
-    own(i){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return 'auto';const hv=String(ref.photo.heroVariant||'');if(hv==='A'||hv==='C')return hv==='A'?'hero-light':'hero-dark';return String(ref.photo.layoutPreference||'auto').toLowerCase();},
+    own(i){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return 'auto';const hv=String(ref.photo.heroVariant||'').toUpperCase();if(/^[AC]/.test(hv))return (hv[0]==='A'?'hero-light':'hero-dark')+(hv[1]==='R'?'-r':'');return String(ref.photo.layoutPreference||'auto').toLowerCase();},
     // v276: the director's report for the author (photos sent to the album, photos too small for their place), each with the
     // spread to open
     report:()=>(window.__ocherkiDirectorReport||[]).map(r=>({...r,spread:bookSpreads.findIndex(sp=>[sp.left,sp.right].some(pg=>pg&&(r.pageNo?pg.pageNo===r.pageNo:pg.sectionId===r.sectionId)))})),
@@ -2982,6 +2990,7 @@
   // v290: a little spread's picture without what differs between two drawings of the same thing (ids, numbers of the build)
   /* v291: a short fingerprint (the whole little spread, with its photographs inline, was kept as the key — hundreds of kilobytes
      for each variant of each spread, and the constructor ran out of memory) */
+  function shapeOf(sp){if(!sp)return '';const t=pg=>pg?(pg.template||pg.master||pg.kind||'')+(pg.photoIndex!=null?'+ph':'')+(pg.p01Variant?'/'+pg.p01Variant:''):'';return [sp.master||'',t(sp.left),t(sp.right)].join('|');}
   function lookOf(l,r){const n=h=>String(h||'').replace(/data:[^"')\s]{64,}/g,m=>'d'+m.length+m.slice(-40)).replace(/\s(?:id|data-[\w-]*(?:uid|key|id|at)[\w-]*)="[^"]*"/gi,'').replace(/\s+/g,' ').trim();
     const t=n(l)+'#'+n(r);let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
     h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return t.length+':'+(h1>>>0).toString(36)+(h2>>>0).toString(36);}
@@ -2989,7 +2998,8 @@
     // The hero's portrait has its own two choices: on a dark or on a light page.
     // v307: an episode's photo — small with a handwritten line, or on the whole page
     if(sp?.beat==='episode'){const cur=[sp.left,sp.right].some(p=>p?.kind==='large-photo')?'episode-large':'episode-small';return [{id:'episode-small',label:'Маленькое фото и подпись от руки'},{id:'episode-large',label:'Фото на всю страницу'}].map(x=>({...x,ok:true,current:x.id===cur}));}
-    if(sp?.beat==='p01'){const cur=String([sp.left,sp.right].find(p=>p?.p01Variant)?.p01Variant||'C');return [{id:'hero-dark',label:'Портрет героя на тёмном',ok:cur!=='C'},{id:'hero-light',label:'Портрет героя на светлом',ok:cur!=='A'}].map(x=>({...x,ok:true,current:(x.id==='hero-dark')===(cur==='C')}));}
+    /* v332: the portrait on the left or on the right (mirrored) — four compositions */
+    if(sp?.beat==='p01'){const now=heroIdOf(sp);return [{id:'hero-dark',label:'Портрет слева, на тёмном'},{id:'hero-light',label:'Портрет слева, на светлом'},{id:'hero-dark-r',label:'Портрет справа, на тёмном'},{id:'hero-light-r',label:'Портрет справа, на светлом'}].map(x=>({...x,ok:true,current:x.id===now}));}
     // Only what can really show this spread's photo (a panorama needs a wide
     // one…); older books without the per-photo list use the spread's list.
     const id=String(spreadPhotoRef(sp)?.photo?.id||''),own=id&&sp?.beatOptionsByPhoto?.[id];
@@ -3079,11 +3089,11 @@
       rebuildComposition(want==='episode-large'?'Фото на всю страницу…':'Маленькое фото…');return;}
     if(sp.beat==='p01'){
       const cur=String([sp.left,sp.right].find(p=>p?.p01Variant)?.p01Variant||'C');
-      const want=chosen==='hero-light'?'A':chosen==='hero-dark'?'C':(cur==='C'?'A':'C');if(want===cur&&chosen)return;
+      const want=/^hero-/.test(chosen||'')?heroWant(chosen):(cur==='C'?'A':'C')+(sp.p01Mirror?'R':'L');if(chosen&&chosen===heroIdOf(sp))return;
       for(const ph of framePhotos(String(photo.id||'')))ph.heroVariant=want;
       try{document.getElementById('v35SheetFrame')?.contentWindow?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'setPhotoProps',photoId:String(photo.id||''),props:{heroVariant:want}},'*');}catch(_){}
       // v97: the same rebuild as every composition — it always unlocks the keys and the spread.
-      rebuildComposition(want==='A'?'Портрет на светлом…':'Портрет на тёмном…');return;}
+      rebuildComposition(want[0]==='A'?'Портрет на светлом…':'Портрет на тёмном…');return;}
     // The arrows step only through compositions that fit this spread, so
     // every press really changes the spread.
     const choices=compositionChoices(sp).filter(item=>item.ok&&item.id!=='auto');
@@ -3244,14 +3254,14 @@
     const sheetWidth=spreadMode?size[0]*2:size[0];
     // Page mode keeps the canonical rule: @page{size:${size[0]}mm ${size[1]}mm;margin:0}
     const [,pageHeight]=currentPageSize();
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261218-v331"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261218-v332"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
 .book-preview-spread.is-cover::after,.book-preview-spread.is-cover::before{display:none!important}
 .book-preview-spread>.book-preview-half.is-ghost{visibility:hidden!important;background:none!important;box-shadow:none!important;pointer-events:none}
 </style>
 </body></html>`;
   }
   // v277: the role a photo has in the book as last laid out — 'opening' when it opens its chapter (a replaced photo keeps it)
-  window.__ocherkiPhotoRole=id=>{if(!id)return '';for(const sp of bookSpreads)for(const pg of [sp?.left,sp?.right]){if(!pg||pg.layout!=='chapter-photo')continue;const ph=pg.source?.photos?.[pg.photoIndex];if(ph&&String(ph.id)===String(id))return 'opening';}return '';};
+  window.__ocherkiPhotoRole=id=>{if(!id)return '';for(const sp of bookSpreads)for(const pg of [sp?.left,sp?.right]){if(!pg)continue;const ph=pg.source?.photos?.[pg.photoIndex];if(!ph||String(ph.id)!==String(id))continue;if(pg.layout==='chapter-photo')return 'opening';/* v332 */if(sp.master==='D01-SPREAD-EPISODE-OPENING'&&pg===sp.left)return 'episode';}return '';};
   window.__ocherkiPrintHtml=mode=>standalonePrintHtmlForMode(mode||pdfExportMode);
   async function exportBookPdf(){
     const el=pdfElements();

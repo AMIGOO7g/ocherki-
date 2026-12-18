@@ -481,28 +481,28 @@ html.hy-carry,html.hy-carry *{-webkit-user-select:none!important;user-select:non
 /* v320 — «Рукопись» is where the book is put together: at the middle, under the logo, a brass plate as high as the room under the
    bar (as far from the bar as from the screen's foot) with the keys of the top row: photo, episode, sheet, document, part, chapter;
    then to the editor and away. A key pressed puts the new thing after the chosen spread; carried between the little spreads — where it is let go */
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:var(--s,44px);height:var(--s,44px);border-radius:50%;border:0;padding:0;background:none;cursor:pointer;color:var(--ink);transition:color 2.45s cubic-bezier(.37,0,.63,1),opacity .9s ease,transform 70ms ease}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx).is-night .k{color:var(--ink-night)}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k:active{translate:0 3px}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k::before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(145deg,var(--metal1) 0%,var(--metal2) 24%,var(--metal3) 62%,var(--metal4) 100%);box-shadow:inset 0 1px 0 rgba(255,246,228,.35),inset 0 -1px 0 rgba(63,43,29,.42),0 2px 0 rgba(62,42,29,.56),0 6px 10px rgba(0,0,0,.24)}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k::after{content:"";position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle at 50% 53%,rgba(255,255,255,.14) 0%,rgba(255,255,255,.05) 24%,transparent 47%),radial-gradient(circle at 50% 50%,var(--face1) 0%,var(--face2) 43%,var(--face3) 72%,var(--face4) 100%);box-shadow:inset 0 4px 5px rgba(0,0,0,.28),inset 0 1px 1px rgba(0,0,0,.34),inset 0 0 0 1px rgba(73,52,35,.34)}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k .nf{position:absolute;inset:2px;border-radius:50%;z-index:1;background:radial-gradient(circle at 50% 50%,var(--night1) 0%,var(--night2) 43%,var(--night3) 72%,var(--night4) 100%);box-shadow:inset 0 4px 5px rgba(0,0,0,.46),inset 0 2px 2px rgba(0,0,0,.58),inset 0 0 0 1px rgba(24,17,13,.82);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx).is-night .k .nf{opacity:1}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k .c{position:absolute;inset:0;z-index:3;display:grid;place-items:center}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k svg{width:44%;height:44%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k img{position:absolute;left:4px;top:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain;border-radius:50%;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k img.ln{opacity:0}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx).is-night .k img.ln{opacity:1}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx).is-night .k img.ld{opacity:0}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .gl{position:absolute;inset:0;border-radius:50%;z-index:0;pointer-events:none;opacity:0;transition:opacity .9s cubic-bezier(.4,0,.2,1);box-shadow:0 0 0 1.5px rgba(255,200,140,.95),0 0 14px 3px rgba(255,150,60,.75),0 0 38px 10px rgba(255,120,40,.35)}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k:hover .gl{opacity:.6}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k .gl{inset:0;box-shadow:inset 0 0 0 2px rgba(255,214,166,.95),0 0 0 1px rgba(255,200,140,.85),0 0 14px 3px rgba(255,150,60,.72),0 0 34px 9px rgba(255,120,40,.3)}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k.glow::before,.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k:hover::before{box-shadow:inset 0 1px 0 rgba(255,246,228,.35),inset 0 -1px 0 rgba(63,43,29,.42);transition:box-shadow .9s ease}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k.glow .gl{opacity:1}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k.glow .c,.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k:hover .c{color:#ffe2b8;transition:color .9s ease}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx):not(.is-night) .k.glow .c,.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx):not(.is-night) .k:hover .c{color:#8a4510}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k,.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k *,.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .lb{transition:color 2.45s cubic-bezier(.37,0,.63,1),stroke 2.45s cubic-bezier(.37,0,.63,1),fill 2.45s cubic-bezier(.37,0,.63,1),text-shadow 2.45s cubic-bezier(.37,0,.63,1),opacity 2.45s cubic-bezier(.37,0,.63,1),filter .6s}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k .gl{transition:opacity .9s cubic-bezier(.4,0,.2,1)!important}.rk-hy .hy-pl{position:absolute;z-index:5;pointer-events:auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;border-radius:18px;padding:16px 6px 12px;isolation:isolate;font-family:'CormorantCy',Georgia,serif;
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:var(--s,44px);height:var(--s,44px);border-radius:50%;border:0;padding:0;background:none;cursor:pointer;color:var(--ink);transition:color 2.45s cubic-bezier(.37,0,.63,1),opacity .9s ease,transform 70ms ease}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf).is-night .k{color:var(--ink-night)}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k:active{translate:0 3px}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k::before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(145deg,var(--metal1) 0%,var(--metal2) 24%,var(--metal3) 62%,var(--metal4) 100%);box-shadow:inset 0 1px 0 rgba(255,246,228,.35),inset 0 -1px 0 rgba(63,43,29,.42),0 2px 0 rgba(62,42,29,.56),0 6px 10px rgba(0,0,0,.24)}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k::after{content:"";position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle at 50% 53%,rgba(255,255,255,.14) 0%,rgba(255,255,255,.05) 24%,transparent 47%),radial-gradient(circle at 50% 50%,var(--face1) 0%,var(--face2) 43%,var(--face3) 72%,var(--face4) 100%);box-shadow:inset 0 4px 5px rgba(0,0,0,.28),inset 0 1px 1px rgba(0,0,0,.34),inset 0 0 0 1px rgba(73,52,35,.34)}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k .nf{position:absolute;inset:2px;border-radius:50%;z-index:1;background:radial-gradient(circle at 50% 50%,var(--night1) 0%,var(--night2) 43%,var(--night3) 72%,var(--night4) 100%);box-shadow:inset 0 4px 5px rgba(0,0,0,.46),inset 0 2px 2px rgba(0,0,0,.58),inset 0 0 0 1px rgba(24,17,13,.82);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf).is-night .k .nf{opacity:1}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k .c{position:absolute;inset:0;z-index:3;display:grid;place-items:center}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k svg{width:44%;height:44%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k img{position:absolute;left:4px;top:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain;border-radius:50%;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k img.ln{opacity:0}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf).is-night .k img.ln{opacity:1}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf).is-night .k img.ld{opacity:0}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .gl{position:absolute;inset:0;border-radius:50%;z-index:0;pointer-events:none;opacity:0;transition:opacity .9s cubic-bezier(.4,0,.2,1);box-shadow:0 0 0 1.5px rgba(255,200,140,.95),0 0 14px 3px rgba(255,150,60,.75),0 0 38px 10px rgba(255,120,40,.35)}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k:hover .gl{opacity:.6}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k .gl{inset:0;box-shadow:inset 0 0 0 2px rgba(255,214,166,.95),0 0 0 1px rgba(255,200,140,.85),0 0 14px 3px rgba(255,150,60,.72),0 0 34px 9px rgba(255,120,40,.3)}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k.glow::before,.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k:hover::before{box-shadow:inset 0 1px 0 rgba(255,246,228,.35),inset 0 -1px 0 rgba(63,43,29,.42);transition:box-shadow .9s ease}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k.glow .gl{opacity:1}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k.glow .c,.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k:hover .c{color:#ffe2b8;transition:color .9s ease}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf):not(.is-night) .k.glow .c,.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf):not(.is-night) .k:hover .c{color:#8a4510}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k,.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k *,.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .lb{transition:color 2.45s cubic-bezier(.37,0,.63,1),stroke 2.45s cubic-bezier(.37,0,.63,1),fill 2.45s cubic-bezier(.37,0,.63,1),text-shadow 2.45s cubic-bezier(.37,0,.63,1),opacity 2.45s cubic-bezier(.37,0,.63,1),filter .6s}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k .gl{transition:opacity .9s cubic-bezier(.4,0,.2,1)!important}.rk-hy .hy-pl{position:absolute;z-index:5;pointer-events:auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;border-radius:18px;padding:16px 6px 12px;isolation:isolate;font-family:'CormorantCy',Georgia,serif;
   border:3px solid transparent;background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box;
   box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 3px 7px rgba(70,45,25,.4),0 5px 10px rgba(60,40,20,.26)}
 .rk-hy .hy-pl::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 3px 7px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
@@ -510,7 +510,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-pl::before{opacity:1}
 .rk-hy .hy-kick{display:block;text-align:center;font:600 10px/1.35 Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#8a4a16;margin-bottom:4px;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
 .rk-hy .hy-keys{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
 .rk-hy .hy-kc{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;cursor:grab;touch-action:none;user-select:none}
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx) .k{position:relative;left:auto;bottom:auto;transform:none;flex:none;cursor:inherit}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf) .k{position:relative;left:auto;bottom:auto;transform:none;flex:none;cursor:inherit}
 .rk-hy .hy-kc b{font:italic 15px/1 'CormorantCy',Georgia,serif;font-weight:400;color:#3a2614;text-align:center;width:100%;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
 .rk-hy .hy-kc:hover b{color:#8a4510}
 .rk-hy .hy-kc.hy-act b{color:#8a4510}
@@ -547,7 +547,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-fs::before{opacity:1}
 .rk-hy .hy-fc:hover img{transform:translateY(-7px) scale(1.09);box-shadow:0 10px 22px rgba(40,25,10,.34)}
 
 .rk-hy .hy-fc.off img{opacity:.45;filter:grayscale(.45)}
-.rk-hy .hy-fc.hero img{outline:1.5px solid #b8893f;outline-offset:2px}
+/* v332: the portrait's card has no gold ring of its own (after a turn it looked like a second frame left behind) */
 .rk-hy .hy-fc.cur img{border-color:#e7c98f;box-shadow:0 0 0 2px #b8893f,0 3px 10px rgba(60,40,20,.35)}
 .rk-hy .hy-fc.cur span{color:#8a4a16;font-weight:600}
 .rk-hy .hy-fc.pressed img{transform:scale(.96)}
@@ -827,10 +827,28 @@ html.hy-carry,html.hy-carry *{cursor:grabbing!important}
 /* v331: thinner threads */
 .rk-hy .hy-phx .th{width:1px!important;margin-left:-.5px!important;opacity:.75!important}
 /* v331: the plate beside the hero's portrait */
-.rk-hy .hy-heroq{position:fixed;z-index:60;width:330px;box-sizing:border-box;padding:14px 16px 12px;border-radius:18px;background:linear-gradient(#fbf6ec,#efe3cc);border:1px solid #c9a063;box-shadow:0 14px 34px rgba(0,0,0,.4);font:italic 600 18px 'PTSerifCy',Georgia,serif;color:#3b2a1c;line-height:1.25;opacity:0;translate:0 8px;transition:opacity .3s ease,translate .3s ease;pointer-events:none}
-.rk-hy .hy-heroq.on{opacity:1;translate:0 0;pointer-events:auto}
-.rk-hy .hy-heroq small{display:block;margin-top:6px;font:italic 15px 'PTSerifCy',Georgia,serif;color:#6a5a4a}
-.rk-hy .hy-heroq .bt{display:flex;gap:10px;margin-top:14px}
-.rk-hy .hy-heroq button{flex:1 1 auto;padding:10px 12px;border-radius:20px;font:600 15px 'PTSerifCy',Georgia,serif;white-space:nowrap;border:1px solid #b8894f;background:radial-gradient(circle at 40% 30%,#fffaf0,#ecdcbf);color:#3b2a1c;cursor:pointer;transition:background .2s ease}
-.rk-hy .hy-heroq button.go{background:radial-gradient(circle at 40% 30%,#e9c98f,#b8894f);color:#fffaf0}
-.rk-hy .hy-heroq button:hover{filter:brightness(1.05)}
+
+/* v332: the hero's portrait — the red frame outside the photo; on the drop it darkens and asks with two brass keys */
+.rk-hy .hy-hf{position:fixed;z-index:60;pointer-events:none;box-sizing:border-box;border-radius:2px;outline:3px solid rgba(178,66,58,.92);outline-offset:4px;box-shadow:0 0 0 10px rgba(178,66,58,.16),0 0 28px rgba(178,66,58,.35);background:rgba(25,16,8,0);opacity:0;transition:opacity .25s ease,background .35s ease}
+.rk-hy .hy-hf.on{opacity:1}
+.rk-hy .hy-hf.ask{pointer-events:auto;background:rgba(25,16,8,.5)}
+.rk-hy .hy-hf .hf-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;transition:opacity .3s ease .08s}
+.rk-hy .hy-hf.ask.on .hf-in{opacity:1}
+.rk-hy .hy-hf .hf-t{font:italic 600 18px 'PTSerifCy',Georgia,serif;color:#fbf3e4;text-shadow:0 1px 3px rgba(0,0,0,.7);text-align:center;padding:0 8px}
+.rk-hy .hy-hf .hf-k{display:flex;gap:22px}
+.rk-hy .hy-hf .hf-b{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.rk-hy .hy-hf .hf-b .k{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;cursor:pointer}
+.rk-hy .hy-hf .hf-b b{font:italic 16px/1 'CormorantCy',Georgia,serif;color:#3a2614;background:rgba(244,232,210,.94);padding:4px 10px;border-radius:999px}
+.rk-hy .hy-hf .hf-b:active .k{translate:0 3px}
+/* v332: a composition of one page (the cover, the back cover) shows that one page only — no white page beside it */
+.rk-hy .hy-cv.single .hy-cv-p{background:transparent!important;box-shadow:none!important}
+.rk-hy .hy-cv.single .hy-cv-p>i{visibility:hidden;background:transparent}
+.rk-hy .hy-cv.single .hy-cv-p>i:not(:empty){visibility:visible;background:#fbf6ec;box-shadow:0 1px 1px rgba(0,0,0,.25),0 3px 8px rgba(60,40,20,.28)}
+.rk-hy .hy-cv.single.cur .hy-cv-p>i:not(:empty){box-shadow:0 0 0 2px #b8893f,0 3px 10px rgba(60,40,20,.35)}
+/* v332: the cover alone — only its page casts a shadow (the shadow of a left page that is not there is gone) */
+.rk-hy .hy-sp.single,.rk-hy .hy-sp.single:hover{box-shadow:none!important}
+.rk-hy .hy-sp.single:hover .hy-R{box-shadow:0 14px 34px rgba(40,25,10,.34)}
+
+/* v332: the lock and the bin go down when pressed, as the keys above */
+.rk-hy .hy-phx .k.pr{translate:0 3px}
+.rk-hy .hy-phx .k.pr .gl{opacity:1}
