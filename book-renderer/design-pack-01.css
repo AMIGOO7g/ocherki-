@@ -3409,3 +3409,8 @@ body .dpk-page.dpk-quote.dpk-q-right .dpk-quote-mark{margin-left:auto!important}
 
 /* v330: the caption of a document scan stands centred under the scan */
 html body .dpk-page.dpk-document-image:is(.left,.right) > .dpk-caption:not(.dpk-inline-caption):not(.dpk-photo-rail-caption):not(.dpk-caption-line){left:36px!important;right:36px!important;text-align:center!important}
+
+/* v331: a document scan stands whole in the middle of its page, the caption right under it (variant Б) */
+html body .dpk-page.dpk-document.dpk-document-image .dpk-document-scan.dpk-doc-whole{position:absolute!important;inset:70px 70px 80px!important;width:auto!important;height:auto!important;background:transparent!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:16px!important;overflow:visible!important}
+html body .dpk-page.dpk-document.dpk-document-image .dpk-document-scan.dpk-doc-whole>img{position:static!important;inset:auto!important;display:block!important;flex:0 0 auto!important;max-width:none!important;max-height:none!important;min-height:0!important;object-fit:contain!important;object-position:50% 50%!important;transform:none!important;box-shadow:0 1px 4px rgba(40,25,10,.22)!important;background:#fff!important}
+html body .dpk-page.dpk-document.dpk-document-image .dpk-document-scan.dpk-doc-whole>.dpk-doc-cap{position:static!important;flex:0 0 auto!important;max-width:100%!important;text-align:center!important;font:italic 400 14px/1.3 'PTSerifCy',Georgia,serif!important;color:var(--dpk-muted)!important}

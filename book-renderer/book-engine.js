@@ -1288,9 +1288,10 @@
         const heroName=String(photo.heroName||photo.people||photo.caption||nameHint||'').trim(),heroYears=String(photo.heroYears||photo.year||'').trim(),heroRole=String(photo.heroRole||'').trim(),heroNote=String(photo.heroNote||'').trim();
         // Without a name, years or role the right page would stand empty:
         // the chapter's text goes on there instead (or a quiet quote).
-        const right=heroName||heroYears||heroRole||heroNote
-          ?P('p01-text',{...shared,layout:'p01-text',master:'D01-P01-TEXT',heroName,heroYears,heroRole,heroNote})
-          :nextTextPage('right')||P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()});
+        /* v331: the name/years page by the portrait (the photo's caption written there by hand) is not laid any more — the author did not want it;
+           the chapter's text goes on beside the portrait, or a quiet pause */
+        void heroName;void heroYears;void heroRole;void heroNote;
+        const right=nextTextPage('right')||P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()});
         /* v329: a portrait spread close after another (within two spreads) is laid mirrored — the name on the left, the portrait on the right */
         const portraitPg=P('p01-portrait',{...shared,layout:'p01-portrait',master:'D01-P01-PORTRAIT'});
         const near=spreads.slice(-3).some(x=>x?.beat==='p01'&&!x.p01Mirror)&&right.kind==='p01-text';

@@ -93,7 +93,9 @@
   // Block 2: the author moves a photo inside its frame (drag), enlarges it
   // (+ / −) or returns it to the book's own framing («Как было», or a double
   // click). Only the framing changes: no rebuild, the text is untouched.
-  let frameWatch=0,frameTools=null,frameTarget=null,frameHideTimer=0,frameSaveTimer=0,frameDrag=null;
+  let frameWatch=0,frameTools=null,frameTarget=null,frameHideTimer=0,frameSaveTimer=0,frameDrag=null,frameShift='';
+  /* v331: in the Рукопись a press-and-drag carries the photograph; its shift inside the frame is turned on by «Сдвинуть» */
+  window.__ocherkiFrameShift=()=>frameShift;
   const frameNum=value=>value==null||value===''?NaN:Number(value);
   function framePhotos(id){
     const out=[];
@@ -112,7 +114,7 @@
       else{delete photo.frameX;delete photo.frameY;delete photo.frameZoom;}
     }
     // the old book's spread and the book on the desk (and the leaf turning over it) show the same framing
-    document.querySelectorAll(`:is(#bookPreviewSpread,.bk-board .bk-spread,.bq-curl.bk-curl) img[data-frame-photo="${CSS.escape(id)}"]`).forEach(img=>{
+    document.querySelectorAll(`:is(#bookPreviewSpread,.bk-board .bk-spread,.bq-curl.bk-curl,.rk-hy .hy-sp) img[data-frame-photo="${CSS.escape(id)}"]`).forEach(img=>{if(img.closest('.dpk-doc-whole'))return;/* v331: the Рукопись's open spread shows the shift too (it did not move there) */
       img.style.removeProperty('object-position');img.style.removeProperty('transform');img.style.removeProperty('transform-origin');img.style.removeProperty('object-fit');
       // v305: one step below «fill» shows the whole photo (nothing cut off), the rest of the frame in the page's own colour
       if(frame&&frame.zoom<1)img.style.setProperty('object-fit','contain','important');
@@ -139,42 +141,46 @@
     if(img.closest('.rk-hy')){/* v330: top-left of the photo — the keys hang at its top-right, the hints stay below the spread */const bl=Math.max(box.left,page.left),bt=Math.max(box.top,page.top),br=Math.min(box.right,page.right);left=Math.max(page.left+8,bl+10);top=bt+10;if(br-bl<frameTools.offsetWidth+120)top=Math.min(page.bottom-8,Math.min(box.bottom,page.bottom)-10)-frameTools.offsetHeight;}
     frameTools.style.left=Math.round(left)+'px';frameTools.style.top=Math.round(top)+'px';
   }
+  function syncShift(){if(!frameTools)return;const rk=!!frameTarget?.closest?.('.rk-hy'),onS=rk&&frameShift&&frameShift===frameTarget?.dataset?.framePhoto;frameTools.classList.toggle('in-rk',rk);frameTools.classList.toggle('shift-on',!!onS);const b=frameTools.querySelector('.pft-shift');if(b)b.textContent=onS?'Готово':'Сдвинуть';const h=frameTools.querySelector('.pft-hint');if(h)h.textContent=rk?'Потяните фото':'Потяните фото, чтобы сдвинуть';document.documentElement.classList.toggle('oc-frame-shift',!!onS);}
   function showFrameTools(img){
     clearTimeout(frameHideTimer);
-    frameTarget=img;frameTools.hidden=false;frameTools.style.zIndex=img.closest('.bk-board,.rk-hy')?'2147483090':'';placeFrameTools(img);
+    if(frameTarget!==img&&frameShift&&frameShift!==img?.dataset?.framePhoto)frameShift='';
+    frameTarget=img;frameTools.hidden=false;frameTools.style.zIndex=img.closest('.bk-board,.rk-hy')?'2147483090':'';syncShift();placeFrameTools(img);
     // v263: the hint never stays without its photo — a page turned or closed under the hand gave no «mouseout», and it hung on
     clearInterval(frameWatch);frameWatch=setInterval(()=>{if(frameDrag)return;const t=frameTarget;
-      if(!t||!t.isConnected||!t.getClientRects().length||(!t.matches(':hover')&&!frameTools.matches(':hover'))){clearInterval(frameWatch);clearTimeout(frameHideTimer);frameTools.hidden=true;frameTarget=null;}},400);
+      if(!t||!t.isConnected||!t.getClientRects().length||(!t.matches(':hover')&&!frameTools.matches(':hover'))){clearInterval(frameWatch);clearTimeout(frameHideTimer);frameTools.hidden=true;frameTarget=null;frameShift='';syncShift();}},400);
   }
   // v264: the book's every change (a turn, a new format or photo mode, a new build, closing) takes the hint away at once
   /* v330: «Рукопись» takes a photograph carried out of its frame away as a whole — the shift begun is undone */
   window.__ocherkiFrameDragAbort=()=>{if(!frameDrag)return false;const d=frameDrag;frameDrag=null;document.body.classList.remove('is-framing-photo');try{d.img.releasePointerCapture?.(d.pid);}catch(_){}try{applyFrame(d.id,d.frame,false);}catch(_){}if(frameTools){frameTools.hidden=true;frameTarget=null;}return true;};
-  window.__ocherkiHideFrameTools=()=>{clearInterval(frameWatch);clearTimeout(frameHideTimer);if(frameTools&&!frameDrag){frameTools.hidden=true;frameTarget=null;}};
+  window.__ocherkiHideFrameTools=()=>{clearInterval(frameWatch);clearTimeout(frameHideTimer);if(frameTools&&!frameDrag){frameTools.hidden=true;frameTarget=null;frameShift='';syncShift();}};
   function hideFrameTools(delay=500){
     clearTimeout(frameHideTimer);
-    frameHideTimer=setTimeout(()=>{if(!frameDrag&&!frameTools.matches(':hover')){frameTools.hidden=true;frameTarget=null;}},delay);
+    frameHideTimer=setTimeout(()=>{if(!frameDrag&&!frameTools.matches(':hover')){frameTools.hidden=true;frameTarget=null;frameShift='';syncShift();}},delay);
   }
   function initPhotoFraming(root=previewSpread){
     if(!root||root.dataset.frameBound==='1')return;
     root.dataset.frameBound='1';const previewSpread=root;
     if(!frameTools){frameTools=document.createElement('div');
     frameTools.className='photo-frame-tools';frameTools.hidden=true;
-    frameTools.innerHTML='<span class="pft-hint">Потяните фото, чтобы сдвинуть</span><button type="button" data-frame="out" title="Уменьшить (до конца — фото целиком)">−</button><button type="button" data-frame="in" title="Увеличить">+</button><button type="button" data-frame="reset" title="Вернуть как было">Как было</button>';
+    frameTools.innerHTML='<button type="button" data-frame="shift" class="pft-shift">Сдвинуть</button><span class="pft-hint">Потяните фото, чтобы сдвинуть</span><button type="button" data-frame="out" title="Уменьшить (до конца — фото целиком)">−</button><button type="button" data-frame="in" title="Увеличить">+</button><button type="button" data-frame="reset" title="Вернуть как было">Как было</button>';
     document.body.appendChild(frameTools);
     frameTools.addEventListener('mouseleave',()=>hideFrameTools());
     frameTools.addEventListener('click',event=>{
       const button=event.target.closest('[data-frame]');if(!button||!frameTarget)return;
       event.preventDefault();event.stopPropagation();
       const id=frameTarget.dataset.framePhoto,frame=frameOf(id),kind=button.dataset.frame;
+      if(kind==='shift'){frameShift=frameShift===id?'':id;syncShift();return;}
       if(kind==='reset'){applyFrame(id,null);return;}
       frame.zoom=kind==='out'&&frame.zoom<=1?.5:kind==='in'&&frame.zoom<1?1:Math.round(Math.min(3,Math.max(1,frame.zoom+(kind==='in'?.15:-.15)))*100)/100;
       applyFrame(id,frame);
     });}
-    const pick=event=>{const img=event.target.closest?.('img[data-frame-photo]');return img&&img.dataset.framePhoto?img:null;};
+    const pick=event=>{const img=event.target.closest?.('img[data-frame-photo]');return img&&img.dataset.framePhoto&&!img.closest('.dpk-doc-whole')?img:null;};/* v331: a document scan is never shifted or cut */
     previewSpread.addEventListener('mouseover',event=>{const img=pick(event);if(img)showFrameTools(img);});
     previewSpread.addEventListener('mouseout',event=>{if(pick(event))hideFrameTools();});
     previewSpread.addEventListener('pointerdown',event=>{
       const img=pick(event);if(!img||event.button!==0)return;
+      if(img.closest('.rk-hy')&&frameShift!==img.dataset.framePhoto)return;
       event.preventDefault();event.stopPropagation();
       const id=img.dataset.framePhoto,frame=frameOf(id);
       // Screen pixels to percent: the cropped-away part of the photo (plus
@@ -3238,7 +3244,7 @@
     const sheetWidth=spreadMode?size[0]*2:size[0];
     // Page mode keeps the canonical rule: @page{size:${size[0]}mm ${size[1]}mm;margin:0}
     const [,pageHeight]=currentPageSize();
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261218-v330"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261218-v331"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
 .book-preview-spread.is-cover::after,.book-preview-spread.is-cover::before{display:none!important}
 .book-preview-spread>.book-preview-half.is-ghost{visibility:hidden!important;background:none!important;box-shadow:none!important;pointer-events:none}
 </style>

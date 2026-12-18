@@ -1490,3 +1490,8 @@ body.oct-book .bd-rail-key,body.oct-book .bd-rail-tip,body.oct-book .bd-rail-ite
 .bq-car .bq-cl{position:absolute;left:18px;top:calc(100% + 6px);width:96px;text-align:center;font:italic 12px Georgia,serif;color:rgba(255,226,189,.7);pointer-events:none;transition:opacity .4s}
 .bq-car:not(.night) .bq-cl{color:rgba(74,51,36,.75)}
 .bq-car.no-comp .bq-cl{opacity:.35}
+/* v331: the shift button is the Рукопись's only (in the book a drag on the photo shifts it, as before) */
+.photo-frame-tools .pft-shift{display:none}
+.photo-frame-tools.in-rk .pft-shift{display:inline-block;font-style:italic}
+.photo-frame-tools.in-rk:not(.shift-on) .pft-hint{display:none}
+.photo-frame-tools.in-rk.shift-on .pft-shift{background:#b8894f;border-color:#e9c98f;color:#fffaf0}

@@ -1231,7 +1231,9 @@
     if (role === 'document') {
       const documentImage = ctx.image ? ctx.image(source, page.photoIndex || 0) : '';
       const documentCaption = caption(page.photoIndex || 0);
-      if (documentImage) return article('D01-DOCUMENT', `<figure class="dpk-document-scan">${image(page.photoIndex || 0)}</figure>${documentCaption ? `<div class="dpk-caption">${documentCaption}</div>` : ''}${folio}`, 'dpk-document-image');
+      /* v331: a document is never cut — the scan stands whole in the middle of its page (the author's shift/zoom does not apply to it),
+         its caption right under it; a wide scan no longer sits at the foot with an empty top */
+      if (documentImage) return article('D01-DOCUMENT', `<figure class="dpk-document-scan dpk-doc-whole">${(() => { const ph = source?.photos?.[page.photoIndex || 0] || {}, ar = Number(ph.width) > 0 && Number(ph.height) > 0 ? Number(ph.width) / Number(ph.height) : .75, H = ((page.pageFormat || meta.format) === 'portrait' ? 1196 : 1000) - 150 - (documentCaption ? 60 : 0), W = 860, w = Math.round(Math.min(W, H * ar)), h = Math.round(w / ar); return image(page.photoIndex || 0).replace(/ style="[^"]*"/, '').replace('<img', `<img style="width:${w}px!important;height:${h}px!important"`); })()}${documentCaption ? `<figcaption class="dpk-doc-cap">${documentCaption}</figcaption>` : ''}</figure>${folio}`, 'dpk-document-image');
       // v271: the letter's hand is sized by its length, by the same measure as the ruled sheet of a scanned document
       const letter = own(page, 'text') ? page.text : source.text || '';
       // v277: one size of hand for the whole letter (by its whole length) — a page that continues it was set larger by its own shortness

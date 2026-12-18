@@ -820,3 +820,17 @@ html.sh-shell.sh-is-night .rk-hy .hy-th em .hy-shn{color:#e6c48a}
 .rk-hy .hy-dots.hy-thread.on{opacity:1}
 .rk-hy .hy-th .hy-dots.hy-thread{bottom:-5px;height:2px}
 @keyframes hyThread{from{background-position:100% 0}to{background-position:-100% 0}}
+/* v331: a photograph on the open spread is taken in the hand; with «Сдвинуть» on it is shifted inside its frame */
+.rk-hy .hy-sp img[data-frame-photo]{cursor:grab!important}
+html.oc-frame-shift .rk-hy .hy-sp img[data-frame-photo]{cursor:move!important}
+html.hy-carry,html.hy-carry *{cursor:grabbing!important}
+/* v331: thinner threads */
+.rk-hy .hy-phx .th{width:1px!important;margin-left:-.5px!important;opacity:.75!important}
+/* v331: the plate beside the hero's portrait */
+.rk-hy .hy-heroq{position:fixed;z-index:60;width:330px;box-sizing:border-box;padding:14px 16px 12px;border-radius:18px;background:linear-gradient(#fbf6ec,#efe3cc);border:1px solid #c9a063;box-shadow:0 14px 34px rgba(0,0,0,.4);font:italic 600 18px 'PTSerifCy',Georgia,serif;color:#3b2a1c;line-height:1.25;opacity:0;translate:0 8px;transition:opacity .3s ease,translate .3s ease;pointer-events:none}
+.rk-hy .hy-heroq.on{opacity:1;translate:0 0;pointer-events:auto}
+.rk-hy .hy-heroq small{display:block;margin-top:6px;font:italic 15px 'PTSerifCy',Georgia,serif;color:#6a5a4a}
+.rk-hy .hy-heroq .bt{display:flex;gap:10px;margin-top:14px}
+.rk-hy .hy-heroq button{flex:1 1 auto;padding:10px 12px;border-radius:20px;font:600 15px 'PTSerifCy',Georgia,serif;white-space:nowrap;border:1px solid #b8894f;background:radial-gradient(circle at 40% 30%,#fffaf0,#ecdcbf);color:#3b2a1c;cursor:pointer;transition:background .2s ease}
+.rk-hy .hy-heroq button.go{background:radial-gradient(circle at 40% 30%,#e9c98f,#b8894f);color:#fffaf0}
+.rk-hy .hy-heroq button:hover{filter:brightness(1.05)}
