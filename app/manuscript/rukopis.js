@@ -838,6 +838,8 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       const arr=keepOwn.slice();let ti=openId?arr.indexOf(openId)+1:0;const ord=[];items.slice(k).forEach(it=>{if(it.t!=='sp')return;info[it.i].pg.forEach(p=>{if(p&&p.phId&&(tail.includes(p.phId)||ownAfter.includes(p.phId))&&!ord.includes(p.phId))ord.push(p.phId);});});
       ord.forEach(id=>{const i=arr.indexOf(id);if(i>=0){if(i<ti)ti--;arr.splice(i,1);arr.splice(ti,0,id);cmds.push({action:'movePhoto',fromSectionId:z.sec===sid||!moved?z.sec:sid,fromPageUid:z.uid,toSectionId:sid,toPageUid:z.uid,photoId:id,toIndex:ti>i?ti+1:ti});}
         else{arr.splice(ti,0,id);cmds.push({action:'movePhoto',fromSectionId:sid,fromPageUid:prevUid,toSectionId:sid,toPageUid:z.uid,photoId:id,toIndex:ti,noOpen:true});}ti++;});
+      /* v333: the sheet's opening carried before its own portrait — the portrait stays after the opening from now on */
+      if(same&&!moved){const heroes=new Set(info.flatMap(x=>x.pg.filter(p=>p&&p.t==='hero'&&p.phId).map(p=>p.phId)));ownAfter.filter(id=>heroes.has(id)).forEach(id=>cmds.push({action:'setPhotoProps',photoId:id,props:{heroAfter:true}}));}
       /* v326: a part carried keeps no photographs of the place it left (they were put onto it) */if(isPartUid(z.uid)){const c2=cmds.filter(c=>c.action!=='movePhoto');if(!c2.length)return false;rebuild(c2,{uid:z.uid},null);return true;}
       rebuild(cmds,{uid:z.uid},null);return true;}
     function moveSec(z,k){{const A=spreadAt(k-1),B=spreadAt(k);if(A&&A.ch&&B&&B.ch&&A.sid===B.sid&&!B.open){const u=pagesOf(z.sec)[0];if(u)return moveSheet({...z,what:'sheet',uid:u},k);}}const it=items[k],b=it?.t==='sp'?info[it.i].sid:it?.sec?.id;if(!b)return false;rebuild({action:'moveSection',sectionId:z.sec,beforeId:b},{sec:z.sec},null);return true;}
@@ -855,7 +857,13 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       if(a&&a.ch){if(!a.tx){const p=[...a.pg].reverse().find(x=>x&&x.phId&&x.owner&&x.t!=='still');if(p){const list=photosOf(p.owner.pageUid),q=list.indexOf(p.phId);return {to:p.owner,before:list[q+1]||null};}}
         const o=a.tx||a.own;if(o)return {to:o,before:null};}
       return null;}
-    function movePhotos(z,k){const T=photoTarget(k);if(!T)return false;const list=photosOf(T.to.pageUid);let idx=T.before?list.indexOf(T.before):list.length;if(idx<0)idx=list.length;
+    function movePhotos(z,k){
+      /* v333: a portrait carried just before or just after its own sheet's opening — it stands there from now on */
+      if(z.hero&&z.ph.length===1){const id=z.ph[0];let o=null;secs().forEach(s=>(s.pages||[]).forEach(p=>{if((p.photos||[]).some(x=>String(x?.id)===id))o={sectionId:s.id,pageUid:p.uid||p.id};}));
+        const op=o?sheetSpreads(o.pageUid)[0]:null,b=spreadAt(k),a=spreadAt(k-1);
+        if(op!=null&&b&&b.i===op){rebuild({action:'setPhotoProps',photoId:id,props:{heroAfter:false}},{ph:id},null);return true;}
+        if(op!=null&&a&&a.i===op){rebuild({action:'setPhotoProps',photoId:id,props:{heroAfter:true}},{ph:id},null);return true;}}
+      const T=photoTarget(k);if(!T)return false;const list=photosOf(T.to.pageUid);let idx=T.before?list.indexOf(T.before):list.length;if(idx<0)idx=list.length;
       const ss=secs(),cmds=[];z.ph.forEach((id,q)=>{let from=null;ss.forEach(s=>(s.pages||[]).forEach(p=>{if((p.photos||[]).some(x=>String(x?.id)===id))from={sectionId:s.id,pageUid:p.uid||p.id};}));if(!from)return;
         cmds.push({action:'movePhoto',fromSectionId:from.sectionId,fromPageUid:from.pageUid,toSectionId:T.to.sectionId,toPageUid:T.to.pageUid,photoId:id,toIndex:idx+q});});
       if(!cmds.length)return false;rebuild(cmds,{ph:z.ph[0]},null);return true;}
@@ -1112,7 +1120,11 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       const o=pages[0];if(!o||!o.f)return null;
       /* v328: a part's spread (either half) takes the photograph as the part's background */{const PP=o.f.pg.find(x=>x&&isPartUid(x.owner?.pageUid));if(PP)return d.z.hero?null:{kind:'pg',owner:PP.owner,side:o.f.pg.indexOf(PP),el:o.el,part:true};}
       /* v332: the cover, the contents and the back cover take the photograph (a copy: it stays in its chapter too) */{const S0=o.f.pg[o.side]||o.f.pg.find(Boolean),sec=S0&&secs().find(s=>s.id===S0.sid);if(sec&&['cover','contents','back-cover'].includes(sec.type))return {kind:'still',sectionId:sec.id,side:o.side,el:o.el,i:o.big?cur:+o.el.dataset.i};}
-      if(!o.f.ch)return null;const P=o.f.pg[o.side];if(!P)return null;
+      if(!o.f.ch)return null;
+      /* v333: an episode's opening without its photograph (a quote stands where it was) takes one again on either half */
+      {const ix=o.big?cur:+o.el.dataset.i,ms=String((window.__ocherkiSpreads||[])[ix]?.master||'');const T=o.f.pg.find(x=>x&&x.t==='text'&&x.owner?.pageUid);
+        if(/EPISODE-OPENING/.test(ms)&&T&&!o.f.pg.some(x=>x&&x.phId&&x.t!=='still')&&!d.z.hero)return {kind:'pg',owner:T.owner,side:o.side,el:o.el,i:ix};}
+      const P=o.f.pg[o.side];if(!P)return null;
       if(P.t==='hero')return null;
       /* v328: a part takes the photograph as its background */if(isPartUid(P.owner?.pageUid))return d.z.hero?null:{kind:'pg',owner:P.owner,side:o.side,el:o.el,part:true};
       /* v325: a page that already has photographs — the nearest one is replaced (a new spread only for an empty page) */
@@ -1204,7 +1216,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       heroQ={f};
       f.querySelector('.no').onclick=e=>{e.stopPropagation();heroAskClose();};
       f.querySelector('.go').onclick=e=>{e.stopPropagation();heroAskClose();if(!on)return;
-        rebuild([{action:'setPhotoFlag',photoId:dn.id,key:'portraitHero',value:false},{action:'swapPhotos',a:id,b:dn.id},{action:'setPhotoFlag',photoId:id,key:'portraitHero',value:true}],{ph:id},()=>{send({action:'histUndo'});send({action:'histUndo'});send({action:'histUndo'});});
+        rebuild({action:'replaceHero',a:id,b:dn.id},{ph:id},()=>send({action:'histUndo'}));
         /* the boy with the kite comes at once (not after the usual moment) */clearTimeout(busyT);spEl.classList.add('hy-relay');if(!cpOpen)kitePlace(true);busyHide.k=1;};}
     function dropStrip(d,ev){document.documentElement.classList.remove('hy-carry');line.classList.remove('on');d.swap?.el.classList.remove('sw0','sw1');d.swap?.img?.classList.remove('hy-slot');d.swap?.host?.classList.remove('hy-slotpg');el.querySelector('.hy-cue')?.classList.remove('on');d.pg?.el.classList.remove('hy-tgt','tg0','tg1');
       fs.classList.remove('hy-fs-out');const dn=d.deny;if(dn?.img)(dn.img.closest('figure,.dpk-x-bg')||dn.img).classList.remove('hy-denyon');if(dn?.why!=='hero'||d.swap||d.pg)heroFrame(null);

@@ -266,7 +266,7 @@
         (page.photos||[]).map(photo=>[
           fastFingerprint(photo.src||photo.dataUrl||photo.dataURL||photo.url||photo.preview||photo.objectUrl||''),
           photo.caption,photo.year,photo.place,photo.people,photo.story,
-          photo.photoMode,photo.colorKind,photo.edgeTone,photo.rightTone,photo.layoutPreference,photo.portraitHero,photo.heroVariant,photo.heroYears,photo.heroRole,photo.heroNote,photo.width,photo.height,photo.orientation,
+          photo.photoMode,photo.colorKind,photo.edgeTone,photo.rightTone,photo.layoutPreference,photo.portraitHero,photo.heroVariant,photo.heroAfter,photo.heroYears,photo.heroRole,photo.heroNote,photo.width,photo.height,photo.orientation,
           photo.focalX,photo.focalY,photo.focalConfirmed,photo.focalSource,photo.ctxHandwrittenNote,photo.id,photo.noOpen,photo.outOfBook,photo.locked,photo.openingPin,photo.manualPlace,/* v328 */JSON.stringify(photo.detailRoi||photo.ctxRoi||photo.roi||null),JSON.stringify(photo.regions||null)
         ].join('\u001f')).join('\u001e')
       ].join('\u001f')).join('\u001e')
@@ -399,9 +399,28 @@
       pagePhotoIndexes(page).forEach(photoIndex=>{const photo=page.source.photos[photoIndex];if(photo&&!refs.some(ref=>ref.photo===photo))refs.push({page,photoIndex,photo});});});
     return refs;
   }
+  /* v333: what the director chose for each photo is written beside it (autoLayout, autoHero); the engine lays it so again until the
+     author touches it or asks «собрать красиво». Only from the whole book — a part of it is laid out with other counts. */
+  let pinsOff=0;
+  /* the author's own choice for a photo (a kept choice of the director's is no choice of the author's) */
+  function prefOf(ph){return ph?._autoPin?'auto':String(ph?.layoutPreference||'auto').toLowerCase();}
+  function recordPins(){if(!structure||!Array.isArray(bookSpreads))return;const byId=new Map();
+    (structure.sections||[]).forEach(sec=>(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach(ph=>{if(ph&&ph.id!=null)byId.set(String(ph.id),ph);})));
+    const want=new Map();
+    bookSpreads.forEach(sp=>{const ref=sp&&spreadPhotoRef(sp);if(!ref)return;const id=String(ref.photo.id||'');const ph=byId.get(id);if(!ph||want.has(id))return;
+      const pin={};
+      if(sp.beat==='p01'){if(!String(ph.heroVariant||'').trim())pin.autoHero=heroWant(heroIdOf(sp));}
+      else if(String(ph.layoutPreference||'auto').toLowerCase()==='auto'){
+        if(sp.beat==='episode'){pin.autoLayout=[sp.left,sp.right].some(p=>p?.kind==='large-photo')?'episode-large':'';}
+        else{const b=String(sp.beat||'');const ok=b&&compositionChoices(sp).some(x=>x.ok&&x.id===b&&x.id!=='auto');pin.autoLayout=ok?b:'';}}
+      want.set(id,pin);});
+    const out=[];want.forEach((pin,id)=>{const ph=byId.get(id),d={id};let ch=false;
+      ['autoLayout','autoHero'].forEach(k=>{if(!(k in pin))return;const v=pin[k]||'';if((ph[k]||'')!==v){d[k]=v;if(v)ph[k]=v;else delete ph[k];ch=true;}});
+      if(ch)out.push(d);});
+    if(out.length){window.__ocPinsSent=(window.__ocPinsSent||0)+out.length;try{document.getElementById('v35SheetFrame')?.contentWindow?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'setAutoPins',pins:out},'*');}catch(_){}}}
   function spreadPhotoRef(sp){
     const refs=spreadPhotoRefs(sp);
-    const own=ref=>String(ref.photo.layoutPreference||'auto').toLowerCase();
+    const own=ref=>prefOf(ref.photo);
     return refs.find(ref=>own(ref)===String(sp?.beat||'').toLowerCase())||refs.find(ref=>own(ref)!=='auto')||refs[0]||null;
   }
 
@@ -1275,6 +1294,8 @@
       applyPendingPreviewTarget();
       activeSpread=Math.min(activeSpread,Math.max(0,bookSpreads.length-1));
       built=true;
+      /* v333: the book stays as it lay — each spread's composition is kept with its photo, so a change elsewhere does not lay it anew */
+      if(!pinsOff)try{recordPins();}catch(_){}
       buildMessage='';
       designAppliedFromConfig=true;
       const pageCountNode=document.getElementById('pageCount');
@@ -2504,8 +2525,8 @@
   // book is laid out when a chapter's page is asked for, by «обновить» or when «Книга» opens
   const FRONT_IDS=new Set(['cover','endpaper','title','dedication','epigraph']);
   function liteAssemble(){const full=structure;if(!full)return false;const secs=full.sections||[],first=secs.find(x=>x.type==='chapter');
-    structure=Object.assign({},full,{sections:secs.filter(x=>FRONT_IDS.has(x.id)||x===first)});window.__ocherkiQuietBuild=true;
-    try{assemble();}catch(_){built=false;}finally{structure=full;window.__ocherkiQuietBuild=false;window.__ocherkiLastStructure=full;}
+    structure=Object.assign({},full,{sections:secs.filter(x=>FRONT_IDS.has(x.id)||x===first)});window.__ocherkiQuietBuild=true;pinsOff++;
+    try{assemble();}catch(_){built=false;}finally{pinsOff--;structure=full;window.__ocherkiQuietBuild=false;window.__ocherkiLastStructure=full;}
     partialBook=!!built;window.__ocherkiBuiltKey='';window.__ocherkiPeekSig='';return partialBook&&bookSpreads.length>0;}
   // v258: the whole book laid out in steps — the first chapters, then twice as many, and so on, with a breath between the steps —
   // so the page never stops long enough for the browser to call it frozen and the boy with the kite keeps moving. The pages
@@ -2517,8 +2538,8 @@
     for(let k=2;k<chs.length;k*=2)steps.push(k);steps.push(chs.length);let i=0;
     const next=()=>{const k=steps[i++];progress?.(Math.min(1,k/Math.max(1,chs.length)));
       if(k>=chs.length){let ok=false;try{ok=quietAssemble();}catch(_){ok=false;}done?.(ok);return;}
-      const keep=new Set(chs.slice(0,k));structure=Object.assign({},full,{sections:secs.filter(x=>x.type!=='chapter'||keep.has(x))});window.__ocherkiQuietBuild=true;
-      try{assemble();}catch(_){}finally{structure=full;window.__ocherkiQuietBuild=false;window.__ocherkiLastStructure=full;partialBook=true;window.__ocherkiBuiltKey='';window.__ocherkiPeekSig='';}
+      const keep=new Set(chs.slice(0,k));structure=Object.assign({},full,{sections:secs.filter(x=>x.type!=='chapter'||keep.has(x))});window.__ocherkiQuietBuild=true;pinsOff++;
+      try{assemble();}catch(_){}finally{pinsOff--;structure=full;window.__ocherkiQuietBuild=false;window.__ocherkiLastStructure=full;partialBook=true;window.__ocherkiBuiltKey='';window.__ocherkiPeekSig='';}
       setTimeout(()=>requestAnimationFrame(next),40);};
     setTimeout(next,30);};
   const contentsStub=new Map();
@@ -2670,7 +2691,7 @@
     // the photographs of the book on the desk are framed by the hand as in the old book (drag to move, − + to scale, «Как было»)
     framing:el=>initPhotoFraming(el),
     // the spread's compositions (as the old book offered them): those that fit, and the one it has now; none — the spread has no photo
-    compositions(i){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return null;const own=String(ref.photo.layoutPreference||'auto').toLowerCase();
+    compositions(i){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return null;const own=prefOf(ref.photo);
       // v276: the hero's portrait tells which of its two pages it lies on now
       if(sp.beat==='p01')return {now:heroIdOf(sp),list:compositionChoices(sp).map(x=>({id:x.id,label:x.label}))};
       if(sp.beat==='episode')return {now:own==='episode-large'?'episode-large':'episode-small',list:compositionChoices(sp).map(x=>({id:x.id,label:x.label}))};
@@ -2720,7 +2741,7 @@
     // v332: the composition the spread lies in now, apart from its photographs
     shapeNow(i){return shapeOf(bookSpreads[i]);},
     // v276: the spread's photo back to the director's own choice
-    own(i){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return 'auto';const hv=String(ref.photo.heroVariant||'').toUpperCase();if(/^[AC]/.test(hv))return (hv[0]==='A'?'hero-light':'hero-dark')+(hv[1]==='R'?'-r':'');return String(ref.photo.layoutPreference||'auto').toLowerCase();},
+    own(i){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return 'auto';if(ref.photo._autoPin)return 'auto';const hv=String(ref.photo.heroVariant||'').toUpperCase();if(/^[AC]/.test(hv))return (hv[0]==='A'?'hero-light':'hero-dark')+(hv[1]==='R'?'-r':'');return String(ref.photo.layoutPreference||'auto').toLowerCase();},
     // v276: the director's report for the author (photos sent to the album, photos too small for their place), each with the
     // spread to open
     report:()=>(window.__ocherkiDirectorReport||[]).map(r=>({...r,spread:bookSpreads.findIndex(sp=>[sp.left,sp.right].some(pg=>pg&&(r.pageNo?pg.pageNo===r.pageNo:pg.sectionId===r.sectionId)))})),
@@ -2979,7 +3000,7 @@
     // The photo is found by its id in the section (photoIndex counts the
     // whole chapter, not one manuscript page).
     const sourcePhoto=(section?.pages||[]).flatMap(item=>item?.photos||[]).find(item=>photo?.id&&String(item?.id||'')===String(photo.id));
-    if(sourcePhoto)sourcePhoto.layoutPreference=layoutPreference;
+    if(sourcePhoto){sourcePhoto.layoutPreference=layoutPreference;delete sourcePhoto.autoLayout;delete sourcePhoto.autoHero;}
   }
   // Why a composition does not fit this spread, in the author's words.
   const COMPOSITION_NEEDS={two:'нужно 2 фото в главе',three:'нужно 3 фото в главе',mosaic:'нужно 4 фото в главе',pair:'нужно 2 фото в главе',quoteband:'нужно 2 фото в главе',
@@ -3019,7 +3040,7 @@
       menu.addEventListener('click',event=>{const item=event.target.closest('[data-composition]');if(!item||item.disabled)return;event.stopPropagation();menu.hidden=true;changePreviewComposition(1,item.dataset.composition);});
       // A click beside the open list only closes the list (it used to close the book).
       document.addEventListener('click',event=>{if(!menu.hidden&&!menu.contains(event.target)&&!event.target.closest('#bookPreviewLayout')){menu.hidden=true;event.stopPropagation();event.preventDefault();}},true);}
-    const own=String(ref.photo.layoutPreference||'auto').toLowerCase(),current=own!=='auto'?own:'auto',shown=sp.beat||'';
+    const own=prefOf(ref.photo),current=own!=='auto'?own:'auto',shown=sp.beat||'';
     const allChoices=compositionChoices(sp),okChoices=allChoices.filter(item=>item.ok),hiddenCount=allChoices.length-okChoices.length;
     // Only what fits this photo; the rest is not listed (it made some lists very long).
     menu.innerHTML=`<div class="composition-menu-head">Композиция разворота</div>`+okChoices.map(item=>`<button type="button" data-composition="${item.id}"${item.ok?'':' disabled'} class="${item.id===current?'is-current':''}${item.id===shown&&current==='auto'?' is-shown':''}"><span>${esc(item.label)}</span>${item.ok?'':`<i>${esc(item.why)}</i>`}</button>`).join('');if(hiddenCount)menu.insertAdjacentHTML('beforeend',`<div class="composition-menu-foot">ещё ${hiddenCount} не подходят этому фото</div>`);
@@ -3090,7 +3111,7 @@
     if(sp.beat==='p01'){
       const cur=String([sp.left,sp.right].find(p=>p?.p01Variant)?.p01Variant||'C');
       const want=/^hero-/.test(chosen||'')?heroWant(chosen):(cur==='C'?'A':'C')+(sp.p01Mirror?'R':'L');if(chosen&&chosen===heroIdOf(sp))return;
-      for(const ph of framePhotos(String(photo.id||'')))ph.heroVariant=want;
+      for(const ph of framePhotos(String(photo.id||''))){ph.heroVariant=want;delete ph.autoHero;delete ph.autoLayout;}
       try{document.getElementById('v35SheetFrame')?.contentWindow?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'setPhotoProps',photoId:String(photo.id||''),props:{heroVariant:want}},'*');}catch(_){}
       // v97: the same rebuild as every composition — it always unlocks the keys and the spread.
       rebuildComposition(want[0]==='A'?'Портрет на светлом…':'Портрет на тёмном…');return;}
@@ -3128,9 +3149,9 @@
     // win the spread back and the change would seem to do nothing.
     // A photo of the chapter that holds this spread's composition as its own
     // choice gives it up too (it may sit in the spread's small pair).
-    (page.source?.photos||[]).forEach((other,idx)=>{if(other===photo||!other?.id)return;const want=String(other.layoutPreference||'auto').toLowerCase();if(want==='auto'||want!==String(sp.beat||'').toLowerCase())return;other.layoutPreference='auto';updateLocalPhotoLayout(page,other,idx,'auto');send({action:'setPhotoLayout',sectionId:page.sectionId,pageUid:other._sourcePageUid||page.sourcePageUid||'',photoId:other.id,layoutPreference:'auto'});});
-    spreadPhotoRefs(sp).forEach(other=>{if(other.photo===photo||!other.photo.id)return;if(String(other.photo.layoutPreference||'auto')==='auto')return;other.photo.layoutPreference='auto';updateLocalPhotoLayout(other.page,other.photo,other.photoIndex,'auto');send({action:'setPhotoLayout',sectionId:other.page.sectionId,pageUid:other.photo._sourcePageUid||other.page.sourcePageUid||'',photoId:other.photo.id,layoutPreference:'auto'});});
-    bookSpreads.forEach(other=>{if(other===sp)return;[other.left,other.right].forEach(pg=>{const list=pagePhotoIndexes(pg);list.forEach(idx=>{const ph=pg?.source?.photos?.[idx];const want=String(ph?.layoutPreference||'auto');if(ph&&ph.id&&ph.id!==photo.id&&want!=='auto'&&want!==other.beat&&String(pg.sectionId)===String(page.sectionId)){ph.layoutPreference='auto';updateLocalPhotoLayout(pg,ph,idx,'auto');send({action:'setPhotoLayout',sectionId:pg.sectionId,pageUid:ph._sourcePageUid||pg.sourcePageUid||'',photoId:ph.id,layoutPreference:'auto'});}});});});
+    (page.source?.photos||[]).forEach((other,idx)=>{if(other===photo||!other?.id)return;const want=prefOf(other);if(want==='auto'||want!==String(sp.beat||'').toLowerCase())return;other.layoutPreference='auto';updateLocalPhotoLayout(page,other,idx,'auto');send({action:'setPhotoLayout',sectionId:page.sectionId,pageUid:other._sourcePageUid||page.sourcePageUid||'',photoId:other.id,layoutPreference:'auto'});});
+    spreadPhotoRefs(sp).forEach(other=>{if(other.photo===photo||!other.photo.id)return;if(prefOf(other.photo)==='auto')return;other.photo.layoutPreference='auto';updateLocalPhotoLayout(other.page,other.photo,other.photoIndex,'auto');send({action:'setPhotoLayout',sectionId:other.page.sectionId,pageUid:other.photo._sourcePageUid||other.page.sourcePageUid||'',photoId:other.photo.id,layoutPreference:'auto'});});
+    bookSpreads.forEach(other=>{if(other===sp)return;[other.left,other.right].forEach(pg=>{const list=pagePhotoIndexes(pg);list.forEach(idx=>{const ph=pg?.source?.photos?.[idx];const want=prefOf(ph);if(ph&&ph.id&&ph.id!==photo.id&&want!=='auto'&&want!==other.beat&&String(pg.sectionId)===String(page.sectionId)){ph.layoutPreference='auto';updateLocalPhotoLayout(pg,ph,idx,'auto');send({action:'setPhotoLayout',sectionId:pg.sectionId,pageUid:ph._sourcePageUid||pg.sourcePageUid||'',photoId:ph.id,layoutPreference:'auto'});}});});});
     // Rebuild with the choice and stay on the spread that holds this photo.
     window.__ocherkiFocusPhoto=String(photo.id||'');
     window.OCHERKI_SHOW_TOAST?.(next.label);

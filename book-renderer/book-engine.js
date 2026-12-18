@@ -748,7 +748,7 @@
       // v320: a hero's portrait put on a part's sheet belongs to the sheet after the part (the part keeps its own spread)
       const partHeroes = page => { const out = []; for (let q = allPages.indexOf(page) - 1; q >= 0 && allPages[q].type === 'part'; q--) out.unshift(...(allPages[q].photos || []).filter(photo => photo?.portraitHero === true && imageSource(photo))); return out; };
       allPages.forEach((page, index) => { if (page.type !== 'part') return; const [sign, title, text, top, foot] = String(page.text || '').replace(/\r/g,'').split(/\n{2,}/).map(value => value.trim()).concat(['','','','','']);
-        const photos = (page.photos || []).filter(photo => imageSource(photo) && photo.portraitHero !== true); /* v320: a hero's portrait goes on to the sheet after the part */
+        const photos = (page.photos || []).filter(photo => imageSource(photo) && photo.portraitHero !== true && photo.outOfBook !== true /* v333: taken off to the strip */); /* v320: a hero's portrait goes on to the sheet after the part */
         if (!(sign || title || text || photos.length) || page.sample === true) return;
         const next = allPages.slice(index + 1).find(other => other.type !== 'part' && runs.some(run => run.page === other && run.end > run.start));
         const run = next && runs.find(r => r.page === next);
@@ -1304,13 +1304,18 @@
       // Accent budget: per chapter at most one angled-card spread (T10, beside
       // the opening CTX), one text-over-photo page (T12) and one dark accent.
       const chapterAccents={t10:0,t12:0,dark:0};
+      /* v333: a portrait that stood first in its sheet's stack opens before that sheet's episode (it stood before the chapter's whole
+         beginning, and a part carried before the sheet came after it) */
+      const heroFirst=new Set();
       // The hero's portrait comes right after the chapter opening, so a short
       // chapter never runs out of text before it (it used to end up paired
       // with another photo at the chapter's end).
       {
         // v306: …only when it is the first photo waiting in the stack (it jumped ahead of the photos laid before it)
         const waiting=usablePhotoIndices.filter(photoPosition=>!chapter.photos[photoPosition]._episodeOpening&&!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition])));
-        const hero=waiting.length&&isPortraitHero(chapter.photos[waiting[0]])?waiting[0]:null;
+        /* v333: only a portrait of the chapter's own first sheets (before its first episode or part) — one of a later sheet waits for its sheet */
+        const first=waiting.length&&isPortraitHero(chapter.photos[waiting[0]])&&chapter.photos[waiting[0]].heroAfter!==true?waiting[0]:null;
+        const hero=first!=null&&Number(chapter.photos[first]._sourcePageIndex??0)<nextWall()?first:null;if(first!=null&&hero==null)heroFirst.add(first);
         if(hero!=null){usedPhotoIndices.add(hero);usedPhotoSources.add(photoKey(chapter.photos[hero]));placePortrait(hero);}
       }
       let textSpreadStreak=detail?0:(fixedText.text?1:0);
@@ -1378,34 +1383,9 @@
         if(!settled)reflow(chain,chain.map(()=>0));
         for(const item of chain)delete item.page.balanceTrial;
       }
-      while(rest){
-        /* v328: only blank lines left before the next episode or part (the sheets' joining) — no page is made of them */
-        {const nx=episodes.find(item=>!item.opened&&item.offset>sourceOffset&&item.offset<Number.MAX_SAFE_INTEGER);if(nx&&!chapter.text.slice(sourceOffset,nx.offset).replace(/[\s\u2060-\u2064]/gu,''))nx.offset=sourceOffset;/* the episode takes them in */}
-        const episode=pendingEpisode();
-        if(episode&&episode.isPart){balanceChapterEnding(episode.offset);episodeStart(episode);episode.opened=true;const pt=episode.part,uid=pt.page.uid||pt.page.id;
-          /* v318: as before an episode, the photographs of the sheets before a part are laid before it (a part carried in «Рукопись»
-             after a sheet came before that sheet's photographs) */
-          {const nr=(chapter.runs||[]).find(r=>r.start===pt.at),pi=nr?chapter.pages.indexOf(nr.page):(pt.at===Number.MAX_SAFE_INTEGER?chapter.pages.length:-1),mk=pos=>{usedPhotoIndices.add(pos);usedPhotoSources.add(photoKey(chapter.photos[pos]));return pos;};
-            const lg=pos=>P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:mk(pos),title:chapter.title});
-            const src=pos=>Number(chapter.photos[pos]._sourcePageIndex??-1);
-            const before=pi<0?[]:usablePhotoIndices.filter(pos=>!usedPhotoIndices.has(pos)&&!usedPhotoSources.has(photoKey(chapter.photos[pos]))&&!chapter.photos[pos]._episodeOpening&&src(pos)>=0&&src(pos)<pi);
-            while(before.length){const pos=before.shift();if(isPortraitHero(chapter.photos[pos])){mk(pos);placePortrait(pos,'');continue;}
-              const nx=before.length&&!isPortraitHero(chapter.photos[before[0]])?before.shift():null;
-              spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:lg(pos),right:nx!=null?lg(nx):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'pair'});}}
-          const right=P('part',{master:'D01-PART',sectionId:chapter.sectionId,sourcePageUid:uid,partSign:pt.sign,partTitle:pt.title,partText:pt.text,partTop:pt.top,partFoot:pt.foot,meta:bookMeta});
-          const left=pt.photos.length?P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,sourcePageUid:uid,source:{photos:pt.photos,title:''},photoIndex:0,title:''}):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:rest,avoidAccents:usedAccents.slice()});
-          spreads.push({id:`d01_ipart_${uid}`,master:'D01-SPREAD-PART',sectionId:chapter.sectionId,left,right});continue;}
-        if(episode){
-          // Close the previous episode's text as at a chapter end.
-          balanceChapterEnding(episode.offset);episodeStart(episode);
-          // The pause beside the closed text quotes it as it now stands.
-          const closing=spreads.at(-1);
-          if(closing?.right?.kind==='t08-pause'&&closing.left?.text){closing.right.quoteSource=closing.left.text;closing.right.avoidAccents=usedAccents.slice();}
-          // Episode opening: a small archive photo with a handwritten caption,
-          // facing the episode title, a long handwritten line and the text.
-          // v306: the book keeps the manuscript's order — the photos of the sheets before this episode are laid before it opens (the
-          // episode came first and they all piled up after it)
-          {const before=usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(photoKey(chapter.photos[position]))&&!chapter.photos[position]._episodeOpening&&(Number(chapter.photos[position]._sourcePageIndex||0)<episode.pageIndex||(Number(chapter.photos[position]._sourcePageIndex||0)===episode.pageIndex&&isPortraitHero(chapter.photos[position])&&chapter.photos[position].manualPlace!==true))); /* v310: a hero's portrait laid on the episode's own sheet opens before the episode */
+      /* v333: the photographs of the sheets before an episode, a part or the chapter's end are laid by one rule — a sheet carried in
+         «Рукопись» to the end of its chapter keeps its spreads (the chapter's end laid them anew in another way) */
+      const layBefore=(before,episode)=>{
             const mark=position=>{usedPhotoIndices.add(position);usedPhotoSources.add(photoKey(chapter.photos[position]));return position;};
             const large=position=>P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:mark(position),title:chapter.title});
             const last=spreads[spreads.length-1];
@@ -1416,7 +1396,7 @@
             const optsFor=list=>{const by={};list.forEach(q=>{const id=chapter.photos[q]?.id;if(id)by[id]=[...['pair','quoteband','photoquote','closing3'],...(longPhoto(q)?['panorama']:[])];});return by;};/* v328: two photographs alone have their choices too */
             let lastWide=false;
             while(before.length){const position=before.shift();
-              if(isPortraitHero(chapter.photos[position])){mark(position);placePortrait(position,Number(chapter.photos[position]._sourcePageIndex)===episode.pageIndex?[episode.title,episode.line].map(x=>String(x||'').trim()).find(x=>x&&x.length<=48):'');continue;}
+              if(isPortraitHero(chapter.photos[position])){mark(position);placePortrait(position,episode&&Number(chapter.photos[position]._sourcePageIndex)===episode.pageIndex?[episode.title,episode.line].map(x=>String(x||'').trim()).find(x=>x&&x.length<=48):'');continue;}
               if(longPhoto(position)&&pref(position)!=='pair'&&(pref(position)==='panorama'||(!lastWide&&photoAspect(chapter.photos[position])>=1.45))){mark(position);lastWide=true;
                 const base={layout:'panorama',master:'D01-PANORAMA',sectionId:chapter.sectionId,source:chapter,photoIndex:position,panorama:true,title:chapter.title};
                 spreads.push({master:'D01-SPREAD-PANORAMA',sectionId:chapter.sectionId,left:P('photo',{...base,panoramaSide:'left'}),right:P('photo',{...base,panoramaSide:'right',hideCaption:true}),fixedRhythm:true,beat:'panorama',beatOptions:['pair','quoteband','photoquote','closing3','panorama'],beatOptionsByPhoto:optsFor([position])});continue;}
@@ -1439,7 +1419,35 @@
               if(photoRunV315%3!==0&&plain(position)){const next=before.length&&plain(before[0])?before.shift():null;
                 spreads.push({master:'D01-SPREAD-PHOTO-VIGNETTE',sectionId:chapter.sectionId,left:P('vignette',{layout:'x-vignette',master:'D01-X-VIGNETTE',sectionId:chapter.sectionId,source:chapter,photoIndex:mark(position),title:chapter.title,pageFormat:meta.format||'square'}),right:next!=null?large(next):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'vignette',beatOptions:['pair','quoteband','photoquote','closing3','panorama'],beatOptionsByPhoto:optsFor([position])});continue;}
               const next=before.length&&!isPortraitHero(chapter.photos[before[0]])&&!(pref(before[0])==='panorama'&&longPhoto(before[0]))?before.shift():null;
-              spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:large(position),right:next!=null?large(next):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'pair',beatOptions:['pair','quoteband','photoquote','closing3','panorama'],beatOptionsByPhoto:optsFor([position,next].filter(q=>q!=null))});}}
+              spreads.push({master:'D01-SPREAD-PHOTO-CLOSING',sectionId:chapter.sectionId,left:large(position),right:next!=null?large(next):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),fixedRhythm:true,beat:'pair',beatOptions:['pair','quoteband','photoquote','closing3','panorama'],beatOptionsByPhoto:optsFor([position,next].filter(q=>q!=null))});}
+      };
+      while(rest){
+        /* v328: only blank lines left before the next episode or part (the sheets' joining) — no page is made of them */
+        {const nx=episodes.find(item=>!item.opened&&item.offset>sourceOffset&&item.offset<Number.MAX_SAFE_INTEGER);if(nx&&!chapter.text.slice(sourceOffset,nx.offset).replace(/[\s\u2060-\u2064]/gu,''))nx.offset=sourceOffset;/* the episode takes them in */}
+        const episode=pendingEpisode();
+        if(episode&&episode.isPart){balanceChapterEnding(episode.offset);episodeStart(episode);episode.opened=true;const pt=episode.part,uid=pt.page.uid||pt.page.id;
+          /* v318: as before an episode, the photographs of the sheets before a part are laid before it (a part carried in «Рукопись»
+             after a sheet came before that sheet's photographs) */
+          {const nr=(chapter.runs||[]).find(r=>r.start===pt.at),pi=nr?chapter.pages.indexOf(nr.page):(pt.at===Number.MAX_SAFE_INTEGER?chapter.pages.length:-1),mk=pos=>{usedPhotoIndices.add(pos);usedPhotoSources.add(photoKey(chapter.photos[pos]));return pos;};
+            const lg=pos=>P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:mk(pos),title:chapter.title});
+            const src=pos=>Number(chapter.photos[pos]._sourcePageIndex??-1);
+            const before=pi<0?[]:usablePhotoIndices.filter(pos=>!usedPhotoIndices.has(pos)&&!usedPhotoSources.has(photoKey(chapter.photos[pos]))&&!chapter.photos[pos]._episodeOpening&&src(pos)>=0&&src(pos)<pi);
+            /* v333: by the same rule as before an episode */if(before.length)layBefore(before,null);}
+          const right=P('part',{master:'D01-PART',sectionId:chapter.sectionId,sourcePageUid:uid,partSign:pt.sign,partTitle:pt.title,partText:pt.text,partTop:pt.top,partFoot:pt.foot,meta:bookMeta});
+          const left=pt.photos.length?P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,sourcePageUid:uid,source:{photos:pt.photos,title:''},photoIndex:0,title:''}):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:rest,avoidAccents:usedAccents.slice()});
+          spreads.push({id:`d01_ipart_${uid}`,master:'D01-SPREAD-PART',sectionId:chapter.sectionId,left,right});continue;}
+        if(episode){
+          // Close the previous episode's text as at a chapter end.
+          balanceChapterEnding(episode.offset);episodeStart(episode);
+          // The pause beside the closed text quotes it as it now stands.
+          const closing=spreads.at(-1);
+          if(closing?.right?.kind==='t08-pause'&&closing.left?.text){closing.right.quoteSource=closing.left.text;closing.right.avoidAccents=usedAccents.slice();}
+          // Episode opening: a small archive photo with a handwritten caption,
+          // facing the episode title, a long handwritten line and the text.
+          // v306: the book keeps the manuscript's order — the photos of the sheets before this episode are laid before it opens (the
+          // episode came first and they all piled up after it)
+          {const before=usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(photoKey(chapter.photos[position]))&&!chapter.photos[position]._episodeOpening&&(Number(chapter.photos[position]._sourcePageIndex||0)<episode.pageIndex||(Number(chapter.photos[position]._sourcePageIndex||0)===episode.pageIndex&&isPortraitHero(chapter.photos[position])&&(chapter.photos[position].heroAfter===false||(chapter.photos[position].heroAfter!==true&&(heroFirst.has(position)||chapter.photos[position].manualPlace!==true)))))); /* v333: «heroAfter» — the author put the portrait after (true) or before (false) the episode's opening in «Рукопись» */ /* v310: a hero's portrait laid on the episode's own sheet opens before the episode */
+            layBefore(before,episode);}
           episode.opened=true;
           const photoIndex=episode.photoPosition;
           let photoPage;
@@ -1854,6 +1862,7 @@
       // Photos left when the text ran out are never dropped: they close the
       // chapter on photo spreads (two on one page and one large opposite,
       // or one large photo per page).
+      if(meta.photoAlbum!==true){const tail=usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(photoKey(chapter.photos[position]))&&!chapter.photos[position]._episodeOpening);if(tail.length)layBefore(tail,null);}
       {
         const left=usablePhotoIndices.filter(photoPosition=>!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition])));
         const mark=photoPosition=>{usedPhotoIndices.add(photoPosition);usedPhotoSources.add(photoKey(chapter.photos[photoPosition]));return photoPosition;};
@@ -2263,7 +2272,43 @@
     return {status:violations.length?'fail':'pass',violations,pages:result.pages.length,comparison:'exact',lostCharacters:violations.length?null:0};
   }
 
+  /* v333: the book keeps how it lay — a photo the author left to the director lies as it lay before (autoLayout, autoHero: what the
+     director gave it last time); only what is new, or what the author asked to be laid «красиво» anew, is decided again.
+     meta.ignorePins lays the book as the director would lay it from nothing (to tell what «Собрать книгу красиво» would change) */
+  function withPins(structure, meta) {
+    if (!structure || meta?.ignorePins === true) return structure;
+    let any = false;
+    const sections = (structure.sections || []).map(sec => {
+      if (!sec || !Array.isArray(sec.pages)) return sec;
+      let touched = false;
+      const pages = sec.pages.map(pg => {
+        if (!pg || !Array.isArray(pg.photos)) return pg;
+        let hit = false;
+        const photos = pg.photos.map(ph => {
+          if (!ph) return ph;
+          const free = String(ph.layoutPreference || 'auto').toLowerCase() === 'auto';
+          const lay = free && ph.autoLayout ? String(ph.autoLayout) : '';
+          const hero = !String(ph.heroVariant || '').trim() && ph.autoHero ? String(ph.autoHero) : '';
+          if (!lay && !hero) return ph;
+          hit = true;
+          const c = { ...ph, _autoPin: true };
+          if (lay) c.layoutPreference = lay;
+          if (hero) c.heroVariant = hero;
+          return c;
+        });
+        if (!hit) return pg;
+        touched = true;
+        return { ...pg, photos };
+      });
+      if (!touched) return sec;
+      any = true;
+      return { ...sec, pages };
+    });
+    return any ? { ...structure, sections } : structure;
+  }
+
   function assemble(structure, meta = {}) {
+    structure = withPins(structure, meta);
     if (meta.textRhythmOnly === true) return assembleExactText(structure, meta);
     const P = pageFactory();
     const sections = (structure?.sections || []).filter(section => section && section.included !== false);
