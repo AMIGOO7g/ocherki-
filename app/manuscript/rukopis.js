@@ -325,7 +325,7 @@
 
   // ——— «вернуть»: every move can be taken back for a few seconds
   let undoFn=null,undoT=0;
-  function offerUndo(text,fn){undoFn=fn;undoEl.querySelector('span').textContent=text;undoEl.classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>{undoEl.classList.remove('on');undoFn=null;},7000);}
+  function offerUndo(text,fn,ms){undoFn=fn;undoEl.querySelector('span').textContent=text;undoEl.classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>{undoEl.classList.remove('on');undoFn=null;},ms||7000);}
   undoEl.querySelector('button').addEventListener('click',()=>{const f=undoFn;undoFn=null;undoEl.classList.remove('on');f?.();});
   // v257: a sheet taken away — by × on the plate, or let fall into the basket at the desk's foot while carried; it goes down and
   // fades, the others close up, and «вернуть» brings it back for a few seconds
@@ -571,9 +571,10 @@
     board.appendChild(el);
     // v320: the plate of making — under the logo, as far from the bar as from the screen's foot; the keys of the top row
     const KI={photo:'<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.6"/><path d="M8 6l1.5-2.5h5L16 6"/>',episode:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 15.5h7M9 9h4"/>',page:'<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 11.5h6M9 15h4"/>',document:'<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 11h8M8 14h5"/><circle cx="16" cy="16.5" r="2"/>',part:'<path d="M4 5h16v14H4z"/><path d="M9 9.5h6M12 9.5v5"/>',chapter:'<path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1z"/><path d="M12 6v14"/>',open:'<path d="M14 4l6 6-10 10H4v-6z"/><path d="M12 6l6 6"/>',del:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'};
-    const KL=[['episode','эпизод'],['page','лист'],['document','документ'],['part','часть'],['chapter','глава'],['-'],['open','в редактор'],['del','удалить']];
+    const KL=[['nice','собрать<br>красиво'],['episode','эпизод'],['page','лист'],['document','документ'],['part','часть'],['chapter','глава'],['-'],['open','в редактор'],['del','удалить']];
+    KI.nice='<path d="M4 20 15 9"/><path d="m14 6 1-3 1 3 3 1-3 1-1 3-1-3-3-1z"/><path d="M19 13v3M17.5 14.5h3"/><path d="M8 4v2M7 5h2"/>';KI.ok='<path d="M5 12.5l4.5 4.5L19 7.5"/>';
     const keyHtml=(k,l)=>`<button type="button" class="k" tabindex="-1" aria-hidden="true"><i class="gl"></i><i class="nf"></i><span class="c"><svg viewBox="0 0 24 24">${KI[k]}</svg></span></button><b>${l}</b>`;
-    const plate=document.createElement('div');plate.className='hy-pl';plate.innerHTML='<span class="hy-kick">собрать<br>книгу</span><div class="hy-keys">'+KL.map(([k,l])=>k==='-'?'<div class="hy-hist"><button type="button" data-h="histUndo" title="Назад — отменить последнее действие (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><b>назад</b></button><button type="button" data-h="histRedo" title="Вперёд — вернуть отменённое (Ctrl+Shift+Z)" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><b>вперёд</b></button></div><i class="hy-hr"></i>':`<div class="hy-kc" data-a="${k}" role="button" tabindex="0" title="${{photo:'Добавить фото на выбранный лист — или перетащите на нужную миниатюру',episode:'Новый эпизод после выбранного разворота — или перетащите между миниатюрами',page:'Новый лист после выбранного разворота — или перетащите между миниатюрами',document:'Страница документа после выбранного разворота — или перетащите между миниатюрами',part:'Часть (век, эпоха) — после выбранного разворота или перетащите между миниатюрами',chapter:'Новая глава',open:'Открыть выбранный разворот в редакторе',del:'Убрать выбранное в корзину (можно вернуть) — или перетащите миниатюру сюда'}[k]}">${keyHtml(k,l)}</div>`).join('')+'</div>';
+    const plate=document.createElement('div');plate.className='hy-pl';plate.innerHTML='<span class="hy-kick">собрать<br>книгу</span><div class="hy-keys">'+KL.map(([k,l])=>k==='-'?'<div class="hy-hist"><button type="button" data-h="histUndo" title="Назад — отменить последнее действие (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><b>назад</b></button><button type="button" data-h="histRedo" title="Вперёд — вернуть отменённое (Ctrl+Shift+Z)" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><b>вперёд</b></button></div><i class="hy-hr"></i>':`<div class="hy-kc" data-a="${k}" role="button" tabindex="0" title="${{photo:'Добавить фото на выбранный лист — или перетащите на нужную миниатюру',episode:'Новый эпизод после выбранного разворота — или перетащите между миниатюрами',page:'Новый лист после выбранного разворота — или перетащите между миниатюрами',document:'Страница документа после выбранного разворота — или перетащите между миниатюрами',part:'Часть (век, эпоха) — после выбранного разворота или перетащите между миниатюрами',chapter:'Новая глава',open:'Открыть выбранный разворот в редакторе',nice:'Режиссёр покажет, какие развороты собрать красивее — вы выберете, что поменять',del:'Убрать выбранное в корзину (можно вернуть) — или перетащите миниатюру сюда'}[k]}">${keyHtml(k,l)}</div>`).join('')+'</div>';
     el.appendChild(plate);
     /* v330: the night look of the plate follows the page's own night mark too (the top bar is made after the Рукопись: the plate stayed white at night) */
     /* v331: the plate's icons follow the very same signal as the top keys (the keys' own class), at the same moment */
@@ -872,27 +873,88 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
     const anchorOf=i=>{const f=info[i];return f?(f.pg||[]).map(p=>p?(p.owner?.pageUid||'')+':'+(p.phId||''):'').join('|'):'';};
     function snapshot(){const m=new Map();m.byA=new Map();[...grid.children].forEach(t=>{if(!t._sig)return;const r=t.getBoundingClientRect();if(t._a&&!m.byA.has(t._a))m.byA.set(t._a,{x:r.left,y:r.top});
         m.set(t._sig,{x:r.left,y:r.top,w:r.width,h:r.height,l:t._lh??(t.children[0]?.innerHTML||''),r:t._rh??(t.children[1]?.innerHTML||''),single:t.classList.contains('single'),c:t.querySelector('.hy-chn')?.innerHTML||'',e:t.querySelector('em')?.innerHTML||''});});return m;}
-    /* v327: the director's advice — after a change, if two spreads side by side came out in one composition, or three photo spreads
-       stand in a row, a balloon offers another composition; what was changed can be given back */
-    const advSeen=new Set();let advT=0,advN=0;
-    function advise(tries=0){clearTimeout(advT);advT=setTimeout(()=>{if(!on)return;if(carryD||pend||cpOpen||turning||settling){if(tries<12)advise(tries+1);return;}const B=BKo(),S=window.__ocherkiSpreads||[];if(!B?.compositions||!B?.variant)return;
-        const ph=i=>{const s=S[i];return !!s&&[s.left,s.right].some(p=>p&&p.photoIndex!=null);},full=i=>{const s=S[i];return !!s&&[s.left,s.right].filter(Boolean).every(p=>p.photoIndex!=null);};
-        /* v332: two spreads are told by their composition, not by their photographs (another photo in the same composition looks the same);
-           the author's own choice is no reason to keep silent — the balloon only offers */
-        const look=i=>{try{return B.shapeNow?.(i)||'';}catch(_){return '';}};const near=(a,b)=>info[a]&&info[b]&&info[a].ch&&info[a].sid===info[b].sid;
-        const many=i=>{try{return (B.compositions(i)?.list||[]).length>1;}catch(_){return false;}};
-        for(let i=Math.max(1,cur-4);i<=Math.min(S.length-1,cur+4);i++){if(!near(i,i-1)||!ph(i)||!many(i))continue;let why='';
+    /* v333: the director's advice — he never changes the book himself. What matters (one composition twice running or one apart, a portrait
+       without a name) he says on the composition plate and shows «так станет» on the big spread: «сделать» or «оставить как есть»
+       (remembered). A smaller thing (a photo without its caption) is a mark in the line of page numbers. */
+    const ADV_NO=(()=>{try{return new Set(JSON.parse(localStorage.getItem('oc-adv-no')||'[]'));}catch(_){return new Set();}})();
+    const advNoSave=()=>{try{localStorage.setItem('oc-adv-no',JSON.stringify([...ADV_NO].slice(-400)));}catch(_){}};
+    let advList=[],advCur=null,advGo=0;
+    function review(){const B=BKo(),S=window.__ocherkiSpreads||[],out=[];if(!B?.compositions||!S.length)return out;
+      const ph=i=>{const s=S[i];return !!s&&[s.left,s.right].some(p=>p&&(p.photoIndex!=null||(p.photoIndices||[]).length));},full=i=>{const s=S[i];return !!s&&[s.left,s.right].filter(Boolean).every(p=>p.photoIndex!=null||(p.photoIndices||[]).length);};
+      const look=i=>{try{return B.shapeNow?.(i)||'';}catch(_){return '';}};const near=(a,b)=>info[a]&&info[b]&&info[a].ch&&info[a].sid===info[b].sid;
+      const mine=i=>{try{return (B.own?.(i)||'auto')==='auto';}catch(_){return false;}};/* v333: what the author chose himself is not the director's to advise on */
+      const many=i=>{try{return (B.compositions(i)?.list||[]).length>1;}catch(_){return false;}};
+      const photosOf=sp=>[sp.left,sp.right].flatMap(p=>!p?[]:p.photoIndex!=null?[p.source?.photos?.[p.photoIndex]]:(p.photoIndices||[]).map(k=>p.source?.photos?.[k])).filter(Boolean);
+      for(let i=0;i<S.length;i++){if(!info[i]?.ch)continue;const sp=S[i];
+        if(sp.beat==='p01'){const q=photosOf(sp)[0],nm=String(q?.heroName||q?.people||'').trim(),cap=String(q?.caption||'').trim();
+          if(q&&!nm&&(!cap||/^фото\b/iu.test(cap)))out.push({i,kind:'hero',major:true,id:String(q.id),key:'hero|'+q.id,text:cap?`Портрет без имени героя — вместо имени под ним стоит «${cap.length>44?cap.slice(0,42)+'…':cap}». Снять отметку «портрет героя», чтобы фото встало обычным?`:'Портрет без имени героя — страница с именем остаётся пустой. Снять отметку «портрет героя», чтобы фото встало обычным?'});}
+        if(i>0&&near(i,i-1)&&ph(i)&&many(i)&&mine(i)){let why='';
           if(ph(i-1)&&look(i)&&look(i)===look(i-1))why='два разворота подряд в одной композиции';
           else if(i>=2&&near(i-1,i-2)&&ph(i-2)&&look(i)&&look(i)===look(i-2))why='через разворот снова та же композиция';
-          else if(i>=2&&near(i-1,i-2)&&full(i)&&full(i-1)&&full(i-2))why='три фото-разворота подряд';
-          if(!why)continue;const key=(S[i].master||'')+'|'+[S[i].left,S[i].right].map(p=>p?.source?.photos?.[p.photoIndex]?.id||'').join(',')+'|'+why;if(advSeen.has(key))continue;advSeen.add(key);
-          let c=null;try{c=B.compositions(i);}catch(_){}let alt=null;for(const x of (c?.list||[])){if(x.id===c.now)continue;let v=null;try{v=B.variant(i,x.id);}catch(_){}const vs=v?.shape||'';if(vs&&vs!==look(i)&&[i-2,i-1,i+1,i+2].every(j=>look(j)!==vs)){alt=x;break;}}
-          if(!alt)continue;const no=thOf(i)?.querySelector('em small')?.textContent||'',n0=++advN;
-          window.OCHERKI_SAY?.(`Режиссёр: ${why}${no?' ('+no+')':''}. Поменять композицию?`,'поменять',()=>{if(n0!==advN||!on)return;choose(i,false);cpKeep(alt.id);const at=cur;
-            setTimeout(()=>window.OCHERKI_SAY?.('Композиция поменяна','вернуть как было',()=>{if(!on)return;choose(at,false);cpKeep('auto');}),900);});
-          return;}},1600);}
-    function rebuild(cmd,keep,undo,g){pend={keep,t0:performance.now(),old:snapshot(),g};advise();busyShow();(Array.isArray(cmd)?cmd:[cmd]).forEach(c=>send(c));send({action:'requestState'});
-      if(undo)offerUndo('Перенесено',()=>{undo();pend={keep,t0:performance.now(),old:snapshot()};busyShow();send({action:'requestState'});});
+          else if(i>=2&&near(i-1,i-2)&&full(i)&&full(i-1)&&full(i-2))why='три больших фото-разворота подряд';
+          if(why&&altFor(i))out.push({i,kind:'shape',major:true,key:'shape|'+(B.refId?.(i)||i)+'|'+why,text:why});}
+        if(ph(i)&&sp.beat!=='p01'){const none=photosOf(sp).filter(q=>!String(q.caption||'').trim()&&q.isDocument!==true);if(none.length)out.push({i,kind:'cap',major:false,id:String(none[0].id),key:'cap|'+none.map(q=>q.id).join(','),text:none.length>1?'Фото на этом развороте без подписей — подпишите, кто на них и когда':'Фото на этом развороте без подписи — подпишите, кто на нём и когда'});}}
+      return out.filter(x=>!ADV_NO.has(x.key));}
+    const pagesOfTh=i=>thOf(i)?.querySelector('em small')?.textContent?.trim()||'';
+    function markAdv(){grid.querySelectorAll('.hy-adm').forEach(m=>m.remove());const by=new Map();advList.forEach(x=>{by.set(x.i,(by.get(x.i)||0)+1);});
+      by.forEach((k,i)=>{const t=thOf(i),em=t?.querySelector(':scope>em');if(!em)return;const m=document.createElement('span');m.className='hy-adm';m.dataset.i=i;m.innerHTML=`<b>${k}</b>${k===1?'совет':k<5?'совета':'советов'}`;em.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));});
+      const n=advList.filter(x=>x.kind==='shape').length,kc=plate.querySelector('.hy-kc[data-a="nice"]');if(kc){let b=kc.querySelector('.hy-n');if(n){if(!b){b=document.createElement('span');b.className='hy-n';kc.appendChild(b);}b.textContent=n;requestAnimationFrame(()=>b.classList.add('on'));}else if(b){b.classList.remove('on');}}}
+    grid.addEventListener('pointerdown',e=>{const m=e.target.closest?.('.hy-adm');if(!m)return;e.stopPropagation();e.preventDefault();const i=+m.dataset.i,x=advList.find(a=>a.i===i&&a.major)||advList.find(a=>a.i===i);if(x)advShow(x);},true);
+    const advEl=document.createElement('div');advEl.className='hy-adv';advEl.innerHTML='<p></p><div class="hy-adv-k"><button type="button" class="hy-adv-do">сделать</button><button type="button" class="hy-adv-no">оставить как есть</button></div>';cp.appendChild(advEl);
+    const advTag=document.createElement('div');advTag.className='hy-advtag';advTag.textContent='так станет';
+    function advHide(restore){if(!advCur)return;const was=advCur;advCur=null;cp.classList.remove('adv');const k=cp.querySelector('.hy-cp-k');if(k&&k.dataset.was){k.textContent=k.dataset.was;delete k.dataset.was;}
+      spEl.classList.remove('hy-advpv');advTag.classList.remove('on');if(restore&&was.pv)choose(cur,'after');}
+    function altFor(i){const B=BKo(),look=j=>{try{return B.shapeNow?.(j)||'';}catch(_){return '';}};let c=null;try{c=B.compositions(i);}catch(_){}
+      const nImg=w=>((w?.full?.left||'')+(w?.full?.right||'')).split('<img').length-1;let base=-1;try{base=nImg(c?.now?B.variant(i,c.now):null);}catch(_){}
+      for(const o of (c?.list||[])){if(o.id===c.now)continue;let w=null;try{w=B.variant(i,o.id);}catch(_){}const vs=w?.shape||'';if(vs&&nImg(w)>=base&&vs!==look(i)&&[i-2,i-1,i+1,i+2].every(j=>look(j)!==vs))return {alt:o,v:w};}return null;}
+    function advShow(x){if(!on||!x)return;if(cpOpen)cpClose(true);advHide(true);
+      if(cur!==x.i){const n0=++advGo;choose(x.i,false);setTimeout(()=>{if(n0===advGo)advShow(x);},900);return;}
+      const B=BKo();let alt=null,v=null;
+      if(x.kind==='shape'){const f=altFor(x.i);if(!f)return;alt=f.alt;v=f.v;}
+      advCur={...x,alt,pv:!!v};const pg=pagesOfTh(x.i);
+      advEl.querySelector('p').textContent=x.kind==='shape'?`${x.text[0].toUpperCase()+x.text.slice(1)}${pg?' ('+pg+')':''}. Предлагаю: ${String(alt.label||'').toLowerCase()}.`:x.text;
+      advEl.querySelector('.hy-adv-do').textContent=x.kind==='cap'?'подписать':x.kind==='hero'?'снять отметку':'сделать';
+      const k=cp.querySelector('.hy-cp-k');if(k&&!k.dataset.was){k.dataset.was=k.textContent;k.textContent='совет режиссёра';}cp.classList.add('adv');
+      if(v){[[Lp,v.full.left],[Rp,v.full.right]].forEach(([p,h])=>{p.querySelector('.bk-in').innerHTML=h?`<div class="bk-host">${h}</div>`:'';p.classList.toggle('blank',!h);});spEl.classList.toggle('single',!!v.single);B?.scale?.();
+        spEl.classList.add('hy-advpv');if(advTag.parentNode!==spEl)spEl.appendChild(advTag);advTag.textContent='так станет'+(pg?' — '+pg:'');requestAnimationFrame(()=>advTag.classList.add('on'));spEl.animate([{opacity:.5},{opacity:1}],{duration:320,easing:'ease-out'});}}
+    advEl.addEventListener('click',e=>{e.stopPropagation();const x=advCur;if(!x)return;
+      if(e.target.closest('.hy-adv-no')){ADV_NO.add(x.key);advNoSave();advHide(true);advList=advList.filter(a=>a.key!==x.key);markAdv();return;}
+      if(!e.target.closest('.hy-adv-do'))return;const B=BKo();
+      if(x.kind==='cap'){advHide(true);const o=info[x.i]?.pg?.find(p=>p&&p.phId===x.id)?.owner||info[x.i]?.own;if(o)toEditor(o);return;}
+      if(x.kind==='hero'){advHide(false);rebuild({action:'setPhotoFlag',photoId:x.id,key:'portraitHero',value:false},{ph:x.id},()=>send({action:'setPhotoFlag',photoId:x.id,key:'portraitHero',value:true}),null,16000);return;}
+      const id=B?.refId?.(x.i),a=x.alt.id;if(!id){advHide(true);return;}const pin=/^hero-/.test(a)?{autoHero:(/^hero-light/.test(a)?'A':'C')+(/-r$/.test(a)?'R':'L')}:{autoLayout:a};const old=B.pinsOf?.([id])||[];
+      advHide(false);rebuild({action:'setAutoPins',pins:[{id,...pin}]},{i:x.i},()=>send({action:'setAutoPins',pins:old.length?old:[{id,autoLayout:'',autoHero:''}]}),null,16000);});
+    const advSeen=new Set();let advT=0;
+    function advise(tries=0){clearTimeout(advT);advT=setTimeout(()=>{if(!on)return;if(carryD||pend||cpOpen||turning||settling){if(tries<12)advise(tries+1);return;}
+        if(advCur&&advCur.i!==cur)advHide(false);advList=review();markAdv();if(advCur)return;
+        const x=advList.find(a=>a.major&&a.i===cur&&!advSeen.has(a.key));/* only the open spread's own advice comes by itself — the book never turns away from where the author is */if(!x)return;advSeen.add(x.key);advShow(x);},1600);}
+    /* «собрать красиво» — the book as the director would lay it afresh, spread by spread: what was, what will be; the author chooses */
+    function niceOpen(){const B=BKo();if(!B?.ideal||pend||!on)return;advHide(true);if(cpOpen)cpClose(true);spEl.classList.add('hy-relay');kitePlace(true);
+      setTimeout(()=>{let rows=[];try{rows=B.ideal();}catch(_){}
+         /* v333: the repeats the gold key counts are in the list too (the fresh lay alone may repeat them) */
+         try{review().filter(x=>x.kind==='shape'&&!rows.some(r=>r.i===x.i)).forEach(x=>{const f=altFor(x.i),id=B.refId?.(x.i);if(!f||!id)return;const a=f.alt.id;rows.push({i:x.i,id,want:a,pin:/^hero-/.test(a)?{autoHero:(/^hero-light/.test(a)?'A':'C')+(/-r$/.test(a)?'R':'L')}:{autoLayout:a}});});rows.sort((p,q)=>p.i-q.i);}catch(_){}spEl.classList.remove('hy-relay');kitePlace(false);
+        if(!rows.length){window.OCHERKI_SAY?.('Режиссёр доволен: менять нечего — книга собрана красиво');return;}
+        const veil=document.createElement('div');veil.className='hy-nice-veil';const box=document.createElement('div');box.className='hy-nice';box.style.setProperty('--s',getComputedStyle(plate).getPropertyValue('--s'));
+        const label=(i,id)=>{if(/^hero-/.test(id))return 'Портрет '+(/-r$/.test(id)?'справа':'слева')+', на '+(/light/.test(id)?'светлом':'тёмном');let c=null;try{c=B.compositions(i);}catch(_){}return (c?.list||[]).find(o=>o.id===id)?.label||'Другая композиция';};
+        const w=n=>n%10===1&&n%100!==11?'совет':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'совета':'советов';
+        box.innerHTML=`<div class="hy-nice-h">собрать книгу красиво · ${rows.length} ${w(rows.length)}</div><p class="hy-nice-p">Отметьте, что поменять. Порядок листов не меняется, ваши замки и выбранные вами композиции не трогаю.</p><div class="hy-nice-sc">${rows.map((r,k)=>`<div class="hy-nice-r on" data-k="${k}"><div class="hy-kc hy-nice-ck" role="button" tabindex="0" aria-label="Выбрать">${keyHtml('ok','')}</div><figure>${cpCard('w','',false)}<small>было${pagesOfTh(r.i)?' · '+esc(pagesOfTh(r.i)):''}</small></figure><span class="hy-nice-ar">→</span><figure class="nw">${cpCard('n','',false)}<small>станет</small></figure><span class="hy-nice-t">${esc(label(r.i,r.want))}</span></div>`).join('')}</div><div class="hy-nice-k"><button type="button" class="hy-adv-no" data-n="x">отмена</button><button type="button" class="hy-adv-no" data-n="all">применить все</button><button type="button" class="hy-adv-do" data-n="sel">применить выбранные · <b>${rows.length}</b></button></div>`;
+        box.querySelectorAll('.hy-cv em').forEach(e=>e.remove());el.appendChild(veil);el.appendChild(box);requestAnimationFrame(()=>{veil.classList.add('on');box.classList.add('on');});
+        const sc=box.querySelector('.hy-nice-sc'),fade=()=>{sc.classList.toggle('more',sc.scrollTop+sc.clientHeight<sc.scrollHeight-4);sc.classList.toggle('less',sc.scrollTop>4);};sc.addEventListener('scroll',fade,{passive:true});setTimeout(fade,60);
+        /* the little spreads are drawn one after another (each «станет» is the spread laid with that composition) */
+        let q=0;const fill=()=>{if(!box.isConnected||q>=rows.length){B.scale?.();return;}const r=rows[q],row=box.querySelector(`.hy-nice-r[data-k="${q}"]`);q++;
+          try{let now=null;try{now=B.compositions(r.i)?.now;}catch(_){}const a=now?B.variant(r.i,now):null,b=B.variant(r.i,r.want),[cw,cn]=row.querySelectorAll('.hy-cv');if(a)cpMini(cw,a.mini,true);if(b)cpMini(cn,b.mini,true);}catch(_){}
+          B.scale?.();setTimeout(fill,30);};setTimeout(fill,40);
+        const count=()=>{const n=box.querySelectorAll('.hy-nice-r.on').length;box.querySelector('[data-n="sel"] b').textContent=n;box.querySelector('[data-n="sel"]').disabled=!n;};
+        const close=()=>{veil.classList.remove('on');box.classList.remove('on');setTimeout(()=>{veil.remove();box.remove();},340);};
+        veil.addEventListener('click',close);
+        box.addEventListener('click',e=>{const ck=e.target.closest('.hy-nice-ck');if(ck){ck.closest('.hy-nice-r').classList.toggle('on');count();return;}
+          const b=e.target.closest('[data-n]');if(!b||b.disabled)return;if(b.dataset.n==='x')return close();
+          const pick=b.dataset.n==='all'?rows:rows.filter((r,k)=>box.querySelector(`.hy-nice-r[data-k="${k}"]`)?.classList.contains('on'));if(!pick.length)return;close();
+          const ids=pick.map(r=>r.id),old=B.pinsOf?.(ids)||[];const back=ids.map(id=>old.find(o=>o.id===id)||{id,autoLayout:'',autoHero:''});
+          rebuild({action:'setAutoPins',pins:pick.map(r=>({id:r.id,...r.pin}))},{i:cur},null);
+          offerUndo('Собрано красиво',()=>{send({action:'setAutoPins',pins:back});pend={keep:{i:cur},t0:performance.now(),old:snapshot()};busyShow();send({action:'requestState'});},16000);});},60);}
+    function rebuild(cmd,keep,undo,g,ms){pend={keep,t0:performance.now(),old:snapshot(),g};advise();busyShow();(Array.isArray(cmd)?cmd:[cmd]).forEach(c=>send(c));send({action:'requestState'});
+      if(undo)offerUndo('Перенесено',()=>{undo();pend={keep,t0:performance.now(),old:snapshot()};busyShow();send({action:'requestState'});},ms);
       clearTimeout(rebuild.t);rebuild.t=setTimeout(()=>{if(pend)relaid();},1800);}
     // v318: the book laid anew — no veil and no blank: each little spread goes from where it stood to its new place, the carried one
     // settles into its own (it waited there), the new ones come up softly
@@ -1056,7 +1118,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
           document.documentElement.classList.add('hy-carry');carryD={z:{what:'new',kind},g,dx:ev.clientX-r.left,dy:ev.clientY-r.top,ev,gap:-1,swap:null,into:null,lit:[]};rustle();}
         if(carryD&&!carryD.dead){carryD.ev=ev;if(!carryD.raf)carryD.raf=requestAnimationFrame(()=>{if(!carryD)return;carryD.raf=0;carryAt(carryD.ev);});}};
       const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);kc.classList.remove('hy-act');
-        if(!moved){if(ev.type!=='pointerup')return;if(kind==='open')return toEditor();if(kind==='del')return void delZone(null);if(kind==='photo')return pickPhotos(curAfter());return addKind(kind,curAfter());}
+        if(!moved){if(ev.type!=='pointerup')return;if(kind==='nice')return niceOpen();if(kind==='open')return toEditor();if(kind==='del')return void delZone(null);if(kind==='photo')return pickPhotos(curAfter());return addKind(kind,curAfter());}
         const d=carryD;carryD=null;if(!d)return;document.documentElement.classList.remove('hy-carry');line.classList.remove('on');const k=d.gap;unpart();
         const back=()=>{const r=kc.getBoundingClientRect();d.g.animate([{},{left:r.left+'px',top:r.top+'px',opacity:.1,rotate:'0deg'}],{duration:360,easing:'cubic-bezier(.3,.1,.2,1)',fill:'forwards'}).onfinish=()=>d.g.remove();};
         if(k<0){back();return;}
@@ -1072,7 +1134,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       if(d.none&&on)window.OCHERKI_SAY?.(d.none==='histUndo'?'Отменять больше нечего':'Возвращать больше нечего');});
     addEventListener('keydown',e=>{if(!on||pc||!(e.ctrlKey||e.metaKey)||/^(INPUT|TEXTAREA)$/.test(e.target?.tagName||'')||e.target?.isContentEditable)return;const k=e.key.toLowerCase();
       if(k==='z'||k==='я'){e.preventDefault();hist(e.shiftKey?'histRedo':'histUndo');}else if(k==='y'||k==='н'){e.preventDefault();hist('histRedo');}},true);
-    plate.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const kc=e.target.closest('.hy-kc');if(!kc)return;e.preventDefault();const kind=kc.dataset.a;if(kind==='open')toEditor();else if(kind==='del')delZone(null);else if(kind==='photo')pickPhotos(curAfter());else addKind(kind,curAfter());});
+    plate.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const kc=e.target.closest('.hy-kc');if(!kc)return;e.preventDefault();const kind=kc.dataset.a;if(kind==='nice')niceOpen();else if(kind==='open')toEditor();else if(kind==='del')delZone(null);else if(kind==='photo')pickPhotos(curAfter());else addKind(kind,curAfter());});
     // ——— v321: «Фото книги». The row is in the book's order (those not in the book after); the chosen spread's photographs are
     // marked and the row glides to them. A press — the spread opens at the right and the card comes out to be filled; carried —
     // onto a page (a page of words: the photograph goes onto that sheet; a photograph: the two change places), a portrait only

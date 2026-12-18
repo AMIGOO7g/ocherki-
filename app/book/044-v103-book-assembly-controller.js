@@ -266,7 +266,7 @@
         (page.photos||[]).map(photo=>[
           fastFingerprint(photo.src||photo.dataUrl||photo.dataURL||photo.url||photo.preview||photo.objectUrl||''),
           photo.caption,photo.year,photo.place,photo.people,photo.story,
-          photo.photoMode,photo.colorKind,photo.edgeTone,photo.rightTone,photo.layoutPreference,photo.portraitHero,photo.heroVariant,photo.heroAfter,photo.heroYears,photo.heroRole,photo.heroNote,photo.width,photo.height,photo.orientation,
+          photo.photoMode,photo.colorKind,photo.edgeTone,photo.rightTone,photo.layoutPreference,photo.portraitHero,photo.heroVariant,photo.heroAfter,photo.autoLayout,photo.autoHero,photo.heroYears,photo.heroRole,photo.heroNote,photo.width,photo.height,photo.orientation,
           photo.focalX,photo.focalY,photo.focalConfirmed,photo.focalSource,photo.ctxHandwrittenNote,photo.id,photo.noOpen,photo.outOfBook,photo.locked,photo.openingPin,photo.manualPlace,/* v328 */JSON.stringify(photo.detailRoi||photo.ctxRoi||photo.roi||null),JSON.stringify(photo.regions||null)
         ].join('\u001f')).join('\u001e')
       ].join('\u001f')).join('\u001e')
@@ -417,7 +417,7 @@
     const out=[];want.forEach((pin,id)=>{const ph=byId.get(id),d={id};let ch=false;
       ['autoLayout','autoHero'].forEach(k=>{if(!(k in pin))return;const v=pin[k]||'';if((ph[k]||'')!==v){d[k]=v;if(v)ph[k]=v;else delete ph[k];ch=true;}});
       if(ch)out.push(d);});
-    if(out.length){window.__ocPinsSent=(window.__ocPinsSent||0)+out.length;try{document.getElementById('v35SheetFrame')?.contentWindow?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'setAutoPins',pins:out},'*');}catch(_){}}}
+    if(out.length){/* the book as laid already holds them — it is not out of date for them */try{directorContentFingerprint=contentFingerprint(structure);}catch(_){}window.__ocPinsSent=(window.__ocPinsSent||0)+out.length;try{document.getElementById('v35SheetFrame')?.contentWindow?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'setAutoPins',pins:out},'*');}catch(_){}}}
   function spreadPhotoRef(sp){
     const refs=spreadPhotoRefs(sp);
     const own=ref=>prefOf(ref.photo);
@@ -2740,6 +2740,25 @@
       const h=(pg,side)=>pg?pageCanvasHost(pg,side,'mini',false):'';const v=lookOf(h(sp.left,'left'),h(sp.right,'right'));lookCache.set(k,v);return v;},
     // v332: the composition the spread lies in now, apart from its photographs
     shapeNow(i){return shapeOf(bookSpreads[i]);},
+    /* v333: «собрать красиво» — the book as the director would lay it afresh (no kept choices), told spread by spread where it differs from
+       the book as it lies; only photos the author left to the director (no own composition, no lock) */
+    ideal(){if(!structure||!bookSpreads.length||!window.OcherkiLayoutPagination)return [];
+      const sb=window.OcScreen&&!window.__ocFullPhotos?window.OcScreen.swap(structure):ocDeep(structure||{});let ext=null;
+      try{ext=window.OcherkiLayoutPagination.build(sb,Object.assign({},window.OCHERKI_BOOK_META||{},{format:activeFormat,ignorePins:true}));}catch(_){return [];}
+      if(!ext?.ready||!Array.isArray(ext.spreads))return [];const byId=new Map();
+      (structure.sections||[]).forEach(sec=>(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach(ph=>{if(ph&&ph.id!=null)byId.set(String(ph.id),ph);})));
+      const where=new Map();ext.spreads.forEach(sp=>{const r=spreadPhotoRef(sp);if(r&&r.photo.id!=null&&!where.has(String(r.photo.id)))where.set(String(r.photo.id),sp);});
+      const rows=[],seen=new Set();
+      bookSpreads.forEach((sp,i)=>{const ref=spreadPhotoRef(sp);if(!ref)return;const id=String(ref.photo.id||'');const ph=byId.get(id);if(!ph||seen.has(id)||ph.locked===true)return;seen.add(id);
+        const isp=where.get(id);if(!isp)return;
+        if(sp.beat==='p01'){if(String(ph.heroVariant||'').trim()||isp.beat!=='p01')return;const a=heroIdOf(sp),b=heroIdOf(isp);if(a!==b)rows.push({i,id,want:b,pin:{autoHero:heroWant(b)}});return;}
+        if(String(ph.layoutPreference||'auto').toLowerCase()!=='auto'||sp.beat==='episode'||!isp.beat||isp.beat===sp.beat)return;
+        if(!compositionChoices(sp).some(x=>x.ok&&x.id===isp.beat&&x.id!=='auto'))return;rows.push({i,id,want:isp.beat,pin:{autoLayout:isp.beat}});});
+      return rows.slice(0,12);},
+    /* v333: the photo that carries the spread's composition */
+    refId(i){const r=bookSpreads[i]&&spreadPhotoRef(bookSpreads[i]);return r?String(r.photo.id||''):'';},
+    /* the pins as they are now for these photos (to give them back) */
+    pinsOf(ids){const out=[];(structure?.sections||[]).forEach(sec=>(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach(ph=>{if(ph&&ids.includes(String(ph.id)))out.push({id:String(ph.id),autoLayout:ph.autoLayout||'',autoHero:ph.autoHero||''});})));return out;},
     // v276: the spread's photo back to the director's own choice
     own(i){const sp=bookSpreads[i],ref=sp&&spreadPhotoRef(sp);if(!ref)return 'auto';if(ref.photo._autoPin)return 'auto';const hv=String(ref.photo.heroVariant||'').toUpperCase();if(/^[AC]/.test(hv))return (hv[0]==='A'?'hero-light':'hero-dark')+(hv[1]==='R'?'-r':'');return String(ref.photo.layoutPreference||'auto').toLowerCase();},
     // v276: the director's report for the author (photos sent to the album, photos too small for their place), each with the
@@ -3275,7 +3294,7 @@
     const sheetWidth=spreadMode?size[0]*2:size[0];
     // Page mode keeps the canonical rule: @page{size:${size[0]}mm ${size[1]}mm;margin:0}
     const [,pageHeight]=currentPageSize();
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261218-v332"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261218-v333"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
 .book-preview-spread.is-cover::after,.book-preview-spread.is-cover::before{display:none!important}
 .book-preview-spread>.book-preview-half.is-ghost{visibility:hidden!important;background:none!important;box-shadow:none!important;pointer-events:none}
 </style>
