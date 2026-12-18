@@ -3406,3 +3406,6 @@ body .dpk-page.dpk-x-text-photos .dpk-x-head{font-size:30px!important}
 body .dpk-page.dpk-quote.dpk-q-right .dpk-centered{left:34%!important;right:70px!important;text-align:right!important}
 body .dpk-page.dpk-quote.dpk-q-left .dpk-centered{left:70px!important;right:34%!important;text-align:left!important}
 body .dpk-page.dpk-quote.dpk-q-right .dpk-quote-mark{margin-left:auto!important}
+
+/* v330: the caption of a document scan stands centred under the scan */
+html body .dpk-page.dpk-document-image:is(.left,.right) > .dpk-caption:not(.dpk-inline-caption):not(.dpk-photo-rail-caption):not(.dpk-caption-line){left:36px!important;right:36px!important;text-align:center!important}

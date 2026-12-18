@@ -5,7 +5,9 @@
   const wordCount = text => wordList(text).length;
   // v217: a long document written on the desk runs on over sheets of its own (continuation: true); for the book they are one
   // document — the continuation's words are joined to the document they go on from (a document is never split into two)
-  const joinDocumentContinuations = list => {
+  /* v330: a photograph taken out of the book in «Рукопись» is out of it everywhere — on the covers and the documents too */
+  const inBookPage = page => (page && Array.isArray(page.photos) && page.photos.some(photo => photo?.outOfBook === true)) ? { ...page, photos: page.photos.filter(photo => photo?.outOfBook !== true) } : page;
+  const joinDocumentContinuations = list => { list = (list || []).map(inBookPage);
     const out = [];
     (list || []).forEach(page => {
       const prev = out[out.length - 1];
@@ -778,8 +780,8 @@
     const [titleTitle, titleSubtitle, titleAuthor, titleKicker, titleCity, titleYear, halfKicker] = fieldValues(byId('title'), 7);
     const [epigraphText, epigraphSource] = fieldValues(byId('epigraph'), 2);
     const [dedicationText, dedicationSign, dedicationNames] = fieldValues(byId('dedication'), 3);
-    const coverSource = byId('cover')?.pages?.[0] || {};
-    const backCoverSource = byId('back-cover')?.pages?.[0] || {};
+    const coverSource = inBookPage(byId('cover')?.pages?.[0]) || {};
+    const backCoverSource = inBookPage(byId('back-cover')?.pages?.[0]) || {};
     const bookMeta = { ...meta, title: coverTitle || meta.title || 'Семейная хроника', subtitle: coverSubtitle || meta.subtitle || '', author: coverAuthor || meta.author || '', coverFooter, coverKicker, year: coverYear || meta.year || '' };
     const titleMeta = { ...bookMeta, title: titleTitle || bookMeta.title, subtitle: titleSubtitle || bookMeta.subtitle, author: titleAuthor, /* v305: the top line of the title is the author's own; empty — nothing */ titleKicker, titleCity, titleYear, halfKicker };
     if (byId('cover')) spreads.push({ id:'d01_cover', master:'D01-SPREAD-COVER', left:null, right:P('cover',{meta:bookMeta,source:coverSource}), single:'right' });
@@ -1923,7 +1925,9 @@
       let soloDoc=null;const flushSolo=()=>{if(!soloDoc)return;spreads.push({master:'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:soloDoc,right:P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),docSolo:true});soloDoc=null;};
       for(const document of chapter.documents){
         const source={...document,photos:document.photos||[]};
-        if(!source.photos.length&&!String(document.explanation||document.comment||'').trim()&&splitDocument(document.text).length<=1){const pg=P('document',{layout:'document-letter',master:'D01-DOCUMENT',source,title:document.title,text:document.text||'',noScan:true});
+        /* v330: a scan with nothing to read beside it (no text, no explanation) is one page too — the caption stands under the scan, no empty ruled sheet */
+        const bareScan=source.photos.length&&!String(document.text||'').trim()&&!String(document.explanation||document.comment||'').trim();
+        if(bareScan||(!source.photos.length&&!String(document.explanation||document.comment||'').trim()&&splitDocument(document.text).length<=1)){const pg=P('document',{layout:'document-letter',master:'D01-DOCUMENT',source,title:document.title,text:bareScan?'':document.text||'',noScan:!bareScan});
           if(soloDoc){spreads.push({master:'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:soloDoc,right:pg,docSolo:true});soloDoc=null;}else soloDoc=pg;continue;}
         flushSolo();
         const parts=source.photos.length?[]:splitDocument(document.text);
@@ -2304,8 +2308,8 @@
     const [titleTitle, titleSubtitle, titleAuthor, titleKicker, titleCity, titleYear, halfKicker] = fieldValues(byId('title'), 7);
     const [epigraphText, epigraphSource] = fieldValues(byId('epigraph'), 2);
     const [dedicationText, dedicationSign, dedicationNames] = fieldValues(byId('dedication'), 3);
-    const coverSource = byId('cover')?.pages?.[0] || {};
-    const backCoverSource = byId('back-cover')?.pages?.[0] || {};
+    const coverSource = inBookPage(byId('cover')?.pages?.[0]) || {};
+    const backCoverSource = inBookPage(byId('back-cover')?.pages?.[0]) || {};
     const bookMeta = Object.assign({}, meta, {
       title: coverTitle || meta.title || 'Семейная хроника',
       subtitle: coverSubtitle || meta.subtitle || '',

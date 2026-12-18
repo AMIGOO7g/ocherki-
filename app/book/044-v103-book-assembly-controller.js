@@ -134,7 +134,9 @@
   function placeFrameTools(img){
     if(!frameTools)return;
     const box=(img.closest('figure,span,.dpk-x-bg')||img).getBoundingClientRect(),page=img.closest('.dpk-page')?.getBoundingClientRect()||box;
-    const left=Math.max(page.left+8,Math.min(box.right,page.right)-frameTools.offsetWidth-10),top=Math.max(page.top+8,Math.max(box.top,page.top)+10);
+    let left=Math.max(page.left+8,Math.min(box.right,page.right)-frameTools.offsetWidth-10),top=Math.max(page.top+8,Math.max(box.top,page.top)+10);
+    /* v330: in the Рукопись the photo's keys hang from its upper edge — the shifting plate goes to its lower edge, left */
+    if(img.closest('.rk-hy')){/* v330: top-left of the photo — the keys hang at its top-right, the hints stay below the spread */const bl=Math.max(box.left,page.left),bt=Math.max(box.top,page.top),br=Math.min(box.right,page.right);left=Math.max(page.left+8,bl+10);top=bt+10;if(br-bl<frameTools.offsetWidth+120)top=Math.min(page.bottom-8,Math.min(box.bottom,page.bottom)-10)-frameTools.offsetHeight;}
     frameTools.style.left=Math.round(left)+'px';frameTools.style.top=Math.round(top)+'px';
   }
   function showFrameTools(img){
@@ -145,6 +147,8 @@
       if(!t||!t.isConnected||!t.getClientRects().length||(!t.matches(':hover')&&!frameTools.matches(':hover'))){clearInterval(frameWatch);clearTimeout(frameHideTimer);frameTools.hidden=true;frameTarget=null;}},400);
   }
   // v264: the book's every change (a turn, a new format or photo mode, a new build, closing) takes the hint away at once
+  /* v330: «Рукопись» takes a photograph carried out of its frame away as a whole — the shift begun is undone */
+  window.__ocherkiFrameDragAbort=()=>{if(!frameDrag)return false;const d=frameDrag;frameDrag=null;document.body.classList.remove('is-framing-photo');try{d.img.releasePointerCapture?.(d.pid);}catch(_){}try{applyFrame(d.id,d.frame,false);}catch(_){}if(frameTools){frameTools.hidden=true;frameTarget=null;}return true;};
   window.__ocherkiHideFrameTools=()=>{clearInterval(frameWatch);clearTimeout(frameHideTimer);if(frameTools&&!frameDrag){frameTools.hidden=true;frameTarget=null;}};
   function hideFrameTools(delay=500){
     clearTimeout(frameHideTimer);
@@ -178,7 +182,7 @@
       const rect=img.getBoundingClientRect(),w=rect.width/frame.zoom,h=rect.height/frame.zoom;
       const nw=img.naturalWidth||w,nh=img.naturalHeight||h,cover=Math.max(w/nw,h/nh);
       const travelX=Math.max(40,nw*cover-w+w*(frame.zoom-1)),travelY=Math.max(40,nh*cover-h+h*(frame.zoom-1));
-      frameDrag={id,img,startX:event.clientX,startY:event.clientY,frame,travelX,travelY,moved:false};
+      frameDrag={id,img,startX:event.clientX,startY:event.clientY,frame,travelX,travelY,moved:false,pid:event.pointerId};
       img.setPointerCapture?.(event.pointerId);
       document.body.classList.add('is-framing-photo');
     });
@@ -3234,7 +3238,7 @@
     const sheetWidth=spreadMode?size[0]*2:size[0];
     // Page mode keeps the canonical rule: @page{size:${size[0]}mm ${size[1]}mm;margin:0}
     const [,pageHeight]=currentPageSize();
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261212-v329"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="book-renderer/fonts.css"><link rel="stylesheet" href="book-renderer/design-pack-01.css?v=demo-book-20261218-v330"><style>:root{--book-page-w:1000px;--book-page-h:${pageHeight}px}@page{size:${sheetWidth}mm ${size[1]}mm;margin:0}html,body{margin:0;background:#fff}.book-print-sheet{position:relative;width:${sheetWidth}mm;height:${size[1]}mm;overflow:hidden;break-after:page;page-break-after:always}.book-print-sheet:last-child{break-after:auto}@page wrap{size:${size[0]*2+spineMm}mm ${size[1]}mm;margin:0}.book-print-sheet.wrap-sheet{page:wrap;width:${size[0]*2+spineMm}mm;display:grid;grid-template-columns:${size[0]}mm ${spineMm}mm ${size[0]}mm}.wrap-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.wrap-spine{position:relative;height:${size[1]}mm;background:${String(window.OCHERKI_BOOK_META?.spineColor||'#151513').replace(/[;{}<]/g,'')};color:${String(window.OCHERKI_BOOK_META?.spineInk||'#e9e0cf').replace(/[;{}<]/g,'')};display:flex;align-items:center;justify-content:center;overflow:hidden}.wrap-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 ${Math.max(8,Math.min(14,spineMm*0.9))}pt 'CormorantCy',Georgia,serif;letter-spacing:.12em}.wrap-spine b{font-weight:600}@page single{size:${size[0]}mm ${size[1]}mm;margin:0}.book-print-sheet.single-sheet{page:single;width:${size[0]}mm}.spread-sheet{display:grid;grid-template-columns:1fr 1fr}.spread-cell{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden}.dpk-page{position:absolute!important;left:0;top:0;transform-origin:0 0;transform:scale(${printScale});}</style></head><body class="book-format-${activeFormat}">${sheets}<style id="v77-cover-in-place">
 .book-preview-spread.is-cover::after,.book-preview-spread.is-cover::before{display:none!important}
 .book-preview-spread>.book-preview-half.is-ghost{visibility:hidden!important;background:none!important;box-shadow:none!important;pointer-events:none}
 </style>

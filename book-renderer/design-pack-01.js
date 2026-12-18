@@ -1253,7 +1253,7 @@
         return article('D01-DOCUMENT-COMMENT', `<div class="dpk-document-aside">${documentDate?`<div class="dpk-document-date">${documentDate}</div>`:''}<div class="dpk-kicker">Из семейного архива</div><p>${esc(clean(page.text||''))}</p></div>${folio}`, 'dpk-document-aside-page');
       }
       const size=Array.isArray(page.handSize)?page.handSize:[22,34]; // v301: one hand for every document, short or long
-      return article('D01-DOCUMENT-COMMENT', `<div class="dpk-document-transcript dpk-document-ruled${page.handContinuation?' dpk-hand-more':''}" style="--dpk-hand-size:${size[0]}px;--dpk-rule:${size[1]}px">${documentDate&&!page.handContinuation?`<div class="dpk-document-date">${documentDate}</div>`:''}<p class="dpk-document-hand">${hand?paragraphsHtml(hand,esc):''}</p>${note?`<div class="dpk-document-note">${esc(note)}</div>`:''}${documentSource&&!page.handContinuation?`<div class="dpk-document-source">— ${documentSource}</div>`:''}</div>${folio}`);
+      return article('D01-DOCUMENT-COMMENT', `<div class="dpk-document-transcript dpk-document-ruled${page.handContinuation?' dpk-hand-more':''}" style="--dpk-hand-size:${size[0]}px;--dpk-rule:${size[1]}px">${documentDate&&!page.handContinuation?`<div class="dpk-document-date">${documentDate}</div>`:''}<p class="dpk-document-hand">${hand?paragraphsHtml(hand,esc):''}</p>${note?`<div class="dpk-document-note">${esc(note)}</div>`:''}${documentSource&&!page.handContinuation&&!(source.photos||[]).length?`<div class="dpk-document-source">— ${documentSource}</div>`:''}</div>${folio}`);
     }
     if (role === 'timeline') {
       const items = (page.items || []).map(item => `<div class="dpk-timeline-row"><b>${esc(item.year || '')}</b><i></i><span>${esc(item.text || '')}</span></div>`).join('');
