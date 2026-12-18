@@ -753,7 +753,7 @@
         const next = allPages.slice(index + 1).find(other => other.type !== 'part' && runs.some(run => run.page === other && run.end > run.start));
         const run = next && runs.find(r => r.page === next);
         /* v314: a part standing last in its chapter is printed at the chapter's end (it was never printed) */
-        if (run && run.start > 0) innerParts.push({ at: run.start, page, sign, title, text, top, foot, photos }); else if (!next && index > 0) innerParts.push({ at: Number.MAX_SAFE_INTEGER, page, sign, title, text, top, foot, photos }); });
+        if (run && run.start > 0) innerParts.push({ at: run.start, page, sign, title, text, top, foot, photos, allIndex: index }); else if (!next && index > 0) innerParts.push({ at: Number.MAX_SAFE_INTEGER, page, sign, title, text, top, foot, photos }); });
       return {
         sectionId: section.id, sourcePageUid: first.uid, runs, innerParts,
         title: cleanTitle(section.title || first.title, `Глава ${chapterIndex + 1}`),
@@ -762,11 +762,12 @@
         // A group photo with people marked on it («Кто на фото») gets its
         // own spread and stays out of the ordinary photo rhythm.
         // v271: a document's scan belongs to the document's own spread only (it came back once more among the chapter's photos)
-        photos: (paired => pages.flatMap((page,pageIndex) => (page.type === 'document' || page.bookRole === 'document' ? [] : [...partHeroes(page), ...(page.photos || [])].filter(photo => photo?.outOfBook !== true /* v328: taken out of the book in «Рукопись» — kept on its sheet */)).map(photo => ({ ...photo, _sourcePageUid:page.uid||page.id||section.id, _sourcePageIndex:pageIndex }))).filter(photo => !isWhoPhoto(photo) && !paired.has(String(photo.id))))(pairedIds(pages.flatMap(page => page.photos || []))),
+        photos: (paired => pages.flatMap((page,pageIndex) => (page.type === 'document' || page.bookRole === 'document' ? (page.photos || []).slice(1) /* v333: the scan is the document's; the other photographs laid on its sheet go into the book */ : [...partHeroes(page), ...(page.photos || [])].filter(photo => photo?.outOfBook !== true /* v328: taken out of the book in «Рукопись» — kept on its sheet */)).map(photo => ({ ...photo, _sourcePageUid:page.uid||page.id||section.id, _sourcePageIndex:pageIndex }))).filter(photo => !isWhoPhoto(photo) && !paired.has(String(photo.id))))(pairedIds(pages.flatMap(page => page.photos || []))),
         whoPhotos: pages.flatMap((page,pageIndex) => (page.photos || []).map(photo => ({ ...photo, _sourcePageUid:page.uid||page.id||section.id, _sourcePageIndex:pageIndex }))).filter(isWhoPhoto),
         // «Было — стало»: two photos paired with each other in this chapter.
         pairs: thenNowPairs(pages.flatMap(page => page.photos || [])),
-        documents: joinDocumentContinuations(pages.filter(page => page.type === 'document' || page.bookRole === 'document')),
+        /* v333: a document stands in the book where its sheet lies in «Рукопись» — before the next sheet with words (it stood at the chapter's end) */
+        documents: joinDocumentContinuations(pages.filter(page => page.type === 'document' || page.bookRole === 'document')).map(doc => { const index = allPages.findIndex(page => (page.uid || page.id) === (doc.uid || doc.id)); const next = index < 0 ? null : allPages.slice(index + 1).find(other => other.type !== 'part' && other.type !== 'document' && other.bookRole !== 'document' && runs.some(run => run.page === other && run.end > run.start)); const run = next && runs.find(r => r.page === next); return Object.assign({}, doc, { _at: run && run.start > 0 ? run.start : null, _pageIndex: pages.findIndex(page => (page.uid || page.id) === (doc.uid || doc.id)), _allIndex: index }); }),
         text: runs.map(run => run.text).join(''),
         openingLeftVariant: section.openingLeftVariant || first.openingLeftVariant || first.chapterOpeningVariant || '',
         openingInitialText: section.openingInitialText || first.openingInitialText || first.initialText || '',
@@ -1085,10 +1086,11 @@
       }).filter(Boolean);
       // v313: a part inside the chapter stops the text where its next sheet begins, like an episode, and comes before it
       (chapter.innerParts||[]).forEach(part=>{const at=episodes.findIndex(item=>item.offset>=part.at);episodes.splice(at<0?episodes.length:at,0,{offset:part.at,opened:false,isPart:true,part});});
+      (chapter.documents||[]).forEach(doc=>{if(!Number.isFinite(doc._at))return;const at=episodes.findIndex(item=>item.offset>doc._at||(item.offset===doc._at&&item.isPart&&Number(item.part?.allIndex)>doc._allIndex));episodes.splice(at<0?episodes.length:at,0,{offset:doc._at,opened:false,isDoc:true,doc});});
       const pendingEpisode=()=>episodes.find(item=>!item.opened&&item.offset===sourceOffset);
       /* v327: an episode is a wall — the director's chance and its counters start anew at each episode, from that episode's own
          photographs, so a change in one episode does not lay the others anew; and a photograph is never pulled from a later episode */
-      const wallOf=item=>item?.isPart?chapter.pages.indexOf(item.part?.page):item?.pageIndex;
+      const wallOf=item=>item?.isPart?chapter.pages.indexOf(item.part?.page):item?.isDoc?item.doc._pageIndex:item?.pageIndex;
       const nextWall=()=>{for(const item of episodes){if(item.opened)continue;const w=wallOf(item);if(Number.isInteger(w)&&w>=0)return w;}return Infinity;};
       const episodeSeed=(from,to,key)=>textSeed(String(chapter.sectionId)+'|'+key+'|'+chapter.photos.filter(photo=>{const s=Number(photo._sourcePageIndex??-1);return s>=from&&s<to;}).map(photo=>photo.id||'').join(','))||1;
       photoBeatSeed=episodeSeed(-1,nextWall(),'0');
@@ -1385,6 +1387,41 @@
       }
       /* v333: the photographs of the sheets before an episode, a part or the chapter's end are laid by one rule — a sheet carried in
          «Рукопись» to the end of its chapter keeps its spreads (the chapter's end laid them anew in another way) */
+      /* v333: a document's spreads, laid in its place in the chapter or at its end */
+      function layDocs(list){
+      const splitDocument=text=>{
+        const sentences=String(text||'').match(/[^.!?…]+[.!?…»"]*\s*/gu)||[];
+        // A page of the handwritten transcript holds ~22 lines of ~100
+        // characters; it is filled to ~2050 characters, cut at a sentence end.
+        const pages=[];let current='';const limit=2050;
+        for(const sentence of sentences){
+          if(current&&(current+sentence).trim().length>limit){pages.push(current.trim());current='';}
+          current+=sentence;
+        }
+        if(current.trim())pages.push(current.trim());
+        return pages.length?pages:[String(text||'')];
+      };
+      /* v328: a short document without a scan and without an explanation takes one page — two such stand on one spread
+         (a spread with one line on the left and an empty page on the right read as unfinished) */
+      let soloDoc=null;const flushSolo=()=>{if(!soloDoc)return;spreads.push({master:'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:soloDoc,right:P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),docSolo:true});soloDoc=null;};
+      for(const document of list){
+        const source={...document,photos:document.photos||[]};
+        /* v330: a scan with nothing to read beside it (no text, no explanation) is one page too — the caption stands under the scan, no empty ruled sheet */
+        const bareScan=source.photos.length&&!String(document.text||'').trim()&&!String(document.explanation||document.comment||'').trim();
+        if(bareScan||(!source.photos.length&&!String(document.explanation||document.comment||'').trim()&&splitDocument(document.text).length<=1)){const pg=P('document',{layout:'document-letter',master:'D01-DOCUMENT',source,title:document.title,text:bareScan?'':document.text||'',noScan:!bareScan});
+          if(soloDoc){spreads.push({master:'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:soloDoc,right:pg,docSolo:true});soloDoc=null;}else soloDoc=pg;continue;}
+        flushSolo();
+        const parts=source.photos.length?[]:splitDocument(document.text);
+        if(parts.length>1){
+          const pages=parts.map((copy,index)=>P('document',{layout:'document-letter',master:'D01-DOCUMENT',source,title:index?`${document.title||'Архивный документ'} · продолжение`:document.title,text:copy}));
+          pages.push(P('document-comment',{master:'D01-DOCUMENT-COMMENT',source,title:document.title,text:document.explanation||document.comment||'',transcript:'',note:String(document.explanation||document.comment||'')}));
+          for(let at=0;at<pages.length;at+=2)spreads.push({master:at?'D01-SPREAD-DOCUMENT-CONTINUATION':'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:pages[at],right:pages[at+1]||P('blank',{meta:bookMeta})});
+          continue;
+        }
+        spreads.push({master:'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:P('document',{layout:'document-letter',master:'D01-DOCUMENT',source,title:document.title,text:document.text||'',noScan:!source.photos.length}),right:P('document-comment',{master:'D01-DOCUMENT-COMMENT',source,title:document.title,text:document.explanation||document.comment||'',transcript:(source.photos.length?String(document.text||''):''),note:String(document.explanation||document.comment||'')})});
+      }
+      flushSolo();
+      }
       const layBefore=(before,episode)=>{
             const mark=position=>{usedPhotoIndices.add(position);usedPhotoSources.add(photoKey(chapter.photos[position]));return position;};
             const large=position=>P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex:mark(position),title:chapter.title});
@@ -1425,6 +1462,9 @@
         /* v328: only blank lines left before the next episode or part (the sheets' joining) — no page is made of them */
         {const nx=episodes.find(item=>!item.opened&&item.offset>sourceOffset&&item.offset<Number.MAX_SAFE_INTEGER);if(nx&&!chapter.text.slice(sourceOffset,nx.offset).replace(/[\s\u2060-\u2064]/gu,''))nx.offset=sourceOffset;/* the episode takes them in */}
         const episode=pendingEpisode();
+        if(episode&&episode.isDoc){balanceChapterEnding(episode.offset);episodeStart(episode);episode.opened=true;
+          {const pi=episode.doc._pageIndex,before=usablePhotoIndices.filter(pos=>!usedPhotoIndices.has(pos)&&!usedPhotoSources.has(photoKey(chapter.photos[pos]))&&!chapter.photos[pos]._episodeOpening&&Number(chapter.photos[pos]._sourcePageIndex??-1)>=0&&Number(chapter.photos[pos]._sourcePageIndex??-1)<pi);if(before.length)layBefore(before,null);}
+          layDocs([episode.doc]);episode.doc._laid=true;continue;}
         if(episode&&episode.isPart){balanceChapterEnding(episode.offset);episodeStart(episode);episode.opened=true;const pt=episode.part,uid=pt.page.uid||pt.page.id;
           /* v318: as before an episode, the photographs of the sheets before a part are laid before it (a part carried in «Рукопись»
              after a sheet came before that sheet's photographs) */
@@ -1920,38 +1960,7 @@
       // Document/photos retain their existing masters; manuscript text is never routed through them.
       // A long transcript continues on the following pages at its usual size
       // (cut at sentence ends, as full as a text page).
-      const splitDocument=text=>{
-        const sentences=String(text||'').match(/[^.!?…]+[.!?…»"]*\s*/gu)||[];
-        // A page of the handwritten transcript holds ~22 lines of ~100
-        // characters; it is filled to ~2050 characters, cut at a sentence end.
-        const pages=[];let current='';const limit=2050;
-        for(const sentence of sentences){
-          if(current&&(current+sentence).trim().length>limit){pages.push(current.trim());current='';}
-          current+=sentence;
-        }
-        if(current.trim())pages.push(current.trim());
-        return pages.length?pages:[String(text||'')];
-      };
-      /* v328: a short document without a scan and without an explanation takes one page — two such stand on one spread
-         (a spread with one line on the left and an empty page on the right read as unfinished) */
-      let soloDoc=null;const flushSolo=()=>{if(!soloDoc)return;spreads.push({master:'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:soloDoc,right:P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()}),docSolo:true});soloDoc=null;};
-      for(const document of chapter.documents){
-        const source={...document,photos:document.photos||[]};
-        /* v330: a scan with nothing to read beside it (no text, no explanation) is one page too — the caption stands under the scan, no empty ruled sheet */
-        const bareScan=source.photos.length&&!String(document.text||'').trim()&&!String(document.explanation||document.comment||'').trim();
-        if(bareScan||(!source.photos.length&&!String(document.explanation||document.comment||'').trim()&&splitDocument(document.text).length<=1)){const pg=P('document',{layout:'document-letter',master:'D01-DOCUMENT',source,title:document.title,text:bareScan?'':document.text||'',noScan:!bareScan});
-          if(soloDoc){spreads.push({master:'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:soloDoc,right:pg,docSolo:true});soloDoc=null;}else soloDoc=pg;continue;}
-        flushSolo();
-        const parts=source.photos.length?[]:splitDocument(document.text);
-        if(parts.length>1){
-          const pages=parts.map((copy,index)=>P('document',{layout:'document-letter',master:'D01-DOCUMENT',source,title:index?`${document.title||'Архивный документ'} · продолжение`:document.title,text:copy}));
-          pages.push(P('document-comment',{master:'D01-DOCUMENT-COMMENT',source,title:document.title,text:document.explanation||document.comment||'',transcript:'',note:String(document.explanation||document.comment||'')}));
-          for(let at=0;at<pages.length;at+=2)spreads.push({master:at?'D01-SPREAD-DOCUMENT-CONTINUATION':'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:pages[at],right:pages[at+1]||P('blank',{meta:bookMeta})});
-          continue;
-        }
-        spreads.push({master:'D01-SPREAD-DOCUMENT',sectionId:chapter.sectionId,left:P('document',{layout:'document-letter',master:'D01-DOCUMENT',source,title:document.title,text:document.text||'',noScan:!source.photos.length}),right:P('document-comment',{master:'D01-DOCUMENT-COMMENT',source,title:document.title,text:document.explanation||document.comment||'',transcript:(source.photos.length?String(document.text||''):''),note:String(document.explanation||document.comment||'')})});
-      }
-      flushSolo();
+      layDocs((chapter.documents||[]).filter(doc=>!doc._laid));
       // «Кто на фото»: the group photo with small numbers on the left page,
       // the names by number, the caption and the photo's story on the right.
       chapter.pairs.forEach(([then,now])=>{
