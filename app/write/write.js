@@ -1065,7 +1065,7 @@
   // v256: the things on the desk come in one after another, from the top down, once the verse has gone (the desk under them has
   // been there all along, in its own light)
   const BG=/^(start-light|screen-vignette|night-|desk-)/;
-  const things=()=>[...document.querySelectorAll('.shell>*,body>*')].filter(e=>e.id!=='ocVerse'&&e.id!=='shell'&&!/^(SCRIPT|STYLE|LINK)$/.test(e.tagName)&&!BG.test(String(e.className||''))&&e.getClientRects().length);
+  const things=()=>[...document.querySelectorAll('.shell>*,body>*')].filter(e=>e.id!=='ocVerse'&&!/^vt[A-Z]/.test(e.id)&&e.id!=='shell'&&!/^(SCRIPT|STYLE|LINK)$/.test(e.tagName)&&!BG.test(String(e.className||''))&&e.getClientRects().length);
   // the desk comes in as one piece of music, conducted: the keys drop from above one after another and swing on their cords; then
   // the plates drop on theirs; then the sheets slide down out from under the plates (the stack from under its plate, «Так ляжет»
   // from under the book's name, the writing sheet from under the bar); last the clock and the small things. Only
@@ -1117,6 +1117,7 @@
     // the photographs on the sheet come last of all, softly, once everything lies in its place
     setTimeout(()=>{try{document.getElementById('v35SheetFrame')?.contentDocument?.body?.classList.add('oc-photos-in');}catch(_){}},T.rest+700);};
   const show=()=>{H.classList.add('oc-verse-out');setTimeout(bringIn,1900);setTimeout(()=>document.getElementById('ocVerse')?.remove(),4200);};
+  /* «Витрина»: its own entry brings the things in at its own moment (no verse) */window.__ocBringIn=()=>{if(H.classList.contains('oc-verse-out'))return;H.classList.add('oc-verse-out');bringIn();setTimeout(()=>document.getElementById('ocVerse')?.remove(),600);};
   // the veil goes as soon as the desk lies in its light (its toile loaded, the day or the night set)
   const bg=()=>{if(H.classList.contains('oc-bg'))return;if((H.classList.contains('oc-desk')&&sh?.classList.contains('oc-ready'))||performance.now()>4000){H.classList.add('oc-bg');return;}requestAnimationFrame(bg);};bg();
   let tDesk=0;const go=()=>{if(H.classList.contains('oc-verse-out'))return;/* v308: the verse's time counts from when the man has turned the light on */const hold=H.classList.contains('oc-sw-hold');if(!tDesk&&!hold&&H.classList.contains('oc-desk'))tDesk=Math.max(performance.now(),0);const el=tDesk?performance.now()-tDesk:0;if((ready()&&el>8800)||(!hold&&performance.now()-Math.max(0,window.__ocSwEnd||0)>15000)){show();return;}requestAnimationFrame(go);};go();})();/* v255: the quatrain on the boot is given time to be read */

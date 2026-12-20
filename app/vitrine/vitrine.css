@@ -1,0 +1,250 @@
+/* «Витрина» — новый вид мастерской (сборка 1).
+   Три вида на выбор, выбор хранится: б — зелёное паспарту, в — светлое паспарту, г — светлое паспарту и тёмная витрина.
+   Всё здесь включается только классом html.vt; без него конструктор остаётся прежним. */
+@font-face{font-family:'VtPlayfair';src:url(../../assets/vitrine/fonts/playfair-display-cyrillic-500-normal.woff2) format('woff2');font-weight:500;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'VtPlayfair';src:url(../../assets/vitrine/fonts/playfair-display-latin-500-normal.woff2) format('woff2');font-weight:500;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'VtPlayfair';src:url(../../assets/vitrine/fonts/playfair-display-cyrillic-600-normal.woff2) format('woff2');font-weight:600;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'VtPlayfair';src:url(../../assets/vitrine/fonts/playfair-display-latin-600-normal.woff2) format('woff2');font-weight:600;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+html.vt{
+  --vt-g:#173A2B;--vt-cr:#F6F1E7;--vt-gr:#22332b;
+  --vt-mat:#173A2B;--vt-line:#BCC2B8;--vt-in:#F4F0E7;--vt-ink:#22332b;--vt-th:rgba(23,58,43,.85);
+  --vt-legink:#F6F1E7;--vt-vig:rgba(70,45,15,.16);
+  --vt-key:#F7F3EB;--vt-keyb:rgba(23,58,43,.75);--vt-keyon:#173A2B;--vt-keyonb:#173A2B;
+  --vt-clk:#ECE5D7;--vt-clkring:rgba(23,58,43,.8);--vt-hand:#173A2B;
+  --vt-sh:0 6px 10px rgba(60,40,10,.18);
+  --vt-ease:cubic-bezier(.4,0,.2,1);
+}
+html.vt[data-vt="v"]{--vt-mat:#E6DECE;--vt-line:#4A6253;--vt-legink:#173A2B}
+html.vt[data-vt="g"]{--vt-mat:#E6DECE;--vt-line:#4A6253;--vt-legink:#173A2B;--vt-in:#0F2A1E;--vt-ink:#EFE8D9;--vt-th:rgba(239,232,217,.8);
+  --vt-vig:rgba(0,0,0,.45);--vt-keyonb:#EFE8D9;--vt-clk:#173A2B;--vt-clkring:rgba(239,232,217,.75);--vt-hand:#EFE8D9;--vt-sh:0 6px 12px rgba(0,0,0,.45)}
+
+/* ——— the old room goes: desk light, window, kite, girl, cat, old clock, old brand ——— */
+html.vt body .shell .desk-day{background-image:none!important;background-color:var(--vt-in)!important;transition:background-color .8s var(--vt-ease)}
+html.vt .desk-day>*:not(.vt-vig),html.vt .start-light,html.vt .screen-vignette,html.vt .desk-shade,html.vt .desk-cone,html.vt .desk-lit,html.vt .night-artwork,html.vt .night-artwork-ink{opacity:0!important;visibility:hidden!important}
+html.vt .vt-vig{position:absolute;inset:27px 27px 53px;border-radius:18px;pointer-events:none;box-shadow:inset 0 0 70px var(--vt-vig);transition:box-shadow .8s var(--vt-ease)}
+html.vt :is(.bk-kite,.bk-girl,.bkv-kite,.bottom-left,.bottom-left *,.brand-wrap,.brand-line,.master-clock,.logo-bob,.oc-cat,.oc-barcat,.oc-dusk){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+/* the strings the old plates hung on */
+html.vt :is(.ws-tabs,.ws-ttl,.ws-pbar,.ws-left)::before,html.vt :is(.ws-tabs,.ws-ttl,.ws-pbar,.ws-left)::after{display:none!important}
+/* the old keys and the old editor bar stay underneath and do the work; they are not seen */
+html.vt .oct{opacity:0!important;pointer-events:none!important}
+html.vt[data-vtm="write"] .wc.wc-w{opacity:0!important;pointer-events:none!important}
+
+/* ——— the frame: the mat with its window, a hairline, the family's name ——— */
+#vtFrame{position:fixed;inset:0;z-index:2147483110;pointer-events:none}
+#vtFrame .hole{position:absolute;left:27px;right:27px;top:27px;bottom:53px;border-radius:18px;box-shadow:0 0 0 4000px var(--vt-mat);transition:box-shadow .8s var(--vt-ease)}
+#vtFrame .line{position:absolute;left:18px;right:18px;top:18px;bottom:44px;border-radius:26px;border:1.6px solid var(--vt-line);transition:border-color .8s var(--vt-ease)}
+#vtFrame .leg{position:absolute;left:0;right:0;bottom:0;height:53px;display:flex;align-items:center;justify-content:center;gap:14px;color:var(--vt-legink);transition:color .8s var(--vt-ease);white-space:nowrap}
+#vtFrame .leg b{font:500 17px 'VtPlayfair',serif}
+#vtFrame .leg i{font:500 11px 'VtPlayfair',serif;font-style:normal;letter-spacing:.36em;opacity:.8}
+
+/* ——— the top: keys on threads, the medallion, two tags ——— */
+#vtTop{position:fixed;left:0;top:0;width:100%;height:0;z-index:2147483120;pointer-events:none}
+#vtTop .th{position:absolute;width:1px;background:var(--vt-th);transition:background-color .8s var(--vt-ease)}
+#vtTop .vk{position:absolute;top:42px;width:46px;height:46px;margin-left:-23px;border-radius:50%;display:grid;place-items:center;pointer-events:auto;cursor:pointer;padding:0;
+  background:var(--vt-key);border:1px solid var(--vt-keyb);box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 -1px 0 #fff,var(--vt-sh);color:var(--vt-gr);
+  transition:background-color .35s var(--vt-ease),border-color .35s var(--vt-ease),box-shadow .35s var(--vt-ease),color .35s var(--vt-ease)}
+#vtTop .vk svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#vtTop .vk svg circle{fill:currentColor}
+#vtTop .vk:hover{box-shadow:inset 0 2px 5px rgba(20,40,30,.20),inset 0 -1px 0 #fff,0 8px 14px rgba(60,40,10,.22)}
+#vtTop .vk.on{background:var(--vt-keyon);border:2px solid var(--vt-keyonb);color:var(--vt-cr);box-shadow:inset 0 2px 6px rgba(0,0,0,.45),var(--vt-sh)}
+#vtTop .lab{position:absolute;top:95px;width:130px;margin-left:-65px;text-align:center;font:400 13px 'PTSerifCy','PT Serif',serif;color:var(--vt-ink);pointer-events:auto;cursor:pointer;white-space:nowrap;transition:color .8s var(--vt-ease)}
+#vtTop .tag{position:absolute;top:88px;height:36px;translate:-50% 0;padding:0 15px;border-radius:18px;display:flex;align-items:center;gap:9px;pointer-events:auto;cursor:pointer;
+  font:400 16px 'PTSerifCy','PT Serif',serif;color:var(--vt-gr);white-space:nowrap;background:var(--vt-key);border:1px solid var(--vt-keyb);
+  box-shadow:inset 0 2px 5px rgba(20,40,30,.25),inset 0 -1px 0 #fff,var(--vt-sh);transition:opacity .35s var(--vt-ease),box-shadow .35s var(--vt-ease)}
+#vtTop .tag .ar{font-size:21px;line-height:1;margin-top:-2px}
+#vtTop .tag:hover{box-shadow:inset 0 2px 5px rgba(20,40,30,.18),inset 0 -1px 0 #fff,0 8px 14px rgba(60,40,10,.22)}
+#vtTop .tag.off{opacity:0;pointer-events:none}
+html.vt:not([data-vtm="write"]) #vtTop .tag{opacity:0;pointer-events:none}
+#vtTop .ring{position:absolute;top:39px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:1.5px solid var(--vt-g);box-sizing:border-box;transition:border-color .8s var(--vt-ease)}
+html.vt[data-vt="g"] #vtTop .ring{border-color:#EFE8D9}
+#vtTop .med{position:absolute;top:50px;width:112px;height:112px;margin-left:-56px;border-radius:50%;pointer-events:auto;cursor:pointer;transform-origin:50% -12px}
+#vtTop .med .f{position:absolute;inset:0;border-radius:50%;transition:opacity .8s var(--vt-ease)}
+#vtTop .med .fl{background:#E6DECE;box-shadow:0 16px 26px rgba(40,30,15,.34),0 5px 9px rgba(40,30,15,.24),inset 0 2px 1px rgba(255,255,255,.75),inset 0 -4px 8px rgba(0,0,0,.10)}
+#vtTop .med .fd{opacity:0;background:radial-gradient(circle at 34% 26%,#2E5E48 0%,#1A4231 38%,#0F2C1F 78%,#0A2017 100%);
+  box-shadow:0 16px 26px rgba(0,0,0,.6),0 5px 9px rgba(0,0,0,.45),inset 0 2px 1px rgba(255,255,255,.22),inset 0 -5px 10px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.06)}
+html.vt[data-vt="g"] #vtTop .med .fl{opacity:0}
+html.vt[data-vt="g"] #vtTop .med .fd{opacity:1}
+#vtTop .med .gloss{position:absolute;left:15%;top:5%;width:70%;height:42%;border-radius:50%;background:linear-gradient(to bottom,rgba(255,255,255,.10),rgba(255,255,255,0))}
+#vtTop .med .rg{position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(23,58,43,.8)}
+#vtTop .med .fd .rg{border-color:rgba(239,232,217,.6)}
+#vtTop .med img{position:absolute;left:50%;top:15px;translate:-50% 0;height:53px}
+#vtTop .med .fd img{filter:drop-shadow(0 1px 0 rgba(0,0,0,.55)) drop-shadow(0 -.5px 0 rgba(255,255,255,.15));transition:filter 2.5s var(--vt-ease)}
+#vtTop .med svg{position:absolute;inset:0;overflow:visible}
+#vtTop .med text{font:500 8px 'VtPlayfair',serif;letter-spacing:1.3px}
+#vtTop .med .fd text{transition:filter 2.5s var(--vt-ease)}
+/* Г, in the evening: the logo itself lights up */
+html.vt[data-vt="g"] #vtTop .med.lit .fd img,html.vt[data-vt="g"] #vtTop .med.lit .fd text{filter:drop-shadow(0 0 1px rgba(255,250,236,var(--vt-lit,0))) drop-shadow(0 0 5px rgba(255,244,214,calc(var(--vt-lit,0)*.45))) drop-shadow(0 0 12px rgba(255,238,200,calc(var(--vt-lit,0)*.22)))}
+
+/* ——— the clock in the corner; its pendulum crosses the frame ——— */
+#vtClock{position:fixed;left:51px;bottom:105px;width:58px;height:58px;z-index:2147483121;pointer-events:none}
+#vtClock .disc{position:absolute;inset:0;border-radius:50%;background:var(--vt-clk);box-shadow:0 10px 20px rgba(40,30,15,.28),0 2px 4px rgba(40,30,15,.2);transition:background-color .8s var(--vt-ease)}
+html.vt[data-vt="g"] #vtClock .disc{box-shadow:0 10px 22px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.4)}
+#vtClock .disc::after{content:'';position:absolute;inset:5px;border-radius:50%;border:1px solid var(--vt-clkring);transition:border-color .8s var(--vt-ease)}
+#vtClock .pend{position:absolute;left:28px;top:29px;width:2px;height:116px;margin-left:-0px;transform-origin:1px 0;animation:vtSwing 2.4s ease-in-out infinite alternate;z-index:-1}
+#vtClock .pend::before{content:'';position:absolute;left:0;top:0;width:1.4px;height:100px;background:var(--vt-hand);transition:background-color .8s var(--vt-ease)}
+#vtClock .pend::after{content:'';position:absolute;left:-14px;top:86px;width:30px;height:30px;border-radius:50%;box-sizing:border-box;background:radial-gradient(circle,#EFE8DA 0 55%,var(--vt-g) 56% 61%,#EFE8DA 62%);border:1.5px solid var(--vt-g);
+  box-shadow:0 6px 10px rgba(40,30,15,.30),inset 0 2px 1px rgba(255,255,255,.75),inset 0 -3px 6px rgba(0,0,0,.10)}
+@keyframes vtSwing{from{transform:rotate(3.2deg)}to{transform:rotate(-3.2deg)}}
+#vtClock .hd{position:absolute;left:29px;top:29px;height:1.6px;transform-origin:0 50%;background:var(--vt-hand);border-radius:1px;box-shadow:1px 3px 2px rgba(0,0,0,.25);transition:background-color .8s var(--vt-ease)}
+#vtClock .hd.h{width:34px;margin-left:-6px;transform-origin:6px 50%}
+#vtClock .hd.m{width:56px;margin-left:-8px;transform-origin:8px 50%;height:1.3px}
+#vtClock .pv{position:absolute;left:26px;top:26px;width:6px;height:6px;border-radius:50%;background:var(--vt-hand)}
+@media (prefers-reduced-motion:reduce){#vtClock .pend{animation:none}}
+
+/* ——— the editor around the sheet ——— */
+html.vt[data-vtm="write"] .wp-pane{transform-origin:50% 0!important;scale:.9}
+/* the plates beside the sheet: pressed-in cream, a thin green edge */
+html.vt :is(.ws-tabs,.ws-pbar,.ws-ttl){background:var(--vt-key)!important;border:1px solid var(--vt-keyb)!important;box-shadow:inset 0 2px 5px rgba(20,40,30,.25),inset 0 -1px 0 #fff,var(--vt-sh)!important}
+html.vt :is(.ws-tabs,.ws-pbar,.ws-ttl)>.nf{display:none!important}
+html.vt :is(.ws-tabs,.ws-pbar,.ws-ttl) :is(button,span,b,em){color:var(--vt-gr)!important;font-family:'PTSerifCy','PT Serif',serif!important;font-style:normal!important}
+html.vt .ws-tabs button{font-size:13px!important}
+html.vt .ws-tabs button.on,html.vt .ws-tabs button.on *{color:var(--vt-g)!important}
+html.vt .ws-tabs svg,html.vt .ws-tabs svg *{stroke:currentColor!important}
+html.vt .ws-ttl b{font-family:'VtPlayfair',serif!important;font-style:italic!important;font-weight:500!important}
+html.vt .ws-pbar .ws-od{background:var(--vt-keyb)!important}
+/* «обновить»: one of our keys */
+html.vt .wp-keys .key::before{background:var(--vt-key)!important;border:1px solid var(--vt-keyb);box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 -1px 0 #fff,var(--vt-sh)!important}
+html.vt .wp-keys .key::after,html.vt .wp-keys .key .cap::before{display:none!important}
+html.vt .wp-keys .key .cap svg,html.vt .wp-keys .key .cap svg *{color:var(--vt-gr)!important;stroke:var(--vt-gr)!important}
+html.vt .wp-keys .wp-halo{box-shadow:0 0 0 2px var(--vt-g)!important}
+html.vt .wp-keys .lab,html.vt .wp-pg,html.vt .wp-pg *{color:var(--vt-ink)!important;font-family:'PTSerifCy','PT Serif',serif!important;font-style:normal!important}
+html.vt .wp-cap,html.vt .wp-cap *{color:var(--vt-ink)!important;-webkit-text-fill-color:var(--vt-ink)!important;text-shadow:none!important}
+html.vt .wp-keys .lab{-webkit-text-fill-color:var(--vt-ink)!important;text-shadow:none!important}
+
+/* ——— «Ещё»: drops on a thread from its key; light in Б and В, dark in Г ——— */
+html.vt{--vt-pan:#F7F3EB;--vt-panb:#173A2B;--vt-panink:#22332b;--vt-sep:rgba(23,58,43,.18)}
+html.vt[data-vt="g"]{--vt-pan:#12301F;--vt-panb:#EFE8D9;--vt-panink:#EFE8D9;--vt-sep:rgba(239,232,217,.18)}
+.vt-more{position:fixed;left:calc(50% + 400px);top:88px;width:300px;z-index:2147483260;pointer-events:none}
+.vt-more .mth{position:absolute;left:150px;top:22px;width:1px;height:22px;background:var(--vt-th);transform-origin:50% 0;transform:scaleY(0);transition:transform .25s var(--vt-ease)}
+.vt-more .box{position:absolute;left:0;top:44px;width:300px;background:var(--vt-pan);border:1px solid var(--vt-panb);padding:5px;box-shadow:0 18px 40px rgba(20,30,22,.22);
+  clip-path:inset(0 0 100% 0);opacity:0;transition:clip-path .38s var(--vt-ease) .12s,opacity .2s ease .12s}
+.vt-more .in{border:1px solid var(--vt-panb)}
+.vt-more.on{pointer-events:auto}
+.vt-more.on .mth{transform:scaleY(1)}
+.vt-more.on .box{clip-path:inset(0 0 0 0);opacity:1}
+.vt-more .row{display:flex;align-items:center;gap:14px;height:46px;padding:0 14px 0 22px;cursor:pointer;color:var(--vt-panink);border-top:1px solid var(--vt-sep);transition:background-color .2s}
+.vt-more .row:first-child{border-top:0}
+.vt-more .row:hover{background:rgba(23,58,43,.06)}
+html.vt[data-vt="g"] .vt-more .row:hover{background:rgba(239,232,217,.06)}
+.vt-more .row b{font:400 18px 'PTSerifCy','PT Serif',serif;flex:1}
+.vt-more .ic svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.vt-more .tr{display:flex;gap:6px}
+.vt-more .tr button{all:unset;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1px solid var(--vt-keyb);background:var(--vt-key);color:var(--vt-gr);font:400 20px/1 'PTSerifCy',serif;box-shadow:inset 0 2px 4px rgba(20,40,30,.2)}
+.vt-more .tr button.pl{background:var(--vt-g);border-color:var(--vt-g);color:var(--vt-cr)}
+html.vt[data-vt="g"] .vt-more .tr button.pl{border-color:#EFE8D9}
+.vt-more .tr button.pl svg{width:14px;height:14px;fill:currentColor}
+.vt-more .pl .p2,.vt-more .mus.playing .pl .p1{display:none}
+.vt-more .mus.playing .pl .p2{display:inline}
+
+/* ——— windows that ask for a decision: green, a double cream frame, the room blurred behind ——— */
+.vt-modal{position:fixed;inset:0;z-index:2147483620;display:grid;place-items:center;background:rgba(20,30,24,.18);backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px);
+  opacity:0;pointer-events:none;transition:opacity .35s var(--vt-ease),backdrop-filter .45s var(--vt-ease),-webkit-backdrop-filter .45s var(--vt-ease)}
+.vt-modal.on{opacity:1;pointer-events:auto;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.vt-modal .card{background:#173A2B;padding:9px;box-shadow:0 24px 60px rgba(10,25,18,.38);clip-path:inset(48% 0 48% 0);transition:clip-path .5s var(--vt-ease) .05s;max-width:calc(100vw - 32px)}
+.vt-modal.on .card{clip-path:inset(0 0 0 0)}
+.vt-modal .f1{border:3px solid #F1EADB;padding:5px}
+.vt-modal .f2{border:1px solid #F1EADB;padding:30px 42px 28px;text-align:center;color:#F6F1E7}
+.vt-modal h3{margin:0;font:500 14px 'VtPlayfair',serif;letter-spacing:.36em;text-indent:.36em}
+.vt-modal .rule{display:block;width:44px;height:1px;background:rgba(246,241,231,.6);margin:16px auto 18px}
+.vt-modal p{margin:0 0 26px;font:italic 18px/1.6 'PTSerifCy','PT Serif',serif;color:rgba(246,241,231,.85)}
+.vt-view .opts{display:flex;gap:26px;justify-content:center}
+.vt-view .opt{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;width:236px}
+.vt-view .opt b{font:400 19px 'PTSerifCy','PT Serif',serif}
+.vt-view .opt em{font:italic 14px 'PTSerifCy',serif;opacity:0;transition:opacity .3s;margin-top:-8px}
+.vt-view .opt.on em{opacity:.75}
+.vt-view .ok{all:unset;cursor:pointer;margin-top:26px;min-width:150px;height:50px;padding:0 30px;border-radius:25px;background:#F6F1E7;color:#173A2B;font:400 19px 'PTSerifCy',serif;display:inline-grid;place-items:center}
+.vt-view .ok:hover{background:#fff}
+/* the small picture of each view */
+.vt-view .mini{position:relative;display:block;width:228px;height:132px;outline:3px solid transparent;outline-offset:4px;transition:outline-color .3s}
+.vt-view .opt.on .mini{outline-color:#F6F1E7}
+.vt-view .mini i{position:absolute;display:block}
+.vt-view .mini .mat{inset:0;border-radius:4px}
+.vt-view .mini .inn{left:5px;right:5px;top:5px;bottom:10px;border-radius:3px}
+.vt-view .mini .sh{left:84px;top:30px;width:60px;height:86px;background:#FBF8F1;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+.vt-view .mini .md{left:107px;top:9px;width:14px;height:14px;border-radius:50%}
+.vt-view .mini .k{top:10px;width:7px;height:7px;border-radius:50%;background:#F7F3EB;border:1px solid rgba(23,58,43,.7)}
+.vt-view .mini .k1{left:34px}.vt-view .mini .k2{left:47px}.vt-view .mini .k3{left:60px}.vt-view .mini .k4{left:160px}.vt-view .mini .k5{left:173px}.vt-view .mini .k6{left:186px}
+.vt-view .mini .k1{background:#173A2B}
+.vt-view .mini .pl{left:22px;top:44px;width:44px;height:58px;background:#cfc6b6}
+.vt-view .mini .pr{left:162px;top:44px;width:48px;height:52px;background:#FBF8F1;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.vt-view .m-b .mat{background:#173A2B}.vt-view .m-b .inn{background:#F4F0E7}.vt-view .m-b .md{background:#E6DECE}
+.vt-view .m-v .mat{background:#E6DECE}.vt-view .m-v .inn{background:#F4F0E7}.vt-view .m-v .md{background:#E6DECE;border:1px solid rgba(23,58,43,.5)}
+.vt-view .m-g .mat{background:#E6DECE}.vt-view .m-g .inn{background:#0F2A1E}.vt-view .m-g .md{background:#1A4231;border:1px solid rgba(239,232,217,.6)}
+.vt-view .m-g .k1{border-color:#EFE8D9}
+@media (max-width:860px){.vt-view .opts{flex-direction:column;gap:14px}.vt-modal .f2{padding:22px 18px}}
+
+/* ——— «главы»: the book's list drops from its tag, in the view's colours ——— */
+html.vt[data-vtm="write"] .oc-chpick{left:calc(50% + 97px)!important;top:132px!important;max-height:calc(100vh - 132px - 80px)!important;translate:0 -8px!important;min-width:330px;
+  border-radius:0!important;padding:5px!important;gap:0!important;background:var(--vt-pan)!important;border:1px solid var(--vt-panb)!important;box-shadow:inset 0 0 0 4px var(--vt-pan),inset 0 0 0 5px var(--vt-panb),0 18px 40px rgba(20,30,22,.22)!important}
+html.vt[data-vtm="write"] .oc-chpick.on{translate:0 0!important}
+html.vt .oc-chpick .cp-row{border-radius:0!important;opacity:1!important;margin:0 5px;border-top:1px solid var(--vt-sep)}
+html.vt .oc-chpick .cp-row:first-child{border-top:0;margin-top:5px}
+html.vt .oc-chpick .cp-row:hover{background:rgba(23,58,43,.06)!important}
+html.vt[data-vt="g"] .oc-chpick .cp-row:hover{background:rgba(239,232,217,.06)!important}
+html.vt .oc-chpick .cp-row.cur{background:transparent!important;box-shadow:inset 4px 0 0 var(--vt-panb)!important}
+html.vt .oc-chpick .cp-row.cur .cp-go{font-weight:700!important}
+html.vt .oc-chpick .cp-row.ch.here::before{background:var(--vt-panb)!important;left:0!important;border-radius:0!important}
+html.vt .oc-chpick .cp-go{font-family:'PTSerifCy','PT Serif',serif!important;font-size:17px!important;color:var(--vt-panink)!important}
+html.vt .oc-chpick .cp-row.ch .cp-go{font-size:18px!important;font-weight:600}
+html.vt .oc-chpick .cp-row.ep .cp-go{font-size:16px!important;color:var(--vt-panink)!important;opacity:.85}
+html.vt .oc-chpick .cp-row.ep .cp-go::before{background:var(--vt-panb)!important;width:2px!important;opacity:.6}
+html.vt .oc-chpick :is(.cp-fold,.cp-sp){color:var(--vt-panink)!important}
+html.vt .oc-chpick.on{opacity:1!important;mix-blend-mode:normal!important;backdrop-filter:none!important}
+
+/* ===== Шарик заметок: карточка в виде зелёного окна, бирка белая с зелёной каймой ===== */
+html.vt .oc-ncard{color:#F4F0E7}
+html.vt .oc-ncard .fr{background:#fff;box-shadow:inset 0 0 0 1.5px #173A2B,0 4px 10px rgba(20,30,24,.22)}
+html.vt .oc-ncard .fr b{color:#173A2B}
+html.vt .oc-ncard .fr::before{background:#173A2B;box-shadow:none}
+html.vt .oc-ncard .bk{background:#173A2B;border-radius:14px;padding:20px 18px 14px;box-shadow:inset 0 0 0 6px #173A2B,inset 0 0 0 7.5px rgba(244,240,231,.85),inset 0 0 0 10px #173A2B,inset 0 0 0 10.8px rgba(244,240,231,.45),0 18px 40px rgba(10,20,14,.35),0 2px 6px rgba(10,20,14,.18)}
+html.vt .oc-ncard h3{font:500 14px/1.3 VtPlayfair,'PT Serif',Georgia,serif;letter-spacing:.16em;opacity:1;color:#F4F0E7}
+html.vt .oc-ncard .x{color:#F4F0E7;opacity:.8;right:14px;top:12px}
+html.vt .oc-ncard .ocn{background:rgba(244,240,231,.06);box-shadow:inset 0 0 0 1px rgba(244,240,231,.22)}
+html.vt .oc-ncard .ocn.act{box-shadow:inset 4px 0 0 #F4F0E7,inset 0 0 0 1px rgba(244,240,231,.22)}
+html.vt .oc-ncard .ocn p{font:17px/1.35 'PT Serif',Georgia,serif;color:#F4F0E7}
+html.vt .oc-ncard .ocn button,html.vt .oc-ncard .pg button{color:#F4F0E7;font-style:normal;font-family:'PT Serif',Georgia,serif}
+html.vt .oc-ncard .ocn-none,html.vt .oc-ncard .pg{font-family:'PT Serif',Georgia,serif;font-style:normal;color:#F4F0E7}
+html.vt .oc-ncard button:focus-visible{outline-color:rgba(244,240,231,.7)}
+html.vt .oc-ball-hint{font:italic 18px VtPlayfair,'PT Serif',Georgia,serif;color:var(--vt-ink);text-shadow:none}
+
+/* ===== Вход: размытое фото, логотип, цитата, две кнопки; потом витрина собирается ===== */
+html.vt #ocVerse{display:none!important}
+/* the vitrine's own things are seen during the entry (the old boot hid every body child until oc-shown) */
+html.vt:not(.oc-shown) body>#vtFrame#vtFrame,html.vt:not(.oc-shown) body>#vtStart#vtStart{opacity:1!important;pointer-events:auto!important}
+html.vt:not(.oc-shown) body>#vtTop#vtTop,html.vt:not(.oc-shown) body>#vtClock#vtClock{opacity:1!important}
+html.vt-pre #vtTop>*,html.vt-pre #vtClock{opacity:0}
+html.vt-pre #vtTop,html.vt-clip #vtTop{clip-path:inset(27px 0 -100vh 0)}
+#vtStart{position:fixed;inset:0;z-index:2147483647;overflow:hidden;color:#fff}
+#vtStart .vs-in{position:absolute;inset:0;background:#3b3c3a;display:flex;align-items:center;justify-content:center}
+#vtStart .vs-ph{position:absolute;inset:-40px;background:url(../../assets/vitrine/start.jpg) center/cover no-repeat;filter:blur(14px) grayscale(1) brightness(.62);opacity:0;transition:opacity 1.6s ease}
+#vtStart .vs-dim{position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 48%,rgba(20,22,20,.25),rgba(20,22,20,.6))}
+#vtStart.on .vs-ph{opacity:1}
+#vtStart .vs-c{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6vw}
+#vtStart .vs-lg{width:120px;height:120px;opacity:0;transition:opacity 1.4s ease .3s}
+#vtStart .vs-nm{margin-top:10px;font:500 15px/1 VtPlayfair,'PT Serif',Georgia,serif;letter-spacing:.34em;opacity:0;transition:opacity 1.4s ease .6s}
+#vtStart.on .vs-lg,#vtStart.on .vs-nm{opacity:1}
+#vtStart .vs-q{margin:44px 0 0;font:italic 400 clamp(20px,1.7vw,28px)/1.5 VtPlayfair,'PT Serif',Georgia,serif;max-width:34em}
+#vtStart .vs-q p{margin:0 0 .5em;opacity:0;translate:0 6px;transition:opacity 1.5s ease,translate 1.5s ease}
+#vtStart .vs-q p.on{opacity:.95;translate:0 0}
+#vtStart .vs-bt{display:flex;gap:22px;margin-top:40px;opacity:0;translate:0 8px;transition:opacity 1s ease,translate 1s ease;pointer-events:none}
+#vtStart .vs-bt.on{opacity:1;translate:0 0;pointer-events:auto}
+#vtStart .vs-bt button{all:unset;cursor:pointer;box-sizing:border-box;min-width:250px;height:58px;padding:0 30px;border-radius:29px;text-align:center;font:500 20px/58px 'PT Serif',Georgia,serif;transition:background-color .3s ease,color .3s ease,box-shadow .3s ease}
+#vtStart .vs-bt .vs-go{background:#fff;color:#173A2B;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+#vtStart .vs-bt .vs-go:hover{background:#F4F0E7}
+#vtStart .vs-bt .vs-nw{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
+#vtStart .vs-bt .vs-nw:hover{background:rgba(255,255,255,.1)}
+#vtStart .vs-bt button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#vtStart.out{pointer-events:none}
+@media (prefers-reduced-motion:reduce){#vtStart *{transition-duration:.01s!important}}
+
+/* ===== Большие экраны: витрина растёт целиком (--vs от 1 до 2; на 1600×900 ничего не меняется) ===== */
+#vtFrame .hole{left:calc(27px*var(--vs,1));right:calc(27px*var(--vs,1));top:calc(27px*var(--vs,1));bottom:calc(53px*var(--vs,1));border-radius:calc(18px*var(--vs,1))}
+#vtFrame .line{left:calc(18px*var(--vs,1));right:calc(18px*var(--vs,1));top:calc(18px*var(--vs,1));bottom:calc(44px*var(--vs,1));border-radius:calc(26px*var(--vs,1))}
+#vtFrame .leg{height:calc(53px*var(--vs,1))}
+#vtFrame .leg>*{zoom:var(--vs,1)}
+html.vt .vt-vig{inset:calc(27px*var(--vs,1)) calc(27px*var(--vs,1)) calc(53px*var(--vs,1));border-radius:calc(18px*var(--vs,1))}
+#vtTop{zoom:var(--vs,1)}
+#vtClock{zoom:var(--vs,1)}
+.vt-more{zoom:var(--vs,1)}
+.vt-view .card{zoom:var(--vs,1)}

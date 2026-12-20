@@ -51,11 +51,13 @@
   const V='?v=20261218-v333';
   // v297: three kinds side by side — the notes (beige, a numbered tag), letters (grey-blue, an envelope, its number in ink on its corner),
   // edits from the family (sage, a quill and a small round tag). The letters and the edits come by OCHERKI_BELL.send(kind,items)
+  /* «Витрина»: the user's green balloon, a dark string, a white tag with a green edge, inside the frame */const VT=document.documentElement.classList.contains('vt');
   const KIND={note:{src:'assets/common/balloon.png',ratio:362/280,knot:.994,title:'заметки к книге'},
     letter:{src:'assets/common/balloon-letter.png',ratio:405/280,knot:.985,att:'assets/common/envelope.png',ar:136/140,ax:.292,cx:.497,cy:.534,title:'письма'},
     pen:{src:'assets/common/balloon-pen.png',ratio:409/280,knot:.985,att:'assets/common/feather.png',ar:151/140,ax:.12,cx:.474,cy:.58,title:'правки от близких'}};
+  if(VT)Object.assign(KIND.note,{src:'assets/vitrine/balloon.webp',ratio:239/180,knot:.997});
   const loadK=k=>{const K=KIND[k];if(K.img)return;K.img=new Image();K.img.decoding='async';K.img.src=K.src+V;if(K.att){K.aimg=new Image();K.aimg.decoding='async';K.aimg.src=K.att+V;}};loadK('note');
-  const img=KIND.note.img,RATIO=362/280;
+  const img=KIND.note.img,RATIO=KIND.note.ratio;
   const size=()=>Math.round(Math.max(40,Math.min(66,innerWidth*.041)));
   // the balloon as drawn in each light, and its shadow: the balloon's own shape, dark and soft, cast on the wall behind it
   const SK={};
@@ -76,10 +78,10 @@
   const balls=[],shreds=[];let card=null,raf=0,last=0,acc=0;const FX=1/120;
   let order=[];const alive=o=>!o.fading&&o.state!=='pop';
   const slotOf=b=>{const ks=order.filter(k=>balls.some(o=>o.kind===k&&alive(o)));const i=ks.indexOf(b.kind);return i<0?0:i;};
-  const restX=b=>VW-b.bw/2-38-slotOf(b)*b.bw*.82;/* v301: a clear margin from the screen edge (its right side went under the edge) */const restTop=b=>4;/* v299: all touch the top (each next stood 7 px lower: they seemed to drop back from it) */
+  const restX=b=>VW-b.bw/2-(VT?70:38)-slotOf(b)*b.bw*.82;/* v301: a clear margin from the screen edge (its right side went under the edge) */const restTop=b=>VT?30:4;/* v299: all touch the top (each next stood 7 px lower: they seemed to drop back from it) */
   function launch(n,kind){kind=kind||'note';loadK(kind);if(!order.includes(kind))order.push(kind);const K=KIND[kind],bw=size(),bh=Math.round(bw*K.ratio),k=bw/66;cv.style.transformOrigin=(SW-bw/2-12)+'px 4px';
     const b={kind,ang:0,av:0,bw,bh,k,x:VW-bw/2-14-rnd(0,40)*k,/* v300: whole on the screen as it rises (it rose half past the right edge) */y:VH+bh*.6+rnd(0,30),vx:rnd(-20,10)*k,vy:-rnd(60,120),rot:0,sq:0,n,born:performance.now(),seed:rnd(0,9),state:'fly',touched:false,seg:9*k};
-    b.rope=[];for(let i=0,N=kind==='note'?11:7;i<=N;i++){const p={x:b.x,y:b.y+bh/2+i*b.seg};p.px=p.x;p.py=p.y;b.rope.push(p);}
+    b.rope=[];for(let i=0,N=kind==='note'?(VT?9:11):7;i<=N;i++){const p={x:b.x,y:b.y+bh/2+i*b.seg};p.px=p.x;p.py=p.y;b.rope.push(p);}
     if(still()){b.y=4+bh/2;b.x=restX(b);b.vy=0;b.touched=true;b.state='rest';b.rope.forEach((p,i)=>{p.x=p.px=b.x;p.y=p.py=b.y+bh/2+i*b.seg;});balls.forEach(o=>{if(o.state!=='pop'&&o.kind===kind)o.fading=performance.now();});}
     balls.push(b);run();}
   function step(b,dt,now){if(b.state==='fly'||b.state==='rest'){const t=(now-b.born)/1000;
@@ -106,7 +108,7 @@
     if(!hintDone()){setTimeout(()=>{if(b.state==='pop'||b.fading)return;b.nod=performance.now();showHint(b);},900);}}
   // v294: sh — the shadow of the string and the tag on the wall, as far down and right as the balloon's own
   let SH='';
-  function drawRope(b,a,m,sh){const R=b.rope;g.save();if(sh){SH=m===2?'rgba(0,0,0,.34)':'rgba(48,28,10,.17)';g.translate(9*b.k,13*b.k);}g.globalAlpha=a;g.strokeStyle=sh?SH:m===2?'rgba(238,214,178,.55)':'rgba(92,64,36,.78)';g.lineWidth=sh?1.5:1.1;g.lineCap='round';g.beginPath();g.moveTo(R[0].x,R[0].y);
+  function drawRope(b,a,m,sh){const R=b.rope;g.save();if(sh){SH=m===2?'rgba(0,0,0,.34)':'rgba(48,28,10,.17)';g.translate(9*b.k,13*b.k);}g.globalAlpha=a;g.strokeStyle=sh?SH:m===2?'rgba(238,214,178,.55)':VT?(document.documentElement.dataset.vt==='g'?'rgba(244,240,231,.7)':'rgba(30,30,26,.75)'):'rgba(92,64,36,.78)';g.lineWidth=sh?1.5:1.1;g.lineCap='round';g.beginPath();g.moveTo(R[0].x,R[0].y);
     for(let i=1;i<R.length-1;i++){const mx=(R[i].x+R[i+1].x)/2,my=(R[i].y+R[i+1].y)/2;g.quadraticCurveTo(R[i].x,R[i].y,mx,my);}g.lineTo(R[R.length-1].x,R[R.length-1].y);g.stroke();
     const e=R[R.length-1];g.translate(e.x,e.y);g.rotate(b.ang);if(b.kind==='note')drawTag(b.n,b.k,m);else drawAtt(b,m);g.restore();SH='';}
   function drawAtt(b,m){const S=skin(b.bw,m,b.kind);if(!S||!S.at)return;const T=S.at,K=KIND[b.kind],k=b.k,x0=-T.aw*K.ax,y0=-2*k;
@@ -126,10 +128,10 @@
   function drawTagRaw(g,n,k,m,SH){const TW=30*k,TH=38*k,r=5*k;g.save();g.translate(-TW/2,-3*k);g.beginPath();g.moveTo(r,0);g.lineTo(TW-r,0);g.quadraticCurveTo(TW,0,TW,r);g.lineTo(TW,TH-r);g.quadraticCurveTo(TW,TH,TW-r,TH);g.lineTo(r,TH);g.quadraticCurveTo(0,TH,0,TH-r);g.lineTo(0,r);g.quadraticCurveTo(0,0,r,0);g.closePath();
     // its shadow is soft like the balloon's: the shape laid a few times round about, faintly (no canvas filter in Safari)
     if(SH){const pth=new Path2D();pth.roundRect?pth.roundRect(0,0,TW,TH,r):pth.rect(0,0,TW,TH);g.globalAlpha*=.3;g.fillStyle=SH;for(let i=0;i<8;i++){const a=i/8*6.283,d=(i%2?1.6:3)*k;g.save();g.translate(Math.cos(a)*d,Math.sin(a)*d);g.fill(pth);g.restore();}g.restore();return;}
-    const gr=g.createLinearGradient(0,0,0,TH);if(m===2){gr.addColorStop(0,'#5a4128');gr.addColorStop(1,'#46321f');}else{gr.addColorStop(0,'#f6e7c9');gr.addColorStop(1,'#e2c99a');}
-    g.fillStyle=gr;g.fill();g.strokeStyle=m===2?'rgba(232,200,150,.3)':'rgba(150,105,55,.55)';g.lineWidth=1;g.stroke();
-    g.beginPath();g.arc(TW/2,5*k,2*k,0,7);g.fillStyle=m===2?'#2a1d12':'#7a5a36';g.fill();
-    g.fillStyle=m===2?'#f3d9ad':'#6a4319';g.font='600 '+Math.round(17*k)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n>9?'9+':String(n),TW/2,TH/2+4*k);g.restore();}
+    const gr=g.createLinearGradient(0,0,0,TH);if(VT){gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#ffffff');}else if(m===2){gr.addColorStop(0,'#5a4128');gr.addColorStop(1,'#46321f');}else{gr.addColorStop(0,'#f6e7c9');gr.addColorStop(1,'#e2c99a');}
+    g.fillStyle=gr;g.fill();g.strokeStyle=VT?'#173A2B':m===2?'rgba(232,200,150,.3)':'rgba(150,105,55,.55)';g.lineWidth=VT?1.4:1;g.stroke();
+    g.beginPath();g.arc(TW/2,5*k,2*k,0,7);g.fillStyle=VT?'#173A2B':m===2?'#2a1d12':'#7a5a36';g.fill();
+    g.fillStyle=VT?'#173A2B':m===2?'#f3d9ad':'#6a4319';g.font='600 '+Math.round(17*k)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n>9?'9+':String(n),TW/2,TH/2+4*k);g.restore();}
   function drawBall(b,a,m,sh){const S=skin(b.bw,m,b.kind);if(!S)return;g.save();g.globalAlpha=a;g.translate(b.x,b.y);g.rotate(b.rot);g.scale(1+b.sq*.6,1-b.sq);
     // the shadow on the wall: down and to the right of it, as the window's light falls (drawn first, under the string)
     if(sh){g.globalAlpha=a*(m===2?.42:.3);const P=S.P/2;g.drawImage(S.sh,-b.bw/2+9*b.k-P,-b.bh/2+13*b.k-P,b.bw+P*2,b.bh+P*2);}
@@ -170,7 +172,7 @@
     for(const kd in KIND){const b=balls.find(o=>o.kind===kd&&alive(o)),h=hitOf(kd);if(!b){h.style.display='none';h._b=null;continue;}
       const e=b.rope[b.rope.length-1],xs=[b.x-b.bw/2,b.x+b.bw/2,e.x-22*b.k,e.x+22*b.k],l=Math.min(...xs),r=Math.max(...xs),t0=b.y-b.bh/2,bot=e.y+(kd==='note'?40:62)*b.k;
       Object.assign(h.style,{left:l+'px',top:t0+'px',width:(r-l)+'px',height:(bot-t0)+'px',display:'block'});h._b=b;h.setAttribute('aria-label',KIND[kd].title+': '+b.n);}
-    if(hintB&&hintEl.classList.contains('on')){const lx=Math.min(...balls.filter(alive).map(o=>o.x-o.bw/2));hintEl.style.left=Math.round(lx-14-hintEl.offsetWidth)+'px';hintEl.style.top=Math.round(hintB.y+hintB.bh*.1)+'px';}
+    if(hintB&&hintEl.classList.contains('on')){const lx=Math.min(...balls.filter(alive).map(o=>o.x-o.bw/2));hintEl.style.left=Math.round(lx-14-hintEl.offsetWidth)+'px';hintEl.style.top=Math.round(hintB.y+hintB.bh*.1)+'px';if(VT){const e=hintB.rope[hintB.rope.length-1];hintEl.style.left=Math.round(e.x-30-hintEl.offsetWidth)+'px';hintEl.style.top=Math.round(e.y+4)+'px';}}
     if(balls.length||shreds.length)raf=requestAnimationFrame(frame);else g.clearRect(0,0,SW,VH);}
   const hits={note:hit};function hitOf(kd){if(hits[kd])return hits[kd];const h=document.createElement('button');h.type='button';h.className='oc-ball-hit';document.body.appendChild(h);wireHit(h);return hits[kd]=h;}
   function wireHit(h){h.addEventListener('click',e=>{e.stopPropagation();const b=h._b;if(!b||b.state==='pop')return;const r=h.getBoundingClientRect();pop(b,e.detail?e.clientX:b.x,e.detail?Math.min(b.y+b.bh*.3,e.clientY):b.y);});}wireHit(hit);
@@ -200,7 +202,7 @@
     const S0=b&&other?skin(b.bw,mode(),b.kind):null,TWa=S0&&S0.at?S0.at.aw:30*(b?b.k:1),THa=S0&&S0.at?S0.at.ah:38*(b?b.k:1),AX=other?TWa*KIND[b.kind].ax:TWa/2;
     document.body.appendChild(c);card={el:c,list:c.querySelector('.ls'),pg:c.querySelector('.pg'),fresh:true,other:other?{kind:b.kind,items:(b.items||[]).slice()}:null,only:other?[]:newIds.slice(),tag:b?{k:b.k,x:b.rope[b.rope.length-1].x,y:b.rope[b.rope.length-1].y,w:TWa,h:THa,ax:AX}:null};if(!other&&newIds.length)litId=newIds[newIds.length-1];if(other&&card.other.items.length)litId=card.other.items[card.other.items.length-1].id;draw(false);
     const fw=Math.min(360,innerWidth-24),bk=c.querySelector('.bk');c.style.cssText='left:-9999px;top:0;width:'+fw+'px';bk.style.position='relative';const fh=Math.min(innerHeight-80,bk.offsetHeight+2);bk.style.position='';
-    const x1=innerWidth-fw-14,y1=58;Object.assign(c.style,{left:x1+'px',top:y1+'px',width:fw+'px',height:fh+'px'});
+    const x1=innerWidth-fw-(VT?52:14),y1=VT?150:58;Object.assign(c.style,{left:x1+'px',top:y1+'px',width:fw+'px',height:fh+'px'});
     const fl=c.querySelector('.fl'),done=()=>{if(card&&card.el===c){c.classList.add('open');c.style.height='auto';}};
     if(b&&!still()){b.gone=true;const R=b.rope,e=R[R.length-1],TW=card.tag.w,TH=card.tag.h,x0=e.x-card.tag.ax,y0=e.y-3*b.k;
       c.animate([{transform:`translate(${x0-x1}px,${y0-y1}px) scale(${TW/fw},${TH/fh})`},{transform:`translate(${(x0-x1)*.35}px,${(y0-y1)*.2+18}px) scale(.62)`,offset:.5},{transform:'none'}],{duration:820,easing:'cubic-bezier(.3,.7,.2,1)',fill:'both'});

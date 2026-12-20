@@ -134,7 +134,8 @@
     // (back within half an hour, the light is the one left — a manual choice too)
     let left=null;try{left=JSON.parse(localStorage.getItem('ocherkiLightLeft')||'null');}catch(_){}
     const recent=left&&['day','evening','night'].includes(left.m)&&Date.now()-Number(left.t||0)<30*60*1000;
-    const autoMode = turnOn.lit ? (turnOn.was||currentMode) : recent ? left.m : (hour >= 21 || hour < 6) ? 'night' : hour >= 17 ? 'evening' : 'day';turnOn.lit=true;
+    /* «Витрина»: свет не меняется по часам — вид выбирает человек */
+    const autoMode = document.documentElement.classList.contains('vt') ? 'day' : turnOn.lit ? (turnOn.was||currentMode) : recent ? left.m : (hour >= 21 || hour < 6) ? 'night' : hour >= 17 ? 'evening' : 'day';turnOn.lit=true;
     setMode(autoMode);
     requestAnimationFrame(()=>{
       try{ window.OCHERKI_positionMap?.(); }catch(_){}
