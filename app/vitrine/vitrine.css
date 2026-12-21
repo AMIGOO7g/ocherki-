@@ -469,3 +469,13 @@ html.vt .rk-hy:not(.hy-tron) .hy-left{background-color:transparent!important;bor
 html.vt .rk-hy:not(.hy-tron) .hy-left::after{opacity:0}
 html.vt .hy-vr{transition:opacity .5s ease}
 html.vt .rk-hy:not(.hy-vron) .hy-vr{opacity:0}html.vt .rk-hy:not(.hy-vron) .hy-vr *{pointer-events:none!important}
+/* v341 — «Один стол»: in flight the frame, the keys and the clock stand still; the tables below them move with the camera */
+html.cam-fly #vtFrame{view-transition-name:cam-frame;overflow:hidden}
+html.cam-fly #vtTop{view-transition-name:cam-top;height:100vh}
+html.cam-fly #vtClock{view-transition-name:cam-clock;width:1px;height:1px}
+html.cam-fly::view-transition{background:var(--vt-in)}
+html.cam-fly::view-transition-old(root),html.cam-fly::view-transition-new(root){animation:none;mix-blend-mode:normal;transform-origin:50% 50%}
+/* the frame, the clock and the balloon are shown live in flight (the pendulum swings on), with no fade of their own */
+html.cam-fly::view-transition-old(cam-frame),html.cam-fly::view-transition-old(cam-clock),html.cam-fly::view-transition-old(cam-ball0),html.cam-fly::view-transition-old(cam-ball1){display:none}
+html.cam-fly::view-transition-new(cam-frame),html.cam-fly::view-transition-new(cam-clock),html.cam-fly::view-transition-new(cam-ball0),html.cam-fly::view-transition-new(cam-ball1){animation:none}
+html.cam-fly::view-transition-group(cam-frame),html.cam-fly::view-transition-group(cam-clock),html.cam-fly::view-transition-group(cam-ball0),html.cam-fly::view-transition-group(cam-ball1){animation:none}
