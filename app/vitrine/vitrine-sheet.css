@@ -29,9 +29,8 @@ html.vtf #textMenu button.is-on{background:rgba(23,58,43,.08)!important;box-shad
 /* one shadow under the sheet, the same while the sheets turn: the sheets behind it cast only a hairline of their own (they fold away
    during a turn, and their own shadows made the shadow under the sheet go pale and dark again) */
 html.vtf body .sheet-stack .sheet.ghost{box-shadow:inset 0 1px rgba(255,255,255,.4),0 1px 2px rgba(60,40,20,.16)!important}
-html.vtf body.host-day .sheet-stack .sheet.ghost.g1{box-shadow:inset 0 0 0 2000px rgba(150,130,105,.30),0 1px 2px rgba(60,40,20,.16)!important}
-html.vtf body.host-day .sheet-stack .sheet.ghost.g2{box-shadow:inset 0 0 0 2000px rgba(140,120,95,.40),0 1px 2px rgba(60,40,20,.16)!important}
-html.vtf body.host-day .sheet-stack .sheet.ghost.g3{box-shadow:inset 0 0 0 2000px rgba(125,105,82,.50),0 1px 2px rgba(60,40,20,.16)!important}
+/* v340: the sheets behind are the same cream paper (no dark overlay); only a hairline edge tells them apart */
+html.vtf body .sheet-stack .sheet.ghost:is(.g1,.g2,.g3){box-shadow:-1px 0 0 rgba(60,50,35,.16),-3px 0 6px -2px rgba(60,50,35,.14),0 1px 2px rgba(60,40,20,.12)!important}
 /* the shadow under the sheet is one layer that lies under the sheet's place and never changes (vitrine.js lays it on the sheet's box);
    the sheet itself and the turn's held shadow cast none of their own */
 html.vtf body .sheet-stack::after{content:"";position:absolute;left:var(--vtL,0);top:var(--vtT,0);width:var(--vtW,0);height:var(--vtH,0);z-index:9;pointer-events:none;

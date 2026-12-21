@@ -20,7 +20,7 @@
     return k==='logo'?'write':(k||'write');};
 
   // ——— the frame ———
-  const frame=mk('div',null,'<div class="win"><i class="sh"></i><i class="mo"></i></div><div class="hole"></div><div class="line"></div><div class="leg"><b>Евстафиади</b><i>ИСТОРИЯ СЕМЬИ</i></div>');frame.id='vtFrame';
+  const frame=mk('div',null,'<div class="win"><i class="sh"></i><i class="mo"></i></div><div class="hole"></div><i class="br r0"></i><i class="br r1"></i><i class="br r2"></i><i class="br r3"></i><i class="br r4"></i><div class="line"></div><div class="leg"><b>Евстафиади</b><i>ИСТОРИЯ СЕМЬИ</i></div>');frame.id='vtFrame';
   // the window's own soft shadow lies on the desk, under the sheets
   // ——— the window's light (strength 2): it lies still over the whole inside — field and sheets alike — under the mat; the sheets move
   // under it. Its colour follows the view (warm shade by day, cool moonlight in Г)
@@ -78,6 +78,9 @@
     const b=e.target.closest('.vk,.lab,.med,.tag');if(!b)return;e.stopPropagation();
     if(b.classList.contains('med')){oldKey('logo')?.click();return;}
     if(b.classList.contains('tag')){
+      const md=H.dataset.vtm,ar=e.target.closest('.ar[data-d]'),dir=ar?+ar.dataset.d:0;
+      if(md==='manuscript'){const ms=window.OCHERKI_MANUSCRIPT;if(b.dataset.t==='back'){if(b._k==='msall')ms?.openCur?.();else if(dir)ms?.chStep?.(dir);}else if(!ms?.allOn?.())ms?.back?.();return;}
+      if(md==='book'){const d=window.OCHERKI_DESKBOOK;if(b.dataset.t==='back'){if(dir)d?.turn?.(dir);}else bkchToggle();return;}
       if(b.dataset.t==='back'){const f=$('#v35SheetFrame');try{f.contentDocument.getElementById('backBtn')?.click();}catch(_){}}
       else{const p=$('.oc-chpick');/* it was closed by this very press (the old list closes itself on any press outside it) */if(!(p&&p._closedAt&&performance.now()-p._closedAt<600))$('.wc.wc-w .ch-pick')?.click();}
       return;}
@@ -100,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261221-vt6';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261221-vt7';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -148,18 +151,52 @@
     /* the seconds hand runs counter-clockwise, as in the old clock */turn(clock.querySelector('.s'),-90,-450,60000,s/60);};
 
   // ——— Г: the logo lights up in the evening (17:30→18:30) and goes out in the morning (6:30→7:30) ———
-  const litNow=()=>{const d=new Date(),t=d.getHours()*60+d.getMinutes();
-    if(t>=18*60+30||t<6*60+30)return 1;if(t>=17*60+30)return (t-(17*60+30))/60;if(t<7*60+30)return 1-(t-(6*60+30))/60;return 0;};
+  /* v340: in Г the logo is always lit (it was lit only in the evening) */
+  const litNow=()=>1;
   const glow=()=>{const m=top.querySelector('.med');if(!m)return;const v=litNow();m.style.setProperty('--vt-lit',v.toFixed(3));m.classList.toggle('lit',v>0);};
 
   // ——— keep the new keys in step with the screen ———
+  // ——— v340: the tags speak for the screen: in «Рукопись» the chapter (‹ Глава N ›) and «все главы»; in the book the spread
+  // (‹ 12 из 31 ›) and «главы ▾» ———
+  const tagSet=(el,kind,html)=>{if(el._k!==kind){const was=el._k;el._k=kind;el.innerHTML=html;if(was)try{el.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});}catch(_){}}};
+  const tagTx=(el,s)=>{const t=el.querySelector('.tx');if(!t||(t._to??t.textContent)===s)return;t._to=s;if(window.__ocFadeHtml&&t.textContent)window.__ocFadeHtml(t,escH(s));else t.textContent=s;};
+  const TWO='<span class="ar" data-d="-1">‹</span><span class="tx"></span><span class="ar" data-d="1">›</span>';
+  const tagDim=(p,n)=>{tagL.querySelector('[data-d="-1"]')?.classList.toggle('dim',!p);tagL.querySelector('[data-d="1"]')?.classList.toggle('dim',!n);};
+  function tagsFor(md){
+    if(md==='manuscript'){const ms=window.OCHERKI_MANUSCRIPT;
+      if(ms?.allOn?.()){tagSet(tagL,'msall','<span class="ar">‹</span><span class="tx">к листам</span>');tagSet(tagR,'msall','<span class="tx">все главы</span>');tagR.classList.add('cur');tagR.classList.remove('off');tagL.classList.remove('off');return;}
+      const c=ms?.chNow?.();tagSet(tagL,'ms',TWO);tagTx(tagL,c?.name||'');tagL.classList.toggle('off',!c);tagDim(c?.prev,c?.next);
+      tagSet(tagR,'ms','<span class="tx">все главы</span>');tagR.classList.remove('cur');tagR.classList.toggle('off',!c);return;}
+    const d=window.OCHERKI_DESKBOOK,n=d?.state?.().n||0,c=d?.cur?.()??0;
+    tagSet(tagL,'bk',TWO);tagTx(tagL,n?`${c+1} из ${n}`:'');tagL.classList.toggle('off',!n);tagDim(c>0,c<n-1);
+    tagSet(tagR,'bk','<span class="tx">главы</span><span class="ar dn">▾</span>');tagR.classList.toggle('cur',bkch.classList.contains('on'));tagR.classList.toggle('off',!(n&&d?.chapters?.().length));}
+  // the book's strip of little spreads lies on a recessed tray of its own (the strip itself fades at its ends)
+  let tray=null;function bkTray(){const v=$('.bk-stripv');if(!v||!v.parentElement){return;}if(!tray||tray.parentElement!==v.parentElement||tray.nextSibling!==v){tray=tray||mk('div','vt-bktray');v.parentElement.insertBefore(tray,v);}
+    const st={left:(v.offsetLeft+20)+'px',top:v.offsetTop+'px',width:Math.max(0,v.offsetWidth-40)+'px',height:v.offsetHeight+'px'};const cs=getComputedStyle(v);st.opacity=v.offsetParent?cs.opacity:'0';st.translate=cs.translate;for(const k in st)if(tray.style[k]!==st[k])tray.style[k]=st[k];}
+  /* v340: the tray follows the strip every frame (it blinked and stood empty when it followed the 400 ms loop) */
+  (function trayLoop(){try{if(H.classList.contains('vt')&&$('.bk-stripv'))bkTray();}catch(_){}requestAnimationFrame(trayLoop);})();
+  // the book's chapters drop from the tag as the editor's list does
+  const bkch=mk('div','oc-chpick vt-bkch');bkch.setAttribute('role','menu');
+  const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function bkchShow(on){if(!on){if(bkch.classList.contains('on')){bkch.classList.remove('on');bkch._closedAt=performance.now();}return;}
+    const d=window.OCHERKI_DESKBOOK,L=d?.chapters?.()||[];if(!L.length)return;const c=d.cur();let here=-1;L.forEach((x,q)=>{if(x.i<=c)here=q;});
+    bkch.innerHTML=L.map((x,q)=>`<div class="cp-row ch${q===here?' cur':''}"><button type="button" class="cp-go" data-bi="${x.i}">${escH(x.word)}${x.name?' · '+escH(x.name):''}</button></div>`).join('');
+    bkch.classList.add('on');let i=0;bkch.querySelectorAll('.cp-row').forEach(r=>{try{r.animate([{opacity:0,translate:'0px -8px'},{opacity:1,translate:'0px 0px'}],{duration:380,delay:Math.min(i++,16)*38,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'});}catch(_){}});}
+  function bkchToggle(){if(bkch.classList.contains('on'))return bkchShow(false);if(bkch._closedAt&&performance.now()-bkch._closedAt<600)return;bkchShow(true);}
+  bkch.addEventListener('click',e=>{const g=e.target.closest('.cp-go[data-bi]');if(!g)return;e.stopPropagation();bkchShow(false);window.OCHERKI_DESKBOOK?.turnTo?.(+g.dataset.bi);});
+  addEventListener('pointerdown',e=>{if(bkch.classList.contains('on')&&!e.target.closest?.('.vt-bkch,#vtTop .tag[data-t="chapters"]'))bkchShow(false);},true);
   let lastSync='';
   const sync=()=>{placeClock();kiteFollow();const md=modeNow();if(H.dataset.vtm!==md){H.dataset.vtm=md;holdSheet(3500);}fitSheet();
     const more=moreOn;
     for(const k in keyEls)keyEls[k].classList.toggle('on',k==='more'?more:k===md);
+    if(md!=='book')bkchShow(false);
+    bkTray();
+    if(md==='manuscript'||md==='book'){tagsFor(md);}else{tagSet(tagL,'w','<span class="ar">‹</span><span class="tx">лист</span>');tagSet(tagR,'w','<span class="tx">главы</span><span class="ar">›</span>');tagR.classList.remove('cur','off');
     const si=sheetInfo();const lab=tagL.querySelector('.tx');
     if(si&&si.n>1){const to=((si.i-1+si.n)%si.n)+1;const s='лист '+to;if(lab.textContent!==s)lab.textContent=s;tagL.classList.remove('off');}
-    else{if(lab.textContent!=='лист')lab.textContent='лист';tagL.classList.add('off');}
+    else{if(lab.textContent!=='лист')lab.textContent='лист';tagL.classList.add('off');}}
+    /* v340: a wide tag («‹ начало книги ›») moves out from the medallion instead of touching it */
+    [[gL,tagL,-1],[gR,tagR,1]].forEach(([g,t,d])=>{const w=t.offsetWidth||0,off=Math.max(140,Math.ceil(56+18+w/2)),v=`calc(50% ${d<0?'-':'+'} ${off}px)`;if(g.style.left!==v){if(g._off&&Math.abs(g._off-off)>1)try{g.animate([{translate:`${(off-g._off)*-d}px 0`},{translate:'0 0'}],{duration:380,easing:'cubic-bezier(.3,.6,.4,1)'});}catch(_){}g._off=off;g.style.left=v;}});
     const key=md+more;if(key!==lastSync){lastSync=key;}};
 
   // ——— «Ещё»: a list that drops on a thread from the key ———
@@ -246,9 +283,9 @@
     if(e.target.closest('.ok')||e.target===view)closeView();});
 
   // «главы»: the list unfolds downwards, its rows come one after another
-  const cascade=()=>{const p=$('.oc-chpick');if(!p||p._vt)return;p._vt=1;let was=false;
+  const cascade=()=>{const p=$('.oc-chpick:not(.vt-bkch)');if(!p||p._vt)return;p._vt=1;let was=false;
     new MutationObserver(()=>{const on=p.classList.contains('on');if(!on&&was)p._closedAt=performance.now();if(on&&!was){let i=0;p.querySelectorAll('.cp-row').forEach(r=>{if(r.offsetParent===null)return;try{r.animate([{opacity:0,translate:'0px -8px'},{opacity:1,translate:'0px 0px'}],{duration:380,delay:Math.min(i++,16)*38,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'});}catch(_){}});}was=on;}).observe(p,{attributes:true,attributeFilter:['class']});};
-  const boot=()=>{document.body.appendChild(frame);document.body.appendChild(top);document.body.appendChild(clock);document.body.appendChild(more);document.body.appendChild(view);putVig();tick();glow();sync();
+  const boot=()=>{document.body.appendChild(frame);document.body.appendChild(bkch);document.body.appendChild(top);document.body.appendChild(clock);document.body.appendChild(more);document.body.appendChild(view);putVig();tick();glow();sync();
     setInterval(glow,20000);setInterval(tick,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});setInterval(sync,400);addEventListener('resize',sync);holdSheet(15000);$('#v35SheetFrame')?.addEventListener('load',()=>holdSheet(6000));cascade();setTimeout(cascade,1500);
     // the light stays day: the views are chosen by the person, not by the hour
     try{if(window.OCHERKI_LIGHT?.()!=='day')window.OCHERKI_SET_LIGHT?.('day');}catch(_){}};
