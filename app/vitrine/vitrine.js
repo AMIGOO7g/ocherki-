@@ -12,7 +12,7 @@
     shelf:'<path d="M4.5 4.5h3.5v15H4.5zM9.5 4.5H13v15H9.5z"/><path d="M14.6 5.6l3.3-.9 3.1 14.1-3.3.8z"/><path d="M4.5 8h3.5M9.5 8H13"/>',
     more:'<circle cx="6" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="18" cy="12" r="1.1"/>'};
   const KEYS=[['write','Писать',-550],['manuscript','Рукопись',-445],['book','Книга',-340],['archive','Архив семьи',340],['shelf','Мои книги',445],['more','Ещё',550]];
-  const IN_TOP=27; // the top edge of the window in the mat
+  const IN_TOP=60; // the top edge of the window in the mat (the mat: 60 at the sides and top, 96 at the bottom with the signature)
 
   // ——— which screen is open: the old keys know (their glowing key) ———
   const modeNow=()=>{const g=$('.oct .row .k.glow[data-k]:not([data-k="more"])')||$('.oct .k.glow[data-k="logo"]');const k=g?.dataset.k;
@@ -24,10 +24,10 @@
   // the window's own soft shadow lies on the desk, under the sheets
   // ——— the window's light (strength 2): it lies still over the whole inside — field and sheets alike — under the mat; the sheets move
   // under it. Its colour follows the view (warm shade by day, cool moonlight in Г)
-  {const P=[];for(let c=0;c<3;c++)for(let r=0;r<2;r++)P.push(`<rect x="${210+c*320}" y="${60+r*290}" width="300" height="270"/>`);
+  {const P=[];for(let c=0;c<3;c++)for(let r=0;r<2;r++)P.push(`<rect x="${70+c*300}" y="${60+r*290}" width="280" height="270"/>`);
     const g=`<g filter="url(#b)" transform="matrix(1,0.22,-0.42,1,0,0)">${P.join('')}</g>`,f='<filter id="b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="14"/></filter>';
     const u=x=>"url(\"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1546 820" preserveAspectRatio="none">'+x+'</svg>')+"\")";
-    const shade=u(`<defs>${f}<radialGradient id="r" cx="0.3" cy="0.3" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="m"><rect width="1546" height="820" fill="#fff"/><g fill="#000">${g}</g></mask></defs><rect width="1546" height="820" fill="url(#r)" mask="url(#m)"/>`);
+    const shade=u(`<defs>${f}<radialGradient id="r" cx="0.22" cy="0.3" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="m"><rect width="1546" height="820" fill="#fff"/><g fill="#000">${g}</g></mask></defs><rect width="1546" height="820" fill="url(#r)" mask="url(#m)"/>`);
     const panes=u(`<defs>${f}</defs><g fill="#fff">${g}</g>`);
     H.style.setProperty('--vt-win-sh',shade);H.style.setProperty('--vt-win-mo',panes);}
   // the stack's tabs lie under the desk's own layer (their clicks are passed down by the old desk), so the hand never reaches them
@@ -88,19 +88,19 @@
   const sheetInfo=()=>{try{const w=$('#v35SheetFrame')?.contentWindow;if(!w||!w.currentPages)return null;return {n:w.currentPages().length,i:w.currentPageIndex()};}catch(_){return null;}};
 
   // ——— the sheet: under the medallion, above the bottom of the window; light paper, no window light on it ———
-  const SHEET_TOP=172,SHEET_GAP=74;
+  const SHEET_TOP=205,SHEET_GAP=150;
   // the scale of the whole vitrine on big screens (the old desk grows with the screen; the vitrine grows with it)
   // the sheet: as on the old desk it keeps a sheet's proportion and grows with the screen (to 900 px wide); on a low screen it is
   // a little wider than a sheet, as before; it stands in the middle of the room under the medallion
   const sheetBox=()=>{const avail=Math.max(380,innerHeight-SHEET_TOP-SHEET_GAP);let h=avail,w=Math.round(h*.707);
-    if(w<540)w=Math.min(540,Math.round(h*.826));if(w>900){w=900;h=Math.round(900/.707);}
+    if(w<540)w=Math.min(540,Math.round(h*.826));if(w>860){w=860;h=Math.round(860/.707);}
     return {w,h,t:SHEET_TOP+Math.max(0,Math.round((avail-h)/2))};};
   const fitSheet=()=>{const wrap=$('#editorPaperWrap'),st=$('#editorStage'),f=$('#v35SheetFrame');if(!wrap||!st||!f)return;
     const on=H.dataset.vtm==='write';
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261221-vt5';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261221-vt6';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -111,9 +111,17 @@
     const fr=f.getBoundingClientRect(),a=d.getElementById('activeSheet');if(!a)return;
     // the one shadow under the sheet lies on the sheet's own box (not while a turn runs)
     {const st=a.parentElement;if(st&&!d.querySelector('.section-scroll-viewport')&&a.offsetParent===st){const v=[a.offsetLeft,a.offsetTop,a.offsetWidth,a.offsetHeight].join(',');if(st.dataset.vtb!==v){st.dataset.vtb=v;const [l,t,w,h]=v.split(',');st.style.setProperty('--vtL',l+'px');st.style.setProperty('--vtT',t+'px');st.style.setProperty('--vtW',w+'px');st.style.setProperty('--vtH',h+'px');}}}
+    // the shadow under the sheet goes on below the page's frame (the frame cut it off in a straight line): the same shadow, laid
+    // outside on the sheet's place, shows only below the frame's edge
+    {let sd=wrap.querySelector(':scope>.vt-shd');if(!sd){sd=mk('div','vt-shd');wrap.insertBefore(sd,wrap.firstChild);}
+      const sb=a.getBoundingClientRect(),wr=wrap.getBoundingClientRect(),show=on&&!d.querySelector('.section-scroll-viewport')&&sb.width>50;
+      if(show){const L=Math.round(fr.left+sb.left-wr.left),T=Math.round(fr.top+sb.top-wr.top),cut=Math.max(0,Math.round(fr.bottom-(fr.top+sb.top))),v=[L,T,Math.round(sb.width),Math.round(sb.height),cut].join(',');
+        if(sd.dataset.v!==v){sd.dataset.v=v;Object.assign(sd.style,{left:L+'px',top:T+'px',width:Math.round(sb.width)+'px',height:Math.round(sb.height)+'px',clipPath:`inset(${cut}px -200px -200px -200px)`});}}
+      sd.classList.toggle('on',show);}
     const cur=parseFloat(d.documentElement.style.getPropertyValue('--vt-dy'))||0;
-    const want=on?Math.round(sheetBox().t-(fr.top+a.getBoundingClientRect().top-cur)):0;
-    if(want!==cur)d.documentElement.style.setProperty('--vt-dy',want+'px');};
+    /* v339: to a hundredth of a pixel — whole pixels made the sheet tremble while its frame slid in */
+    const want=on?Math.round((sheetBox().t-(fr.top+a.getBoundingClientRect().top-cur))*100)/100:0;
+    if(Math.abs(want-cur)>.01)d.documentElement.style.setProperty('--vt-dy',want+'px');};
 
   // while the desk is still settling (its plates and panes slide in), the sheet is held in its place every frame: no jump at the end
   // the boy with the kite stands on «Так ляжет»'s plate: while the plate is still coming into its place he goes with it (he was
@@ -129,7 +137,7 @@
   // the old clock's size and height (measured on the old desk: screen height → pivot height, scale); it stays in the left corner
   const lerp=(t,pts)=>{if(t<=pts[0][0])return pts[0][1]*(t/pts[0][0]);for(let i=1;i<pts.length;i++)if(t<=pts[i][0]){const [a,x]=pts[i-1],[b,y]=pts[i];return x+(y-x)*(t-a)/(b-a);}const [a,x]=pts[pts.length-1];return x+(t-a);};
   const placeClock=()=>{const h=innerHeight,sc=Math.max(.8,lerp(h,[[900,.94],[1440,1.61],[2160,2.5],[4320,5]])) /* build 332's scale at these heights */;
-    const py=Math.round(lerp(h,[[900,761],[1080,911],[1440,1161],[2160,1520]])),px=Math.round(27+62*sc+14);
+    /* low in the corner: the pendulum's bob all but touches the mat */const py=Math.round(h-96-8-114*sc),px=Math.round(60+50*sc);
     const v=`translate(${px}px,${py}px) scale(${sc.toFixed(3)})`;if(clock.style.transform!==v)clock.style.transform=v;};
   // the hands turn by themselves (as in the old clock): an endless rotation started at the right place, set again every 10 minutes
   // and when the page is shown again — no correction every few seconds (the seconds hand jumped back)
@@ -179,20 +187,22 @@
   // «Ещё» opens a second row: a thin rod hung from the top on two threads, below the first row (it never crosses its keys or names);
   // its keys hang from it on short threads. It lies under «Ещё», reaching left as far as it needs (never over «главы»).
   // «Архив семьи» and «Мои книги» stay where they are.
-  const RY=116;
+  const RY=149;
   const layoutMore=()=>{const mid=innerWidth/2,items=[...more.querySelectorAll('.mi')];
     const ws=items.map(g=>Math.max(44,g.querySelector('.lab')?.offsetWidth||44));
     // each neighbour pair is as far apart as their names need (close together, as the old row)
     const st=ws.map((w,i)=>i?Math.max(58,(ws[i-1]+w)/2+14):0),W=st.reduce((a,b)=>a+b,0);
-    const edge=innerWidth-27-30,tg=tagR.getBoundingClientRect();
+    const edge=innerWidth-60-30,tg=tagR.getBoundingClientRect();
     // to the right of the sheet's stack (with its tabs), where the room is free; when there is not room enough there, against the
     // right edge, reaching left as far as it must (never over «главы»)
     const stR=mid+sheetBox().w/2+112;let xl=stR+16+ws[0]/2+W;if(xl>edge-ws[ws.length-1]/2)xl=edge-ws[ws.length-1]/2;
     if(xl-W-ws[0]/2<tg.right+40)xl=tg.right+40+W+ws[0]/2;
     let x=xl-W;const xs=st.map(d=>(x+=d));
-    items.forEach((g,i)=>{g.style.left=Math.round(xs[i])+'px';g.style.top=(RY-14)+'px';const th=g.querySelector('.th');if(th)th.style.cssText='top:10px;height:5px';});
-    const rod=more.querySelector('.rod'),L=Math.round(xs[0]-ws[0]/2-8),R=Math.round(xl+ws[ws.length-1]/2+8);
-    Object.assign(rod.style,{left:L+'px',width:(R-L)+'px',top:'27px',height:(RY-27)+'px'});};
+    // each key hangs on its own thread, 24 px long, from the rod's bar itself (the thread starts on the bar, not under it)
+    const TL=24;items.forEach((g,i)=>{g.style.left=Math.round(xs[i])+'px';g.style.top=(RY+TL-15)+'px';const th=g.querySelector('.th');if(th)th.style.cssText=`top:${-TL+15-1}px;height:${TL+1}px`;});
+    // the bar is as long as the row: it ends where the first and last keys hang (it went on past them)
+    const rod=more.querySelector('.rod'),L=Math.round(xs[0]),R=Math.round(xs[xs.length-1]);
+    Object.assign(rod.style,{left:L+'px',width:(R-L)+'px',top:'60px',height:(RY-60)+'px'});};
   const showMore=on=>{if(on===moreOn)return;moreOn=on;mT.forEach(clearTimeout);mT=[];mAn.splice(0).forEach(a=>{try{a.cancel();}catch(_){}});markMusic();
     const items=[...more.querySelectorAll('.mi')],rod=more.querySelector('.rod');
     if(on){layoutMore();more.classList.add('on');
@@ -216,6 +226,11 @@
     else if(m==='tour'){const md=H.dataset.vtm;window.OCHERKI_TOUR?.start?.(md==='manuscript'?'manuscript':md==='book'?'book':'write',true);}});
   addEventListener('click',e=>{if(moreOn&&!more.contains(e.target)&&!e.target.closest('#vtTop .vk[data-k="more"]'))showMore(false);});
   addEventListener('keydown',e=>{if(e.key==='Escape'){if(moreOn)showMore(false);if(view.classList.contains('on'))closeView();}});
+  // the second row goes away when the work goes on elsewhere: typing, scrolling, a click on the sheet (the sheet is a page of its own)
+  {const away=e=>{if(!moreOn)return;if(e.type==='keydown'&&(e.key==='Escape'||['Shift','Control','Alt','Meta'].includes(e.key)))return;if(e.target&&more.contains(e.target))return;showMore(false);};
+    ['keydown','wheel'].forEach(t=>addEventListener(t,away,{passive:true,capture:true}));
+    const hookSheet=()=>{let d;try{d=$('#v35SheetFrame')?.contentDocument;}catch(_){}if(!d||d._vtAway)return;d._vtAway=1;['pointerdown','keydown','wheel'].forEach(t=>d.addEventListener(t,away,{passive:true,capture:true}));};
+    setInterval(hookSheet,1500);hookSheet();}
 
   // ——— «Вид мастерской»: three views, chosen once and kept ———
   const VIEWS=[['b','Зелёная рама'],['v','Светлая'],['g','Тёмная']];
@@ -313,7 +328,7 @@
       // on a light inside the logo turns green (white would vanish on it)
       if(H.dataset.vt!=='g'){A($('.vs-lg.w',st),[{opacity:1},{opacity:0}],{duration:1100,delay:300,easing:'ease-in-out',fill:'forwards'});A($('.vs-lg.gr',st),[{opacity:0},{opacity:1}],{duration:1100,delay:300,easing:'ease-in-out',fill:'forwards'});}
       // the logo rises and goes in under the mat's top edge; the medallion then drops from there
-      const lw=$('.vs-lgw',st),r=lw.getBoundingClientRect(),up=Math.round(r.bottom-27+6);
+      const lw=$('.vs-lgw',st),r=lw.getBoundingClientRect(),up=Math.round(r.bottom-60+6);
       setTimeout(()=>{$('.vs-in',st).style.clipPath='inset(27px 0 0 0)';},1350);
       A(lw,[{translate:'0px 0px'},{translate:`0px ${-up}px`}],{duration:950,delay:1400,easing:'cubic-bezier(.55,0,.75,.2)',fill:'forwards'});
       setTimeout(()=>st.remove(),2600);assemble(false,2250);

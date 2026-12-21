@@ -22,7 +22,7 @@ html.vt[data-vt="g"]{--vt-mat:#E6DECE;--vt-line:#4A6253;--vt-legink:#173A2B;--vt
 /* ——— the old room goes: desk light, window, kite, girl, cat, old clock, old brand ——— */
 html.vt body .shell .desk-day{background-image:none!important;background-color:var(--vt-in)!important;transition:background-color .8s var(--vt-ease)}
 html.vt .desk-day>*:not(.vt-vig),html.vt .start-light,html.vt .screen-vignette,html.vt .desk-shade,html.vt .desk-cone,html.vt .desk-lit,html.vt .night-artwork,html.vt .night-artwork-ink{opacity:0!important;visibility:hidden!important}
-html.vt .vt-vig{position:absolute;inset:27px 27px 53px;border-radius:30px;pointer-events:none;box-shadow:inset 0 0 70px var(--vt-vig);transition:box-shadow .8s var(--vt-ease)}
+html.vt .vt-vig{position:absolute;inset:60px 60px 96px;border-radius:30px;pointer-events:none;box-shadow:inset 0 0 70px var(--vt-vig);transition:box-shadow .8s var(--vt-ease)}
 html.vt :is(.bottom-left,.bottom-left *,.brand-wrap,.brand-line,.master-clock,.logo-bob,.oc-cat,.oc-barcat,.oc-dusk){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 /* the strings the old plates hung on */
 html.vt :is(.ws-tabs,.ws-ttl,.ws-pbar,.ws-left)::before,html.vt :is(.ws-tabs,.ws-ttl,.ws-pbar,.ws-left)::after{display:none!important}
@@ -33,24 +33,24 @@ html.vt[data-vtm="write"] .wc.wc-w{opacity:0!important;pointer-events:none!impor
 /* ——— the frame: the mat with its window, a hairline, the family's name ——— */
 #vtFrame{position:fixed;inset:0;z-index:2147483110;pointer-events:none}
 /* the window's light: a shade with the panes left bright, lying over the inside under the mat (it does not move with the sheets) */
-#vtFrame .win{position:absolute;left:27px;right:27px;top:27px;bottom:53px;border-radius:30px;overflow:hidden;opacity:.16}
+#vtFrame .win{position:absolute;left:60px;right:60px;top:60px;bottom:96px;border-radius:30px;overflow:hidden;opacity:.25}
 #vtFrame .win i{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:background-color .8s var(--vt-ease),opacity .8s var(--vt-ease)}
 #vtFrame .win .sh{background:var(--vt-winc);-webkit-mask-image:var(--vt-win-sh);mask-image:var(--vt-win-sh)}
 #vtFrame .win .mo{background:rgb(205,222,232);opacity:0;-webkit-mask-image:var(--vt-win-mo);mask-image:var(--vt-win-mo)}
 html.vt[data-vt="g"] #vtFrame .win .mo{opacity:.45}
-#vtFrame .hole{position:absolute;left:27px;right:27px;top:27px;bottom:53px;border-radius:30px;box-shadow:0 0 0 4000px var(--vt-mat),inset 0 14px 24px var(--vt-msh1),inset 0 3px 6px var(--vt-msh2),inset 0 0 60px var(--vt-msh3),inset 0 0 14px var(--vt-msh2);transition:box-shadow .8s var(--vt-ease)}
+#vtFrame .hole{position:absolute;left:60px;right:60px;top:60px;bottom:96px;border-radius:30px;box-shadow:0 0 0 4000px var(--vt-mat),inset 0 14px 24px var(--vt-msh1),inset 0 3px 6px var(--vt-msh2),inset 0 0 60px var(--vt-msh3),inset 0 0 14px var(--vt-msh2);transition:box-shadow .8s var(--vt-ease)}
 /* the mat lies over the inside: its shadow falls on it, deeper under the top edge */
 html.vt{--vt-msh1:rgba(8,26,18,.46);--vt-msh2:rgba(8,26,18,.34);--vt-msh3:rgba(8,26,18,.24)}
 html.vt[data-vt="v"]{--vt-msh1:rgba(70,52,28,.46);--vt-msh2:rgba(70,52,28,.34);--vt-msh3:rgba(70,52,28,.24)}
 html.vt[data-vt="g"]{--vt-msh1:rgba(0,0,0,.75);--vt-msh2:rgba(0,0,0,.6);--vt-msh3:rgba(0,0,0,.5)}
-#vtFrame .line{position:absolute;left:18px;right:18px;top:18px;bottom:44px;border-radius:39px;border:1.6px solid var(--vt-line);transition:border-color .8s var(--vt-ease)}
-#vtFrame .leg{position:absolute;left:0;right:0;bottom:0;height:44px;box-sizing:border-box;padding-top:10px;display:flex;align-items:baseline;justify-content:center;gap:14px;color:var(--vt-legink);transition:color .8s var(--vt-ease);white-space:nowrap}
+#vtFrame .line{position:absolute;left:46px;right:46px;top:46px;bottom:82px;border-radius:44px;border:1.6px solid var(--vt-line);transition:border-color .8s var(--vt-ease)}
+#vtFrame .leg{position:absolute;left:0;right:0;bottom:0;height:82px;box-sizing:border-box;padding-top:24px;display:flex;align-items:baseline;justify-content:center;gap:14px;color:var(--vt-legink);transition:color .8s var(--vt-ease);white-space:nowrap}
 #vtFrame .leg b{font:500 18px 'VtPlayfair',serif}
 #vtFrame .leg i{font:500 9.5px 'VtPlayfair',serif;font-style:normal;letter-spacing:.36em;opacity:.8}
 
 /* ——— the top: keys on threads, the medallion, two tags ——— */
 #vtTop{position:fixed;left:0;top:0;width:100%;height:0;z-index:2147483120;pointer-events:none}
-#vtTop .hg{position:absolute;top:27px;width:0;height:0;transform-origin:0 0}
+#vtTop .hg{position:absolute;top:60px;width:0;height:0;transform-origin:0 0}
 #vtTop .th{position:absolute;left:0;top:0;width:1px;margin-left:-.5px;background:var(--vt-th);transition:background-color .8s var(--vt-ease)}
 #vtTop .vk{position:absolute;left:0;top:15px;width:46px;height:46px;margin-left:-23px;border-radius:50%;display:grid;place-items:center;pointer-events:auto;cursor:pointer;padding:0;
   background:var(--vt-key);border:1px solid var(--vt-keyb);box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 0 0 transparent,var(--vt-sh);color:var(--vt-gr);
@@ -126,14 +126,14 @@ html.vt .wp-cap,html.vt .wp-cap *{color:var(--vt-ink)!important;-webkit-text-fil
 html.vt .wp-keys .lab{-webkit-text-fill-color:var(--vt-ink)!important;text-shadow:none!important}
 
 /* ——— «Ещё»: as in the old constructor, more keys drop to the right of it in the same row, each on its own thread ——— */
-.vt-more{position:fixed;left:0;top:0;width:100%;height:0;z-index:2147483119;pointer-events:none;clip-path:inset(27px 0 -100vh 0);visibility:hidden}
+.vt-more{position:fixed;left:0;top:0;width:100%;height:0;z-index:2147483119;pointer-events:none;clip-path:inset(60px 0 -100vh 0);visibility:hidden}
 .vt-more.on{visibility:visible}
-.vt-more .mi{position:absolute;top:27px;width:0;height:0;transform-origin:0 0}
+.vt-more .mi{position:absolute;top:60px;width:0;height:0;transform-origin:0 0}
 /* the second row's rod: one thin line in the threads' colour, hung on two threads */
 .vt-more .rod{position:absolute;pointer-events:none}
 .vt-more .rod .rh{position:absolute;top:0;bottom:0;width:1px;background:var(--vt-th)}
-.vt-more .rod .rh.l{left:14px}.vt-more .rod .rh.r{right:14px}
-.vt-more .rod .rb{position:absolute;left:0;right:0;bottom:-1px;height:1.5px;border-radius:1px;background:var(--vt-th)}
+.vt-more .rod .rh.l{left:0;margin-left:-.5px}.vt-more .rod .rh.r{right:0;margin-right:-.5px}
+.vt-more .rod .rb{position:absolute;left:-1px;right:-1px;bottom:-1px;height:1.5px;border-radius:1px;background:var(--vt-th)}
 .vt-more .th{position:absolute;left:0;top:0;width:1px;margin-left:-.5px;background:var(--vt-th)}
 .vt-more .vk{position:absolute;left:0;top:15px;width:44px;height:44px;margin-left:-22px;border-radius:50%;display:grid;place-items:center;pointer-events:auto;cursor:pointer;padding:0;
   background:var(--vt-key);border:1px solid var(--vt-keyb);box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 0 0 transparent,var(--vt-sh);color:var(--vt-gr);transition:background-color .3s,color .3s,box-shadow .3s}
@@ -183,11 +183,14 @@ html.vt .wp-keys .lab{-webkit-text-fill-color:var(--vt-ink)!important;text-shado
 html.vt{--vt-pan:#F7F3EB;--vt-panb:#173A2B;--vt-panink:#22332b;--vt-sep:rgba(23,58,43,.18)}
 html.vt[data-vt="g"]{--vt-pan:#12301F;--vt-panb:#EFE8D9;--vt-panink:#EFE8D9;--vt-sep:rgba(239,232,217,.18)}
 /* ——— «главы»: the book's list drops from its tag, in the view's colours ——— */
-html.vt[data-vtm="write"] .oc-chpick{left:calc(50% + 97px)!important;top:138px!important;max-height:calc(100vh - 138px - 80px)!important;translate:0 0!important;min-width:330px;clip-path:inset(0 0 100% 0);transition:clip-path .45s cubic-bezier(.4,0,.2,1),opacity .3s ease,visibility 0s linear .45s!important;
-  border-radius:0!important;padding:5px!important;gap:0!important;background:var(--vt-pan)!important;border:1px solid var(--vt-panb)!important;box-shadow:inset 0 0 0 4px var(--vt-pan),inset 0 0 0 5px var(--vt-panb),0 18px 40px rgba(20,30,22,.22)!important}
-html.vt[data-vtm="write"] .oc-chpick.on{translate:0 0!important;clip-path:inset(0 0 0 0);transition:clip-path .55s cubic-bezier(.4,0,.2,1),opacity .25s ease,visibility 0s!important}
+html.vt[data-vtm="write"] .oc-chpick{left:calc(50% + 97px)!important;top:176px!important;max-height:calc(100vh - 176px - 116px)!important;translate:0 0!important;min-width:330px;clip-path:inset(0 0 100% 0 round 18px);transition:clip-path .45s cubic-bezier(.4,0,.2,1),opacity .3s ease,visibility 0s linear .45s!important;
+  border-radius:18px!important;padding:16px 8px 18px!important;gap:0!important;background:var(--vt-pan)!important;border:1px solid var(--vt-panb)!important;box-shadow:0 18px 40px rgba(20,30,22,.22)!important}
+/* v339: a quiet letter-spaced head over the list */
+html.vt[data-vtm="write"] .oc-chpick::before{content:'Главы и эпизоды';display:block;padding:0 16px 12px;font:600 12px/1 'PTSerifCy','PT Serif',serif;letter-spacing:.22em;text-transform:uppercase;color:var(--vt-panink);opacity:.62;border-bottom:1px solid var(--vt-sep);margin:0 5px 2px}
+html.vt[data-vtm="write"] .oc-chpick.on{translate:0 0!important;clip-path:inset(0 0 0 0 round 18px);transition:clip-path .55s cubic-bezier(.4,0,.2,1),opacity .25s ease,visibility 0s!important}
 html.vt .oc-chpick .cp-row{border-radius:0!important;opacity:1!important;margin:0 5px;border-top:1px solid var(--vt-sep)}
-html.vt .oc-chpick .cp-row:first-child{border-top:0;margin-top:5px}
+html.vt .oc-chpick .cp-row:first-child{border-top:0;margin-top:2px}
+html.vt .oc-chpick .cp-row{min-height:46px}
 html.vt .oc-chpick .cp-row:hover{background:rgba(23,58,43,.06)!important}
 html.vt[data-vt="g"] .oc-chpick .cp-row:hover{background:rgba(239,232,217,.06)!important}
 html.vt .oc-chpick .cp-row.cur{background:transparent!important;box-shadow:inset 4px 0 0 var(--vt-panb)!important}
@@ -222,7 +225,7 @@ html.vt #ocVerse{display:none!important}
 html.vt:not(.oc-shown) body>#vtFrame#vtFrame,html.vt:not(.oc-shown) body>#vtStart#vtStart{opacity:1!important;pointer-events:auto!important}
 html.vt:not(.oc-shown) body>#vtTop#vtTop,html.vt:not(.oc-shown) body>#vtClock#vtClock{opacity:1!important}
 html.vt-pre #vtTop>*,html.vt-pre #vtClock{opacity:0}
-html.vt-pre #vtTop,html.vt-clip #vtTop{clip-path:inset(27px 0 -100vh 0)}
+html.vt-pre #vtTop,html.vt-clip #vtTop{clip-path:inset(60px 0 -100vh 0)}
 #vtStart{position:fixed;inset:0;z-index:2147483647;overflow:hidden;color:#fff}
 #vtStart .vs-in{position:absolute;inset:0;background:#3b3c3a;display:flex;align-items:center;justify-content:center}
 /* the photo, half-way between grey and sepia, develops as a print did in the darkroom tray: first a pale fog, then the dark
@@ -283,12 +286,13 @@ html.vt-pre #vtTop,html.vt-clip #vtTop{clip-path:inset(27px 0 -100vh 0)}
 html.vt #editorKeyboardWrap,html.vt .editor-keyboard{display:none!important}
 html.vt .ws-lt{display:none!important}
 html.vt .ws-tabs button.on svg{filter:none!important}
-html.vt .ws-tabs button.on{box-shadow:none!important;background:transparent!important}
-html.vt .wp-page::after,html.vt .wp-lamp{display:none!important}
+html.vt .wp-lamp{display:none!important}
+/* «Так ляжет» on the same paper as the sheet and the stack (it was white beside their cream) */
+html.vt .wp-page::after,html.vt body .wp-page::after,html.vt.sh-shell .wp-page::after{display:block!important;opacity:1!important;background:#FBF8F1!important;mix-blend-mode:multiply!important;transition:none!important}
 html.vt .wp-keys{margin-top:-56px}
 /* В: the mat lies over the inside — its shadow falls on it */
 /* under the hand a key turns dark green (the chosen one is green already) */
-#vtTop .vk:hover,.vt-more .vk:hover,#vtTop .hk:has(.lab:hover) .vk{background:var(--vt-keyon);border-color:var(--vt-keyonb);color:var(--vt-cr);box-shadow:inset 0 2px 6px rgba(0,0,0,.4),inset 0 0 0 transparent,0 8px 14px rgba(40,30,10,.22)}
+#vtTop .vk:hover,.vt-more .vk:hover,#vtTop .hk:has(.lab:hover) .vk{background:var(--vt-keyon);border-color:var(--vt-keyonb);color:var(--vt-cr);/* the ring as thick as a pressed key's (border 1 + 1 inside = 2) */box-shadow:inset 0 2px 6px rgba(0,0,0,.4),inset 0 0 0 1px var(--vt-keyonb),0 8px 14px rgba(40,30,10,.22)}
 #vtTop .tag:hover{background:var(--vt-keyon);border-color:var(--vt-keyonb);color:var(--vt-cr)}
 #vtTop .tag{transition:opacity .35s var(--vt-ease),box-shadow .35s var(--vt-ease),background-color .35s var(--vt-ease),color .35s var(--vt-ease)}
 .vt-more .lab.trk{display:flex;align-items:center;justify-content:center;gap:2px;top:61px}
@@ -307,11 +311,27 @@ html.vt .ws-left:not(.ph-sheet) .ws-s{background:#FBF8F1!important}
 html.vt .ws-left:not(.ph-sheet) :is(.ws-s2,.ws-s3){background:#F2EDE3!important}
 html.vt-kwait .bk-kite.on:not(.plate){opacity:0!important;transition:none!important}
 /* «фото / пояснение / вся книга»: under the hand a tab is pressed in (an inner shadow), as the tags in Рукопись */
-html.vt .ws-tabs button{border-radius:14px!important;box-shadow:inset 0 0 0 transparent,inset 0 0 0 transparent!important;transition:box-shadow .45s ease,background-color .45s ease!important}
-html.vt .ws-tabs button.vh{background:rgba(23,58,43,.06)!important;box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 -1px 2px rgba(20,40,30,.08)!important}
+html.vt .ws-tabs button{border-radius:14px!important;/* the pressed hollow wider than the word */padding:4px 15px!important;box-shadow:inset 0 0 0 transparent,inset 0 0 0 transparent!important;transition:box-shadow .45s ease,background-color .45s ease!important}
+/* under the hand, and the one that is open now, lie pressed in */html.vt .ws-tabs button.vh,html.vt .ws-tabs button.on{background:rgba(23,58,43,.06)!important;box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 -1px 2px rgba(20,40,30,.08)!important}
 /* Г: on the dark inside the boy with the kite is light (cream), not dark brown */
 html.vt[data-vt="g"] .bk-kite img{filter:brightness(0) invert(.93) sepia(.18)!important;opacity:.9}
 html.vt[data-vt="g"] .bk-kite span{color:#EFE8D9!important}
 html.vt[data-vt="g"] .bk-kite::before{display:none!important}
 /* Г: the balloon's one-time word is light on the dark inside */
 html.vt[data-vt="g"] .oc-ball-hint{color:#EFE8D9!important;-webkit-text-fill-color:#EFE8D9!important}
+
+/* the shadow under the sheet, below the page's frame (vitrine.js lays it on the sheet's place and lets it show only under the frame) */
+html.vt .vt-shd{position:absolute;z-index:0;pointer-events:none;opacity:0;transition:opacity .35s ease;
+  box-shadow:1px 2px 3px rgba(60,40,20,.35),22px 18px 30px -6px rgba(60,40,20,.34),48px 36px 60px -20px rgba(60,40,20,.22),14px 8px 22px rgba(0,0,0,.19),26px 12px 40px rgba(0,0,0,.10)}
+html.vt .vt-shd.on{opacity:1}
+/* «Обновить» behaves like the keys: under the hand it goes dark green with a light arrow; no yellow, ever */
+html.vt .wp-keys .key::before{transition:background-color .5s ease,border-color .5s ease,box-shadow .5s ease!important}
+html.vt .wp-keys .key .cap svg,html.vt .wp-keys .key .cap svg *{transition:color .5s ease,stroke .5s ease!important}
+html.vt .wp-keys .wp-item:hover .key::before{background:var(--vt-keyon)!important;border-color:var(--vt-keyonb)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.4),inset 0 0 0 1px var(--vt-keyonb),0 8px 14px rgba(40,30,10,.22)!important}
+html.vt .wp-keys .wp-item:hover .key .cap svg,html.vt .wp-keys .wp-item:hover .key .cap svg *{color:var(--vt-cr)!important;stroke:var(--vt-cr)!important}
+html.vt .wp-keys .wp-item.ref.is-stale .cap svg{color:var(--vt-gr)!important}
+html.vt .wp-keys .wp-item.ref.is-stale .lab,html.vt .shell:not(.is-night) .wp-item.ref.is-stale .lab{color:var(--vt-ink)!important;-webkit-text-fill-color:var(--vt-ink)!important}
+
+/* v339: the balloon's card in the middle, the room behind it dimmed and softened (fades in and out) */
+html.vt .oc-nveil{position:fixed;inset:0;z-index:2147482000;background:rgba(20,28,22,.28);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .5s ease}
+html.vt .oc-nveil.on{opacity:1;pointer-events:auto}

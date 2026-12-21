@@ -96,7 +96,7 @@
     if(shell.classList.contains('oc-w')){const ws=window.__ocWsRoom?.();
       // v205: on the desk the page keeps clear of the chapter's sheets fanned out behind the open one (room for all three of them,
       // so it never moves when a sheet is added) and stands under the book's plate, level with the stack's tabs
-      const G2=ws?84+24:G;const r2=innerWidth-(base.left+base.width)-G2-(ws?20:40);
+      const G2=ws?84+24:G;const r2=innerWidth-(base.left+base.width)-G2-(ws?(document.documentElement.classList.contains("vt")?110:20):40);
       // v282: the tabs' place as laid out, not as seen this moment (while they rose or came down on their cords «Так ляжет» was
       // placed high and stayed under the book's plate)
       const tE=ws?document.querySelector('.ws-left .ws-tabs'):null,lE=tE?.parentElement,tb=tE&&tE.offsetHeight?{bottom:(parseFloat(lE.style.top)||lE.getBoundingClientRect().top)+tE.offsetTop+tE.offsetHeight,height:tE.offsetHeight}:null;

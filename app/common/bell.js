@@ -108,8 +108,8 @@
     if(!hintDone()){setTimeout(()=>{if(b.state==='pop'||b.fading)return;b.nod=performance.now();showHint(b);},900);}}
   // v294: sh — the shadow of the string and the tag on the wall, as far down and right as the balloon's own
   let SH='';
-  function drawRope(b,a,m,sh){const R=b.rope;g.save();if(sh){SH=m===2?'rgba(0,0,0,.34)':'rgba(48,28,10,.17)';g.translate(9*b.k,13*b.k);}g.globalAlpha=a;g.strokeStyle=sh?SH:m===2?'rgba(238,214,178,.55)':VT?(document.documentElement.dataset.vt==='g'?'rgba(244,240,231,.7)':'rgba(30,30,26,.75)'):'rgba(92,64,36,.78)';g.lineWidth=sh?1.5:1.1;g.lineCap='round';g.beginPath();g.moveTo(R[0].x,R[0].y);
-    for(let i=1;i<R.length-1;i++){const mx=(R[i].x+R[i+1].x)/2,my=(R[i].y+R[i+1].y)/2;g.quadraticCurveTo(R[i].x,R[i].y,mx,my);}g.lineTo(R[R.length-1].x,R[R.length-1].y);g.stroke();
+  function drawRope(b,a,m,sh){const R=b.rope;g.save();if(sh){SH=m===2?'rgba(0,0,0,.34)':'rgba(48,28,10,.17)';g.translate(9*b.k,13*b.k);}g.globalAlpha=a;g.strokeStyle=sh?(m===2?'rgba(0,0,0,.16)':'rgba(48,28,10,.075)'):m===2?'rgba(238,214,178,.55)':VT?(document.documentElement.dataset.vt==='g'?'rgba(244,240,231,.7)':'rgba(30,30,26,.75)'):'rgba(92,64,36,.78)';g.lineWidth=sh?2.6:1.1;g.lineCap='round';/* the string's shadow as soft and as pale as the balloon's own (it was darker and sharper, as if apart) */if(sh){g.shadowColor=m===2?'rgba(0,0,0,.18)':'rgba(48,28,10,.08)';g.shadowBlur=3*b.k;}g.beginPath();g.moveTo(R[0].x,R[0].y);
+    for(let i=1;i<R.length-1;i++){const mx=(R[i].x+R[i+1].x)/2,my=(R[i].y+R[i+1].y)/2;g.quadraticCurveTo(R[i].x,R[i].y,mx,my);}g.lineTo(R[R.length-1].x,R[R.length-1].y);g.stroke();g.shadowBlur=0;g.shadowColor='transparent';
     const e=R[R.length-1];g.translate(e.x,e.y);g.rotate(b.ang);if(b.kind==='note')drawTag(b.n,b.k,m);else drawAtt(b,m);g.restore();SH='';}
   function drawAtt(b,m){const S=skin(b.bw,m,b.kind);if(!S||!S.at)return;const T=S.at,K=KIND[b.kind],k=b.k,x0=-T.aw*K.ax,y0=-2*k;
     // v299: it hangs under its weight — turned so that its middle is straight below where the string holds it (it hung sideways)
@@ -202,7 +202,8 @@
     const S0=b&&other?skin(b.bw,mode(),b.kind):null,TWa=S0&&S0.at?S0.at.aw:30*(b?b.k:1),THa=S0&&S0.at?S0.at.ah:38*(b?b.k:1),AX=other?TWa*KIND[b.kind].ax:TWa/2;
     document.body.appendChild(c);card={el:c,list:c.querySelector('.ls'),pg:c.querySelector('.pg'),fresh:true,other:other?{kind:b.kind,items:(b.items||[]).slice()}:null,only:other?[]:newIds.slice(),tag:b?{k:b.k,x:b.rope[b.rope.length-1].x,y:b.rope[b.rope.length-1].y,w:TWa,h:THa,ax:AX}:null};if(!other&&newIds.length)litId=newIds[newIds.length-1];if(other&&card.other.items.length)litId=card.other.items[card.other.items.length-1].id;draw(false);
     const fw=Math.min(360,innerWidth-24),bk=c.querySelector('.bk');c.style.cssText='left:-9999px;top:0;width:'+fw+'px';bk.style.position='relative';const fh=Math.min(innerHeight-80,bk.offsetHeight+2);bk.style.position='';
-    const x1=innerWidth-fw-(VT?52:14),y1=VT?150:58;Object.assign(c.style,{left:x1+'px',top:y1+'px',width:fw+'px',height:fh+'px'});
+    const x1=VT?Math.round((innerWidth-fw)/2):innerWidth-fw-14,y1=VT?Math.max(70,Math.round((innerHeight-fh)/2)):58;
+    /* v339: in the vitrine the card flies to the middle; the room behind it dims and softens */if(VT)veil(true);Object.assign(c.style,{left:x1+'px',top:y1+'px',width:fw+'px',height:fh+'px'});
     const fl=c.querySelector('.fl'),done=()=>{if(card&&card.el===c){c.classList.add('open');c.style.height='auto';}};
     if(b&&!still()){b.gone=true;const R=b.rope,e=R[R.length-1],TW=card.tag.w,TH=card.tag.h,x0=e.x-card.tag.ax,y0=e.y-3*b.k;
       c.animate([{transform:`translate(${x0-x1}px,${y0-y1}px) scale(${TW/fw},${TH/fh})`},{transform:`translate(${(x0-x1)*.35}px,${(y0-y1)*.2+18}px) scale(.62)`,offset:.5},{transform:'none'}],{duration:820,easing:'cubic-bezier(.3,.7,.2,1)',fill:'both'});
@@ -217,7 +218,9 @@
       try{D()?.noteDo?.(bt.dataset.a,x.d);}catch(_){}
       if(bt.dataset.a==='keep'){if(!D()?.noteDo){const s=okSet();s.add(x.d.p);try{localStorage.setItem('ocherki_report_ok',JSON.stringify([...s]));}catch(_){}}nt.classList.add('gone');setTimeout(()=>draw(true),380);}else closeCard();});
     if(!other)unseen=0;}
-  function closeCard(now){if(!card)return;const c=card.el,tg=card.tag,wasOther=!!card.other;card=null;litId='';pgAt=0;if(!wasOther){newIds=[];unseen=0;}if(now||still()){c.remove();return;}
+  function veil(on){let v=document.querySelector('.oc-nveil');if(!v){if(!on)return;v=document.createElement('div');v.className='oc-nveil';v.addEventListener('pointerdown',e=>{e.stopPropagation();closeCard();});document.body.appendChild(v);void v.offsetWidth;}
+    v.classList.toggle('on',on);}
+  function closeCard(now){if(!card)return;veil(false);const c=card.el,tg=card.tag,wasOther=!!card.other;card=null;litId='';pgAt=0;if(!wasOther){newIds=[];unseen=0;}if(now||still()){c.remove();return;}
     // v294: it turns back over to the tag, which goes small to where it hung and fades (it only faded away)
     c.style.pointerEvents='none';const r=c.getBoundingClientRect(),fl=c.querySelector('.fl');c.getAnimations({subtree:true}).forEach(x=>x.cancel());
     c.classList.remove('open');Object.assign(c.style,{height:r.height+'px'});fl.style.transform='rotateY(180deg)';
