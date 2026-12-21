@@ -1,0 +1,28 @@
+/* «Витрина» — лист внутри рамки. Подключается в sheet_v35.html до первой отрисовки, только когда конструктор открыт в витрине
+   (html.vtf). Лист — ровная светлая бумага: без света окна, без жёлтой «дневной» бумаги, в любом состоянии и при листании. */
+html.vtf .lt,html.vtf .lt-dm{display:none!important}
+/* the open sheet, the travelling copies while the sheets scroll, the sheets behind it */
+html.vtf body .sheet.active,html.vtf body.host-day .sheet.active,html.vtf body.host-night .sheet.active,html.vtf body .sheet.active.oc-can-photo,
+html.vtf body .section-scroll-viewport .section-scroll-sheet,html.vtf body.host-day .section-scroll-viewport .section-scroll-sheet,html.vtf body.host-night .section-scroll-sheet{
+  background:#FBF8F1!important;background-image:none!important;border-color:transparent!important}
+html.vtf body .sheet.ghost,html.vtf body.host-day .sheet.ghost,html.vtf body.host-night .sheet.ghost{background:#F2EDE3!important;background-image:none!important}
+html.vtf body .sheet.active::before,html.vtf body .section-scroll-viewport .section-scroll-sheet::before{display:none!important}
+html.vtf .sheet-stack{translate:0 var(--vt-dy,0px)}
+/* the tabs on the sheet's right edge: paper, like the sheet */
+html.vtf body .sheet>.kind-tab,html.vtf body.host-day .sheet>.kind-tab,html.vtf body.host-night .sheet.active>.kind-tab{background:#F2EDE3!important;background-image:none!important}
+html.vtf body .sheet.active>.kind-tab,html.vtf body.host-day .sheet.active>.kind-tab{background:#FBF8F1!important}
+/* the sheet's small menus: cream, a thin green edge */
+html.vtf .popover{background:#F7F3EB!important;border:1px solid rgba(23,58,43,.55)!important;box-shadow:0 14px 34px rgba(20,40,30,.22)!important;color:#22332b!important}
+html.vtf .popover *{color:#22332b}
+html.vtf .footer-line{background:linear-gradient(90deg,rgba(23,58,43,0),rgba(23,58,43,.16) 15%,rgba(23,58,43,.16) 85%,rgba(23,58,43,0))!important}
+/* the microphone and the letters' size lie on the sheet itself, beside the camera (above the sheet's footer line) */
+#activeSheet .paper>.vt-tl{all:unset;position:absolute;bottom:17px;width:22px;height:22px;color:#4a3628;cursor:pointer;z-index:20;pointer-events:auto;display:grid;place-items:center;opacity:.9;transition:opacity .3s,color .3s}
+#activeSheet .paper>.vt-tl:hover{opacity:1}
+#activeSheet .paper>.vt-tl.on{color:#173A2B;opacity:1}
+#activeSheet .paper>.vt-tl svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#activeSheet .paper>.vt-tl.on svg{stroke-width:2}
+#activeSheet .paper>.vt-tl.mic{left:97px}#activeSheet .paper>.vt-tl.aa{left:131px}
+html.vtf #activeSheet .paper .footer .ns-book{margin-left:110px}
+html.vtf #textMenu.popover{left:112px!important;right:auto!important;top:auto!important;bottom:50px!important;transform-origin:20px 100%!important}
+html.vtf #textMenu.popover .sz-cap{color:rgba(34,51,43,.6)!important}
+html.vtf #textMenu button.is-on{background:rgba(23,58,43,.08)!important;box-shadow:inset 3px 0 0 #173A2B!important}

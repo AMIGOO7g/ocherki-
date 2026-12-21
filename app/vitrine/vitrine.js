@@ -26,25 +26,38 @@
 
   // ——— the top ———
   const top=mk('div');top.id='vtTop';
-  const th=(x,y0,y1)=>{const t=mk('i','th',null,top);t.style.cssText=`left:${x};top:${y0}px;height:${y1-y0}px`;return t;};
+  // each thing hangs in its own hanger from the mat's top edge; the hanger is what drops and sways
+  const hang=(x,cls)=>{const g=mk('div','hg '+cls,null,top);g.style.left=x;return g;};
+  const thr=(g,h)=>{const t=mk('i','th',null,g);t.style.height=h+'px';return t;};
   const keyEls={};
   for(const [k,lab,dx] of KEYS){
-    const x=`calc(50% + ${dx}px)`;
-    const t=mk('i','th',null,top);t.style.cssText=`left:${x};top:${IN_TOP}px;height:${42-IN_TOP}px`;
-    const b=mk('button','vk','<svg viewBox="0 0 24 24">'+IC[k]+'</svg>',top);b.type='button';b.dataset.k=k;b.setAttribute('aria-label',lab);b.style.left=x;
-    const l=mk('span','lab',lab,top);l.dataset.k=k;l.style.left=x;keyEls[k]=b;}
+    const g=hang(`calc(50% + ${dx}px)`,'hk');g.dataset.k=k;thr(g,15);
+    const b=mk('button','vk','<svg viewBox="0 0 24 24">'+IC[k]+'</svg>',g);b.type='button';b.dataset.k=k;b.setAttribute('aria-label',lab);
+    const l=mk('span','lab',lab,g);l.dataset.k=k;keyEls[k]=b;}
   // the medallion hangs from a small ring on its own thread
-  {const t=mk('i','th',null,top);t.style.cssText=`left:50%;top:${IN_TOP}px;height:13px`;
-   const r=mk('i','ring',null,top);r.style.left='50%';
+  {const g=hang('50%','hm');thr(g,13);mk('i','ring',null,g);
    const R=46.5,M=56;const arc=id=>`<svg width="112" height="112"><defs><path id="${id}" d="M${M-R},${M} A${R},${R} 0 0 0 ${M+R},${M}"/></defs><text text-anchor="middle"><textPath href="#${id}" startOffset="50%">ОЧЕРКИ ЖИЗНИ</textPath></text></svg>`;
    const m=mk('div','med',`<div class="f fl"><div class="rg"></div><img alt="" src="assets/vitrine/logo-green.svg">${arc('vtArcL')}</div>`
-     +`<div class="f fd"><div class="gloss"></div><div class="rg"></div><img alt="" src="assets/vitrine/logo-white.svg">${arc('vtArcD')}</div>`,top);
-   m.style.left='50%';m.setAttribute('role','button');m.setAttribute('aria-label','Очерки жизни — к листу');
+     +`<div class="f fd"><div class="gloss"></div><div class="rg"></div><img alt="" src="assets/vitrine/logo-white.svg">${arc('vtArcD')}</div>`,g);
+   m.setAttribute('role','button');m.setAttribute('aria-label','Очерки жизни — к листу');
    m.querySelector('.fl text').setAttribute('fill','#173A2B');m.querySelector('.fd text').setAttribute('fill','#FBF6EA');}
   // two tags beside it: the sheet before, and the chapters
-  const tagL=mk('div','tag','<span class="ar">‹</span><span class="tx">лист</span>',top);tagL.style.left='calc(50% - 140px)';tagL.dataset.t='back';
-  const tagR=mk('div','tag','<span class="tx">главы</span><span class="ar">›</span>',top);tagR.style.left='calc(50% + 140px)';tagR.dataset.t='chapters';
-  th('calc(50% - 140px)',IN_TOP,88);th('calc(50% + 140px)',IN_TOP,88);
+  const gL=hang('calc(50% - 140px)','ht'),gR=hang('calc(50% + 140px)','ht');thr(gL,61);thr(gR,61);
+  const tagL=mk('div','tag','<span class="ar">‹</span><span class="tx">лист</span>',gL);tagL.dataset.t='back';
+  const tagR=mk('div','tag','<span class="tx">главы</span><span class="ar">›</span>',gR);tagR.dataset.t='chapters';
+
+  // ——— the sway: the old hanging keys' small pendulum (keys.js) ———
+  function sway(el,trig,k=1){if(!el||el._push)return;let a=0,v=0,raf=0,hov=false,lx=0;const G=.0105,D=.992,M=1.12*k;
+    const apply=()=>{el.style.transform=a?`rotate(${a.toFixed(3)}deg)`:'';};
+    const step=()=>{v+=-G*a;v*=D;a+=v;if(a>M){a=M;v*=-.14;}if(a<-M){a=-M;v*=-.14;}apply();if(!hov&&Math.abs(a)<.01&&Math.abs(v)<.002){a=0;v=0;apply();raf=0;return;}raf=requestAnimationFrame(step);};
+    const push=(dir,amp)=>{v=v*.35+amp*k*dir*.72;if(!raf)raf=requestAnimationFrame(step);};
+    el._push=push;
+    (trig||[el]).forEach(t=>{if(!t)return;
+      t.addEventListener('pointerenter',e=>{hov=true;const d=lx?(e.clientX>lx?1:-1):1;lx=e.clientX;push(d,.15);});
+      t.addEventListener('click',e=>{hov=true;push(e.clientX>lx?1:-1,.18);});
+      t.addEventListener('pointermove',e=>{hov=true;if(Math.abs(e.clientX-lx)>16){const d=e.clientX>lx?1:-1;lx=e.clientX;push(d,.11);}});
+      t.addEventListener('pointerleave',()=>{hov=false;lx=0;if(!raf)raf=requestAnimationFrame(step);});});}
+  top.querySelectorAll('.hg').forEach(g=>sway(g,[...g.querySelectorAll('.vk,.lab,.tag,.med')],g.classList.contains('hm')?.6:1));
 
   // ——— what the new keys do: the old ones do it ———
   const oldKey=k=>$(`.oct button.k[data-k="${k}"]`);
@@ -63,40 +76,36 @@
 
   // ——— the sheet: under the medallion, above the bottom of the window; light paper, no window light on it ———
   const SHEET_TOP=172,SHEET_GAP=74;
-  const IFR_CSS='.lt,.lt-dm{display:none!important}'
-    +'html.vtf .sheet.active,html.vtf .sheet.active.oc-can-photo{background:#FBF8F1!important;background-image:none!important}'
-    +'html.vtf .sheet.ghost{background:#F2EDE3!important;background-image:none!important}'
-    +'html.vtf .sheet-stack{translate:0 var(--vt-dy,0px)}'
-    +'#activeSheet .paper>.vt-tl{all:unset;position:absolute;bottom:17px;width:22px;height:22px;color:#4a3628;cursor:pointer;z-index:4;display:grid;place-items:center;opacity:.9;transition:opacity .3s}'
-    +'#activeSheet .paper>.vt-tl:hover{opacity:1}#activeSheet .paper>.vt-tl svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}'
-    +'#activeSheet .paper>.vt-tl.mic{left:97px}#activeSheet .paper>.vt-tl.aa{left:131px}'
-    +'#activeSheet .paper .footer .ns-book{margin-left:110px}'
-    +'html.vtf #textMenu.popover{left:112px!important;right:auto!important;top:auto!important;bottom:50px!important;transform-origin:20px 100%!important;background:#F7F3EB!important;border:1px solid rgba(23,58,43,.55)!important;box-shadow:0 14px 34px rgba(20,40,30,.22)!important}'
-    +'html.vtf #textMenu.popover *{color:#22332b!important}html.vtf #textMenu.popover .sz-cap{color:rgba(34,51,43,.6)!important}'
-    +'html.vtf #textMenu button.is-on{background:rgba(23,58,43,.08)!important;box-shadow:inset 3px 0 0 #173A2B!important}';
   // the scale of the whole vitrine on big screens (the old desk grows with the screen; the vitrine grows with it)
-  const VS=()=>Math.max(1,Math.min(2,innerWidth/1600,innerHeight/900));const setVS=()=>H.style.setProperty('--vs',VS().toFixed(3));setVS();addEventListener('resize',setVS);
+  // the sheet: as on the old desk it keeps a sheet's proportion and grows with the screen (to 900 px wide); on a low screen it is
+  // a little wider than a sheet, as before; it stands in the middle of the room under the medallion
+  const sheetBox=()=>{const avail=Math.max(380,innerHeight-SHEET_TOP-SHEET_GAP);let h=avail,w=Math.round(h*.707);
+    if(w<540)w=Math.min(540,Math.round(h*.826));if(w>900){w=900;h=Math.round(900/.707);}
+    return {w,h,t:SHEET_TOP+Math.max(0,Math.round((avail-h)/2))};};
   const fitSheet=()=>{const wrap=$('#editorPaperWrap'),st=$('#editorStage'),f=$('#v35SheetFrame');if(!wrap||!st||!f)return;
     const on=H.dataset.vtm==='write';
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
-    else{const sr=st.getBoundingClientRect();const vs=VS(),h=Math.max(380,Math.round(innerHeight-SHEET_GAP*vs-SHEET_TOP*vs)),w=Math.min(540*vs,Math.round(h*.783));const tp=Math.round((SHEET_TOP*vs-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
+    else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.getElementById('vtIfr')){const s=d.createElement('style');s.id='vtIfr';s.textContent=IFR_CSS;d.head.appendChild(s);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261221-vt2';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
       for(const [c,id,lab] of [['mic','voiceBtn','Говорить вместо печати'],['aa','textBtn','Шрифт и размер']]){
         const b=d.createElement('button');b.type='button';b.className='vt-tl '+c;b.setAttribute('aria-label',lab);b.title=lab;
-        b.innerHTML='<svg viewBox="0 0 24 24">'+(c==='mic'?'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>':'<path d="M3 18l5-12 5 12M5 14h6M15 18l3-7 3 7M16 16h4"/>')+'</svg>';b.addEventListener('click',e=>{e.stopPropagation();d.getElementById(id)?.click();});pp.appendChild(b);}}}
+        b.innerHTML='<svg viewBox="0 0 24 24">'+(c==='mic'?'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>':'<path d="M3 18l5-12 5 12M5 14h6M15 18l3-7 3 7M16 16h4"/>')+'</svg>';b.addEventListener('click',e=>{e.stopPropagation();d.getElementById(id)?.click();});pp.appendChild(b);
+        /* it shows that it is listening (or that its menu is open) */const src=d.getElementById(c==='mic'?'voiceBtn':'textMenu');if(src)new MutationObserver(()=>b.classList.toggle('on',src.classList.contains(c==='mic'?'is-listening':'open'))).observe(src,{attributes:true,attributeFilter:['class']});}}}
     const fr=f.getBoundingClientRect(),a=d.getElementById('activeSheet');if(!a)return;
     const cur=parseFloat(d.documentElement.style.getPropertyValue('--vt-dy'))||0;
-    const want=on?Math.round(SHEET_TOP*VS()-(fr.top+a.getBoundingClientRect().top-cur)):0;
+    const want=on?Math.round(sheetBox().t-(fr.top+a.getBoundingClientRect().top-cur)):0;
     if(want!==cur)d.documentElement.style.setProperty('--vt-dy',want+'px');};
 
   // ——— the clock ———
-  const clock=mk('div',null,'<i class="pend"></i><div class="disc"></div><i class="hd h"></i><i class="hd m"></i><i class="pv"></i>');clock.id='vtClock';
+  const clock=mk('div',null,'<i class="pend"></i><div class="disc"></div><i class="hd h"></i><i class="hd m"></i><i class="hd s"></i><i class="pv"></i>');clock.id='vtClock';
   const tick=()=>{const d=new Date(),m=d.getMinutes()+d.getSeconds()/60,h=(d.getHours()%12)+m/60;
-    clock.querySelector('.h').style.transform=`rotate(${h*30-90}deg)`;clock.querySelector('.m').style.transform=`rotate(${m*6-90}deg)`;};
+    clock.querySelector('.h').style.transform=`rotate(${h*30-90}deg)`;clock.querySelector('.m').style.transform=`rotate(${m*6-90}deg)`;
+    /* the seconds hand runs counter-clockwise, as in the old clock */const sh=clock.querySelector('.s');if(sh&&!sh._r){sh._r=sh.animate([{transform:'rotate(-90deg)'},{transform:'rotate(-450deg)'}],{duration:60000,iterations:Infinity,easing:'linear'});}
+    if(sh?._r){const sec=d.getSeconds()+d.getMilliseconds()/1000;sh._r.currentTime=sec/60*60000;}};
 
   // ——— Г: the logo lights up in the evening (17:30→18:30) and goes out in the morning (6:30→7:30) ———
   const litNow=()=>{const d=new Date(),t=d.getHours()*60+d.getMinutes();
@@ -110,10 +119,12 @@
     for(const k in keyEls)keyEls[k].classList.toggle('on',k==='more'?more:k===md);
     const si=sheetInfo();const lab=tagL.querySelector('.tx');
     if(si&&si.n>1){const to=((si.i-1+si.n)%si.n)+1;const s='лист '+to;if(lab.textContent!==s)lab.textContent=s;tagL.classList.remove('off');}
-    else tagL.classList.add('off');
+    else{if(lab.textContent!=='лист')lab.textContent='лист';tagL.classList.add('off');}
     const key=md+more;if(key!==lastSync){lastSync=key;}};
 
   // ——— «Ещё»: a list that drops on a thread from the key ———
+  const sv=d=>'<svg viewBox="0 0 24 24">'+d+'</svg>';
+  const DROP=[{translate:'0px -150px',rotate:'0deg'},{offset:.42,translate:'0px 7px',rotate:'3.2deg'},{offset:.62,translate:'0px -3px',rotate:'-2.2deg'},{offset:.8,translate:'0px 1px',rotate:'1deg'},{offset:.92,translate:'0px 0px',rotate:'-.4deg'},{translate:'0px 0px',rotate:'0deg'}];
   const MI={
     music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" style="fill:none"/><circle cx="17" cy="16" r="3" style="fill:none"/>',
     view:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M11 4v16M11 11h9"/>',
@@ -122,22 +133,38 @@
     mail:'<rect x="3.5" y="6" width="17" height="12" rx="1.2"/><path d="M4 7l8 6 8-6"/>',
     letter:'<path d="M3.5 10.5L12 4l8.5 6.5V19h-17z"/><path d="M3.5 10.5L12 15l8.5-4.5"/>',
     file:'<path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14.5 3.5V8H19"/><path d="M9.8 12.5h6.4M9.8 15.5h6.4"/>'};
-  const sv=d=>'<svg viewBox="0 0 24 24">'+d+'</svg>';
-  const more=mk('div','vt-more',
-    `<i class="mth"></i><div class="box"><div class="in">`
-    +`<div class="row mus" data-m="music"><span class="ic">${sv(MI.music)}</span><b>Музыка</b><span class="tr"><button type="button" data-t="back" aria-label="Предыдущая">‹</button><button type="button" data-t="play" class="pl" aria-label="Играть или пауза"><svg viewBox="0 0 24 24"><path class="p1" d="M9 6.5v11l9-5.5z"/><path class="p2" d="M8.5 6h2.6v12H8.5zM13 6h2.6v12H13z"/></svg></button><button type="button" data-t="next" aria-label="Следующая">›</button></span></div>`
-    +[['view','Вид мастерской'],['big','Крупно'],['tour','Знакомство'],['mail','Написать'],['letter','Письмо'],['file','Файл книги']].map(([k,l])=>`<div class="row" data-m="${k}" role="button" tabindex="0"><span class="ic">${sv(MI[k])}</span><b>${l}</b></div>`).join('')
-    +`</div></div>`);
-  let moreOn=false;
+    // as in the old constructor: more keys drop on their own threads to the right of «Ещё», in the same row, and sway.
+  // Where there is no room on the right, «Архив семьи» and «Мои книги» go up under the mat for the while, «Ещё» moves left to
+  // where they were, and the keys come after it.
+  const ML=[['music','Музыка'],['view','Вид'],['big','Крупно'],['tour','Знакомство'],['mail','Написать'],['letter','Письмо'],['file','Файл книги']];
+  const more=mk('div','vt-more',ML.map(([k,l])=>`<div class="mi hg" data-m="${k}"><i class="th" style="height:15px"></i><button type="button" class="vk" data-m="${k}" aria-label="${l==='Вид'?'Вид мастерской':l}">${sv(MI[k])}</button>${k==='music'?`<span class="lab trk"><b data-t="prev" role="button" aria-label="Предыдущая мелодия">‹</b><span data-m="music">${l}</span><b data-t="next" role="button" aria-label="Следующая мелодия">›</b></span>`:`<span class="lab" data-m="${k}">${l}</span>`}</div>`).join(''));
+  more.querySelectorAll('.mi').forEach(g=>sway(g,[...g.querySelectorAll('.vk,.lab')]));
+  let moreOn=false,mT=[];const mAn=[];
   const musicOn=()=>/pause|❚|stop|пауза/i.test(document.getElementById('transportPlayBtn')?.getAttribute('aria-label')||'')||document.getElementById('musicBtn')?.getAttribute('aria-expanded')==='true';
-  const showMore=on=>{moreOn=on;more.classList.toggle('on',on);more.querySelector('.mus').classList.toggle('playing',musicOn());sync();};
+  const markMusic=()=>more.querySelector('.vk[data-m="music"]')?.classList.toggle('on',musicOn());
+  const hgOf=k=>top.querySelector(`.hk[data-k="${k}"]`);
+  const layoutMore=()=>{const mid=innerWidth/2,right=innerWidth-27-62,w=t=>t==='Музыка'?150:t.length*7.4;
+    const gap=[];let prev='Ещё';ML.forEach(([,l])=>{gap.push(Math.max(70,w(prev)/2+w(l)/2+18));prev=l;});const W=gap.reduce((a,b)=>a+b,0);
+    let ex=mid+550,shift=0;if(ex+W>right){const nx=Math.max(mid+215,right-W);shift=nx-ex;ex=nx;}
+    let x=ex;more.querySelectorAll('.mi').forEach((g,i)=>{x+=gap[i];g.style.left=Math.round(x)+'px';});
+    if(shift&&ex+W>right){const k=(right-ex)/W;let x2=ex;more.querySelectorAll('.mi').forEach((g,i)=>{x2+=gap[i]*k;g.style.left=Math.round(x2)+'px';});}
+    return shift;};
+  const showMore=on=>{if(on===moreOn)return;moreOn=on;mT.forEach(clearTimeout);mT=[];mAn.splice(0).forEach(a=>{try{a.cancel();}catch(_){}});markMusic();
+    const items=[...more.querySelectorAll('.mi')],aside=[hgOf('archive'),hgOf('shelf')],eg=hgOf('more');
+    if(on){const shift=layoutMore();more.classList.add('on');
+      if(shift){aside.forEach(g=>{if(g)g.style.translate='0px -160px';});if(eg)eg.style.translate=Math.round(shift)+'px 0px';}
+      items.forEach((g,i)=>{try{mAn.push(g.animate(DROP,{duration:1500,delay:(shift?260:0)+i*70,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'}));}catch(_){}
+        mT.push(setTimeout(()=>g._push?.(i%2?-1:1,.16),(shift?260:0)+160+i*90+900));});}
+    else{items.slice().reverse().forEach((g,i)=>{try{mAn.push(g.animate([{translate:'0px 0px'},{translate:'0px -160px'}],{duration:420,delay:i*40,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}));}catch(_){}});
+      const back=aside.some(g=>g&&g.style.translate);
+      mT.push(setTimeout(()=>{if(eg)eg.style.translate='';aside.forEach(g=>{if(g&&g.style.translate){g.style.translate='';try{g.animate(DROP,{duration:1500,easing:'cubic-bezier(.3,.6,.4,1)'});}catch(_){}}});},back?380:0));
+      mT.push(setTimeout(()=>{if(!moreOn){more.classList.remove('on');mAn.splice(0).forEach(a=>{try{a.cancel();}catch(_){}});}},420+items.length*40));}
+    sync();};
   more.addEventListener('click',e=>{e.stopPropagation();const click=id=>document.getElementById(id)?.click();
-    const t=e.target.closest('[data-t]');
-    if(t){const k=t.dataset.t;
-      if(k==='play'){if(document.getElementById('musicBtn')?.getAttribute('aria-expanded')!=='true'){click('musicBtn');setTimeout(()=>click('transportPlayBtn'),120);}else click('transportPlayBtn');}
-      else click(k==='back'?'transportBackBtn':'transportNextBtn');
-      setTimeout(()=>more.querySelector('.mus').classList.toggle('playing',musicOn()),300);return;}
-    const r=e.target.closest('.row[data-m]');if(!r||r.dataset.m==='music')return;const m=r.dataset.m;showMore(false);
+    const tb=e.target.closest('[data-t]');if(tb){if(document.getElementById('musicBtn')?.getAttribute('aria-expanded')!=='true')click('musicBtn');setTimeout(()=>{click(tb.dataset.t==='next'?'transportNextBtn':'transportBackBtn');setTimeout(markMusic,400);},120);return;}
+    const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;
+    if(m==='music'){if(document.getElementById('musicBtn')?.getAttribute('aria-expanded')!=='true'){click('musicBtn');setTimeout(()=>{click('transportPlayBtn');setTimeout(markMusic,300);},120);}else{click('transportPlayBtn');setTimeout(markMusic,300);}return;}
+    showMore(false);
     if(m==='view')openView();
     else if(m==='big')click('largeUiKey');
     else if(m==='mail')click('contactBtn');
@@ -160,8 +187,11 @@
   view.addEventListener('click',e=>{const o=e.target.closest('.opt');if(o){window.OCHERKI_VITRINE.setView(o.dataset.v);markView();return;}
     if(e.target.closest('.ok')||e.target===view)closeView();});
 
+  // «главы»: the list unfolds downwards, its rows come one after another
+  const cascade=()=>{const p=$('.oc-chpick');if(!p||p._vt)return;p._vt=1;let was=false;
+    new MutationObserver(()=>{const on=p.classList.contains('on');if(on&&!was){let i=0;p.querySelectorAll('.cp-row').forEach(r=>{if(r.offsetParent===null)return;try{r.animate([{opacity:0,translate:'0px -8px'},{opacity:1,translate:'0px 0px'}],{duration:380,delay:Math.min(i++,16)*38,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'});}catch(_){}});}was=on;}).observe(p,{attributes:true,attributeFilter:['class']});};
   const boot=()=>{document.body.appendChild(frame);document.body.appendChild(top);document.body.appendChild(clock);document.body.appendChild(more);document.body.appendChild(view);putVig();tick();glow();sync();
-    setInterval(()=>{tick();glow();},20000);setInterval(sync,400);
+    setInterval(()=>{tick();glow();},20000);setInterval(sync,400);cascade();setTimeout(cascade,1500);
     // the light stays day: the views are chosen by the person, not by the hour
     try{if(window.OCHERKI_LIGHT?.()!=='day')window.OCHERKI_SET_LIGHT?.('day');}catch(_){}};
   if(document.body)boot();else addEventListener('DOMContentLoaded',boot);
@@ -172,27 +202,21 @@
   // hour, and the sheet comes last. Otherwise the short one (~1.2 s). A press skips. The first time, «Вид мастерской» is offered.
   const anims=[];const A=(el,kf,o)=>{if(!el)return;try{const a=el.animate(kf,Object.assign({fill:'backwards'},o));anims.push(a);return a;}catch(_){}};
   const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
-  function assemble(fast){
-    const k=fast?.45:1,T0=fast?0:500;
+  function assemble(fast,t0){
+    const k=fast?.45:1,T0=fast?0:(t0??500);
     try{localStorage.setItem('ocVtDay',dayKey());}catch(_){}
     H.classList.add('vt-clip');H.classList.remove('vt-pre');
-    const med=$('.med',top),ring=$('.ring',top),mth=[...top.querySelectorAll('.th')].find(t=>t.style.left==='50%');
-    // the medallion: from behind the mat's top edge, down on its thread, a swing that settles
-    [mth,ring].forEach(e=>A(e,[{opacity:0},{opacity:1}],{duration:300*k,delay:T0}));
-    A(med,[{opacity:0,translate:'0px -150px',rotate:'0deg'},{opacity:1,offset:.25},{translate:'0px 8px',rotate:'4deg',offset:.45},{translate:'0px -3px',rotate:'-3deg',offset:.62},{translate:'0px 1px',rotate:'1.6deg',offset:.78},{translate:'0px 0px',rotate:'-.6deg',offset:.9},{opacity:1,translate:'0px 0px',rotate:'0deg'}],{duration:1700*k,delay:T0,easing:'cubic-bezier(.3,.6,.4,1)'});
-    // the keys and the tags: from the middle outwards, each from under the mat
+    // the old keys' drop (write.js bringIn): from under the mat's top edge, a bounce and a swing that settles; the medallion first,
+    // then the others from the middle outwards
+    const DROP0=[{translate:'0px -150px',rotate:'0deg'},{offset:.42,translate:'0px 7px',rotate:'3.2deg'},{offset:.62,translate:'0px -3px',rotate:'-2.2deg'},{offset:.8,translate:'0px 1px',rotate:'1deg'},{offset:.92,translate:'0px 0px',rotate:'-.4deg'},{translate:'0px 0px',rotate:'0deg'}];
+    const hm=$('.hm',top);A(hm,DROP0.map(f=>Object.assign({},f,{rotate:(parseFloat(f.rotate)*.7)+'deg'})),{duration:1700*k,delay:T0,easing:'cubic-bezier(.3,.6,.4,1)'});
     const mid=innerWidth/2,items=[];
-    top.querySelectorAll('.vk,.tag').forEach(e=>{const r=e.getBoundingClientRect();items.push({e,d:Math.abs(r.left+r.width/2-mid)});});
-    items.sort((a,b)=>a.d-b.d).forEach(({e},i)=>{const dl=T0+(fast?150:800)+i*(fast?40:110),x=e.style.left;
-      const lab=e.classList.contains('vk')?top.querySelector('.lab[data-k="'+e.dataset.k+'"]'):null;
-      const thr=[...top.querySelectorAll('.th')].find(t=>t.style.left===x);
-      A(e,[{translate:'0px -120px'},{translate:'0px 6px',offset:.5},{translate:'0px -2px',offset:.7},{translate:'0px 0px',offset:.86},{translate:'0px 0px'}],{duration:1300*k,delay:dl,easing:'cubic-bezier(.3,.6,.4,1)'});
-      if(thr)A(thr,[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:500*k,delay:dl,easing:'ease-out'});
-      if(lab)A(lab,[{opacity:0},{opacity:1}],{duration:500*k,delay:dl+700*k});});
+    top.querySelectorAll('.hk,.ht').forEach(e=>{const r=e.getBoundingClientRect();items.push({e,d:Math.abs(r.left-mid)});});
+    items.sort((a,b)=>a.d-b.d).forEach(({e},i)=>A(e,DROP0,{duration:1500*k,delay:T0+(fast?150:700)+i*(fast?40:70),easing:'cubic-bezier(.3,.6,.4,1)'}));
     // the clock: it comes, the hands run from noon to the hour, then the pendulum starts
     const cd=T0+(fast?350:2000);
     [...clock.children].forEach(e=>A(e,[{opacity:0},{opacity:1}],{duration:700*k,delay:cd}));
-    clock.querySelectorAll('.hd').forEach(h=>{const m=/rotate\(([-\d.]+)deg\)/.exec(h.style.transform||'');const deg=m?+m[1]:0;A(h,[{rotate:(-deg-90)+'deg'},{rotate:'0deg'}],{duration:1500*k,delay:cd+200,easing:'cubic-bezier(.4,0,.2,1)',composite:'add'});});
+    clock.querySelectorAll('.hd.h,.hd.m').forEach(h=>{const m=/rotate\(([-\d.]+)deg\)/.exec(h.style.transform||'');const deg=m?+m[1]:0;A(h,[{rotate:(-deg-90)+'deg'},{rotate:'0deg'}],{duration:1500*k,delay:cd+200,easing:'cubic-bezier(.4,0,.2,1)',composite:'add'});});
     const pend=$('.pend',clock);if(pend){pend.style.animationPlayState='paused';setTimeout(()=>{pend.style.animationPlayState='';},cd+1500*k);}
     // the sheet and the plates: the old desk's own coming (its plates drop, its sheets slide out)
     setTimeout(()=>{H.classList.remove('oc-sw-hold');window.__ocSwEnd=performance.now();(window.__ocBringIn||(()=>H.classList.add('oc-shown')))();},T0+(fast?200:1500));
@@ -200,22 +224,51 @@
   function entry(){
     if(H.classList.contains('vt-quick')){/* the desk must be drawn first (its sheet came in as black tiles while it was still loading) */const t0=performance.now(),go=()=>(H.classList.contains('oc-desk')&&(H.classList.contains('oc-barready')||performance.now()-t0>7000))?setTimeout(()=>assemble(true),250):setTimeout(go,60);go();return;}
     if(!H.classList.contains('vt-full'))return;
+    const authed=()=>{try{return !!(localStorage.getItem('ocherki_auth_email')||sessionStorage.getItem('ocherki_auth_guest'));}catch(_){return true;}};
     const st=mk('div',null,'<div class="vs-in"><div class="vs-ph"></div><div class="vs-dim"></div><div class="vs-c"><img class="vs-lg" alt="" src="assets/vitrine/logo-white.svg"><div class="vs-nm">ОЧЕРКИ ЖИЗНИ</div>'
       +'<div class="vs-q"><p>«Память — это тихая комната, где хранятся наши самые ценные дни.</p><p>Голоса близких, запах старых писем, запечатлённые мгновения…</p><p>Время уходит, но истории остаются. Давайте сохраним вашу.»</p></div>'
-      +'<div class="vs-bt"><button type="button" class="vs-go">Продолжить книгу</button><button type="button" class="vs-nw">Начать новую книгу</button></div></div></div>');
+      +'<div class="vs-low"><form class="vs-au" novalidate><div class="vs-row"><input class="vs-em" type="email" autocomplete="email" placeholder="Ваша почта" aria-label="Ваша почта"><input class="vs-cd" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="Код из письма" aria-label="Код из письма" hidden><button type="submit" class="vs-sb">Получить код</button></div>'
+      +'<label class="vs-ok"><input type="checkbox" class="vs-cb"> <span>Согласен на обработку персональных данных по <a href="privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a></span></label>'
+      +'<div class="vs-st" aria-live="polite"></div><button type="button" class="vs-gu">Продолжить без входа</button></form>'
+      +'<div class="vs-bt"><button type="button" class="vs-go">Продолжить книгу</button><button type="button" class="vs-nw">Начать новую книгу</button></div></div></div></div>');
     st.id='vtStart';document.body.appendChild(st);
-    const ps=[...st.querySelectorAll('.vs-q p')],bt=$('.vs-bt',st),timers=[];let shown=false;
-    const showAll=()=>{if(shown)return;shown=true;timers.forEach(clearTimeout);ps.forEach(p=>p.classList.add('on'));bt.classList.add('on');setTimeout(()=>$('.vs-go',st)?.focus({preventScroll:true}),400);};
-    const start=()=>{st.classList.add('on');ps.forEach((p,i)=>timers.push(setTimeout(()=>p.classList.add('on'),1500+i*1700)));timers.push(setTimeout(showAll,1500+3*1700+300));};
+    const ps=[...st.querySelectorAll('.vs-q p')],low=$('.vs-low',st),au=$('.vs-au',st),bt=$('.vs-bt',st),timers=[];let shown=false;
+    const wantAuth=!authed();low.classList.toggle('auth',wantAuth);
+    const showAll=()=>{if(shown)return;shown=true;timers.forEach(clearTimeout);ps.forEach(p=>p.classList.add('on'));low.classList.add('on');setTimeout(()=>(wantAuth?$('.vs-em',st):$('.vs-go',st))?.focus({preventScroll:true}),500);};
+    const start=()=>{st.classList.add('on');ps.forEach((p,i)=>timers.push(setTimeout(()=>p.classList.add('on'),1800+i*1900)));timers.push(setTimeout(showAll,1800+3*1900+400));};
     const wait=()=>H.classList.contains('oc-desk')?requestAnimationFrame(start):setTimeout(wait,60);wait();
+    // ——— the entry by e-mail: the same server as the old greeting (a code comes by letter; no password) ———
+    const em=$('.vs-em',st),cd=$('.vs-cd',st),sb=$('.vs-sb',st),cb=$('.vs-cb',st),say=t=>{$('.vs-st',st).textContent=t;};let sentTo='';
+    const call=async(path,body)=>{try{const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Ocherki':'1'},body:JSON.stringify(body)});let d={};try{d=await r.json();}catch(_){}return {ok:r.ok,status:r.status,data:d};}catch(_){return {ok:false,status:0,data:{}};}};
+    const opened=()=>{low.classList.remove('auth');setTimeout(()=>$('.vs-go',st)?.focus({preventScroll:true}),450);};
+    au.addEventListener('submit',async e=>{e.preventDefault();
+      if(!sentTo){const v=em.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){say('Напишите почту полностью, например name@mail.ru');em.focus();return;}
+        if(!cb.checked){say('Отметьте согласие — без него войти нельзя.');return;}
+        say('Отправляем код…');sb.disabled=true;const r=await call('/api/auth/request',{email:v});sb.disabled=false;
+        if([0,404,405,501].includes(r.status)){say('Вход сейчас недоступен (нет связи с сервером). Можно продолжить без входа — книга сохранится на этом компьютере.');return;}
+        if(!r.ok){say(r.data.error||'Не удалось отправить код.');return;}
+        sentTo=v;cd.hidden=false;em.hidden=true;sb.textContent='Войти';say('Код отправлен на '+v+'. Он придёт в течение минуты.');cd.focus();return;}
+      const c=cd.value.replace(/\D/g,'');if(c.length<4){say('Введите код из письма.');cd.focus();return;}
+      say('Проверяем…');sb.disabled=true;const r=await call('/api/auth/verify',{email:sentTo,code:c});sb.disabled=false;
+      if(!r.ok){say(r.data.error||'Код не подошёл. Проверьте и попробуйте ещё раз.');return;}
+      try{localStorage.setItem('ocherki_auth_email',sentTo);}catch(_){}say('Готово. Книга сохраняется в вашем аккаунте.');setTimeout(opened,600);});
+    $('.vs-gu',st).addEventListener('click',e=>{e.stopPropagation();try{sessionStorage.setItem('ocherki_auth_guest','1');}catch(_){}opened();});
     let left=false;
     const leave=nw=>{if(left)return;left=true;showAll();st.classList.add('out');
-      A($('.vs-c',st),[{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -70px'}],{duration:900,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
-      A($('.vs-in',st),[{opacity:1},{opacity:0}],{duration:1200,delay:250,easing:'ease-in-out',fill:'forwards'});
-      setTimeout(()=>st.remove(),1600);assemble(false);
-      if(nw)setTimeout(()=>{oldKey('shelf')?.click();setTimeout(()=>$('.sh-new [data-new]')?.click(),900);},5200);};
-    st.addEventListener('click',e=>{const b=e.target.closest('button');if(b){leave(b.classList.contains('vs-nw'));return;}showAll();});
-    addEventListener('keydown',e=>{if(left||!document.getElementById('vtStart'))return;if(e.key==='Escape'||e.key===' '){if(!shown)showAll();}},true);}
+      const ease='cubic-bezier(.4,0,.2,1)';
+      // the words and the buttons go first, quietly
+      [$('.vs-q',st),low,$('.vs-nm',st)].forEach(e=>A(e,[{opacity:1},{opacity:0}],{duration:700,easing:ease,fill:'forwards'}));
+      // the logo rises to the top and becomes the medallion
+      const lg=$('.vs-lg',st),r=lg.getBoundingClientRect(),tx=innerWidth/2-(r.left+r.width/2),ty=27+22+56-(r.top+r.height/2),sc=53/r.height;
+      A(lg,[{translate:'0px 0px',scale:1,opacity:1},{translate:`${tx}px ${ty}px`,scale:sc,opacity:1,offset:.8},{translate:`${tx}px ${ty}px`,scale:sc,opacity:0}],{duration:1600,delay:450,easing:ease,fill:'forwards'});
+      // the blurred faces melt into the vitrine
+      [$('.vs-ph',st),$('.vs-dim',st)].forEach(e=>A(e,[{opacity:1},{opacity:0}],{duration:1700,delay:500,easing:'ease-in-out',fill:'forwards'}));
+      A($('.vs-in',st),[{backgroundColor:'#3b3c3a'},{backgroundColor:'rgba(59,60,58,0)'}],{duration:1700,delay:500,easing:'ease-in-out',fill:'forwards'});
+      setTimeout(()=>st.remove(),2300);assemble(false,1700);
+      if(nw)setTimeout(()=>{oldKey('shelf')?.click();setTimeout(()=>$('.sh-new [data-new]')?.click(),900);},6400);};
+    bt.addEventListener('click',e=>{const b=e.target.closest('button');if(b)leave(b.classList.contains('vs-nw'));});
+    st.addEventListener('click',e=>{if(!e.target.closest('.vs-low'))showAll();});
+    addEventListener('keydown',e=>{if(left||!document.getElementById('vtStart'))return;if(e.key==='Escape'||(e.key===' '&&!e.target.closest?.('input'))){if(!shown)showAll();}},true);}
   // a press during the coming finishes it at once
   addEventListener('pointerdown',()=>{if(!document.getElementById('vtStart')&&anims.length){anims.splice(0).forEach(a=>{try{a.finish();}catch(_){}});}},true);
   if(document.body)entry();else addEventListener('DOMContentLoaded',entry);
