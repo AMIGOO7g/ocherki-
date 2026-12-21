@@ -288,6 +288,12 @@
   <div class="constructor-shell-stage" id="constructorShellStage" aria-hidden="true">
     <iframe class="constructor-shell-frame" id="constructorShellFrame" allow="microphone" title="Конструктор книги" src="about:blank"></iframe>
   </div>
+  <script>/* one look on every screen: the constructor is laid out on a reference canvas (3072x1728, the author's 4K at 125%) and the whole canvas is scaled to the window; not below .75 so text stays readable */
+  (function(){var f=document.getElementById('constructorShellFrame');if(!f)return;
+   function fit(){var W=innerWidth,H=innerHeight,s=Math.min(H/1728,W/3072);s=Math.max(.75,s);
+    f.style.setProperty('width',(W/s)+'px','important');f.style.setProperty('height',(H/s)+'px','important');
+    f.style.transformOrigin='0 0';f.style.transform='scale('+s+')';}
+   fit();addEventListener('resize',fit);})();</script>
 
   <script src="app/startpage/start-page.js?v=20261218-v333" data-inline-from="script"></script>
 

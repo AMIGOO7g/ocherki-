@@ -100,7 +100,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261221-vt4';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261221-vt5';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -284,7 +284,7 @@
     const showAll=()=>{if(shown)return;shown=true;timers.forEach(clearTimeout);st.querySelectorAll('.vs-q p span').forEach(sp=>{const a=sp.getAnimations()[0];if(!a||a.playState==='finished')return;const o=+getComputedStyle(sp).opacity||0;a.cancel();Object.assign(sp.style,{opacity:'1',translate:'0 0',scale:'1'});sp.animate([{opacity:o},{opacity:1}],{duration:Math.round(700*(1-o))+150,easing:'ease-out'});});low.classList.add('on');setTimeout(()=>(wantAuth?$('.vs-em',st):$('.vs-go',st))?.focus({preventScroll:true}),500);};
     const start=()=>{st.classList.add('on');timers.push(setTimeout(showAll,verseEnd));
       /* the blurred photo comes only once it is wholly loaded and decoded (it came in steps) */const ld=src=>new Promise(r=>{const im=new Image();im.src=src;(im.decode?im.decode():Promise.reject()).then(r,()=>{if(im.complete)r();else{im.onload=r;im.onerror=r;}});});
-      /* the old film's grain and threads come with it: both loaded first, then the photo develops as in a darkroom tray */Promise.all([ld('assets/vitrine/start.jpg'),ld('assets/vitrine/noise.jpg')]).then(()=>st.classList.add('ph'));};
+      /* the old film's grain and threads come with it: both loaded first, then the photo develops as in a darkroom tray */Promise.all([ld('assets/vitrine/start.jpg'),ld('assets/vitrine/noise-tile.jpg')]).then(()=>st.classList.add('ph'));};
     const wait=()=>H.classList.contains('oc-desk')?requestAnimationFrame(start):setTimeout(wait,60);wait();
     // ——— the entry by e-mail: the same server as the old greeting (a code comes by letter; no password) ———
     const em=$('.vs-em',st),cd=$('.vs-cd',st),sb=$('.vs-sb',st),cb=$('.vs-cb',st),say=t=>{$('.vs-st',st).textContent=t;};let sentTo='';

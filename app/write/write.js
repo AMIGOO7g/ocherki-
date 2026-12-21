@@ -105,7 +105,12 @@
       if(ws)return {base,W,H,G:G2,d,extra:0,top0,ok:W>=200};}
     return {base,W,H,G,d,extra,ok:W>=260};}
   // v221: whole pixels — on a fractional edge the page's shade (::after) left a pale line at its left edge once it stopped
-  function place(){const g=geo();if(!g)return;g.W=Math.round(g.W);g.H=Math.round(g.H);const b=g.base,L=Math.round(b.left-g.d+b.width+g.G),T=Math.round(g.top0?g.top0:b.top+(b.height-g.H)/2-10);
+  function place(){const g=geo();if(!g)return;
+    /* the stack's tabs not laid out yet (coming back from «Книга»): wait for them rather than centre the page under the book's plate */
+    if(g.G!==undefined&&window.__ocWsRoom?.()&&shell.classList.contains('oc-w')&&!g.top0&&(place.tries=(place.tries||0)+1)<40){clearTimeout(place.t);place.t=setTimeout(place,150);return;}place.tries=0;
+    /* «Так ляжет» stands level with the stack's tabs: when their row is moved (back from «Книга» it lands late), place the page again */
+    {const lE=document.querySelector('.ws-left .ws-tabs')?.parentElement;if(lE&&place.obs!==lE){place.obs=lE;new MutationObserver(()=>{cancelAnimationFrame(place.raf);place.raf=requestAnimationFrame(place);}).observe(lE,{attributes:true,attributeFilter:['style','class']});}}
+    g.W=Math.round(g.W);g.H=Math.round(g.H);const b=g.base,L=Math.round(b.left-g.d+b.width+g.G),T=Math.round(g.top0?g.top0:b.top+(b.height-g.H)/2-10);
     const css=on?`left:${L}px;top:${T}px;width:${g.W}px;height:${g.H}px`:`left:${b.left+b.width+g.extra-g.W*.7}px;top:${T}px;width:${g.W}px;height:${g.H}px`;
     if((on||!shell.classList.contains('wp-closing'))&&pane._css!==css){pane._css=css;pane.style.cssText=css;}
     keys2.style.left=(L+g.W/2)+'px';keys2.style.top=(T+g.H+(g.top0?50:22))+'px';
