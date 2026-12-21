@@ -1,7 +1,6 @@
-// v341 — «Один стол»: the camera on a tripod. The frame, the brass, the keys, the medallion, the tags and the clock stand still;
-// the three tables lie one above another — «Писать» below, «Рукопись» in the middle, «Книга» on top — and the camera rides
-// between them: it lifts off (draws back a little), hangs a moment, flies and lands. A press anywhere during the flight lands it
-// at once. The screens themselves are laid out unseen while the camera is in the air (their own motions run at once there).
+// v341/v342 — «Один стол»: the camera. The frame, the brass, the keys, the medallion, the tags and the clock stand still; the
+// camera draws back from the sheet to the whole book («Рукопись») and comes down onto a spread («Книга»). A press anywhere during
+// the flight lands it at once. The screens are laid out unseen while the camera hangs (their own motions run at once there).
 (()=>{const H=document.documentElement,shell=document.querySelector('.shell');if(!shell||!document.startViewTransition)return;
   const ORD={write:0,manuscript:1,book:2};
   const mode=()=>{if(H.classList.contains('bk-on'))return 'book';if(shell.classList.contains('is-manuscript')||H.classList.contains('rk-on'))return 'manuscript';if(document.getElementById('bookPreviewModal')?.classList.contains('open'))return 'book';return 'write';};
@@ -25,18 +24,26 @@
     (function tick(){const n=finishAll(),el=performance.now()-t0,there=need();calm=(n===0&&there)?calm+1:0;
       if((calm>=2&&el>40)||(there&&el>cap)||el>1500){res(calm>=2);return;}oST(tick,8);})();});
 
-  // ——— the path of the camera: lift-off, a breath of hovering, the flight, the landing ———
-  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out=t=>1-Math.pow(1-t,3);
-  function path(t){let y,s;const S=.91;
-    if(t<.2){const k=ease(t/.2);s=1-(1-.925)*k;y=.03*k;}
-    else if(t<.32){const k=(t-.2)/.12;s=.925-(.925-S)*k;y=.03+.025*k;}
-    else if(t<.86){const k=ease((t-.32)/.54);s=S;y=.055+(.985-.055)*k;}
-    else{const k=out((t-.86)/.14);s=S+(1-S)*k;y=.985+.015*k;}
-    return {y,s};}
-  function frames(dir,which){const h=innerHeight,D=h*1.1,f=[];
-    for(let i=0;i<=48;i++){const t=i/48,{y,s}=path(t),cam=y*D*dir;const w=which==='old'?0:-D*dir;
-      f.push({transform:`translateY(${((w+cam)*s).toFixed(2)}px) scale(${s.toFixed(4)})`,offset:t});}
-    return f;}
+  // ——— v342: the camera comes closer and draws back. «Рукопись» is the whole book seen from above; «Писать» is the camera close
+  // over one sheet, «Книга» close over one spread. Going up to «Рукопись» the sheet shrinks into its own cell (its other half
+  // joins it — a spread), the cells round it come into view; going to «Книга» the camera comes down onto the spread of that cell.
+  // The thing followed (the sheet, the spread) never leaves the eye: it is the same place on both tables ———
+  const big=sel=>{let best=null,ba=0;document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||!r.height)return;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity===0)return;const a=r.width*r.height;if(a>ba){ba=a;best=r;}});return best&&{x:best.left,y:best.top,w:best.width,h:best.height};};
+  function spot(m,other){if(m==='write'){const r=big('#editorPaperWrap .editor-paper')||big('.editor-paper-wrap');if(!r)return null;const h=Math.min(r.h,r.w*1.42);return {x:r.x,y:r.y,w:r.w,h};}
+    if(m==='book')return big('.bk-wrap .bk-spread')||big('.bk-spread');
+    const c=big('.rk-hy .hy-th.cur');if(!c)return null;
+    // from the sheet: the page of the cell that holds it (the spread's other half joins it on the way)
+    if(other==='write'){const right=window.__ocherkiSpreadSide!=='left';return {x:right?c.x+c.w/2:c.x,y:c.y,w:c.w/2,h:c.h};}
+    return c;}
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,smooth=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k);};
+  function zoom(src,dst){const W=innerWidth,Hh=innerHeight;
+    if(!src)src={x:W*.3,y:Hh*.3,w:W*.4,h:Hh*.4};if(!dst)dst={x:0,y:0,w:W,h:Hh};
+    const r=Math.sqrt((src.w/dst.w)*(src.h/dst.h)),sc={x:src.x+src.w/2,y:src.y+src.h/2},dc={x:dst.x+dst.w/2,y:dst.y+dst.h/2};
+    const o=[],n=[];
+    for(let i=0;i<=60;i++){const t=i/60,p=ease(t);const sn=Math.pow(r,1-p),so=sn/r;const P={x:sc.x+(dc.x-sc.x)*p,y:sc.y+(dc.y-sc.y)*p};
+      o.push({offset:t,opacity:(1-smooth(.4,.85,p)).toFixed(3),transform:`translate(${(P.x-so*sc.x).toFixed(2)}px,${(P.y-so*sc.y).toFixed(2)}px) scale(${so.toFixed(5)})`});
+      n.push({offset:t,opacity:smooth(.12,.6,p).toFixed(3),transform:`translate(${(P.x-sn*dc.x).toFixed(2)}px,${(P.y-sn*dc.y).toFixed(2)}px) scale(${sn.toFixed(5)})`});}
+    return {o,n};}
 
   // the key that was pressed lights at once (the next table is laid out while the camera hangs), and the balloon stays where it hangs
   const keysOf=()=>[...document.querySelectorAll('#vtTop .vk[data-k]')];
@@ -45,14 +52,16 @@
   const balls=()=>[document.querySelector('.oc-ball-cv'),document.querySelector('.oc-ball-hit')];
   function name(on){balls().forEach((el,i)=>{if(el)el.style.viewTransitionName=on?'cam-ball'+i:'';});}
   function fly(from,to,run,done,ms){flying=true;light(to);oRAF(()=>oRAF(()=>fly2(from,to,run,done,ms)));}
-  function fly2(from,to,run,done,ms){const dir=ORD[to]>ORD[from]?1:-1,dur=+(window.__ocCamMs||ms||950);
+  function fly2(from,to,run,done,ms){const dur=+(window.__ocCamMs||ms||1100);const src=spot(from,to);let dst=null;
     H.classList.add('cam-fly');H.dataset.camTo=to;name(true);
     let vt;try{vt=oSVT(()=>new Promise(res=>{const T0=performance.now();window.__ocCam=true;fastOn();try{run();}catch(e){console.error(e);}const T1=performance.now();
-      settle(()=>mode()===to,250).then(ok=>{window.__ocCamT={run:Math.round(T1-T0),settle:Math.round(performance.now()-T1)};res();
+      settle(()=>mode()===to&&!!spot(to,from),250).then(ok=>{dst=spot(to,from);window.__ocCamT={run:Math.round(T1-T0),settle:Math.round(performance.now()-T1)};res();
         /* what is still to come fades in by itself while the camera hangs (finished at once it popped up mid-flight) */const end=()=>{fastOff();window.__ocCam=false;};if(ok)end();else oST(end,600);});}));}
     catch(e){fastOff();window.__ocCam=false;flying=false;H.classList.remove('cam-fly');name(false);unlight();run();done&&done();return;}
     vt.ready.then(()=>{const o={duration:dur,easing:'linear',fill:'both'};
-      anims=[H.animate(frames(dir,'old'),{...o,pseudoElement:'::view-transition-old(root)'}),H.animate(frames(dir,'new'),{...o,pseudoElement:'::view-transition-new(root)'})];
+      const z=zoom(src,dst);anims=[H.animate(z.o,{...o,pseudoElement:'::view-transition-old(root)'}),H.animate(z.n,{...o,pseudoElement:'::view-transition-new(root)'})];
+      /* the new table is live: while it is still faint the camera aims again at where its cell has really come to rest */
+      [120,260,420].forEach(t=>oST(()=>{if(anims.length!==2)return;const d=spot(to,from);if(!d||!dst||Math.abs(d.x-dst.x)+Math.abs(d.y-dst.y)+Math.abs(d.w-dst.w)<2)return;dst=d;const z2=zoom(src,dst);try{anims[0].effect.setKeyframes(z2.o);anims[1].effect.setKeyframes(z2.n);}catch(_){}},t));
       if(window.__ocCamPause)anims.forEach(a=>a.pause());}).catch(e=>{window.__ocCamErr=String(e);});vt.finished.catch(e=>{window.__ocCamErr=String(e);});
     vt.finished.finally(()=>{anims=[];flying=false;H.classList.remove('cam-fly');name(false);unlight();delete H.dataset.camTo;window.__ocCam=false;fastOff();
       /* the last press wins: a key pressed in flight replaces the rest of a long way */const q=queued;queued=null;if(q)q();else if(done)done();});}

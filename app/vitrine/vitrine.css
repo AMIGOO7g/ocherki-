@@ -451,6 +451,8 @@ html.vt :is(.rk-st .rk-ribs,.rk-st .rk-ribs b,.rk-rib){display:none!important}
 html.vt .rk-st .rk-top h3{font-family:'PTSerifCy','PT Serif',serif!important;font-style:normal!important;font-weight:400!important;font-size:.62em!important;line-height:1.2!important;letter-spacing:.01em!important}
 /* the book: the spread a little higher; the strip of little spreads on its own recessed tray (vitrine.js lays the tray behind it) */
 html.vt .bk-spread{transform-origin:50% 0;translate:0 -50px;scale:.96}
+/* v342: the turning leaf is drawn over the spread's own box — it takes the same lift and size, or the book fell and rose at each turn */
+html.vt .bq-curl.bk-curl{transform-origin:50% 0;translate:0 -50px;scale:.96}
 html.vt .bk-stripv{background:none!important;border:0!important;box-shadow:none!important;translate:0 -80px!important;height:200px!important;overflow:visible!important;z-index:2!important}
 html.vt .bk-stripv>.bk-strip{top:30px!important;margin-top:0!important}
 html.vt .bk-th{opacity:1!important;filter:none!important}
@@ -474,7 +476,7 @@ html.cam-fly #vtFrame{view-transition-name:cam-frame;overflow:hidden}
 html.cam-fly #vtTop{view-transition-name:cam-top;height:100vh}
 html.cam-fly #vtClock{view-transition-name:cam-clock;width:1px;height:1px}
 html.cam-fly::view-transition{background:var(--vt-in)}
-html.cam-fly::view-transition-old(root),html.cam-fly::view-transition-new(root){animation:none;mix-blend-mode:normal;transform-origin:50% 50%}
+html.cam-fly::view-transition-old(root),html.cam-fly::view-transition-new(root){animation:none;mix-blend-mode:normal;transform-origin:0 0;-webkit-mask:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent),linear-gradient(transparent,#000 64px,#000 calc(100% - 96px),transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent),linear-gradient(transparent,#000 64px,#000 calc(100% - 96px),transparent);mask-composite:intersect}
 /* the frame, the clock and the balloon are shown live in flight (the pendulum swings on), with no fade of their own */
 html.cam-fly::view-transition-old(cam-frame),html.cam-fly::view-transition-old(cam-clock),html.cam-fly::view-transition-old(cam-ball0),html.cam-fly::view-transition-old(cam-ball1){display:none}
 html.cam-fly::view-transition-new(cam-frame),html.cam-fly::view-transition-new(cam-clock),html.cam-fly::view-transition-new(cam-ball0),html.cam-fly::view-transition-new(cam-ball1){animation:none}
