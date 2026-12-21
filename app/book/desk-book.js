@@ -722,7 +722,7 @@
   // «Книга» on the bar's keys opens the book on the desk (before the old ways under it hear the press)
   addEventListener('click',e=>{const k=e.target.closest?.('.oct .k[data-k="book"]');if(!k)return;e.preventDefault();e.stopImmediatePropagation();
     // from the archive: the archive goes first, then the book comes
-    if(window.OCHERKI_ARCHIVE_DESK?.isOpen?.()){fromAr=true;window.OCHERKI_ARCHIVE_DESK.close(()=>{if(!isOpen)open();fromAr=false;},true);return;}/* v341: in the vitrine the camera carries us up to the book */if(!isOpen){if(window.OC_CAM&&H.classList.contains('vt'))window.OC_CAM.go('book',t=>t==='book'?open():window.OC_CAM.raw(t));else open();}},true);
+    if(window.OCHERKI_ARCHIVE_DESK?.isOpen?.()){fromAr=true;window.OCHERKI_ARCHIVE_DESK.close(()=>{if(!isOpen)open();fromAr=false;},true);return;}/* v341: in the vitrine the camera carries us up to the book */if(!isOpen||window.OC_CAM?.flying?.()){/* v342: pressed again while the camera flies elsewhere — the book is where it ends */if(window.OC_CAM&&H.classList.contains('vt'))window.OC_CAM.go('book',t=>t==='book'?(isOpen||open()):window.OC_CAM.raw(t));else open();}},true);
   let fromAr=false;
   setInterval(()=>{if(isOpen&&!busy)setTitle();},800);
   // a photograph framed anew by the hand: its little spread in the strip is drawn again

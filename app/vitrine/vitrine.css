@@ -8,15 +8,15 @@
 
 html.vt{
   --vt-g:#173A2B;--vt-cr:#F6F1E7;--vt-gr:#22332b;
-  --vt-mat:#173A2B;--vt-line:#BCC2B8;--vt-in:#F4F0E7;--vt-ink:#22332b;--vt-th:rgba(23,58,43,.85);
+  --vt-mat:#173A2B;--vt-rule:#EFE8D9;--vt-in:#F4F0E7;--vt-ink:#22332b;--vt-th:rgba(23,58,43,.85);
   --vt-legink:#F6F1E7;--vt-vig:rgba(70,45,15,.16);
   --vt-key:#F7F3EB;--vt-keyb:rgba(23,58,43,.75);--vt-keyon:#173A2B;--vt-keyonb:#173A2B;
   --vt-clk:#ECE5D7;--vt-clkring:rgba(23,58,43,.8);--vt-hand:#173A2B;
   --vt-sh:0 6px 10px rgba(60,40,10,.18);--vt-winc:rgb(96,78,58);
   --vt-ease:cubic-bezier(.4,0,.2,1);
 }
-html.vt[data-vt="v"]{--vt-mat:#E6DECE;--vt-line:#4A6253;--vt-legink:#173A2B}
-html.vt[data-vt="g"]{--vt-mat:#E6DECE;--vt-line:#4A6253;--vt-legink:#173A2B;--vt-in:#0F2A1E;--vt-ink:#EFE8D9;--vt-th:rgba(239,232,217,.8);
+html.vt[data-vt="v"]{--vt-mat:#E6DECE;--vt-rule:#173A2B;--vt-legink:#173A2B}
+html.vt[data-vt="g"]{--vt-mat:#E6DECE;--vt-rule:#173A2B;--vt-legink:#173A2B;--vt-in:#0F2A1E;--vt-ink:#EFE8D9;--vt-th:rgba(239,232,217,.8);
   --vt-vig:rgba(0,0,0,.45);--vt-keyonb:#EFE8D9;--vt-clk:#173A2B;--vt-clkring:rgba(239,232,217,.75);--vt-hand:#EFE8D9;--vt-sh:0 6px 12px rgba(0,0,0,.45);--vt-winc:rgb(10,18,30)}
 
 /* ——— the old room goes: desk light, window, kite, girl, cat, old clock, old brand ——— */
@@ -43,14 +43,10 @@ html.vt[data-vt="g"] #vtFrame .win .mo{opacity:.45}
 html.vt{--vt-msh1:rgba(8,26,18,.46);--vt-msh2:rgba(8,26,18,.34);--vt-msh3:rgba(8,26,18,.24)}
 html.vt[data-vt="v"]{--vt-msh1:rgba(70,52,28,.46);--vt-msh2:rgba(70,52,28,.34);--vt-msh3:rgba(70,52,28,.24)}
 html.vt[data-vt="g"]{--vt-msh1:rgba(0,0,0,.75);--vt-msh2:rgba(0,0,0,.6);--vt-msh3:rgba(0,0,0,.5)}
-/* v340: brass at the very edge of the mat's window — the old brass keys' metal, lit from the window side (top left) */
-#vtFrame .br{position:absolute;box-sizing:border-box;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-#vtFrame .br.r0{left:50px;right:50px;top:50px;bottom:86px;border-radius:40px;padding:10px;background:#2E1F0D}
-#vtFrame .br.r1{left:51px;right:51px;top:51px;bottom:87px;border-radius:39px;padding:3.5px;background:linear-gradient(145deg,#EAD4B1 0%,#C59664 24%,#8E6242 62%,#4A3324 100%)}
-#vtFrame .br.r2{left:54.5px;right:54.5px;top:54.5px;bottom:90.5px;border-radius:35.5px;padding:2.5px;background:radial-gradient(420px 300px at 3% 3%,#FFF8E6,rgba(255,248,230,0) 80%),linear-gradient(145deg,#FFF1D2 0%,#E6C48E 26%,#B88A56 62%,#7A563A 100%)}
-#vtFrame .br.r3{left:57px;right:57px;top:57px;bottom:93px;border-radius:33px;padding:2.2px;background:linear-gradient(145deg,#D9B98A 0%,#A87A48 28%,#6E4A2C 64%,#3E2A18 100%)}
-#vtFrame .br.r4{left:59.2px;right:59.2px;top:59.2px;bottom:95.2px;border-radius:30.8px;padding:0.8px;background:rgba(30,20,8,.85)}
-#vtFrame .line{position:absolute;left:34px;right:34px;top:34px;bottom:70px;border-radius:56px;border:2.2px solid var(--vt-line);transition:border-color .8s var(--vt-ease)}
+/* v342: the mat's edge as on the author's picture — a broad line, a band of the mat, a fine line, then a little of the mat to the
+   window (no brass any more): cream on the green mat, dark green on the cream one */
+#vtFrame .line{position:absolute;left:34px;right:34px;top:34px;bottom:70px;border-radius:56px;border:5px solid var(--vt-rule);transition:border-color .8s var(--vt-ease)}
+#vtFrame .line.l2{left:51px;right:51px;top:51px;bottom:87px;border-radius:39px;border-width:2.5px}
 #vtFrame .leg{position:absolute;left:0;right:0;bottom:0;height:70px;box-sizing:border-box;padding-top:16px;display:flex;align-items:baseline;justify-content:center;gap:14px;color:var(--vt-legink);transition:color .8s var(--vt-ease);white-space:nowrap}
 #vtFrame .leg b{font:500 24px 'VtPlayfair',serif}
 #vtFrame .leg i{font:500 12px 'VtPlayfair',serif;font-style:normal;letter-spacing:.36em;opacity:.8}
