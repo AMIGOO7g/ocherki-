@@ -224,7 +224,8 @@
   function entry(){
     if(H.classList.contains('vt-quick')){/* the desk must be drawn first (its sheet came in as black tiles while it was still loading) */const t0=performance.now(),go=()=>(H.classList.contains('oc-desk')&&(H.classList.contains('oc-barready')||performance.now()-t0>7000))?setTimeout(()=>assemble(true),250):setTimeout(go,60);go();return;}
     if(!H.classList.contains('vt-full'))return;
-    const authed=()=>{try{return !!(localStorage.getItem('ocherki_auth_email')||sessionStorage.getItem('ocherki_auth_guest'));}catch(_){return true;}};
+    /* signed in, or «без входа» pressed in this visit (the old start page marks every visit a guest by itself since v206: not counted) */
+    const authed=()=>{try{return !!(localStorage.getItem('ocherki_auth_email')||sessionStorage.getItem('ocVtGuest'));}catch(_){return true;}};
     const st=mk('div',null,'<div class="vs-in"><div class="vs-ph"></div><div class="vs-dim"></div><div class="vs-c"><img class="vs-lg" alt="" src="assets/vitrine/logo-white.svg"><div class="vs-nm">ОЧЕРКИ ЖИЗНИ</div>'
       +'<div class="vs-q"><p>«Память — это тихая комната, где хранятся наши самые ценные дни.</p><p>Голоса близких, запах старых писем, запечатлённые мгновения…</p><p>Время уходит, но истории остаются. Давайте сохраним вашу.»</p></div>'
       +'<div class="vs-low"><form class="vs-au" novalidate><div class="vs-row"><input class="vs-em" type="email" autocomplete="email" placeholder="Ваша почта" aria-label="Ваша почта"><input class="vs-cd" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="Код из письма" aria-label="Код из письма" hidden><button type="submit" class="vs-sb">Получить код</button></div>'
@@ -252,7 +253,7 @@
       say('Проверяем…');sb.disabled=true;const r=await call('/api/auth/verify',{email:sentTo,code:c});sb.disabled=false;
       if(!r.ok){say(r.data.error||'Код не подошёл. Проверьте и попробуйте ещё раз.');return;}
       try{localStorage.setItem('ocherki_auth_email',sentTo);}catch(_){}say('Готово. Книга сохраняется в вашем аккаунте.');setTimeout(opened,600);});
-    $('.vs-gu',st).addEventListener('click',e=>{e.stopPropagation();try{sessionStorage.setItem('ocherki_auth_guest','1');}catch(_){}opened();});
+    $('.vs-gu',st).addEventListener('click',e=>{e.stopPropagation();try{sessionStorage.setItem('ocherki_auth_guest','1');sessionStorage.setItem('ocVtGuest','1');}catch(_){}opened();});
     let left=false;
     const leave=nw=>{if(left)return;left=true;showAll();st.classList.add('out');
       const ease='cubic-bezier(.4,0,.2,1)';
