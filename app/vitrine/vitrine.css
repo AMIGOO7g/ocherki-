@@ -12,17 +12,17 @@ html.vt{
   --vt-legink:#F6F1E7;--vt-vig:rgba(70,45,15,.16);
   --vt-key:#F7F3EB;--vt-keyb:rgba(23,58,43,.75);--vt-keyon:#173A2B;--vt-keyonb:#173A2B;
   --vt-clk:#ECE5D7;--vt-clkring:rgba(23,58,43,.8);--vt-hand:#173A2B;
-  --vt-sh:0 6px 10px rgba(60,40,10,.18);
+  --vt-sh:0 6px 10px rgba(60,40,10,.18);--vt-winc:rgb(96,78,58);
   --vt-ease:cubic-bezier(.4,0,.2,1);
 }
 html.vt[data-vt="v"]{--vt-mat:#E6DECE;--vt-line:#4A6253;--vt-legink:#173A2B}
 html.vt[data-vt="g"]{--vt-mat:#E6DECE;--vt-line:#4A6253;--vt-legink:#173A2B;--vt-in:#0F2A1E;--vt-ink:#EFE8D9;--vt-th:rgba(239,232,217,.8);
-  --vt-vig:rgba(0,0,0,.45);--vt-keyonb:#EFE8D9;--vt-clk:#173A2B;--vt-clkring:rgba(239,232,217,.75);--vt-hand:#EFE8D9;--vt-sh:0 6px 12px rgba(0,0,0,.45)}
+  --vt-vig:rgba(0,0,0,.45);--vt-keyonb:#EFE8D9;--vt-clk:#173A2B;--vt-clkring:rgba(239,232,217,.75);--vt-hand:#EFE8D9;--vt-sh:0 6px 12px rgba(0,0,0,.45);--vt-winc:rgb(10,18,30)}
 
 /* ——— the old room goes: desk light, window, kite, girl, cat, old clock, old brand ——— */
 html.vt body .shell .desk-day{background-image:none!important;background-color:var(--vt-in)!important;transition:background-color .8s var(--vt-ease)}
 html.vt .desk-day>*:not(.vt-vig),html.vt .start-light,html.vt .screen-vignette,html.vt .desk-shade,html.vt .desk-cone,html.vt .desk-lit,html.vt .night-artwork,html.vt .night-artwork-ink{opacity:0!important;visibility:hidden!important}
-html.vt .vt-vig{position:absolute;inset:27px 27px 53px;border-radius:18px;pointer-events:none;box-shadow:inset 0 0 70px var(--vt-vig);transition:box-shadow .8s var(--vt-ease)}
+html.vt .vt-vig{position:absolute;inset:27px 27px 53px;border-radius:30px;pointer-events:none;box-shadow:inset 0 0 70px var(--vt-vig);transition:box-shadow .8s var(--vt-ease)}
 html.vt :is(.bottom-left,.bottom-left *,.brand-wrap,.brand-line,.master-clock,.logo-bob,.oc-cat,.oc-barcat,.oc-dusk){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 /* the strings the old plates hung on */
 html.vt :is(.ws-tabs,.ws-ttl,.ws-pbar,.ws-left)::before,html.vt :is(.ws-tabs,.ws-ttl,.ws-pbar,.ws-left)::after{display:none!important}
@@ -32,13 +32,19 @@ html.vt[data-vtm="write"] .wc.wc-w{opacity:0!important;pointer-events:none!impor
 
 /* ——— the frame: the mat with its window, a hairline, the family's name ——— */
 #vtFrame{position:fixed;inset:0;z-index:2147483110;pointer-events:none}
-#vtFrame .hole{position:absolute;left:27px;right:27px;top:27px;bottom:53px;border-radius:18px;box-shadow:0 0 0 4000px var(--vt-mat),inset 0 14px 24px var(--vt-msh1),inset 0 3px 6px var(--vt-msh2),inset 0 0 60px var(--vt-msh3),inset 0 0 14px var(--vt-msh2);transition:box-shadow .8s var(--vt-ease)}
+/* the window's light: a shade with the panes left bright, lying over the inside under the mat (it does not move with the sheets) */
+#vtFrame .win{position:absolute;left:27px;right:27px;top:27px;bottom:53px;border-radius:30px;overflow:hidden;opacity:.16}
+#vtFrame .win i{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:background-color .8s var(--vt-ease),opacity .8s var(--vt-ease)}
+#vtFrame .win .sh{background:var(--vt-winc);-webkit-mask-image:var(--vt-win-sh);mask-image:var(--vt-win-sh)}
+#vtFrame .win .mo{background:rgb(205,222,232);opacity:0;-webkit-mask-image:var(--vt-win-mo);mask-image:var(--vt-win-mo)}
+html.vt[data-vt="g"] #vtFrame .win .mo{opacity:.45}
+#vtFrame .hole{position:absolute;left:27px;right:27px;top:27px;bottom:53px;border-radius:30px;box-shadow:0 0 0 4000px var(--vt-mat),inset 0 14px 24px var(--vt-msh1),inset 0 3px 6px var(--vt-msh2),inset 0 0 60px var(--vt-msh3),inset 0 0 14px var(--vt-msh2);transition:box-shadow .8s var(--vt-ease)}
 /* the mat lies over the inside: its shadow falls on it, deeper under the top edge */
 html.vt{--vt-msh1:rgba(8,26,18,.46);--vt-msh2:rgba(8,26,18,.34);--vt-msh3:rgba(8,26,18,.24)}
 html.vt[data-vt="v"]{--vt-msh1:rgba(70,52,28,.46);--vt-msh2:rgba(70,52,28,.34);--vt-msh3:rgba(70,52,28,.24)}
 html.vt[data-vt="g"]{--vt-msh1:rgba(0,0,0,.75);--vt-msh2:rgba(0,0,0,.6);--vt-msh3:rgba(0,0,0,.5)}
-#vtFrame .line{position:absolute;left:18px;right:18px;top:18px;bottom:44px;border-radius:26px;border:1.6px solid var(--vt-line);transition:border-color .8s var(--vt-ease)}
-#vtFrame .leg{position:absolute;left:0;right:0;bottom:0;height:53px;display:flex;align-items:center;justify-content:center;gap:14px;color:var(--vt-legink);transition:color .8s var(--vt-ease);white-space:nowrap}
+#vtFrame .line{position:absolute;left:18px;right:18px;top:18px;bottom:44px;border-radius:39px;border:1.6px solid var(--vt-line);transition:border-color .8s var(--vt-ease)}
+#vtFrame .leg{position:absolute;left:0;right:0;bottom:0;height:44px;box-sizing:border-box;padding-top:10px;display:flex;align-items:baseline;justify-content:center;gap:14px;color:var(--vt-legink);transition:color .8s var(--vt-ease);white-space:nowrap}
 #vtFrame .leg b{font:500 18px 'VtPlayfair',serif}
 #vtFrame .leg i{font:500 9.5px 'VtPlayfair',serif;font-style:normal;letter-spacing:.36em;opacity:.8}
 
@@ -47,18 +53,18 @@ html.vt[data-vt="g"]{--vt-msh1:rgba(0,0,0,.75);--vt-msh2:rgba(0,0,0,.6);--vt-msh
 #vtTop .hg{position:absolute;top:27px;width:0;height:0;transform-origin:0 0}
 #vtTop .th{position:absolute;left:0;top:0;width:1px;margin-left:-.5px;background:var(--vt-th);transition:background-color .8s var(--vt-ease)}
 #vtTop .vk{position:absolute;left:0;top:15px;width:46px;height:46px;margin-left:-23px;border-radius:50%;display:grid;place-items:center;pointer-events:auto;cursor:pointer;padding:0;
-  background:var(--vt-key);border:1px solid var(--vt-keyb);box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 -1px 0 #fff,var(--vt-sh);color:var(--vt-gr);
+  background:var(--vt-key);border:1px solid var(--vt-keyb);box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 0 0 transparent,var(--vt-sh);color:var(--vt-gr);
   transition:background-color .35s var(--vt-ease),border-color .35s var(--vt-ease),box-shadow .35s var(--vt-ease),color .35s var(--vt-ease)}
 #vtTop .vk svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #vtTop .vk svg circle{fill:currentColor}
-#vtTop .vk:hover{box-shadow:inset 0 2px 5px rgba(20,40,30,.20),inset 0 -1px 0 #fff,0 8px 14px rgba(60,40,10,.22)}
-#vtTop .vk.on{background:var(--vt-keyon);border:2px solid var(--vt-keyonb);color:var(--vt-cr);box-shadow:inset 0 2px 6px rgba(0,0,0,.45),var(--vt-sh)}
+#vtTop .vk:hover{box-shadow:inset 0 2px 5px rgba(20,40,30,.20),inset 0 0 0 transparent,0 8px 14px rgba(60,40,10,.22)}
+#vtTop .vk.on{background:var(--vt-keyon);border:2px solid var(--vt-keyonb);color:var(--vt-cr);box-shadow:inset 0 2px 6px rgba(0,0,0,.45),inset 0 0 0 transparent,var(--vt-sh)}
 #vtTop .lab{position:absolute;left:0;top:68px;width:130px;margin-left:-65px;text-align:center;font:400 13px 'PTSerifCy','PT Serif',serif;color:var(--vt-ink);pointer-events:auto;cursor:pointer;white-space:nowrap;transition:color .8s var(--vt-ease)}
 #vtTop .tag{position:absolute;left:0;top:61px;height:36px;translate:-50% 0;padding:0 15px;border-radius:18px;display:flex;align-items:center;gap:9px;pointer-events:auto;cursor:pointer;
   font:400 16px 'PTSerifCy','PT Serif',serif;color:var(--vt-gr);white-space:nowrap;background:var(--vt-key);border:1px solid var(--vt-keyb);
-  box-shadow:inset 0 2px 5px rgba(20,40,30,.25),inset 0 -1px 0 #fff,var(--vt-sh);transition:opacity .35s var(--vt-ease),box-shadow .35s var(--vt-ease)}
+  box-shadow:inset 0 2px 5px rgba(20,40,30,.25),inset 0 0 0 transparent,var(--vt-sh);transition:opacity .35s var(--vt-ease),box-shadow .35s var(--vt-ease)}
 #vtTop .tag .ar{font-size:21px;line-height:1;margin-top:-2px}
-#vtTop .tag:hover{box-shadow:inset 0 2px 5px rgba(20,40,30,.18),inset 0 -1px 0 #fff,0 8px 14px rgba(60,40,10,.22)}
+#vtTop .tag:hover{box-shadow:inset 0 2px 5px rgba(20,40,30,.18),inset 0 0 0 transparent,0 8px 14px rgba(60,40,10,.22)}
 #vtTop .tag.off{opacity:.45;pointer-events:none}
 html.vt:not([data-vtm="write"]) #vtTop .ht{opacity:0;pointer-events:none}
 #vtTop .ht{transition:opacity .35s var(--vt-ease)}
@@ -86,25 +92,23 @@ html.vt[data-vt="g"] #vtTop .med.lit .fd img,html.vt[data-vt="g"] #vtTop .med.li
 /* ——— the clock in the corner; its pendulum crosses the frame ——— */
 /* the clock: the old clock's size and height (its geometry at scale 1; vitrine.js scales and places it at the pivot) */
 #vtClock{position:fixed;left:0;top:0;width:0;height:0;transform-origin:0 0;z-index:2147483121;pointer-events:none}
-#vtClock .disc{position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;background:var(--vt-clk);box-shadow:0 8px 16px rgba(40,30,15,.28),0 2px 4px rgba(40,30,15,.2);transition:background-color .8s var(--vt-ease)}
-html.vt[data-vt="g"] #vtClock .disc{box-shadow:0 8px 18px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.4)}
-#vtClock .disc::after{content:'';position:absolute;inset:2.5px;border-radius:50%;border:1px solid var(--vt-clkring);transition:border-color .8s var(--vt-ease)}
-#vtClock .pend{position:absolute;left:-1px;top:0;width:2px;height:100px;transform-origin:1px 0;animation:vtSwing 2.4s cubic-bezier(.37,0,.63,1) infinite alternate;z-index:-1}
-#vtClock .pend::before{content:'';position:absolute;left:.3px;top:0;width:1.4px;height:64px;background:var(--vt-hand);transition:background-color .8s var(--vt-ease)}
-#vtClock .pend::after{content:'';position:absolute;left:-19px;top:60px;width:40px;height:40px;border-radius:50%;box-sizing:border-box;background:radial-gradient(circle,#EFE8DA 0 55%,var(--vt-g) 56% 61%,#EFE8DA 62%);border:1.5px solid var(--vt-g);
-  box-shadow:0 6px 10px rgba(40,30,15,.30),inset 0 2px 1px rgba(255,255,255,.75),inset 0 -3px 6px rgba(0,0,0,.10)}
+/* the clock of build 332, as it was (thin hands, its sizes, a little transparent), in the vitrine's colours */
+#vtClock .disc{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--vt-clk);box-shadow:0 0 0 1.4px var(--vt-hand),0 1px 3px rgba(0,0,0,.35);z-index:5;transition:background-color .8s var(--vt-ease),box-shadow .8s var(--vt-ease)}
+#vtClock .pend{position:absolute;left:-.5px;top:0;width:1px;height:92px;transform-origin:.5px 0;animation:vtSwing 2.4s cubic-bezier(.37,0,.63,1) infinite alternate;z-index:1;filter:drop-shadow(10px 12px 6px rgba(40,25,10,.28))}
+html.vt[data-vt="g"] #vtClock .pend{filter:drop-shadow(10px 12px 6px rgba(0,0,0,.4))}
+#vtClock .pend::before{content:'';position:absolute;left:0;top:0;width:1px;height:92px;background:var(--vt-hand);opacity:.62;transition:background-color .8s var(--vt-ease)}
+#vtClock .pend::after{content:'';position:absolute;left:-13.5px;top:86px;width:28px;height:28px;border-radius:50%;box-sizing:border-box;background:var(--vt-clk);box-shadow:0 0 0 1.4px var(--vt-hand),inset 0 3px 4px rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.25);transition:background-color .8s var(--vt-ease)}
+#vtClock .hd{position:absolute;left:0;top:0;height:2px;margin-top:-1px;background:var(--vt-hand);opacity:.62;border-radius:999px;transform-origin:0 50%;z-index:3;transition:background-color .8s var(--vt-ease)}
+#vtClock .hd.h{width:46px}
+#vtClock .hd.m{width:62px}
+#vtClock .hd.s{width:66px;height:1px;margin-top:-.5px;opacity:.53}
 @keyframes vtSwing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
-#vtClock .hd{position:absolute;left:0;top:0;height:2px;margin-top:-1px;background:var(--vt-hand);border-radius:1px;box-shadow:1px 3px 2px rgba(0,0,0,.25);transition:background-color .8s var(--vt-ease)}
-#vtClock .hd.h{width:52px;margin-left:-6px;transform-origin:6px 50%;height:2.4px;margin-top:-1.2px}
-#vtClock .hd.m{width:70px;margin-left:-8px;transform-origin:8px 50%;height:1.8px;margin-top:-.9px}
-#vtClock .hd.s{width:76px;margin-left:-10px;transform-origin:10px 50%;height:1px;margin-top:-.5px;opacity:.85;box-shadow:1px 2px 1px rgba(0,0,0,.18)}
-#vtClock .pv{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--vt-hand)}
 @media (prefers-reduced-motion:reduce){#vtClock .pend{animation:none}}
 
 /* ——— the editor around the sheet ——— */
 html.vt[data-vtm="write"] .wp-pane{transform-origin:50% 0!important;scale:.9}
 /* the plates beside the sheet: pressed-in cream, a thin green edge */
-html.vt :is(.ws-tabs,.ws-pbar,.ws-ttl){background:var(--vt-key)!important;border:1px solid var(--vt-keyb)!important;box-shadow:inset 0 2px 5px rgba(20,40,30,.25),inset 0 -1px 0 #fff,var(--vt-sh)!important}
+html.vt :is(.ws-tabs,.ws-pbar,.ws-ttl){background:var(--vt-key)!important;border:1px solid var(--vt-keyb)!important;box-shadow:inset 0 2px 5px rgba(20,40,30,.25),inset 0 0 0 transparent,var(--vt-sh)!important}
 html.vt :is(.ws-tabs,.ws-pbar,.ws-ttl)>.nf{display:none!important}
 html.vt :is(.ws-tabs,.ws-pbar,.ws-ttl) :is(button,span,b,em){color:var(--vt-gr)!important;font-family:'PTSerifCy','PT Serif',serif!important;font-style:normal!important}
 html.vt .ws-tabs button{font-size:13px!important}
@@ -113,7 +117,7 @@ html.vt .ws-tabs svg,html.vt .ws-tabs svg *{stroke:currentColor!important}
 html.vt .ws-ttl b{font-family:'VtPlayfair',serif!important;font-style:italic!important;font-weight:500!important}
 html.vt .ws-pbar .ws-od{background:var(--vt-keyb)!important}
 /* «обновить»: one of our keys */
-html.vt .wp-keys .key::before{background:var(--vt-key)!important;border:1px solid var(--vt-keyb);box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 -1px 0 #fff,var(--vt-sh)!important}
+html.vt .wp-keys .key::before{background:var(--vt-key)!important;border:1px solid var(--vt-keyb);box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 0 0 transparent,var(--vt-sh)!important}
 html.vt .wp-keys .key::after,html.vt .wp-keys .key .cap::before{display:none!important}
 html.vt .wp-keys .key .cap svg,html.vt .wp-keys .key .cap svg *{color:var(--vt-gr)!important;stroke:var(--vt-gr)!important}
 html.vt .wp-keys .wp-halo{box-shadow:0 0 0 2px var(--vt-g)!important}
@@ -125,10 +129,15 @@ html.vt .wp-keys .lab{-webkit-text-fill-color:var(--vt-ink)!important;text-shado
 .vt-more{position:fixed;left:0;top:0;width:100%;height:0;z-index:2147483119;pointer-events:none;clip-path:inset(27px 0 -100vh 0);visibility:hidden}
 .vt-more.on{visibility:visible}
 .vt-more .mi{position:absolute;top:27px;width:0;height:0;transform-origin:0 0}
+/* the second row's rod: one thin line in the threads' colour, hung on two threads */
+.vt-more .rod{position:absolute;pointer-events:none}
+.vt-more .rod .rh{position:absolute;top:0;bottom:0;width:1px;background:var(--vt-th)}
+.vt-more .rod .rh.l{left:14px}.vt-more .rod .rh.r{right:14px}
+.vt-more .rod .rb{position:absolute;left:0;right:0;bottom:-1px;height:1.5px;border-radius:1px;background:var(--vt-th)}
 .vt-more .th{position:absolute;left:0;top:0;width:1px;margin-left:-.5px;background:var(--vt-th)}
 .vt-more .vk{position:absolute;left:0;top:15px;width:44px;height:44px;margin-left:-22px;border-radius:50%;display:grid;place-items:center;pointer-events:auto;cursor:pointer;padding:0;
-  background:var(--vt-key);border:1px solid var(--vt-keyb);box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 -1px 0 #fff,var(--vt-sh);color:var(--vt-gr);transition:background-color .3s,color .3s,box-shadow .3s}
-.vt-more .vk:hover{box-shadow:inset 0 2px 5px rgba(20,40,30,.20),inset 0 -1px 0 #fff,0 8px 14px rgba(60,40,10,.22)}
+  background:var(--vt-key);border:1px solid var(--vt-keyb);box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 0 0 transparent,var(--vt-sh);color:var(--vt-gr);transition:background-color .3s,color .3s,box-shadow .3s}
+.vt-more .vk:hover{box-shadow:inset 0 2px 5px rgba(20,40,30,.20),inset 0 0 0 transparent,0 8px 14px rgba(60,40,10,.22)}
 .vt-more .vk.on{background:var(--vt-keyon);border:2px solid var(--vt-keyonb);color:var(--vt-cr)}
 .vt-more .vk svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .vt-more .lab{position:absolute;left:0;top:66px;width:max-content;translate:-50% 0;text-align:center;font:400 13px 'PTSerifCy','PT Serif',serif;color:var(--vt-ink);pointer-events:auto;cursor:pointer;white-space:nowrap}
@@ -216,9 +225,19 @@ html.vt-pre #vtTop>*,html.vt-pre #vtClock{opacity:0}
 html.vt-pre #vtTop,html.vt-clip #vtTop{clip-path:inset(27px 0 -100vh 0)}
 #vtStart{position:fixed;inset:0;z-index:2147483647;overflow:hidden;color:#fff}
 #vtStart .vs-in{position:absolute;inset:0;background:#3b3c3a;display:flex;align-items:center;justify-content:center}
-#vtStart .vs-ph{position:absolute;inset:-40px;background:url(../../assets/vitrine/start.jpg) center/cover no-repeat;filter:blur(14px) grayscale(1) brightness(.62);opacity:0;transition:opacity 2.6s ease}
+/* the photo, half-way between grey and sepia, develops as a print did in the darkroom tray: first a pale fog, then the dark
+   places come, then the half-tones, and it settles */
+#vtStart .vs-ph{position:absolute;inset:-40px;background:url(../../assets/vitrine/start.jpg) center/cover no-repeat;filter:blur(14px) grayscale(1) sepia(.42) brightness(.62) contrast(1);opacity:0}
+#vtStart.ph .vs-ph{animation:vsDevelop 6s cubic-bezier(.45,.05,.4,1) both}
+@keyframes vsDevelop{0%{opacity:0;filter:blur(18px) grayscale(1) sepia(.42) brightness(1.9) contrast(.3)}
+  22%{opacity:.5;filter:blur(17px) grayscale(1) sepia(.42) brightness(1.55) contrast(.42)}
+  55%{opacity:.85;filter:blur(15px) grayscale(1) sepia(.42) brightness(1) contrast(.75)}
+  100%{opacity:1;filter:blur(14px) grayscale(1) sepia(.42) brightness(.62) contrast(1)}}
+/* the old film's grain, dust and threads over it (only the specks: screened, so they lighten, never grey the photo) */
+#vtStart .vs-nz{position:absolute;inset:0;background:url(../../assets/vitrine/noise.jpg) center/cover no-repeat;mix-blend-mode:screen;opacity:0;pointer-events:none}
+#vtStart.ph .vs-nz{animation:vsNz 6s ease-in both}
+@keyframes vsNz{0%{opacity:0}40%{opacity:.12}100%{opacity:.5}}
 #vtStart .vs-dim{position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 48%,rgba(20,22,20,.25),rgba(20,22,20,.6))}
-#vtStart.ph .vs-ph{opacity:1}
 #vtStart .vs-c{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6vw}
 #vtStart .vs-lgw{position:relative;width:120px;height:120px;opacity:0;transition:opacity 2s ease .5s}
 #vtStart .vs-lg{position:absolute;inset:0;width:120px;height:120px}
@@ -266,10 +285,10 @@ html.vt .ws-lt{display:none!important}
 html.vt .ws-tabs button.on svg{filter:none!important}
 html.vt .ws-tabs button.on{box-shadow:none!important;background:transparent!important}
 html.vt .wp-page::after,html.vt .wp-lamp{display:none!important}
-html.vt .wp-keys{margin-top:-28px}
+html.vt .wp-keys{margin-top:-56px}
 /* В: the mat lies over the inside — its shadow falls on it */
 /* under the hand a key turns dark green (the chosen one is green already) */
-#vtTop .vk:hover,.vt-more .vk:hover,#vtTop .hk:has(.lab:hover) .vk{background:var(--vt-keyon);border-color:var(--vt-keyonb);color:var(--vt-cr);box-shadow:inset 0 2px 6px rgba(0,0,0,.4),0 8px 14px rgba(40,30,10,.22)}
+#vtTop .vk:hover,.vt-more .vk:hover,#vtTop .hk:has(.lab:hover) .vk{background:var(--vt-keyon);border-color:var(--vt-keyonb);color:var(--vt-cr);box-shadow:inset 0 2px 6px rgba(0,0,0,.4),inset 0 0 0 transparent,0 8px 14px rgba(40,30,10,.22)}
 #vtTop .tag:hover{background:var(--vt-keyon);border-color:var(--vt-keyonb);color:var(--vt-cr)}
 #vtTop .tag{transition:opacity .35s var(--vt-ease),box-shadow .35s var(--vt-ease),background-color .35s var(--vt-ease),color .35s var(--vt-ease)}
 .vt-more .lab.trk{display:flex;align-items:center;justify-content:center;gap:2px;top:61px}
@@ -277,13 +296,22 @@ html.vt .wp-keys{margin-top:-28px}
 .vt-more .lab.trk b:hover{background:var(--vt-keyon);color:var(--vt-cr)}
 #vtStart .vs-row input[hidden]{display:none}
 /* dark states: no white edge under the key or the tag */
-#vtTop .tag:hover,.vt-more .vk.on{box-shadow:inset 0 2px 6px rgba(0,0,0,.4),0 8px 14px rgba(40,30,10,.22)}
+#vtTop .tag:hover,.vt-more .vk.on{box-shadow:inset 0 2px 6px rgba(0,0,0,.4),inset 0 0 0 transparent,0 8px 14px rgba(40,30,10,.22)}
 /* a key presses in, as the old ones did */
-#vtTop .vk,.vt-more .vk{transition:background-color .35s var(--vt-ease),border-color .35s var(--vt-ease),box-shadow .35s var(--vt-ease),color .35s var(--vt-ease),translate 70ms ease}
+#vtTop .vk,.vt-more .vk{transition:background-color .5s ease,border-color .5s ease,box-shadow .5s ease,color .5s ease,translate 70ms ease}
 #vtTop .vk:active,.vt-more .vk:active{translate:0 3px}
 #vtTop .tag:active{translate:-50% 3px}
-#vtTop .tag{transition:opacity .35s var(--vt-ease),box-shadow .35s var(--vt-ease),background-color .35s var(--vt-ease),color .35s var(--vt-ease),translate 70ms ease}
+#vtTop .tag{transition:opacity .35s var(--vt-ease),box-shadow .5s ease,background-color .5s ease,border-color .5s ease,color .5s ease,translate 70ms ease}
 /* the left stack (пояснение, вся книга): the central sheet's paper, not the old yellow */
 html.vt .ws-left:not(.ph-sheet) .ws-s{background:#FBF8F1!important}
 html.vt .ws-left:not(.ph-sheet) :is(.ws-s2,.ws-s3){background:#F2EDE3!important}
 html.vt-kwait .bk-kite.on:not(.plate){opacity:0!important;transition:none!important}
+/* «фото / пояснение / вся книга»: under the hand a tab is pressed in (an inner shadow), as the tags in Рукопись */
+html.vt .ws-tabs button{border-radius:14px!important;box-shadow:inset 0 0 0 transparent,inset 0 0 0 transparent!important;transition:box-shadow .45s ease,background-color .45s ease!important}
+html.vt .ws-tabs button.vh{background:rgba(23,58,43,.06)!important;box-shadow:inset 0 2px 5px rgba(20,40,30,.28),inset 0 -1px 2px rgba(20,40,30,.08)!important}
+/* Г: on the dark inside the boy with the kite is light (cream), not dark brown */
+html.vt[data-vt="g"] .bk-kite img{filter:brightness(0) invert(.93) sepia(.18)!important;opacity:.9}
+html.vt[data-vt="g"] .bk-kite span{color:#EFE8D9!important}
+html.vt[data-vt="g"] .bk-kite::before{display:none!important}
+/* Г: the balloon's one-time word is light on the dark inside */
+html.vt[data-vt="g"] .oc-ball-hint{color:#EFE8D9!important;-webkit-text-fill-color:#EFE8D9!important}
