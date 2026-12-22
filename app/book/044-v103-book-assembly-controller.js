@@ -2253,7 +2253,7 @@
     const emptyChapter=chapterSections.find(s=>textOf(s)<3000);
     if(emptyChapter)tip(`Глава «${esc(String(emptyChapter.title||'').replace(/^Глава\s+\d+[.:]?\s*/i,''))}» пока короткая — допишите хотя бы на один разворот.`,emptyChapter.id,true);
     // v311: an episode of a line or two, and a caption too long for the line under its photograph
-    if(!emptyChapter){let hit=null;for(const s of chapterSections){const by=new Map();(s.pages||[]).forEach(p=>{const k=String(p.episode||'');if(!k)return;by.set(k,(by.get(k)||0)+(p.sample?0:String(p.text||'').trim().length));});
+    /* v348: a short episode is told also while some chapter is short (it was told only when no chapter was: in a young book never) */{let hit=null;for(const s of chapterSections){const by=new Map();(s.pages||[]).forEach(p=>{const k=String(p.episode||'');if(!k)return;by.set(k,(by.get(k)||0)+(p.sample?0:String(p.text||'').trim().length));});
       const base=String((s.pages||[])[0]?.episode||'');for(const [k,n] of by){if(k!==base&&n>0&&n<250){hit={s,k};break;}}if(hit)break;}
       if(hit)tip(`Эпизод «${esc(hit.k.replace(/^Эпизод\s*\d+\.?\s*/i,''))}» пока короткий — пара строк. Допишите его или оставьте как есть.`,hit.s.id,true);}
     {const long=allPhotos.find(p=>String(p.caption||'').length>150);if(long)tip(`Подпись к фото «${esc(String(long.caption).slice(0,30))}…» длинная — в книге она может не поместиться под фото. Сократите её до двух строк.`,(chapterSections.find(s=>(s.pages||[]).some(p=>(p.photos||[]).includes(long)))||{}).id);}
