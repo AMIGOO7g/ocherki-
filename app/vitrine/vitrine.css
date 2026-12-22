@@ -552,3 +552,10 @@ html.vt .rk-hy :is(.hy-lf,.hy-cp-ar button){background:var(--vt-key)!important;b
 html.vt .rk-hy :is(.hy-lf,.hy-cp-ar button):hover{transform:none!important;background:var(--vt-keyon)!important;border-color:var(--vt-keyonb)!important;color:var(--vt-cr)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.4),inset 0 0 0 1px var(--vt-keyonb),0 8px 14px rgba(40,30,10,.22)!important}
 html.vt .rk-hy :is(.hy-lf,.hy-cp-ar button):active{transform:none!important;translate:0 3px}
 html.vt[data-vt="g"] .rk-hy :is(.hy-kc:not(.off):hover .k svg,.hy-lf:hover svg,.hy-cp-ar button:hover){filter:drop-shadow(0 0 1px rgba(255,250,236,.9)) drop-shadow(0 0 5px rgba(255,244,214,.45)) drop-shadow(0 0 12px rgba(255,238,200,.35))}
+/* v349: one face of its own for the short words — the keys' names, the column of «Рукопись», the plates' heads, the little spreads'
+   captions (Tenor Sans, kept here: no net needed). Phrases, windows and the sheets keep PT Serif; the name keeps its hand.
+   To go back, remove this block */
+@font-face{font-family:'OcTenor';src:url(../../assets/fonts/TenorSans-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:'OcTenor';src:url(../../assets/fonts/TenorSans-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap}
+html.vt :is(#vtTop .lab,.wp-keys .lab,.vt-more .lab,.rk-hy .hy-kc b,.rk-hy .hy-kick,.hy-fs-k,.rk-hy .hy-hist b,.rk-hy .hy-th em,.rk-hy .hy-th em *,.bk-board .bk-th em,.bk-board .bk-th em *){font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important;letter-spacing:.03em}
+html.vt #vtTop .lab{font-size:14px}

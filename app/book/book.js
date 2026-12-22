@@ -392,7 +392,7 @@ document.addEventListener('click',e=>{
       // it was not there at all, and the real one stood there at once when the leaf lay (a jerk by the spine)
       if(!leftEl&&o.flatGutter&&fold.length>2){const k=Math.max(0,Math.min(1,(S+W-M[0])/(2*W)));xA.save();path(xA,fold);xA.clip();xA.globalAlpha=k*k*(3-2*k);spineRaw(xA);xA.restore();}
       const refl=p=>{const k=2*dot(sub(p,F),n);return[p[0]-k*n[0],p[1]-k*n[1]];},flap=fold.map(refl);
-      if(flap.length>2){xA.save();xA.shadowColor=`rgba(0,0,0,${(o.soft?.42*lift:.1+.32*lift).toFixed(3)})`;xA.shadowBlur=4+30*lift;xA.shadowOffsetX=(-n[0]*14*lift)*dpr;xA.shadowOffsetY=(-n[1]*14*lift+3*lift)*dpr;path(xA,flap);xA.fillStyle=leafPaper;xA.fill();xA.restore();}
+      if(flap.length>2){xA.save();xA.shadowColor=`rgba(0,0,0,${(o.soft?.42*lift:.1+.32*lift).toFixed(3)})`;xA.shadowBlur=4+30*lift;xA.shadowOffsetX=(-n[0]*14*lift)*dpr;xA.shadowOffsetY=(-n[1]*14*lift+3*lift)*dpr;path(xA,flap);xA.fillStyle=leafPaper;xA.fill();xA.restore();/* v349: the leaf's very edge is closed by its own paper — the page under it no longer shows through as a fine light line by the spine as the leaf lies down */if(o.seam){xA.save();path(xA,flap);xA.lineWidth=2.5;xA.lineJoin='round';xA.strokeStyle=leafPaper;xA.stroke();xA.restore();}}
       // the leaf: its back page, mirrored across the fold (u,v of the back → the leaf at (S+W-u, v) → across the fold)
       if(flapEl){if(flap.length>2){const R00=1-2*n[0]*n[0],R01=-2*n[0]*n[1],R11=1-2*n[1]*n[1],tx=2*dot(F,n)*n[0],ty=2*dot(F,n)*n[1];
           const a=-R00,b=-R01,c=R01,dd=R11,e=R00*(S+W)+R01*Y+tx,f=R01*(S+W)+R11*Y+ty;

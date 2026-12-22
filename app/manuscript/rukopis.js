@@ -1471,7 +1471,10 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       /* v325: a single page (the covers) turns too, as in the book */if(!window.OCHERKI_CURL)return choose(j,true);
       const r=Lp.getBoundingClientRect(),W=r.width,H=r.height,X0=r.left,Y0=r.top;if(!(W>20))return choose(j,true);
       const room=`translate(${-X0}px,${-Y0}px)`,bg=getComputedStyle(Rp).backgroundColor||'#fbf7ef';
-      const clone=(P,k)=>{if(P.classList.contains('blank'))return null;const h=P.querySelector('.bk-host')?.cloneNode(true);if(!h)return null;h.style.overflow='hidden';h.style.background=bg;
+      /* v349: each page is held on its own paper — a dark page on dark (on the light paper a fine light line showed by the spine
+         at the end of each turn, under the leaf's edge: the shade down the middle seemed to blink) */
+      const paperOf=P=>{const Wp=P.getBoundingClientRect().width*.9;let c0=bg;const all=P.querySelectorAll('.bk-host,.bk-host *');for(let i=0;i<all.length&&i<80;i++){const e=all[i];if(e.getBoundingClientRect().width<Wp)continue;const c=getComputedStyle(e).backgroundColor;if(c&&!/rgba\([^)]*,\s*0\)$/.test(c)&&c!=='transparent')c0=c;}return c0;};
+      const clone=(P,k)=>{if(P.classList.contains('blank'))return null;const h=P.querySelector('.bk-host')?.cloneNode(true);if(!h)return null;h.style.overflow='hidden';h.style.background=paperOf(P);
         h.insertAdjacentHTML('beforeend',`<i class="bk-lt bk-rl" style="transform:translate(${-(X0+k*W)}px,${-Y0}px)"><b class="bk-sun"></b><b class="bk-eve"></b><b class="bk-beam"></b></i>`);return h;};
       const flap=(el,[a,b,c,dd,e,f])=>{const lt=el.querySelector('.bk-rl');if(!lt)return;const k=a*dd-b*c;if(Math.abs(k)<1e-6)return;
         lt.style.transform=`matrix(${dd/k},${-b/k},${-c/k},${a/k},${(c*f-dd*e)/k},${(b*e-a*f)/k}) ${room}`;};
@@ -1487,7 +1490,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       const ims=[...Lp.querySelectorAll('img'),...Rp.querySelectorAll('img')];
       Promise.race([Promise.all(ims.map(im=>im.decode?im.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,140))]).then(()=>requestAnimationFrame(()=>{
         const newL=clone(Lp,0),newR=clone(Rp,1);/* v325: as in the book — the side the leaf comes down on is held empty only when it was empty */landing.classList.toggle('hold',wasBlank);
-        let ok=false;try{ok=!!window.OCHERKI_CURL({forward:d>0,oldL,oldR,newL,newR,X0,Y0,S:W,H,lift:.15,soft:true,flatGutter:d>0?!sp1.single:!single0,flap,back:()=>choose(from,false),done:fin});}catch(_){ok=false;}
+        let ok=false;try{ok=!!window.OCHERKI_CURL({forward:d>0,oldL,oldR,newL,newR,X0,Y0,S:W,H,lift:.15,soft:true,seam:true,flatGutter:d>0?!sp1.single:!single0,flap,back:()=>choose(from,false),done:fin});}catch(_){ok=false;}
         if(!ok){fin();return;}const c=[...document.querySelectorAll('.bq-curl')].pop();if(c){/* v325: over the spread, as the book puts it (it turned under the Рукопись: only its edge showed above the page) */c.style.zIndex='2147483085';c.classList.add('bk-curl','hy-curl');c.style.setProperty('--rk-beam',el.style.getPropertyValue('--rk-beam'));}
         requestAnimationFrame(()=>hold.remove());setTimeout(()=>{if(turning)fin();},2600);}));}
     lfL.addEventListener('click',()=>leaf(-1));lfR.addEventListener('click',()=>leaf(1));

@@ -32,7 +32,7 @@
   /* v344: while the camera waits, a cell laid out but not yet shown counts (its fade-in runs out while the new table is faint) */let loose=false;
   const big=sel=>{let best=null,ba=0;document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||!r.height)return;const cs=getComputedStyle(e);if(!loose&&(cs.visibility==='hidden'||+cs.opacity===0))return;const a=r.width*r.height;if(a>ba){ba=a;best=r;}});return best&&{x:best.left,y:best.top,w:best.width,h:best.height};};
   function spot(m,other){if(m==='write'){const r=big('#editorPaperWrap .editor-paper')||big('.editor-paper-wrap');if(!r)return null;const h=Math.min(r.h,r.w*1.42);return {x:r.x,y:r.y,w:r.w,h};}
-    if(m==='book')return big('.bk-wrap .bk-spread')||big('.bk-spread');
+    if(m==='book'){const sp=big('.bk-wrap .bk-spread')||big('.bk-spread');/* v349: to and from «Писать» the sheet's own page of the spread (the sheet lies down on it, the other page opens beside it) */if(sp&&other==='write'&&!document.querySelector('.bk-wrap .bk-spread.single')){const right=window.__ocherkiSpreadSide!=='left';return {x:right?sp.x+sp.w/2:sp.x,y:sp.y,w:sp.w/2,h:sp.h};}return sp;}
     // v342: to and from the book — the open little book on the right of «Рукопись» is the one that grows into the big one
     if(other==='book')return big('.rk-hy .hy-sp')||big('.rk-hy .hy-th.cur');
     const c=big('.rk-hy .hy-th.cur');if(!c)return null;
@@ -48,13 +48,20 @@
   function zoom(src,dst,out,wb){const W=innerWidth,Hh=innerHeight;
     if(!src)src={x:W*.3,y:Hh*.3,w:W*.4,h:Hh*.4};if(!dst)dst={x:0,y:0,w:W,h:Hh};
     const r=Math.sqrt((src.w/dst.w)*(src.h/dst.h)),sc={x:src.x+src.w/2,y:src.y+src.h/2},dc={x:dst.x+dst.w/2,y:dst.y+dst.h/2};
-    const o=[],n=[];
+    const o=[],n=[],oK=[],nK=[];
     for(let i=0;i<=60;i++){const t=i/60,p=out==null&&!wb?ease(t):.5-.5*Math.cos(Math.PI*t);/* v346: to and from «Писать» an even glide (the cubic one did most of its way at the very end: all came at the last moment) */const sn=Math.pow(r,1-p),so=sn/r;const P={x:sc.x+(dc.x-sc.x)*p,y:sc.y+(dc.y-sc.y)*p};
       /* v346: the two tables pass into each other while the sheet flies — never an empty table between them (the old went before the new came) */const oo=wb?1-smooth(.3,.75,p):out==null?1-smooth(.4,.85,p):out?1-smooth(.8,.97,p):1-smooth(.55,.92,p),no=wb?smooth(.1,.5,p):out==null?smooth(.12,.6,p):out?smooth(0,.12,p):smooth(0,.1,p);
       const ok=out?1-smooth(.02,.34,p):1,nk=out===false?smooth(.25,.68,p):1;
-      o.push({offset:t,opacity:oo.toFixed(3),'--cam-k':ok.toFixed(3),transform:`translate(${(P.x-so*sc.x).toFixed(2)}px,${(P.y-so*sc.y).toFixed(2)}px) scale(${so.toFixed(5)})`});
-      n.push({offset:t,opacity:no.toFixed(3),'--cam-k':nk.toFixed(3),transform:`translate(${(P.x-sn*dc.x).toFixed(2)}px,${(P.y-sn*dc.y).toFixed(2)}px) scale(${sn.toFixed(5)})`});}
-    return {o,n};}
+      /* v349: the sheet alone travels; the table it leaves or comes onto only breathes a little about the cell (it was blown up four,
+         five times: a huge blurred page filled the screen before anything could be seen) */
+      let oT=`translate(${(P.x-so*sc.x).toFixed(2)}px,${(P.y-so*sc.y).toFixed(2)}px) scale(${so.toFixed(5)})`,nT=`translate(${(P.x-sn*dc.x).toFixed(2)}px,${(P.y-sn*dc.y).toFixed(2)}px) scale(${sn.toFixed(5)})`,oO=oo,nO=no;
+      if(out===true){const g=1+(Math.min(1.15,Math.max(1,r))-1)*(1-p);nT=`translate(${(dc.x*(1-g)).toFixed(2)}px,${(dc.y*(1-g)).toFixed(2)}px) scale(${g.toFixed(5)})`;nO=smooth(.05,.5,p);}
+      if(out===false){const g=1+(Math.min(1.15,Math.max(1,1/r))-1)*p;oT=`translate(${(sc.x*(1-g)).toFixed(2)}px,${(sc.y*(1-g)).toFixed(2)}px) scale(${g.toFixed(5)})`;oO=1-smooth(.2,.7,p);}
+      /* v349: the shading round the sheet is a motion of its own — mixed into the flight it kept the whole flight off the graphics
+         card (on the main thread every busy moment there was a jerk in the air: v341 had no such shading and flew evenly) */
+      o.push({offset:t,opacity:(+oO).toFixed(3),transform:oT});oK.push({offset:t,'--cam-k':ok.toFixed(3)});
+      n.push({offset:t,opacity:(+nO).toFixed(3),transform:nT});nK.push({offset:t,'--cam-k':nk.toFixed(3)});}
+    return {o,n,oK,nK};}
   try{CSS.registerProperty({name:'--cam-k',syntax:'<number>',inherits:false,initialValue:'1'});}catch(_){}
 
   // the key that was pressed lights at once (the next table is laid out while the camera hangs), and the balloon stays where it hangs
@@ -75,17 +82,17 @@
     /* v348: nothing of an earlier flight is left on the pictures */H.getAnimations().forEach(a=>{if(String(a.effect?.pseudoElement||'').startsWith('::view-transition'))try{a.cancel();}catch(_){}});
     let vt;try{vt=oSVT(()=>{});}catch(e){fastOff();window.__ocCam=false;flying=false;calmOff();H.classList.remove('cam-fly');name(false);unlight();run();done&&done();return;}
     let holds=[];const o={duration:dur,easing:'linear',fill:'both'};
-    const go=()=>{const out=(from==='write'&&to==='manuscript')?true:(from==='manuscript'&&to==='write')?false:null;H.classList.toggle('cam-out',out===true);H.classList.toggle('cam-in',out===false);if(out!=null)heroVars(out?src:dst);
-      const wb=(from==='write'&&to==='book')||(from==='book'&&to==='write');const z=zoom(src,dst,out,wb);anims=[H.animate(z.o,{...o,pseudoElement:'::view-transition-old(root)'}),H.animate(z.n,{...o,pseudoElement:'::view-transition-new(root)'})];holds.forEach(a=>{try{a.cancel();}catch(_){}});holds=[];
+    const go=()=>{/* v349: to and from «Книга» as to and from «Рукопись»: the sheet lies down on its page / the page grows into the sheet */const out=from==='write'?true:to==='write'?false:null;H.classList.toggle('cam-out',out===true);H.classList.toggle('cam-in',out===false);if(out!=null)heroVars(out?src:dst);
+      const wb=(from==='write'&&to==='book')||(from==='book'&&to==='write');const z=zoom(src,dst,out,wb);anims=[H.animate(z.o,{...o,pseudoElement:'::view-transition-old(root)'}),H.animate(z.n,{...o,pseudoElement:'::view-transition-new(root)'})];if(out!=null)anims.push(H.animate(z.oK,{...o,pseudoElement:'::view-transition-old(root)'}),H.animate(z.nK,{...o,pseudoElement:'::view-transition-new(root)'}));holds.forEach(a=>{try{a.cancel();}catch(_){}});holds=[];
       /* the new table is live: while it is still faint the camera aims again at where its cell has really come to rest */
-      [120].forEach(t=>oST(()=>{if(anims.length!==2||(to==='write'&&restW))return;const d=spot(to,from);if(!d||!dst||Math.abs(d.x-dst.x)+Math.abs(d.y-dst.y)+Math.abs(d.w-dst.w)<2)return;dst=d;if(out===false)heroVars(dst);const z2=zoom(src,dst,out,wb);try{anims[0].effect.setKeyframes(z2.o);anims[1].effect.setKeyframes(z2.n);}catch(_){}},t));
+      [120].forEach(t=>oST(()=>{if(anims.length<2||(to==='write'&&restW))return;const d=spot(to,from);if(!d||!dst||Math.abs(d.x-dst.x)+Math.abs(d.y-dst.y)+Math.abs(d.w-dst.w)<2)return;dst=d;if(out===false)heroVars(dst);const z2=zoom(src,dst,out,wb);try{anims[0].effect.setKeyframes(z2.o);anims[1].effect.setKeyframes(z2.n);if(anims[3]){anims[2].effect.setKeyframes(z2.oK);anims[3].effect.setKeyframes(z2.nK);}}catch(_){}},t));
       if(rush){rush=false;hurry();}
       if(window.__ocCamPause)anims.forEach(a=>a.pause());};
     vt.ready.then(()=>{H.classList.add('cam-live');const ho={duration:60000,fill:'both'};
       holds=[H.animate([{opacity:1},{opacity:1}],{...ho,pseudoElement:'::view-transition-old(root)'}),H.animate([{opacity:0},{opacity:0}],{...ho,pseudoElement:'::view-transition-new(root)'})];
       oRAF(()=>{const T0=performance.now();window.__ocCam=true;fastOn();try{run();}catch(e){console.error(e);}const T1=performance.now();
         let Tm=0,last='';settle(()=>{if(mode()!==to)return false;if(!Tm)Tm=performance.now();loose=true;const d=spot(to,from);loose=false;if(!d)return false;const k=[d.x,d.y,d.w,d.h].map(Math.round).join();const ok=k===last;last=k;return ok;},260).then(()=>{loose=true;dst=spot(to,from);loose=false;/* v347: «Писать» is aimed at where its sheet rests (it may still be coming back from aside) */if(to==='write'&&restW)dst=restW;window.__ocCamT={run:Math.round(T1-T0),mode:Tm?Math.round(Tm-T1):-1,settle:Math.round(performance.now()-T1)};go();
-          const t1=performance.now();(function fin(){finishAll();if(performance.now()-t1<320)oST(fin,16);else{fastOff();window.__ocCam=false;if(from==='write'||to==='write')(function hold(){if(!flying)return;finishAll();oRAF(hold);})();}})();});});
+          const t1=performance.now();(function fin(){finishAll();if(performance.now()-t1<320)oST(fin,16);else{fastOff();window.__ocCam=false;if(from==='write'||to==='write')(function hold(){if(!flying)return;finishAll();oST(hold,120);})();/* v349: looked at five times less often (each look went through every motion on the page, each frame) */}})();});});
     }).catch(e=>{window.__ocCamErr=String(e);});vt.finished.catch(e=>{window.__ocCamErr=String(e);});
     vt.finished.finally(()=>{holds.forEach(a=>{try{a.cancel();}catch(_){}});holds=[];/* v348: the flight's own motions go with it (they stayed on, held at their end: the next flight began from the last one's end — an empty table, a swollen book — and only then flew) */anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];flying=false;rush=false;H.classList.remove('cam-fly','cam-out','cam-in','cam-live');heroVars(null);calmOff();name(false);unlight();delete H.dataset.camTo;window.__ocCam=false;fastOff();
       /* the last press wins: a key pressed in flight replaces the rest of a long way */const q=queued;queued=null;if(q)whenCalm(q);else if(done)done();});}
