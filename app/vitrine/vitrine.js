@@ -172,7 +172,10 @@
     tagSet(tagR,'bk','<span class="tx">главы</span><span class="ar dn">▾</span>');tagR.classList.toggle('cur',bkch.classList.contains('on'));tagR.classList.toggle('off',!(n&&d?.chapters?.().length));}
   // the book's strip of little spreads lies on a recessed tray of its own (the strip itself fades at its ends)
   let tray=null;function bkTray(){const v=$('.bk-stripv');if(!v||!v.parentElement){return;}if(!tray||tray.parentElement!==v.parentElement||tray.nextSibling!==v){tray=tray||mk('div','vt-bktray');v.parentElement.insertBefore(tray,v);}
-    const st={left:(v.offsetLeft+20)+'px',top:v.offsetTop+'px',width:Math.max(0,v.offsetWidth-40)+'px',height:v.offsetHeight+'px'};const cs=getComputedStyle(v);st.opacity=v.offsetParent?cs.opacity:'0';st.translate=cs.translate;for(const k in st)if(tray.style[k]!==st[k])tray.style[k]=st[k];}
+    /* v344: the tray and the strip are as wide as the book's spread itself (whatever its format) — the little spreads no longer run out past it */
+    const spr=document.querySelector('.bk-board .bk-spread')?.getBoundingClientRect(),vr=v.getBoundingClientRect();let cl=20,cr=20;if(spr&&spr.width>100&&vr.width>100){cl=Math.max(0,Math.round(spr.left-vr.left));cr=Math.max(0,Math.round(vr.right-spr.right));}
+    if(v._cl!==cl||v._cr!==cr){v._cl=cl;v._cr=cr;v.style.setProperty('--vt-cl',cl+'px');v.style.setProperty('--vt-cr2',cr+'px');}
+    const st={left:(v.offsetLeft+cl)+'px',top:v.offsetTop+'px',width:Math.max(0,v.offsetWidth-cl-cr)+'px',height:v.offsetHeight+'px'};const cs=getComputedStyle(v);st.opacity=v.offsetParent?cs.opacity:'0';st.translate=cs.translate;for(const k in st)if(tray.style[k]!==st[k])tray.style[k]=st[k];}
   /* v340: the tray follows the strip every frame (it blinked and stood empty when it followed the 400 ms loop) */
   (function trayLoop(){try{if(H.classList.contains('vt')&&$('.bk-stripv'))bkTray();}catch(_){}requestAnimationFrame(trayLoop);})();
   // the book's chapters drop from the tag as the editor's list does

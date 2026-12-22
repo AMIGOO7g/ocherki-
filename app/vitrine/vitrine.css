@@ -46,7 +46,7 @@ html.vt[data-vt="g"]{--vt-msh1:rgba(0,0,0,.75);--vt-msh2:rgba(0,0,0,.6);--vt-msh
 /* v342: the mat's edge as on the author's picture — a broad line, a band of the mat, a fine line, then a little of the mat to the
    window (no brass any more): cream on the green mat, dark green on the cream one */
 #vtFrame .line{position:absolute;left:34px;right:34px;top:34px;bottom:70px;border-radius:56px;border:5px solid var(--vt-rule);transition:border-color .8s var(--vt-ease)}
-#vtFrame .line.l2{left:51px;right:51px;top:51px;bottom:87px;border-radius:39px;border-width:2.5px}
+#vtFrame .line.l2{left:46px;right:46px;top:46px;bottom:82px;border-radius:44px;border-width:2.5px}
 #vtFrame .leg{position:absolute;left:0;right:0;bottom:0;height:70px;box-sizing:border-box;padding-top:16px;display:flex;align-items:baseline;justify-content:center;gap:14px;color:var(--vt-legink);transition:color .8s var(--vt-ease);white-space:nowrap}
 #vtFrame .leg b{font:500 24px 'VtPlayfair',serif}
 #vtFrame .leg i{font:500 12px 'VtPlayfair',serif;font-style:normal;letter-spacing:.36em;opacity:.8}
@@ -477,3 +477,34 @@ html.cam-fly::view-transition-old(root),html.cam-fly::view-transition-new(root){
 html.cam-fly::view-transition-old(cam-frame),html.cam-fly::view-transition-old(cam-clock),html.cam-fly::view-transition-old(cam-ball0),html.cam-fly::view-transition-old(cam-ball1){display:none}
 html.cam-fly::view-transition-new(cam-frame),html.cam-fly::view-transition-new(cam-clock),html.cam-fly::view-transition-new(cam-ball0),html.cam-fly::view-transition-new(cam-ball1){animation:none}
 html.cam-fly::view-transition-group(cam-frame),html.cam-fly::view-transition-group(cam-clock),html.cam-fly::view-transition-group(cam-ball0),html.cam-fly::view-transition-group(cam-ball1){animation:none}
+
+/* v344: the little spreads' hover and drop marks — green as the rest (they were orange); cream on the dark table */
+html.vt .rk-hy .hy-hz{background:none!important;box-shadow:0 0 0 2px var(--vt-g),0 0 12px rgba(23,58,43,.25)!important}
+html.vt .rk-hy .hy-th:is(.sw0,.sw1) .hy-hz{background:rgba(23,58,43,.08)!important;box-shadow:0 0 0 2.5px var(--vt-g),0 0 18px rgba(23,58,43,.35)!important}
+html.vt .rk-hy .hy-sp>:is(.sw0,.sw1){outline:3px solid var(--vt-g)!important;box-shadow:inset 0 0 0 999px rgba(23,58,43,.08)!important}
+html.vt[data-vt="g"] .rk-hy .hy-hz{box-shadow:0 0 0 2px #EFE8D9,0 0 12px rgba(239,232,217,.3)!important}
+html.vt[data-vt="g"] .rk-hy .hy-th:is(.sw0,.sw1) .hy-hz{background:rgba(239,232,217,.08)!important;box-shadow:0 0 0 2.5px #EFE8D9,0 0 18px rgba(239,232,217,.4)!important}
+html.vt[data-vt="g"] .rk-hy .hy-sp>:is(.sw0,.sw1){outline-color:#EFE8D9!important;box-shadow:inset 0 0 0 999px rgba(239,232,217,.08)!important}
+/* v344: on the dark table the words in the recessed plates are lit as the medallion's are (the same pale light), and a key lights
+   so when the hand comes over it */
+html.vt[data-vt="g"] .bk-keys .bk-k{text-shadow:0 0 1px rgba(255,250,236,.9),0 0 5px rgba(255,244,214,.45),0 0 12px rgba(255,238,200,.3)}
+html.vt[data-vt="g"] .bk-keys .bk-k :is(b,span){text-shadow:0 0 4px rgba(255,244,214,.3)}
+html.vt[data-vt="g"] :is(#vtTop,.vt-more) .vk svg{transition:filter .5s ease}
+html.vt[data-vt="g"] :is(#vtTop .vk:hover,.vt-more .vk:hover,#vtTop .hk:has(.lab:hover) .vk) svg{filter:drop-shadow(0 0 1px rgba(255,250,236,.9)) drop-shadow(0 0 5px rgba(255,244,214,.45)) drop-shadow(0 0 12px rgba(255,238,200,.35))}
+html.vt[data-vt="g"] .bk-keys button.bk-k{transition:text-shadow .5s ease,translate 70ms ease}
+html.vt[data-vt="g"] .bk-keys button.bk-k:hover{text-shadow:0 0 1px rgba(255,250,236,1),0 0 6px rgba(255,244,214,.6),0 0 16px rgba(255,238,200,.45)}
+html.vt .bk-stripv{-webkit-mask:linear-gradient(90deg,transparent var(--vt-cl,0px),#000 calc(var(--vt-cl,0px) + 46px),#000 calc(100% - var(--vt-cr2,0px) - 46px),transparent calc(100% - var(--vt-cr2,0px)))!important;mask:linear-gradient(90deg,transparent var(--vt-cl,0px),#000 calc(var(--vt-cl,0px) + 46px),#000 calc(100% - var(--vt-cr2,0px) - 46px),transparent calc(100% - var(--vt-cr2,0px)))!important}
+/* v344: the thing followed stays whole: the table round it fades on its own (--cam-k, set by camera.js frame by frame), the sheet
+   or the spread itself never melts; drawing back, the sheet lies over the table it comes down onto until it is in its cell */
+html.cam-fly:is(.cam-out,.cam-in)::view-transition-old(root),html.cam-fly:is(.cam-out,.cam-in)::view-transition-new(root){-webkit-mask:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent),linear-gradient(transparent,#000 64px,#000 calc(100% - 96px),transparent),linear-gradient(#000,#000) calc(var(--cam-hx0) - 10px) calc(var(--cam-hy0) - 10px)/calc(var(--cam-hx1) - var(--cam-hx0) + 20px) calc(var(--cam-hy1) - var(--cam-hy0) + 20px) no-repeat,linear-gradient(rgba(0,0,0,var(--cam-k,1)),rgba(0,0,0,var(--cam-k,1)));-webkit-mask-composite:source-in,source-in,source-over;mask:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent),linear-gradient(transparent,#000 64px,#000 calc(100% - 96px),transparent),linear-gradient(#000,#000) calc(var(--cam-hx0) - 10px) calc(var(--cam-hy0) - 10px)/calc(var(--cam-hx1) - var(--cam-hx0) + 20px) calc(var(--cam-hy1) - var(--cam-hy0) + 20px) no-repeat,linear-gradient(rgba(0,0,0,var(--cam-k,1)),rgba(0,0,0,var(--cam-k,1)));mask-composite:intersect,intersect,add}
+html.cam-fly.cam-out::view-transition-old(root){z-index:2}
+html.cam-fly.cam-out::view-transition-new(root){z-index:1}
+/* v344: the light lying on the paper goes out before the camera moves and comes back once it stands (the window's light stays) */
+html.cam-dim :is(.bk-lt,.rk-lt){opacity:0!important;transition:opacity .14s linear!important}
+html.cam-undim :is(.bk-lt,.rk-lt){transition:opacity .7s ease!important}
+/* v344: after the flight «Так ляжет» and its keys stand at once where they belong (they slid there a moment after landing) */
+html.cam-calm .shell.wp-on .wp-pane{transition:transform 1.15s cubic-bezier(.55,.05,.3,1),opacity .6s ease!important}
+html.cam-calm .wp-keys{transition-property:opacity!important}
+html.cam-calm .editor-paper-wrap{transition-property:opacity!important}
+/* v344: «вы здесь» on the dark table — cream (the green ring was lost on the green) */
+html.vt[data-vt="g"] .hy-ring{border-color:#EFE8D9!important}

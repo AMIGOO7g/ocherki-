@@ -368,7 +368,7 @@
     requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{const go=()=>{const wait=Math.max(0,900-(performance.now()-kiteAt));// v285: the boy goes first (his fading done), then the book comes — not both at once
       setTimeout(()=>{girl.classList.remove('on');setTimeout(()=>{girl.classList.remove('side','desk');onPlate(girl,false);},500);setTimeout(()=>{open.wait=false;open1();setTimeout(()=>H.classList.remove('oc-kite-keep'),1600);},420);},wait);};if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));else go();},Math.max(60,480-(performance.now()-kiteAt)))));}/* v289: the heavy laying-out waits until «Так ляжет» has gone into the dusk (it froze lit, then went dark at once) */
   function open1(){try{open0();}catch(err){console.warn('book open',err);H.classList.remove('bk-on');board.classList.remove('on');isOpen=false;busy=false;}}
-  let fromMs0=false,fromAr0=false,want0=-1,openUid='';
+  let fromMs0=false,fromAr0=false,want0=-1,openUid='',camIn0=false;
   function open0(){board.classList.remove('bk-rest');
     const B=BK();n=B?.ready?.()||0;if(!n){window.OCHERKI_SAY?.('В книге пока нечего показать — напишите хотя бы несколько строк');return;}
     const fromMs=H.classList.contains('rk-on');busy=true;isOpen=true;
@@ -377,7 +377,8 @@
     openUid=uid;let side='right';cur=0;try{const pk=window.__ocherkiPeekPage?.(uid,fromMs?-1:(window.__ocherkiEditorRatio?.()??-1));if(pk){cur=Math.max(0,Math.min(n-1,pk.spread));side=pk.side;}}catch(_){}
     /* v316: from «Рукопись» the book opens on the spread chosen there */if(fromMs){const k=window.OCHERKI_MANUSCRIPT?.spread?.();if(Number.isInteger(k)&&k>=0&&k<n)cur=k;}
     const from=fromMs?null:paneRect();
-    H.classList.add('bk-on');measure();buildStrip();want0=cur;show(!fromAr&&cur>0?0:cur);/* v321: from «Рукопись» too the book comes closed and opens with one leaf on the chosen spread *//* v286: from the editor the cover is laid at once (the open spread's words showed over the editor for a moment) */plates();setTitle();try{BK().framing?.(spreadEl);}catch(_){}
+    /* v344: brought by the camera the book is already open on its spread (it came closed and turned a leaf as the camera landed) */camIn0=!!window.__ocCam&&H.classList.contains('vt');
+    H.classList.add('bk-on');measure();buildStrip();want0=cur;show(!fromAr&&!camIn0&&cur>0?0:cur);/* v321: from «Рукопись» too the book comes closed and opens with one leaf on the chosen spread *//* v286: from the editor the cover is laid at once (the open spread's words showed over the editor for a moment) */plates();setTitle();try{BK().framing?.(spreadEl);}catch(_){}
     board.style.transition='none';board.classList.add('on','bk-now');
     // v285: the heavy part (strip, plates, the spread) is done first with the book unseen; it moves only two frames later, in one
     // smooth movement (started in the same frame, the first part of its way was lost — the book came in with a jerk)
@@ -402,7 +403,7 @@
       board.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>board.style.transition=''));
       /* v291: from «Рукопись» the book comes in once the middle sheet has gone off (the screen clean first; they crossed) */
       {const o={duration:760,delay:fromMs?440:0,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'};board.animate([{translate:'100vw 0px'},{translate:'0px 0px'}],o);ltPin(o);}
-      if(fromMs&&want0>0){const tw=want0;clearTimeout(leafT);leafT=setTimeout(()=>{leafT=0;if(isOpen&&tw>0&&cur!==tw)turnTo(tw);},1450);}}
+      if(fromMs&&want0>0&&!camIn0){const tw=want0;clearTimeout(leafT);leafT=setTimeout(()=>{leafT=0;if(isOpen&&tw>0&&cur!==tw)turnTo(tw);},1450);}}
     else{// from the editor: the desk goes off to the left, «Так ляжет» fades, the book comes in closed from the right (its cover up)
       // and, once it lies, opens — one leaf, straight on the spread of the sheet being written
       aside(true,760);const p=pane(),target=want0;// v287: the spread the book opens on, kept before the cover is laid (v286 lost it: every book opened on its cover)

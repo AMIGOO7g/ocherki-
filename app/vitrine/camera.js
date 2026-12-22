@@ -12,9 +12,14 @@
   let fast=false;
   function fastOn(){if(fast)return;fast=true;
     window.setTimeout=function(fn,d,...a){if(typeof fn!=='function')return oST(fn,d,...a);return oST(fn,Math.min(+d||0,30000)/40,...a);};
-    window.requestAnimationFrame=fn=>-oST(()=>fn(performance.now()),4);
-    window.cancelAnimationFrame=id=>{if(id<0)oCT(-id);else oCAF(id);};}
-  function fastOff(){if(!fast)return;fast=false;window.setTimeout=oST;window.requestAnimationFrame=oRAF;window.cancelAnimationFrame=id=>{if(id<0)oCT(-id);else oCAF(id);};}
+    /* v344: the screens' frame loops run all together, a frame every 12 ms (each ran on its own every 4 ms and each measured the page
+       anew after the others had moved it — most of the frozen moment went on that) */
+    window.requestAnimationFrame=fn=>{const id=--rqN;rq.set(id,fn);if(!rqT)rqT=oST(rqFlush,12);return id;};
+    window.cancelAnimationFrame=id=>{if(id<0)rq.delete(id);else oCAF(id);};}
+  const rq=new Map();let rqN=0,rqT=0;
+  function rqFlush(){rqT=0;const now=performance.now(),list=[...rq.values()];rq.clear();for(const fn of list){try{fn(now);}catch(e){console.error(e);}}if(rq.size&&fast)rqT=oST(rqFlush,12);}
+  function fastOff(){if(!fast)return;fast=false;window.setTimeout=oST;window.requestAnimationFrame=oRAF;window.cancelAnimationFrame=id=>{if(id<0)rq.delete(id);else oCAF(id);};
+    /* the frame loops still waiting go on with the real frames */if(rq.size){const list=[...rq.values()];rq.clear();oCT(rqT);rqT=0;oRAF(t=>list.forEach(fn=>{try{fn(t);}catch(e){console.error(e);}}));}}
   const keep=el=>!!(el&&el.closest&&el.closest('#vtTop,#vtClock,#vtFrame,[class*="oc-ball"]'));
   function finishAll(){let n=0;for(const a of document.getAnimations()){try{if(a.playState!=='running'&&a.playState!=='paused')continue;const t=a.effect?.getComputedTiming?.();if(!t||!isFinite(t.endTime))continue;const el=a.effect?.target;if(keep(el)||anims.includes(a)||String(a.effect?.pseudoElement||'').startsWith('::view-transition'))continue;a.finish();n++;}catch(_){}}return n;}
   // lay the new screen out while the old one stands frozen
@@ -29,7 +34,8 @@
   // over one sheet, «Книга» close over one spread. Going up to «Рукопись» the sheet shrinks into its own cell (its other half
   // joins it — a spread), the cells round it come into view; going to «Книга» the camera comes down onto the spread of that cell.
   // The thing followed (the sheet, the spread) never leaves the eye: it is the same place on both tables ———
-  const big=sel=>{let best=null,ba=0;document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||!r.height)return;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity===0)return;const a=r.width*r.height;if(a>ba){ba=a;best=r;}});return best&&{x:best.left,y:best.top,w:best.width,h:best.height};};
+  /* v344: while the camera waits, a cell laid out but not yet shown counts (its fade-in runs out while the new table is faint) */let loose=false;
+  const big=sel=>{let best=null,ba=0;document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||!r.height)return;const cs=getComputedStyle(e);if(!loose&&(cs.visibility==='hidden'||+cs.opacity===0))return;const a=r.width*r.height;if(a>ba){ba=a;best=r;}});return best&&{x:best.left,y:best.top,w:best.width,h:best.height};};
   function spot(m,other){if(m==='write'){const r=big('#editorPaperWrap .editor-paper')||big('.editor-paper-wrap');if(!r)return null;const h=Math.min(r.h,r.w*1.42);return {x:r.x,y:r.y,w:r.w,h};}
     if(m==='book')return big('.bk-wrap .bk-spread')||big('.bk-spread');
     // v342: to and from the book — the open little book on the right of «Рукопись» is the one that grows into the big one
@@ -39,14 +45,22 @@
     if(other==='write'){const right=window.__ocherkiSpreadSide!=='left';return {x:right?c.x+c.w/2:c.x,y:c.y,w:c.w/2,h:c.h};}
     return c;}
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,smooth=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k);};
-  function zoom(src,dst){const W=innerWidth,Hh=innerHeight;
+  // v344: the thing followed is never lost. Drawing back (to «Рукопись») all round the sheet (or the open book) goes dark first and
+  // the sheet alone, still whole, comes down into its cell; coming down (from «Рукопись») the cell itself grows into the sheet and
+  // the table round it comes in after. (The old way faded both whole pictures into each other: the sheet melted half way.)
+  const F=36;
+  function heroVars(r){if(!r){H.style.removeProperty('--cam-hx0');return;}const set=(k,v)=>H.style.setProperty(k,v.toFixed(1)+'px');set('--cam-hx0',r.x);set('--cam-hx1',r.x+r.w);set('--cam-hy0',r.y);set('--cam-hy1',r.y+r.h);}
+  function zoom(src,dst,out){const W=innerWidth,Hh=innerHeight;
     if(!src)src={x:W*.3,y:Hh*.3,w:W*.4,h:Hh*.4};if(!dst)dst={x:0,y:0,w:W,h:Hh};
     const r=Math.sqrt((src.w/dst.w)*(src.h/dst.h)),sc={x:src.x+src.w/2,y:src.y+src.h/2},dc={x:dst.x+dst.w/2,y:dst.y+dst.h/2};
     const o=[],n=[];
     for(let i=0;i<=60;i++){const t=i/60,p=ease(t);const sn=Math.pow(r,1-p),so=sn/r;const P={x:sc.x+(dc.x-sc.x)*p,y:sc.y+(dc.y-sc.y)*p};
-      o.push({offset:t,opacity:(1-smooth(.4,.85,p)).toFixed(3),transform:`translate(${(P.x-so*sc.x).toFixed(2)}px,${(P.y-so*sc.y).toFixed(2)}px) scale(${so.toFixed(5)})`});
-      n.push({offset:t,opacity:smooth(.12,.6,p).toFixed(3),transform:`translate(${(P.x-sn*dc.x).toFixed(2)}px,${(P.y-sn*dc.y).toFixed(2)}px) scale(${sn.toFixed(5)})`});}
+      const oo=out?1-smooth(.78,.97,p):1-smooth(.5,.9,p),no=out?smooth(.1,.5,p):smooth(0,.12,p);
+      const ok=out?1-smooth(.04,.42,p):1,nk=out?1:smooth(.45,.9,p);
+      o.push({offset:t,opacity:oo.toFixed(3),'--cam-k':ok.toFixed(3),transform:`translate(${(P.x-so*sc.x).toFixed(2)}px,${(P.y-so*sc.y).toFixed(2)}px) scale(${so.toFixed(5)})`});
+      n.push({offset:t,opacity:no.toFixed(3),'--cam-k':nk.toFixed(3),transform:`translate(${(P.x-sn*dc.x).toFixed(2)}px,${(P.y-sn*dc.y).toFixed(2)}px) scale(${sn.toFixed(5)})`});}
     return {o,n};}
+  try{CSS.registerProperty({name:'--cam-k',syntax:'<number>',inherits:false,initialValue:'1'});}catch(_){}
 
   // the key that was pressed lights at once (the next table is laid out while the camera hangs), and the balloon stays where it hangs
   const keysOf=()=>[...document.querySelectorAll('#vtTop .vk[data-k]')];
@@ -54,26 +68,39 @@
   function unlight(){keysOf().forEach(k=>k.style.removeProperty('transition'));}
   const balls=()=>[document.querySelector('.oc-ball-cv'),document.querySelector('.oc-ball-hit')];
   function name(on){balls().forEach((el,i)=>{if(el)el.style.viewTransitionName=on?'cam-ball'+i:'';});}
-  function fly(from,to,run,done,ms){flying=true;light(to);oRAF(()=>oRAF(()=>fly2(from,to,run,done,ms)));}
+  // v344: the light from the window does not travel with the table: the light lying on the paper (the sheet's, the spreads') goes
+  // out in a blink before the camera moves and comes back slowly once it has stopped; the window's own light in the frame stays
+  const sheetDocs=()=>[...document.querySelectorAll('iframe')].map(f=>{try{return f.contentDocument;}catch(_){return null;}}).filter(d=>d&&d.documentElement);
+  function dim(on){const k=on?'cam-dim':'cam-undim';[document,...sheetDocs()].forEach(d=>{const h=d.documentElement;
+    if(d!==document&&!d.getElementById('camDimCss')){const st=d.createElement('style');st.id='camDimCss';st.textContent='html.cam-dim :is(.lt-dm,.lt-em){opacity:0!important;transition:opacity .14s linear!important}html.cam-undim :is(.lt-dm,.lt-em){transition:opacity .7s ease!important}';(d.head||h).appendChild(st);}
+    h.classList.remove('cam-dim','cam-undim');h.classList.add(k);});
+    clearTimeout(dim.t);if(!on)dim.t=oST(()=>[document,...sheetDocs()].forEach(d=>d.documentElement.classList.remove('cam-undim')),800);}
+  // and nothing on the new table slides into place after the camera has stopped («Так ляжет», its keys): they stand where they belong
+  function calmOn(){clearTimeout(calmOn.t);H.classList.add('cam-calm');}
+  function calmOff(){clearTimeout(calmOn.t);calmOn.t=oST(()=>H.classList.remove('cam-calm'),1000);}
+  function fly(from,to,run,done,ms){flying=true;light(to);calmOn();dim(true);oST(()=>oRAF(()=>fly2(from,to,run,done,ms)),140);}
   function fly2(from,to,run,done,ms){const dur=+(window.__ocCamMs||ms||1100);const src=spot(from,to);let dst=null;
     H.classList.add('cam-fly');H.dataset.camTo=to;name(true);
     let vt;try{vt=oSVT(()=>new Promise(res=>{const T0=performance.now();window.__ocCam=true;fastOn();try{run();}catch(e){console.error(e);}const T1=performance.now();
-      settle(()=>mode()===to&&!!spot(to,from),220).then(()=>{dst=spot(to,from);window.__ocCamT={run:Math.round(T1-T0),settle:Math.round(performance.now()-T1)};res();
+      let Tm=0;settle(()=>{if(mode()!==to)return false;if(!Tm)Tm=performance.now();loose=true;const ok=!!spot(to,from);loose=false;return ok;},220).then(()=>{dst=spot(to,from);window.__ocCamT={run:Math.round(T1-T0),mode:Tm?Math.round(Tm-T1):-1,settle:Math.round(performance.now()-T1)};res();
         /* what is still to come runs out at once while the new table is too faint to be seen, then nothing is hurried any more */const t1=performance.now();(function fin(){finishAll();if(performance.now()-t1<320)oST(fin,16);else{fastOff();window.__ocCam=false;}})();});}));}
-    catch(e){fastOff();window.__ocCam=false;flying=false;H.classList.remove('cam-fly');name(false);unlight();run();done&&done();return;}
+    catch(e){fastOff();window.__ocCam=false;flying=false;dim(false);calmOff();H.classList.remove('cam-fly');name(false);unlight();run();done&&done();return;}
     vt.ready.then(()=>{const o={duration:dur,easing:'linear',fill:'both'};
-      const z=zoom(src,dst);anims=[H.animate(z.o,{...o,pseudoElement:'::view-transition-old(root)'}),H.animate(z.n,{...o,pseudoElement:'::view-transition-new(root)'})];
+      const out=to==='manuscript';H.classList.toggle('cam-out',out);H.classList.toggle('cam-in',!out);heroVars(out?src:dst);
+      const z=zoom(src,dst,out);anims=[H.animate(z.o,{...o,pseudoElement:'::view-transition-old(root)'}),H.animate(z.n,{...o,pseudoElement:'::view-transition-new(root)'})];
       /* the new table is live: while it is still faint the camera aims again at where its cell has really come to rest */
-      [120,260,420].forEach(t=>oST(()=>{if(anims.length!==2)return;const d=spot(to,from);if(!d||!dst||Math.abs(d.x-dst.x)+Math.abs(d.y-dst.y)+Math.abs(d.w-dst.w)<2)return;dst=d;const z2=zoom(src,dst);try{anims[0].effect.setKeyframes(z2.o);anims[1].effect.setKeyframes(z2.n);}catch(_){}},t));
+      [120,260,420].forEach(t=>oST(()=>{if(anims.length!==2)return;const d=spot(to,from);if(!d||!dst||Math.abs(d.x-dst.x)+Math.abs(d.y-dst.y)+Math.abs(d.w-dst.w)<2)return;dst=d;if(!out)heroVars(dst);const z2=zoom(src,dst,out);try{anims[0].effect.setKeyframes(z2.o);anims[1].effect.setKeyframes(z2.n);}catch(_){}},t));
+      if(rush){rush=false;hurry();}
       if(window.__ocCamPause)anims.forEach(a=>a.pause());}).catch(e=>{window.__ocCamErr=String(e);});vt.finished.catch(e=>{window.__ocCamErr=String(e);});
-    vt.finished.finally(()=>{anims=[];flying=false;H.classList.remove('cam-fly');name(false);unlight();delete H.dataset.camTo;window.__ocCam=false;fastOff();
+    vt.finished.finally(()=>{anims=[];flying=false;rush=false;H.classList.remove('cam-fly','cam-out','cam-in');heroVars(null);dim(false);calmOff();name(false);unlight();delete H.dataset.camTo;window.__ocCam=false;fastOff();
       /* the last press wins: a key pressed in flight replaces the rest of a long way */const q=queued;queued=null;if(q)whenCalm(q);else if(done)done();});}
   // v342: a press kept for after the flight waits till the book has finished opening or closing (else the book, still coming, won)
   const calm=()=>{const s=window.__ocBkState?.();return !s||(!s.busy&&!s.wait);};
   function whenCalm(f,t0=performance.now()){if(calm()||performance.now()-t0>4000){f();return;}oST(()=>whenCalm(f,t0),40);}
   // a press during the flight lands the camera at once
   // v342: … not with a jump: the rest of the flight runs out quickly (a fifth of a second), then the next one starts
-  const hurry=()=>anims.forEach(a=>{try{const T=a.effect.getComputedTiming(),left=(T.endTime||0)-(a.currentTime||0);if(left>200)a.updatePlaybackRate(Math.max(a.playbackRate,left/180));}catch(_){}});
+  /* v344: a press while the new table is still being laid out (the camera not yet moving) hurries the flight once it starts */let rush=false;
+  const hurry=()=>{if(flying&&!anims.length)rush=true;anims.forEach(a=>{try{const T=a.effect.getComputedTiming(),left=(T.endTime||0)-(a.currentTime||0);if(left>200)a.updatePlaybackRate(Math.max(a.playbackRate,left/180));}catch(_){}});};
   addEventListener('pointerdown',e=>{if(!flying)return;if(e.target?.closest?.('#vtTop .vk'))return;hurry();},true);
 
   // ——— every way of going from one table to another passes here ———
