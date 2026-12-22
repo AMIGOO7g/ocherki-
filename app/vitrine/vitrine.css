@@ -241,7 +241,7 @@ html.vt-pre #vtTop,html.vt-clip #vtTop{clip-path:inset(60px 0 -100vh 0)}
 #vtStart .vs-nz{position:absolute;inset:0;background:url(../../assets/vitrine/noise-tile.jpg) 0 0/640px 640px repeat;mix-blend-mode:screen;opacity:0;pointer-events:none}
 /* v346: a fifth quieter, and it comes to rest softly with the photo (it ran in faster and faster and stopped dead: a jolt of light at the end) */
 #vtStart.ph .vs-nz{animation:vsNz 6s cubic-bezier(.45,.05,.4,1) both}
-@keyframes vsNz{0%{opacity:0}40%{opacity:.064}100%{opacity:.256}}
+@keyframes vsNz{0%{opacity:0}40%{opacity:.028}100%{opacity:.11}}/* v349: the noise of the start much quieter (.256 → .11: it was seen as a grain over the whole photograph) */
 #vtStart .vs-dim{position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 48%,rgba(20,22,20,.25),rgba(20,22,20,.6))}
 #vtStart .vs-c{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6vw}
 #vtStart .vs-lgw{position:relative;width:120px;height:120px;opacity:0;transition:opacity 2s ease .5s}
