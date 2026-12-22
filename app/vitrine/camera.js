@@ -72,6 +72,7 @@
     /* v347: the old table is taken as a picture for one frame only — the new one is laid out afterwards, live, under that picture
        (it was laid out inside the picture-taking: the whole screen, the clock too, stood still until it was ready). While it is
        being laid out the picture stands still over it and the clock goes on; then the camera flies */
+    /* v348: nothing of an earlier flight is left on the pictures */H.getAnimations().forEach(a=>{if(String(a.effect?.pseudoElement||'').startsWith('::view-transition'))try{a.cancel();}catch(_){}});
     let vt;try{vt=oSVT(()=>{});}catch(e){fastOff();window.__ocCam=false;flying=false;calmOff();H.classList.remove('cam-fly');name(false);unlight();run();done&&done();return;}
     let holds=[];const o={duration:dur,easing:'linear',fill:'both'};
     const go=()=>{const out=(from==='write'&&to==='manuscript')?true:(from==='manuscript'&&to==='write')?false:null;H.classList.toggle('cam-out',out===true);H.classList.toggle('cam-in',out===false);if(out!=null)heroVars(out?src:dst);
@@ -86,7 +87,7 @@
         let Tm=0,last='';settle(()=>{if(mode()!==to)return false;if(!Tm)Tm=performance.now();loose=true;const d=spot(to,from);loose=false;if(!d)return false;const k=[d.x,d.y,d.w,d.h].map(Math.round).join();const ok=k===last;last=k;return ok;},260).then(()=>{loose=true;dst=spot(to,from);loose=false;/* v347: «Писать» is aimed at where its sheet rests (it may still be coming back from aside) */if(to==='write'&&restW)dst=restW;window.__ocCamT={run:Math.round(T1-T0),mode:Tm?Math.round(Tm-T1):-1,settle:Math.round(performance.now()-T1)};go();
           const t1=performance.now();(function fin(){finishAll();if(performance.now()-t1<320)oST(fin,16);else{fastOff();window.__ocCam=false;if(from==='write'||to==='write')(function hold(){if(!flying)return;finishAll();oRAF(hold);})();}})();});});
     }).catch(e=>{window.__ocCamErr=String(e);});vt.finished.catch(e=>{window.__ocCamErr=String(e);});
-    vt.finished.finally(()=>{holds.forEach(a=>{try{a.cancel();}catch(_){}});holds=[];anims=[];flying=false;rush=false;H.classList.remove('cam-fly','cam-out','cam-in','cam-live');heroVars(null);calmOff();name(false);unlight();delete H.dataset.camTo;window.__ocCam=false;fastOff();
+    vt.finished.finally(()=>{holds.forEach(a=>{try{a.cancel();}catch(_){}});holds=[];/* v348: the flight's own motions go with it (they stayed on, held at their end: the next flight began from the last one's end — an empty table, a swollen book — and only then flew) */anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];flying=false;rush=false;H.classList.remove('cam-fly','cam-out','cam-in','cam-live');heroVars(null);calmOff();name(false);unlight();delete H.dataset.camTo;window.__ocCam=false;fastOff();
       /* the last press wins: a key pressed in flight replaces the rest of a long way */const q=queued;queued=null;if(q)whenCalm(q);else if(done)done();});}
   // v342: a press kept for after the flight waits till the book has finished opening or closing (else the book, still coming, won)
   const calm=()=>{const s=window.__ocBkState?.();return !s||(!s.busy&&!s.wait);};
