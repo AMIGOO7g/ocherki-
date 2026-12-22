@@ -397,9 +397,13 @@ html.vt[data-vt="g"] .rk-hy .hy-left::after{box-shadow:inset 0 12px 16px -8px rg
 html.vt .hy-pl{top:250px!important;height:1290px!important}
 html.vt .hy-fs,html.vt .hy-cp{translate:0 -129px!important}
 html.vt .hy-right{translate:0 -170px}
-/* the little spreads as prints: a cream margin and a warm shade */
-html.vt .hy-th .hy-tl{box-shadow:-7px -7px 0 #FBF8F1,-7px 7px 0 #FBF8F1,0 -7px 0 #FBF8F1,0 7px 0 #FBF8F1,-4px 12px 18px -6px rgba(70,45,20,.35)!important}
-html.vt .hy-th .hy-tr{box-shadow:7px -7px 0 #FBF8F1,7px 7px 0 #FBF8F1,0 -7px 0 #FBF8F1,0 7px 0 #FBF8F1,6px 12px 18px -6px rgba(70,45,20,.35)!important}
+/* v347: the little spreads lie on the table edge to edge (a cream margin round each half showed as white edges round dark
+   photographs): one thin rim round the whole spread — green on the light tables, white on the dark one — and a warm shade */
+html.vt .hy-th .hy-tl{box-shadow:-4px 12px 18px -6px rgba(70,45,20,.35)!important}
+html.vt .hy-th .hy-tr{box-shadow:6px 12px 18px -6px rgba(70,45,20,.35)!important}
+html.vt .rk-hy .hy-th:not(.hy-new){outline:1.5px solid rgba(23,58,43,.55);outline-offset:0}
+html.vt[data-vt="g"] .rk-hy .hy-th:not(.hy-new){outline:2px solid #EFE8D9}
+html.vt[data-vt="g"] .hy-th .hy-tl,html.vt[data-vt="g"] .hy-th .hy-tr{box-shadow:0 12px 20px -6px rgba(0,0,0,.55)!important}
 html.vt .hy-th em{margin-top:8px}
 /* the photographs' strip: no orange, the current one ringed green inside, the captions further from the edge */
 html.vt .hy-fs .hy-fc{outline:none!important;box-shadow:none!important;translate:0 -12px}
@@ -449,7 +453,7 @@ html.vt .rk-st .rk-top h3{font-family:'PTSerifCy','PT Serif',serif!important;fon
 /* the book: the spread a little higher; the strip of little spreads on its own recessed tray (vitrine.js lays the tray behind it) */
 html.vt .bk-spread{transform-origin:50% 0;translate:0 -50px;scale:.96}
 /* v342: the turning leaf is drawn over the spread's own box — it takes the same lift and size, or the book fell and rose at each turn */
-html.vt .bq-curl.bk-curl{transform-origin:50% 0;translate:0 -50px;scale:.96}
+html.vt .bq-curl.bk-curl:not(.hy-curl){transform-origin:50% 0;translate:0 -50px;scale:.96}/* v347: not the leaf of «Рукопись» (it took the book's lift and came down 50px lower and smaller: the spread jumped at each turn) */
 html.vt .bk-stripv{background:none!important;border:0!important;box-shadow:none!important;translate:0 -80px!important;height:200px!important;overflow:visible!important;z-index:2!important}
 html.vt .bk-stripv>.bk-strip{top:30px!important;margin-top:0!important}
 html.vt .bk-th{opacity:1!important;filter:none!important}
@@ -523,3 +527,28 @@ html.vt .oc-ncard.open,html.vt .oc-ncard.open .fl,html.vt .oc-ncard.open .bk{tra
 
 /* v347: while the camera flies only the table it goes to is seen live under the picture of the old one (the book, still closing, showed in the new one) */
 html.cam-live[data-cam-to="write"] :is(.bk-board,.rk-board),html.cam-live[data-cam-to="manuscript"] .bk-board,html.cam-live[data-cam-to="book"] .rk-board{visibility:hidden!important}
+/* v347: the book's strip — as much air under the little spreads as over them (a chapter's caption took three lines and the
+   strip stood tall for it): the chapter and its name on one line, the pages under them; the strip no taller than that */
+html.vt .bk-stripv{height:172px!important}
+html.vt .bk-stripv .bk-th em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.vt .bk-stripv .bk-th em :is(b,span){display:inline!important}
+html.vt .bk-stripv .bk-th em b+span::before{content:' · '}
+html.vt .bk-stripv .bk-th em small{display:block!important}
+/* and a thin rim round each little spread, as in «Рукопись»: green on the light tables, white on the dark one */
+html.vt .bk-board .bk-th:not(.bkv){outline:1.5px solid rgba(23,58,43,.55);outline-offset:0}
+html.vt[data-vt="g"] .bk-board .bk-th:not(.bkv){outline:2px solid #EFE8D9}
+/* v347: the keys of «Рукопись» (the middle column, the arrows by the spread and by the compositions) light as the top keys do —
+   the dark face, the cream sign and the ring come together in half a second (the face went dark at once and the sign lit slowly
+   after it: the old brass keys' 2.5 s glow) */
+html.vt .rk-hy .hy-kc .k::before{transition:background-color .5s ease,box-shadow .5s ease!important}
+html.vt .rk-hy .hy-kc .k,html.vt .rk-hy .hy-kc .k *,html.vt .rk-hy .hy-kc b{transition:color .5s ease,stroke .5s ease,filter .5s ease,-webkit-text-fill-color .5s ease!important}
+html.vt .rk-hy .hy-kc:hover .k::before{background:var(--vt-keyon)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.4),0 0 0 2px var(--vt-keyonb),0 8px 14px rgba(40,30,10,.22)!important}
+html.vt .rk-hy .hy-kc{transition:translate 70ms ease!important}
+html.vt .rk-hy .hy-kc:hover{transform:none!important;filter:none!important}
+html.vt .rk-hy .hy-kc:active{transform:none!important;translate:0 3px}
+html.vt .rk-hy .hy-kc.off:hover .k::before{background:var(--vt-key)!important;box-shadow:0 0 0 1px var(--vt-keyb),inset 0 2px 5px rgba(20,40,30,.28),var(--vt-sh)!important}
+html.vt .rk-hy .hy-kc.off:hover .k svg *{stroke:var(--vt-gr)!important}
+html.vt .rk-hy :is(.hy-lf,.hy-cp-ar button){background:var(--vt-key)!important;border:1px solid var(--vt-keyb)!important;color:var(--vt-gr)!important;box-shadow:var(--vt-sh)!important;transition:background-color .5s ease,border-color .5s ease,box-shadow .5s ease,color .5s ease,opacity .3s ease,translate 70ms ease!important}
+html.vt .rk-hy :is(.hy-lf,.hy-cp-ar button):hover{transform:none!important;background:var(--vt-keyon)!important;border-color:var(--vt-keyonb)!important;color:var(--vt-cr)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.4),inset 0 0 0 1px var(--vt-keyonb),0 8px 14px rgba(40,30,10,.22)!important}
+html.vt .rk-hy :is(.hy-lf,.hy-cp-ar button):active{transform:none!important;translate:0 3px}
+html.vt[data-vt="g"] .rk-hy :is(.hy-kc:not(.off):hover .k svg,.hy-lf:hover svg,.hy-cp-ar button:hover){filter:drop-shadow(0 0 1px rgba(255,250,236,.9)) drop-shadow(0 0 5px rgba(255,244,214,.45)) drop-shadow(0 0 12px rgba(255,238,200,.35))}
