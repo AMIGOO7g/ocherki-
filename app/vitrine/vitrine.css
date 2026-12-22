@@ -12,7 +12,7 @@ html.vt{
   --vt-legink:#F6F1E7;--vt-vig:rgba(70,45,15,.16);
   --vt-key:#F7F3EB;--vt-keyb:rgba(23,58,43,.75);--vt-keyon:#173A2B;--vt-keyonb:#173A2B;
   --vt-clk:#ECE5D7;--vt-clkring:rgba(23,58,43,.8);--vt-hand:#173A2B;
-  --vt-sh:0 6px 10px rgba(60,40,10,.18);--vt-winc:rgb(96,78,58);
+  --vt-sh:0 6px 10px rgba(60,40,10,.18);--vt-winc:rgb(72,78,76);
   --vt-ease:cubic-bezier(.4,0,.2,1);
 }
 html.vt[data-vt="v"]{--vt-mat:#E6DECE;--vt-rule:#173A2B;--vt-legink:#173A2B}
@@ -334,7 +334,7 @@ html.vt .wp-keys .wp-item.ref.is-stale .cap svg{color:var(--vt-gr)!important}
 html.vt .wp-keys .wp-item.ref.is-stale .lab,html.vt .shell:not(.is-night) .wp-item.ref.is-stale .lab{color:var(--vt-ink)!important;-webkit-text-fill-color:var(--vt-ink)!important}
 
 /* v339: the balloon's card in the middle, the room behind it dimmed and softened (fades in and out) */
-html.vt .oc-nveil{position:fixed;inset:0;z-index:2147482000;background:rgba(20,28,22,.28);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .5s ease}
+html.vt .oc-nveil{position:fixed;inset:0;z-index:2147482000;background:rgba(20,28,22,.46);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .5s ease}
 html.vt .oc-nveil.on{opacity:1;pointer-events:auto}
 
 /* ——— v340: the tags in «Рукопись» and the book: two arrows round the name; the one that has nowhere to go is pale; the open one is green ——— */
@@ -487,24 +487,38 @@ html.vt[data-vt="g"] .rk-hy .hy-th:is(.sw0,.sw1) .hy-hz{background:rgba(239,232,
 html.vt[data-vt="g"] .rk-hy .hy-sp>:is(.sw0,.sw1){outline-color:#EFE8D9!important;box-shadow:inset 0 0 0 999px rgba(239,232,217,.08)!important}
 /* v344: on the dark table the words in the recessed plates are lit as the medallion's are (the same pale light), and a key lights
    so when the hand comes over it */
-html.vt[data-vt="g"] .bk-keys .bk-k{text-shadow:0 0 1px rgba(255,250,236,.9),0 0 5px rgba(255,244,214,.45),0 0 12px rgba(255,238,200,.3)}
-html.vt[data-vt="g"] .bk-keys .bk-k :is(b,span){text-shadow:0 0 4px rgba(255,244,214,.3)}
 html.vt[data-vt="g"] :is(#vtTop,.vt-more) .vk svg{transition:filter .5s ease}
 html.vt[data-vt="g"] :is(#vtTop .vk:hover,.vt-more .vk:hover,#vtTop .hk:has(.lab:hover) .vk) svg{filter:drop-shadow(0 0 1px rgba(255,250,236,.9)) drop-shadow(0 0 5px rgba(255,244,214,.45)) drop-shadow(0 0 12px rgba(255,238,200,.35))}
-html.vt[data-vt="g"] .bk-keys button.bk-k{transition:text-shadow .5s ease,translate 70ms ease}
-html.vt[data-vt="g"] .bk-keys button.bk-k:hover{text-shadow:0 0 1px rgba(255,250,236,1),0 0 6px rgba(255,244,214,.6),0 0 16px rgba(255,238,200,.45)}
+/* v345: on the dark table the words of the plates are sharp at rest; under the hand the word itself lights — brighter, with a
+   narrow halo close round the letters (the wide soft glow looked like blurred eyes), and no lit square behind it */
+html.vt[data-vt="g"] .bk-keys button.bk-k:hover{background:none!important}
+html.vt[data-vt="g"] .bk-keys button.bk-k,html.vt[data-vt="g"] .bk-keys button.bk-k :is(b,span){transition:color .35s ease,-webkit-text-fill-color .35s ease,text-shadow .35s ease,opacity .35s ease}
+html.vt[data-vt="g"] .bk-keys button.bk-k:hover{color:#FFFDF6!important;-webkit-text-fill-color:#FFFDF6!important;text-shadow:0 0 2px rgba(255,248,228,.9),0 0 7px rgba(255,244,214,.45)}
+html.vt[data-vt="g"] .bk-keys button.bk-k:hover :is(b,span){opacity:1;color:#FFF8E8!important;-webkit-text-fill-color:#FFF8E8!important;text-shadow:0 0 2px rgba(255,248,228,.6)}
 html.vt .bk-stripv{-webkit-mask:linear-gradient(90deg,transparent var(--vt-cl,0px),#000 calc(var(--vt-cl,0px) + 46px),#000 calc(100% - var(--vt-cr2,0px) - 46px),transparent calc(100% - var(--vt-cr2,0px)))!important;mask:linear-gradient(90deg,transparent var(--vt-cl,0px),#000 calc(var(--vt-cl,0px) + 46px),#000 calc(100% - var(--vt-cr2,0px) - 46px),transparent calc(100% - var(--vt-cr2,0px)))!important}
 /* v344: the thing followed stays whole: the table round it fades on its own (--cam-k, set by camera.js frame by frame), the sheet
    or the spread itself never melts; drawing back, the sheet lies over the table it comes down onto until it is in its cell */
 html.cam-fly:is(.cam-out,.cam-in)::view-transition-old(root),html.cam-fly:is(.cam-out,.cam-in)::view-transition-new(root){-webkit-mask:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent),linear-gradient(transparent,#000 64px,#000 calc(100% - 96px),transparent),linear-gradient(#000,#000) calc(var(--cam-hx0) - 10px) calc(var(--cam-hy0) - 10px)/calc(var(--cam-hx1) - var(--cam-hx0) + 20px) calc(var(--cam-hy1) - var(--cam-hy0) + 20px) no-repeat,linear-gradient(rgba(0,0,0,var(--cam-k,1)),rgba(0,0,0,var(--cam-k,1)));-webkit-mask-composite:source-in,source-in,source-over;mask:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent),linear-gradient(transparent,#000 64px,#000 calc(100% - 96px),transparent),linear-gradient(#000,#000) calc(var(--cam-hx0) - 10px) calc(var(--cam-hy0) - 10px)/calc(var(--cam-hx1) - var(--cam-hx0) + 20px) calc(var(--cam-hy1) - var(--cam-hy0) + 20px) no-repeat,linear-gradient(rgba(0,0,0,var(--cam-k,1)),rgba(0,0,0,var(--cam-k,1)));mask-composite:intersect,intersect,add}
 html.cam-fly.cam-out::view-transition-old(root){z-index:2}
 html.cam-fly.cam-out::view-transition-new(root){z-index:1}
-/* v344: the light lying on the paper goes out before the camera moves and comes back once it stands (the window's light stays) */
-html.cam-dim :is(.bk-lt,.rk-lt){opacity:0!important;transition:opacity .14s linear!important}
-html.cam-undim :is(.bk-lt,.rk-lt){transition:opacity .7s ease!important}
+/* v345: one clean light in the room — the window's, in the frame, standing still. The warm (yellow) light that lay on each spread
+   and page of «Книга» and «Рукопись» goes: it was not the constructor's cream, and it travelled with the table in flight */
+html.vt :is(.bk-lt,.rk-lt){display:none!important}
 /* v344: after the flight «Так ляжет» and its keys stand at once where they belong (they slid there a moment after landing) */
 html.cam-calm .shell.wp-on .wp-pane{transition:transform 1.15s cubic-bezier(.55,.05,.3,1),opacity .6s ease!important}
 html.cam-calm .wp-keys{transition-property:opacity!important}
 html.cam-calm .editor-paper-wrap{transition-property:opacity!important}
 /* v344: «вы здесь» on the dark table — cream (the green ring was lost on the green) */
 html.vt[data-vt="g"] .hy-ring{border-color:#EFE8D9!important}
+/* v345: the notes' card in the middle is larger, its words and its buttons too (for older eyes) */
+html.vt .oc-ncard .bk{padding:24px 24px 16px}
+html.vt .oc-ncard h3{font-size:18px;margin-bottom:16px}
+html.vt .oc-ncard .ls{gap:12px}
+html.vt .oc-ncard .ocn{padding:14px 18px 13px}
+html.vt .oc-ncard .ocn p{font-size:22px;line-height:1.3;margin-bottom:10px}
+html.vt .oc-ncard .ocn span{gap:8px 22px}
+html.vt .oc-ncard .ocn button{font-size:20px}
+html.vt .oc-ncard .ocn-none{font-size:20px}
+html.vt .oc-ncard .x{width:38px;height:38px;line-height:38px;font-size:28px;right:12px;top:10px}
+html.vt .oc-ncard .pg{font-size:18px;gap:20px}
+html.vt .oc-ncard .pg button{width:36px;height:36px;line-height:34px;font-size:26px}
