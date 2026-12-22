@@ -383,16 +383,16 @@
     // v285: the heavy part (strip, plates, the spread) is done first with the book unseen; it moves only two frames later, in one
     // smooth movement (started in the same frame, the first part of its way was lost — the book came in with a jerk)
     fromMs0=fromMs;fromAr0=fromAr;board.style.visibility='hidden';board.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{board.style.visibility='';board.style.opacity='';board.classList.remove('bk-now');come0();}));}
-  function come0(){const fromMs=fromMs0,fromAr=fromAr0;stripCalm=performance.now()+(fromMs||fromAr?1100:2600);
+  function come0(){const fromMs=fromMs0,fromAr=fromAr0,quick=fromMs||fromAr||camIn0;/* v347: brought by the camera from «Писать» its plates and strip come as soon as from «Рукопись» */stripCalm=performance.now()+(quick?1100:2600);
     // v286: the plates come out from under the book as it comes to rest — the compositions' column to the left (its little spreads
     // come once the spread is open), the settings, the file and the notes to the right, one after another
-    {const d=fromMs||fromAr?560:1060;untuck();vars.hidden=false;vars.dataset.key='';vplace();try{syncVars(fromMs||fromAr?cur:(want0>=0?want0:cur));}catch(_){}// v287: the frames of the spread it opens on, at once
+    {const d=quick?560:1060;untuck();vars.hidden=false;vars.dataset.key='';vplace();try{syncVars(fromMs||fromAr?cur:(want0>=0?want0:cur));}catch(_){}// v287: the frames of the spread it opens on, at once
       slideIn(vars,-1,d);slideIn(kl,1,d+60);slideIn(kr,1,d+140);cap.animate([{opacity:0},{opacity:1}],{duration:500,delay:d,easing:'ease-out',fill:'backwards'});
       setTimeout(()=>{if(!isOpen)return;const b0=busy;busy=false;try{syncNotes();}catch(_){}busy=b0;},d+220);}
     {const v=$('.bk-stripv'),t0=performance.now();v.getAnimations().forEach(a=>{try{a.cancel();}catch(_){}});v.style.opacity='0';
       // v289: the little spreads come last — out from under the book's lower edge, once the plates are out and the ones in sight are
       // drawn (they are drawn only when the book rests; the strip came out empty and filled before the eye)
-      const after=(fromMs||fromAr?560:1060)+420,token=openUid+':'+t0;come0.strip=token;
+      const after=(quick?560:1060)+420,token=openUid+':'+t0;come0.strip=token;
       const ready=()=>{const vr=v.getBoundingClientRect();for(let k=Math.max(0,cur-4);k<=Math.min(n-1,cur+4);k++){const el=strip.children[k];if(!el)continue;const r=el.getBoundingClientRect();if(r.right<vr.left||r.left>vr.right)continue;if(!filled.has(k)&&!el.children[0]?.firstElementChild)return false;}return true;};
       const wait=()=>{if(!isOpen||come0.strip!==token)return;/* v327: the strip waits for the book to come to its spread (it came out at the cover and then slid aside) */const there=!(want0>0)||cur===want0;if(!there)wait.at=0;else if(!wait.at)wait.at=performance.now();const el=performance.now()-t0,calm=performance.now()>=stripCalm&&!flipping&&there&&performance.now()-wait.at>260;
         if(el<after||!(calm&&ready())&&el<Math.max(after,stripCalm-t0)+(want0>0?5200:2500)){setTimeout(wait,120);return;}paintStrip();
@@ -406,6 +406,7 @@
       if(fromMs&&want0>0&&!camIn0){const tw=want0;clearTimeout(leafT);leafT=setTimeout(()=>{leafT=0;if(isOpen&&tw>0&&cur!==tw)turnTo(tw);},1450);}}
     else{// from the editor: the desk goes off to the left, «Так ляжет» fades, the book comes in closed from the right (its cover up)
       // and, once it lies, opens — one leaf, straight on the spread of the sheet being written
+      /* v347: brought straight from «Писать» by the camera the book is already open on the sheet's spread — no cover, no leaf to turn */if(camIn0){aside(true,0);clearTimeout(paneT);H.classList.add('bk-paneoff');setTimeout(()=>{busy=false;try{syncVars();}catch(_){}},140);return;}
       aside(true,760);const p=pane(),target=want0;// v287: the spread the book opens on, kept before the cover is laid (v286 lost it: every book opened on its cover)
       /* v298: «Так ляжет» goes off to the right whole, not fading, before the book comes in over its place */
       if(p){const w=p.getBoundingClientRect();paneFade=p.animate([{translate:'0px 0px'},{translate:`${Math.max(0,innerWidth-w.left)+40}px 0px`}],{duration:520,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards',composite:'add'});}

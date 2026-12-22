@@ -5,7 +5,7 @@
   const ORD={write:0,manuscript:1,book:2};
   const mode=()=>{if(H.classList.contains('bk-on'))return 'book';if(shell.classList.contains('is-manuscript')||H.classList.contains('rk-on'))return 'manuscript';if(document.getElementById('bookPreviewModal')?.classList.contains('open'))return 'book';return 'write';};
   const still=()=>{try{if(localStorage.getItem('oc-cam-still')==='1')return true;}catch(_){}return matchMedia('(prefers-reduced-motion: reduce)').matches;};
-  let flying=false,anims=[],queued=null,pend=0;
+  let flying=false,anims=[],queued=null,pend=0,restW=null;addEventListener('resize',()=>{restW=null;});
 
   // ——— time runs fast while the camera is in the air: the screens' own delays and motions are over almost at once ———
   const oST=window.setTimeout.bind(window),oCT=window.clearTimeout.bind(window),oRAF=window.requestAnimationFrame.bind(window),oCAF=window.cancelAnimationFrame.bind(window);
@@ -45,12 +45,12 @@
   // the table round it comes in after. (The old way faded both whole pictures into each other: the sheet melted half way.)
   const F=36;
   function heroVars(r){if(!r){H.style.removeProperty('--cam-hx0');return;}const set=(k,v)=>H.style.setProperty(k,v.toFixed(1)+'px');set('--cam-hx0',r.x);set('--cam-hx1',r.x+r.w);set('--cam-hy0',r.y);set('--cam-hy1',r.y+r.h);}
-  function zoom(src,dst,out){const W=innerWidth,Hh=innerHeight;
+  function zoom(src,dst,out,wb){const W=innerWidth,Hh=innerHeight;
     if(!src)src={x:W*.3,y:Hh*.3,w:W*.4,h:Hh*.4};if(!dst)dst={x:0,y:0,w:W,h:Hh};
     const r=Math.sqrt((src.w/dst.w)*(src.h/dst.h)),sc={x:src.x+src.w/2,y:src.y+src.h/2},dc={x:dst.x+dst.w/2,y:dst.y+dst.h/2};
     const o=[],n=[];
-    for(let i=0;i<=60;i++){const t=i/60,p=out==null?ease(t):.5-.5*Math.cos(Math.PI*t);/* v346: to and from «Писать» an even glide (the cubic one did most of its way at the very end: all came at the last moment) */const sn=Math.pow(r,1-p),so=sn/r;const P={x:sc.x+(dc.x-sc.x)*p,y:sc.y+(dc.y-sc.y)*p};
-      /* v346: the two tables pass into each other while the sheet flies — never an empty table between them (the old went before the new came) */const oo=out==null?1-smooth(.4,.85,p):out?1-smooth(.8,.97,p):1-smooth(.55,.92,p),no=out==null?smooth(.12,.6,p):out?smooth(0,.12,p):smooth(0,.1,p);
+    for(let i=0;i<=60;i++){const t=i/60,p=out==null&&!wb?ease(t):.5-.5*Math.cos(Math.PI*t);/* v346: to and from «Писать» an even glide (the cubic one did most of its way at the very end: all came at the last moment) */const sn=Math.pow(r,1-p),so=sn/r;const P={x:sc.x+(dc.x-sc.x)*p,y:sc.y+(dc.y-sc.y)*p};
+      /* v346: the two tables pass into each other while the sheet flies — never an empty table between them (the old went before the new came) */const oo=wb?1-smooth(.3,.75,p):out==null?1-smooth(.4,.85,p):out?1-smooth(.8,.97,p):1-smooth(.55,.92,p),no=wb?smooth(.1,.5,p):out==null?smooth(.12,.6,p):out?smooth(0,.12,p):smooth(0,.1,p);
       const ok=out?1-smooth(.02,.34,p):1,nk=out===false?smooth(.25,.68,p):1;
       o.push({offset:t,opacity:oo.toFixed(3),'--cam-k':ok.toFixed(3),transform:`translate(${(P.x-so*sc.x).toFixed(2)}px,${(P.y-so*sc.y).toFixed(2)}px) scale(${so.toFixed(5)})`});
       n.push({offset:t,opacity:no.toFixed(3),'--cam-k':nk.toFixed(3),transform:`translate(${(P.x-sn*dc.x).toFixed(2)}px,${(P.y-sn*dc.y).toFixed(2)}px) scale(${sn.toFixed(5)})`});}
@@ -67,20 +67,26 @@
   function calmOn(){clearTimeout(calmOn.t);H.classList.add('cam-calm');}
   function calmOff(){clearTimeout(calmOn.t);calmOn.t=oST(()=>H.classList.remove('cam-calm'),1000);}
   function fly(from,to,run,done,ms){flying=true;light(to);calmOn();oRAF(()=>oRAF(()=>fly2(from,to,run,done,ms)));}
-  function fly2(from,to,run,done,ms){const dur=+(window.__ocCamMs||ms||1100);const src=spot(from,to);let dst=null;
+  function fly2(from,to,run,done,ms){const dur=+(window.__ocCamMs||ms||1100);const src=spot(from,to);let dst=null;if(from==='write'&&src)restW=src;
     H.classList.add('cam-fly');H.dataset.camTo=to;name(true);
-    let vt;try{vt=oSVT(()=>new Promise(res=>{const T0=performance.now();window.__ocCam=true;fastOn();try{run();}catch(e){console.error(e);}const T1=performance.now();
-      let Tm=0,last='';settle(()=>{if(mode()!==to)return false;if(!Tm)Tm=performance.now();loose=true;const d=spot(to,from);loose=false;if(!d)return false;/* v345: the place must stand still for two looks (it moved after the camera had aimed: a jerk) */const k=[d.x,d.y,d.w,d.h].map(Math.round).join();const ok=k===last;last=k;return ok;},260).then(()=>{dst=spot(to,from);window.__ocCamT={run:Math.round(T1-T0),mode:Tm?Math.round(Tm-T1):-1,settle:Math.round(performance.now()-T1)};res();
-        /* what is still to come runs out at once while the new table is too faint to be seen, then nothing is hurried any more */const t1=performance.now();(function fin(){finishAll();if(performance.now()-t1<320)oST(fin,16);else{fastOff();window.__ocCam=false;/* v346: to and from «Писать» what the new table still brings in (its little spreads, its plates) is there at once while the camera flies — it faded in during the flight and showed at the very end */if(from==='write'||to==='write')(function hold(){if(!flying)return;finishAll();oRAF(hold);})();}})();});}));}
-    catch(e){fastOff();window.__ocCam=false;flying=false;calmOff();H.classList.remove('cam-fly');name(false);unlight();run();done&&done();return;}
-    vt.ready.then(()=>{const o={duration:dur,easing:'linear',fill:'both'};
-      /* v345: the sheet's own way (to and from «Писать») keeps the sheet whole; between «Рукопись» and «Книга» the two pictures pass into each other as in v343 (the two spreads, not quite alike, showed double) */const out=(from==='write'||to==='write')?to==='manuscript':null;H.classList.toggle('cam-out',out===true);H.classList.toggle('cam-in',out===false);if(out!=null)heroVars(out?src:dst);
-      const z=zoom(src,dst,out);anims=[H.animate(z.o,{...o,pseudoElement:'::view-transition-old(root)'}),H.animate(z.n,{...o,pseudoElement:'::view-transition-new(root)'})];
+    /* v347: the old table is taken as a picture for one frame only — the new one is laid out afterwards, live, under that picture
+       (it was laid out inside the picture-taking: the whole screen, the clock too, stood still until it was ready). While it is
+       being laid out the picture stands still over it and the clock goes on; then the camera flies */
+    window.__CL=[];const MK=n=>window.__CL.push(n+':'+Math.round(performance.now()));MK('start');let vt;try{vt=oSVT(()=>{MK('cb');});}catch(e){fastOff();window.__ocCam=false;flying=false;calmOff();H.classList.remove('cam-fly');name(false);unlight();run();done&&done();return;}
+    let holds=[];const o={duration:dur,easing:'linear',fill:'both'};
+    const go=()=>{const out=(from==='write'&&to==='manuscript')?true:(from==='manuscript'&&to==='write')?false:null;H.classList.toggle('cam-out',out===true);H.classList.toggle('cam-in',out===false);if(out!=null)heroVars(out?src:dst);
+      const wb=(from==='write'&&to==='book')||(from==='book'&&to==='write');const z=zoom(src,dst,out,wb);anims=[H.animate(z.o,{...o,pseudoElement:'::view-transition-old(root)'}),H.animate(z.n,{...o,pseudoElement:'::view-transition-new(root)'})];holds.forEach(a=>{try{a.cancel();}catch(_){}});holds=[];
       /* the new table is live: while it is still faint the camera aims again at where its cell has really come to rest */
-      [120].forEach(t=>oST(()=>{if(anims.length!==2)return;const d=spot(to,from);if(!d||!dst||Math.abs(d.x-dst.x)+Math.abs(d.y-dst.y)+Math.abs(d.w-dst.w)<2)return;dst=d;if(out===false)heroVars(dst);const z2=zoom(src,dst,out);try{anims[0].effect.setKeyframes(z2.o);anims[1].effect.setKeyframes(z2.n);}catch(_){}},t));
+      [120].forEach(t=>oST(()=>{if(anims.length!==2||(to==='write'&&restW))return;const d=spot(to,from);window.__CL.push('re '+JSON.stringify(d));if(!d||!dst||Math.abs(d.x-dst.x)+Math.abs(d.y-dst.y)+Math.abs(d.w-dst.w)<2)return;dst=d;if(out===false)heroVars(dst);const z2=zoom(src,dst,out,wb);try{anims[0].effect.setKeyframes(z2.o);anims[1].effect.setKeyframes(z2.n);}catch(_){}},t));
       if(rush){rush=false;hurry();}
-      if(window.__ocCamPause)anims.forEach(a=>a.pause());}).catch(e=>{window.__ocCamErr=String(e);});vt.finished.catch(e=>{window.__ocCamErr=String(e);});
-    vt.finished.finally(()=>{anims=[];flying=false;rush=false;H.classList.remove('cam-fly','cam-out','cam-in');heroVars(null);calmOff();name(false);unlight();delete H.dataset.camTo;window.__ocCam=false;fastOff();
+      if(window.__ocCamPause)anims.forEach(a=>a.pause());};
+    vt.ready.then(()=>{MK('ready');H.classList.add('cam-live');const ho={duration:60000,fill:'both'};
+      holds=[H.animate([{opacity:1},{opacity:1}],{...ho,pseudoElement:'::view-transition-old(root)'}),H.animate([{opacity:0},{opacity:0}],{...ho,pseudoElement:'::view-transition-new(root)'})];
+      oRAF(()=>{MK('run');const T0=performance.now();window.__ocCam=true;fastOn();try{run();}catch(e){console.error(e);}const T1=performance.now();
+        let Tm=0,last='';settle(()=>{if(mode()!==to)return false;if(!Tm)Tm=performance.now();loose=true;const d=spot(to,from);loose=false;if(!d)return false;const k=[d.x,d.y,d.w,d.h].map(Math.round).join();const ok=k===last;last=k;return ok;},260).then(()=>{loose=true;dst=spot(to,from);loose=false;/* v347: «Писать» is aimed at where its sheet rests (it may still be coming back from aside) */if(to==='write'&&restW)dst=restW;window.__ocCamT={run:Math.round(T1-T0),mode:Tm?Math.round(Tm-T1):-1,settle:Math.round(performance.now()-T1)};MK('go');window.__CL.push('src '+JSON.stringify(src)+' dst '+JSON.stringify(dst));go();
+          const t1=performance.now();(function fin(){finishAll();if(performance.now()-t1<320)oST(fin,16);else{fastOff();window.__ocCam=false;if(from==='write'||to==='write')(function hold(){if(!flying)return;finishAll();oRAF(hold);})();}})();});});
+    }).catch(e=>{window.__ocCamErr=String(e);});vt.finished.catch(e=>{window.__ocCamErr=String(e);});
+    vt.finished.finally(()=>{holds.forEach(a=>{try{a.cancel();}catch(_){}});holds=[];anims=[];flying=false;rush=false;H.classList.remove('cam-fly','cam-out','cam-in','cam-live');heroVars(null);calmOff();name(false);unlight();delete H.dataset.camTo;window.__ocCam=false;fastOff();
       /* the last press wins: a key pressed in flight replaces the rest of a long way */const q=queued;queued=null;if(q)whenCalm(q);else if(done)done();});}
   // v342: a press kept for after the flight waits till the book has finished opening or closing (else the book, still coming, won)
   const calm=()=>{const s=window.__ocBkState?.();return !s||(!s.busy&&!s.wait);};
@@ -98,9 +104,10 @@
     if(flying){queued=()=>cam(target,run);hurry();return;}
     if(!(from in ORD)||!(target in ORD)||from===target)return run(target);
     // the long way, «Писать» ↔ «Книга», goes through «Рукопись» and hovers over it
-    if(Math.abs(ORD[target]-ORD[from])===2){fly(from,'manuscript',()=>run('manuscript'),()=>oST(()=>cam(target,run,800),120),800);return;}
-    if(target==='book')return prep(()=>fly(from,target,()=>run(target),null,ms));
-    fly(from,target,()=>run(target),null,ms);}
+    /* v347: «Писать» ↔ «Книга» in one flight, straight (it went through «Рукопись»: two flights, twice as long) */
+    /* v347: «Писать» ↔ «Книга» straight: a shorter flight (the sheet and the spread are much of a size) */const wbms=(from==='write'||target==='write')&&(from==='book'||target==='book')?900:ms;
+    if(target==='book')return prep(()=>fly(from,target,()=>run(target),null,wbms));
+    fly(from,target,()=>run(target),null,wbms);}
   // the book is laid out before the camera goes up to it (a book being laid out under a flying camera froze the flight); if that
   // takes longer than a moment the girl runs in the middle meanwhile
   function prep(go){let fresh=0;try{fresh=window.__ocherkiBook?.fresh?.()||0;}catch(_){}const steps=window.__ocherkiBookInSteps;
