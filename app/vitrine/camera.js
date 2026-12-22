@@ -49,9 +49,9 @@
     if(!src)src={x:W*.3,y:Hh*.3,w:W*.4,h:Hh*.4};if(!dst)dst={x:0,y:0,w:W,h:Hh};
     const r=Math.sqrt((src.w/dst.w)*(src.h/dst.h)),sc={x:src.x+src.w/2,y:src.y+src.h/2},dc={x:dst.x+dst.w/2,y:dst.y+dst.h/2};
     const o=[],n=[];
-    for(let i=0;i<=60;i++){const t=i/60,p=ease(t);const sn=Math.pow(r,1-p),so=sn/r;const P={x:sc.x+(dc.x-sc.x)*p,y:sc.y+(dc.y-sc.y)*p};
-      const oo=out==null?1-smooth(.4,.85,p):out?1-smooth(.78,.97,p):1-smooth(.5,.9,p),no=out==null?smooth(.12,.6,p):out?smooth(.1,.5,p):smooth(0,.12,p);
-      const ok=out?1-smooth(.04,.42,p):1,nk=out===false?smooth(.45,.9,p):1;
+    for(let i=0;i<=60;i++){const t=i/60,p=out==null?ease(t):.5-.5*Math.cos(Math.PI*t);/* v346: to and from «Писать» an even glide (the cubic one did most of its way at the very end: all came at the last moment) */const sn=Math.pow(r,1-p),so=sn/r;const P={x:sc.x+(dc.x-sc.x)*p,y:sc.y+(dc.y-sc.y)*p};
+      /* v346: the two tables pass into each other while the sheet flies — never an empty table between them (the old went before the new came) */const oo=out==null?1-smooth(.4,.85,p):out?1-smooth(.8,.97,p):1-smooth(.55,.92,p),no=out==null?smooth(.12,.6,p):out?smooth(0,.12,p):smooth(0,.1,p);
+      const ok=out?1-smooth(.02,.34,p):1,nk=out===false?smooth(.25,.68,p):1;
       o.push({offset:t,opacity:oo.toFixed(3),'--cam-k':ok.toFixed(3),transform:`translate(${(P.x-so*sc.x).toFixed(2)}px,${(P.y-so*sc.y).toFixed(2)}px) scale(${so.toFixed(5)})`});
       n.push({offset:t,opacity:no.toFixed(3),'--cam-k':nk.toFixed(3),transform:`translate(${(P.x-sn*dc.x).toFixed(2)}px,${(P.y-sn*dc.y).toFixed(2)}px) scale(${sn.toFixed(5)})`});}
     return {o,n};}
@@ -71,7 +71,7 @@
     H.classList.add('cam-fly');H.dataset.camTo=to;name(true);
     let vt;try{vt=oSVT(()=>new Promise(res=>{const T0=performance.now();window.__ocCam=true;fastOn();try{run();}catch(e){console.error(e);}const T1=performance.now();
       let Tm=0,last='';settle(()=>{if(mode()!==to)return false;if(!Tm)Tm=performance.now();loose=true;const d=spot(to,from);loose=false;if(!d)return false;/* v345: the place must stand still for two looks (it moved after the camera had aimed: a jerk) */const k=[d.x,d.y,d.w,d.h].map(Math.round).join();const ok=k===last;last=k;return ok;},260).then(()=>{dst=spot(to,from);window.__ocCamT={run:Math.round(T1-T0),mode:Tm?Math.round(Tm-T1):-1,settle:Math.round(performance.now()-T1)};res();
-        /* what is still to come runs out at once while the new table is too faint to be seen, then nothing is hurried any more */const t1=performance.now();(function fin(){finishAll();if(performance.now()-t1<320)oST(fin,16);else{fastOff();window.__ocCam=false;}})();});}));}
+        /* what is still to come runs out at once while the new table is too faint to be seen, then nothing is hurried any more */const t1=performance.now();(function fin(){finishAll();if(performance.now()-t1<320)oST(fin,16);else{fastOff();window.__ocCam=false;/* v346: to and from «Писать» what the new table still brings in (its little spreads, its plates) is there at once while the camera flies — it faded in during the flight and showed at the very end */if(from==='write'||to==='write')(function hold(){if(!flying)return;finishAll();oRAF(hold);})();}})();});}));}
     catch(e){fastOff();window.__ocCam=false;flying=false;calmOff();H.classList.remove('cam-fly');name(false);unlight();run();done&&done();return;}
     vt.ready.then(()=>{const o={duration:dur,easing:'linear',fill:'both'};
       /* v345: the sheet's own way (to and from «Писать») keeps the sheet whole; between «Рукопись» and «Книга» the two pictures pass into each other as in v343 (the two spreads, not quite alike, showed double) */const out=(from==='write'||to==='write')?to==='manuscript':null;H.classList.toggle('cam-out',out===true);H.classList.toggle('cam-in',out===false);if(out!=null)heroVars(out?src:dst);
@@ -117,9 +117,8 @@
   let raw=null;
   // v345: the book is laid out ahead — when the hand rests (no key, no click for 2.5 s on «Писать») or as it comes over «Рукопись» /
   // «Книга» — so that going there the camera does not wait for it (the first way to «Рукопись» stood still for most of a second)
-  let lastIn=performance.now();['keydown','pointerdown','wheel'].forEach(t=>addEventListener(t,()=>{lastIn=performance.now();},true));
   function warm(){try{const B=window.__ocherkiBook;if(!B||flying||!H.classList.contains('vt')||mode()!=='write'||B.fresh())return;B.ready();}catch(_){}}
-  setInterval(()=>{if(performance.now()-lastIn>2500&&!document.hidden)(window.requestIdleCallback||(f=>oST(f,0)))(warm,{timeout:500});},1500);
+  /* v346: no idle laying-out in the background any more (it ran every few seconds and slowed the leafing and the typing) — only when the hand goes to the key */
   addEventListener('pointerover',e=>{if(e.target?.closest?.('#vtTop .vk[data-k="manuscript"],#vtTop .vk[data-k="book"]'))oRAF(warm);},true);
   window.OC_CAM={raw:m=>raw?.(m),go:cam,mode,flying:()=>flying||pend>0,anims:()=>anims};
   const wrap=()=>{const f=window.OCHERKI_SET_MODE;if(!f||f._cam)return;const g=m=>cam(m,x=>f(x));g._cam=true;g._soon=true;window.OCHERKI_SET_MODE=g;raw=f;};

@@ -78,11 +78,11 @@
   const balls=[],shreds=[];let card=null,raf=0,last=0,acc=0;const FX=1/120;
   let order=[];const alive=o=>!o.fading&&o.state!=='pop';
   const slotOf=b=>{const ks=order.filter(k=>balls.some(o=>o.kind===k&&alive(o)));const i=ks.indexOf(b.kind);return i<0?0:i;};
-  const restX=b=>VW-b.bw/2-(VT?70:38)-slotOf(b)*b.bw*.82;/* v301: a clear margin from the screen edge (its right side went under the edge) */const restTop=b=>VT?30:4;/* v299: all touch the top (each next stood 7 px lower: they seemed to drop back from it) */
+  const restX=b=>VW-b.bw/2-(VT?70:38)-slotOf(b)*b.bw*.82;/* v301: a clear margin from the screen edge (its right side went under the edge) */const restTop=b=>VT?60:4;/* v346: in the vitrine it rises till it touches the mat's lower edge above (it hung half way up the mat) *//* v299: all touch the top (each next stood 7 px lower: they seemed to drop back from it) */
   function launch(n,kind){kind=kind||'note';loadK(kind);if(!order.includes(kind))order.push(kind);const K=KIND[kind],bw=size(),bh=Math.round(bw*K.ratio),k=bw/66;cv.style.transformOrigin=(SW-bw/2-12)+'px 4px';
     const b={kind,ang:0,av:0,bw,bh,k,x:VW-bw/2-14-rnd(0,40)*k,/* v300: whole on the screen as it rises (it rose half past the right edge) */y:VH+bh*.6+rnd(0,30),vx:rnd(-20,10)*k,vy:-rnd(60,120),rot:0,sq:0,n,born:performance.now(),seed:rnd(0,9),state:'fly',touched:false,seg:9*k};
     b.rope=[];for(let i=0,N=kind==='note'?(VT?9:11):7;i<=N;i++){const p={x:b.x,y:b.y+bh/2+i*b.seg};p.px=p.x;p.py=p.y;b.rope.push(p);}
-    if(still()){b.y=4+bh/2;b.x=restX(b);b.vy=0;b.touched=true;b.state='rest';b.rope.forEach((p,i)=>{p.x=p.px=b.x;p.y=p.py=b.y+bh/2+i*b.seg;});balls.forEach(o=>{if(o.state!=='pop'&&o.kind===kind)o.fading=performance.now();});}
+    if(still()){b.y=restTop(b)+bh/2;b.x=restX(b);b.vy=0;b.touched=true;b.state='rest';b.rope.forEach((p,i)=>{p.x=p.px=b.x;p.y=p.py=b.y+bh/2+i*b.seg;});balls.forEach(o=>{if(o.state!=='pop'&&o.kind===kind)o.fading=performance.now();});}
     balls.push(b);run();}
   function step(b,dt,now){if(b.state==='fly'||b.state==='rest'){const t=(now-b.born)/1000;
       let ax=(restX(b)-b.x)*1.1-b.vx*1.5+(b.touched?Math.sin(t*1.25+b.seed)*16:Math.sin(t*1.7+b.seed)*38)*b.k,ay=-520-b.vy*1.35;
