@@ -179,7 +179,8 @@
     if(v._cl!==cl||v._cr!==cr){v._cl=cl;v._cr=cr;v.style.setProperty('--vt-cl',cl+'px');v.style.setProperty('--vt-cr2',cr+'px');}
     const st={left:(v.offsetLeft+cl)+'px',top:v.offsetTop+'px',width:Math.max(0,v.offsetWidth-cl-cr)+'px',height:v.offsetHeight+'px'};const cs=getComputedStyle(v);st.opacity=v.offsetParent?cs.opacity:'0';st.translate=cs.translate;for(const k in st)if(tray.style[k]!==st[k])tray.style[k]=st[k];}
   /* v340: the tray follows the strip every frame (it blinked and stood empty when it followed the 400 ms loop) */
-  (function trayLoop(){try{if(H.classList.contains('vt')&&$('.bk-stripv'))bkTray();}catch(_){}requestAnimationFrame(trayLoop);})();
+  /* v350: only while the book is open or closing (and one look after): measured every frame in the editor too, it made the browser lay the page out anew each frame while one typed */
+  let trayOn=false;(function trayLoop(){try{const open=H.classList.contains('bk-on')||H.classList.contains('bk-closing');if(H.classList.contains('vt')&&(open||trayOn)&&$('.bk-stripv'))bkTray();trayOn=open;}catch(_){}requestAnimationFrame(trayLoop);})();
   // the book's chapters drop from the tag as the editor's list does
   const bkch=mk('div','oc-chpick vt-bkch');bkch.setAttribute('role','menu');
   const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
