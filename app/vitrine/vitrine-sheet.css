@@ -39,3 +39,7 @@ html.vtf body .sheet-stack::after{content:"";position:absolute;left:var(--vtL,0)
 html.vtf body .sheet-stack>.sheet:not(.is-pulling)::after{opacity:0!important}
 html.vtf body .sheet-stack>.sheet.active,html.vtf body.host-day .sheet-stack>.sheet.active,html.vtf body.host-night .sheet-stack>.sheet.active{box-shadow:inset 0 1px rgba(255,255,255,.72)!important}
 html.vtf body .sheet-stack.section-shadow-lock::before,html.vtf body.host-night .sheet-stack.section-shadow-lock::before{box-shadow:none!important}
+/* v356: a hidden sheet being pulled forward is the sheet's own cream from the first frame (the old yellow paper and its warm shade
+   flashed for a frame on the click) */
+html.vtf body:is(.host-day,.host-night) .sheet.ghost.is-pulling.is-pulling.is-pulling.is-pulling{background:#FBF8F1!important;background-image:none!important}
+html.vtf body .sheet.ghost.is-pulling::after{display:none!important}

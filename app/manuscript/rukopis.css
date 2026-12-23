@@ -595,12 +595,13 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp::before{opacity:1}
 .rk-hy .hy-cp-say{display:none;align-self:center;font:italic 14px 'CormorantCy',serif;color:#7a5530;white-space:nowrap}
 .rk-hy .hy-cp.said .hy-cp-say,.rk-hy .hy-cp.picking .hy-cp-say{display:block}
 .rk-hy .hy-cp.picking .hy-cp-say{position:absolute;right:16px;bottom:4px;font-size:12px}
-.rk-hy :is(.hy-cp-ask,.hy-cp-ok,.hy-cp-no,.hy-cp-back){flex:none;align-self:center;border:1px solid #a87a45;background:linear-gradient(#f3e4c6,#e2c697);color:#4a2e16;font:italic 16px 'CormorantCy',serif;padding:3px 18px;border-radius:16px;cursor:pointer;box-shadow:0 2px 4px rgba(60,40,20,.25);white-space:nowrap}
+/* v356: the constructor's capsule (cream, a green hairline, PT Serif) — no gold */
+.rk-hy :is(.hy-cp-ask,.hy-cp-ok,.hy-cp-no,.hy-cp-back){flex:none;align-self:center;border:1px solid var(--vt-keyb,rgba(23,58,43,.75));background:var(--vt-key,#F7F3EB);color:var(--vt-gr,#22332b);font:400 15px 'PTSerifCy','PT Serif',serif;padding:4px 18px;border-radius:16px;cursor:pointer;box-shadow:inset 0 2px 5px rgba(20,40,30,.16),0 4px 8px rgba(60,40,10,.12);white-space:nowrap}
 .rk-hy .hy-cp-ask{margin-left:auto}
 .rk-hy .hy-cp.open .hy-cp-ask,.rk-hy .hy-cp.said .hy-cp-ask{display:none}
 .rk-hy .hy-cp-acts{display:none;flex-direction:column;gap:6px;align-self:center}
 .rk-hy .hy-cp.picking .hy-cp-acts{display:flex}
-.rk-hy .hy-cp-no{font-size:14px;padding:2px 14px;background:none;box-shadow:none;border-color:rgba(168,122,69,.5)}
+.rk-hy .hy-cp-no{font-size:14px;padding:2px 14px;background:none;box-shadow:none;border-color:var(--vt-sep,rgba(23,58,43,.3))}
 .rk-hy .hy-cp-back{display:none;font-size:14px}
 .rk-hy .hy-cp.own .hy-cp-back{display:block}
 .rk-hy .hy-cp-x{display:none;flex:none;align-self:flex-start;border:0;background:none;color:#7a5530;font:18px/1 Georgia,serif;cursor:pointer;padding:2px 4px;opacity:.7}
@@ -686,7 +687,7 @@ html.hy-carry .rk-hy .hy-ring{opacity:0!important}
 /* v325: the big spread always lies with its shadow (it came only under the hand) */
 .rk-hy .hy-sp{box-shadow:0 14px 34px rgba(40,25,10,.34)}
 /* v325: «показать композиции» — a brass button, seen at once */
-.rk-hy .hy-cp-ask{background:linear-gradient(#d9b57a,#b88a4c);border-color:#8a6232;color:#2e1a08;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,240,210,.6),0 2px 5px rgba(60,40,20,.35)}
+.rk-hy .hy-cp-ask{background:var(--vt-keyon,#173A2B);border-color:var(--vt-keyon,#173A2B);color:#F6F1E7;box-shadow:0 4px 8px rgba(20,30,20,.2)}
 .rk-hy .hy-cp-ask:hover{filter:brightness(1.06);translate:0 -1px}
 /* v326: where the photograph goes — the half-page is lit warm and the photo to be replaced is framed clearly */
 .rk-hy .hy-th.sw0 .hy-hz,.rk-hy .hy-th.sw1 .hy-hz{background:rgba(232,190,110,.28);box-shadow:0 0 0 2.5px rgba(196,140,60,.95),0 0 22px rgba(214,160,80,.7)!important;transition:opacity .2s ease}
@@ -858,7 +859,7 @@ html.hy-carry,html.hy-carry *{cursor:grabbing!important}
 
 /* v333: «собрать красиво» — the same round key, filled gold; the number of the director's advice beside it */
 .rk-hy .hy-kc[data-a="nice"]{position:relative}
-.rk-hy :is(.hy-kc[data-a="nice"],.hy-nice-r.on .hy-nice-ck) .k{--face1:#fbe7b0;--face2:#ecc86e;--face3:#d2a548;--face4:#ad8233;--night1:#a7843f;--night2:#8a6a2e;--night3:#6e5222;--night4:#523b17}
+.rk-hy :is(.hy-kc[data-a="nice"]) .k{--face1:#fbe7b0;--face2:#ecc86e;--face3:#d2a548;--face4:#ad8233;--night1:#a7843f;--night2:#8a6a2e;--night3:#6e5222;--night4:#523b17}
 .rk-hy .hy-kc[data-a="nice"] .k svg{stroke:#3a2610!important}
 .rk-hy .hy-kc .hy-n{position:absolute;top:-4px;left:calc(50% + 12px);min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:#3a2a1a;color:#f2d996;font:700 12px/20px Georgia,serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.35);z-index:3;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .45s ease,transform .45s cubic-bezier(.22,.75,.25,1)}
 .rk-hy .hy-kc .hy-n.on{opacity:1;transform:none}
@@ -875,8 +876,11 @@ html.hy-carry,html.hy-carry *{cursor:grabbing!important}
 @keyframes hyAdvIn{from{opacity:0}to{opacity:1}}
 .rk-hy .hy-adv p{margin:0;font:italic 600 19px/1.3 'CormorantCy',Georgia,serif;color:#3a2610}
 .rk-hy .hy-adv-k,.rk-hy .hy-nice-k{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.rk-hy :is(.hy-adv-do,.hy-adv-no){font:italic 600 17px 'CormorantCy',Georgia,serif;border:1px solid #8a6232;border-radius:16px;padding:4px 20px;color:#2e1a08;background:linear-gradient(#d9b57a,#b88a4c);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 4px rgba(60,40,15,.25);cursor:pointer;white-space:nowrap}
-.rk-hy .hy-adv-no{background:linear-gradient(#efe3cb,#dcc59c);border-color:#a88754}
+/* v356: big capsules with words, the main one dark green (in Г cream) — no gold, no Cormorant */
+.rk-hy :is(.hy-adv-do,.hy-adv-no){font:400 16px 'PTSerifCy','PT Serif',serif;border:1px solid var(--vt-keyon,#173A2B);border-radius:21px;height:42px;padding:0 24px;color:#F6F1E7;background:var(--vt-keyon,#173A2B);box-shadow:0 4px 8px rgba(20,30,20,.18);cursor:pointer;white-space:nowrap}
+html.vt[data-vt="g"] .rk-hy .hy-adv-do{background:#EFE8D9;border-color:#EFE8D9;color:#173A2B}
+html.vt[data-vt="g"] .rk-hy .hy-adv-do b{color:#173A2B}
+.rk-hy .hy-adv-no{background:var(--vt-key,#F7F3EB);border-color:var(--vt-keyb,rgba(23,58,43,.75));color:var(--vt-gr,#22332b);box-shadow:inset 0 2px 5px rgba(20,40,30,.16),0 4px 8px rgba(60,40,10,.12)}
 .rk-hy :is(.hy-adv-do,.hy-adv-no):hover{filter:brightness(1.05)}
 .rk-hy :is(.hy-adv-do,.hy-adv-no):disabled{opacity:.5;cursor:default}
 html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
@@ -886,24 +890,29 @@ html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 .rk-hy .hy-advtag.on{opacity:1}
 .rk-hy .hy-sp:not(.hy-advpv) .hy-advtag{opacity:0}
 /* «собрать книгу красиво»: a beige plate, a row for each spread — was → will be, our round key to choose it */
-.rk-hy .hy-nice-veil{pointer-events:auto;position:fixed;inset:0;z-index:2147483000;background:rgba(40,28,12,.35);backdrop-filter:blur(2px);opacity:0;transition:opacity .34s ease}
-.rk-hy .hy-nice{pointer-events:auto;position:fixed;left:50%;top:51%;transform:translate(-50%,-48%);width:min(980px,calc(100vw - 40px));max-height:calc(100vh - 60px);display:flex;flex-direction:column;padding:22px 30px 20px;box-sizing:border-box;z-index:2147483001;opacity:0;transition:opacity .34s ease,transform .34s cubic-bezier(.22,.75,.25,1);
-  background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box;border:3px solid transparent;border-radius:18px;box-shadow:0 0 0 1px rgba(62,42,29,.7),0 3px 7px rgba(70,45,25,.4) inset,0 18px 40px rgba(60,40,20,.35)}
+/* v356: the window lies in its own layer over the whole workshop (.hy-nice-top); the veil blurs all of it, lightly dimmed. The blur
+   stays still (only the veil's opacity moves): a moving blur over the whole screen is heavy */
+.rk-hy.hy-nice-top{display:block;position:fixed;inset:0;z-index:2147483400;pointer-events:none}
+.rk-hy .hy-nice-veil{pointer-events:auto;position:fixed;inset:0;z-index:2147483000;background:rgba(20,34,26,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .34s ease}
+.rk-hy .hy-nice{pointer-events:auto;position:fixed;left:50%;top:51%;transform:translate(-50%,-48%);width:min(980px,calc(100vw - 40px));max-height:calc(100vh - 60px);display:flex;flex-direction:column;padding:30px 40px 26px;box-sizing:border-box;z-index:2147483001;opacity:0;transition:opacity .34s ease,transform .34s cubic-bezier(.22,.75,.25,1);
+  background:var(--vt-pan,#F7F3EB);border:1px solid var(--vt-panb,#173A2B);border-radius:18px;box-shadow:0 26px 60px rgba(10,20,14,.32),0 6px 14px rgba(10,20,14,.16)}
+/* a double line inside, as on the menu board */
+.rk-hy .hy-nice::after{content:'';position:absolute;inset:8px;border-radius:12px;pointer-events:none;border:1px solid var(--vt-panb,#173A2B);box-shadow:inset 0 0 0 3px var(--vt-pan,#F7F3EB),inset 0 0 0 4px var(--vt-panb,#173A2B);opacity:.7}
 .rk-hy .hy-nice-veil.on,.rk-hy .hy-nice.on{opacity:1}
 .rk-hy .hy-nice.on{transform:translate(-50%,-50%)}
-.rk-hy .hy-nice-h{font:600 12px Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#8a4a16}
-.rk-hy .hy-nice-p{margin:6px 0 10px;font:italic 600 18px 'CormorantCy',Georgia,serif;color:#3a2610}
-.rk-hy .hy-nice-sc{flex:1;min-height:0;max-height:430px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(138,98,50,.5) transparent}
+.rk-hy .hy-nice-h{font:600 12px 'PTSerifCy','PT Serif',serif;letter-spacing:.22em;text-transform:uppercase;color:var(--vt-panink,#22332b)}
+.rk-hy .hy-nice-p{margin:6px 0 10px;font:400 17px/1.4 'OcTenor','PTSerifCy','PT Serif',serif;color:var(--vt-panink,#22332b)}
+.rk-hy .hy-nice-sc{flex:1;min-height:0;max-height:430px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(23,58,43,.4) transparent}
 .rk-hy .hy-nice-sc.more{-webkit-mask:linear-gradient(#000 0,#000 82%,transparent);mask:linear-gradient(#000 0,#000 82%,transparent)}
 .rk-hy .hy-nice-sc.more.less{-webkit-mask:linear-gradient(transparent,#000 12%,#000 82%,transparent);mask:linear-gradient(transparent,#000 12%,#000 82%,transparent)}
 .rk-hy .hy-nice-sc.less:not(.more){-webkit-mask:linear-gradient(transparent,#000 12%);mask:linear-gradient(transparent,#000 12%)}
-.rk-hy .hy-nice-r{display:flex;align-items:center;gap:16px;padding:10px 6px;border-top:1px solid rgba(138,98,50,.28)}
+.rk-hy .hy-nice-r{display:flex;align-items:center;gap:16px;padding:10px 6px;border-top:1px solid var(--vt-sep,rgba(23,58,43,.18))}
 .rk-hy .hy-nice-r figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;--ch:95px}
-.rk-hy .hy-nice-r figure small{font:italic 600 14px 'CormorantCy',Georgia,serif;color:#6a4a1a}
-.rk-hy .hy-nice-r figure.nw .hy-cv-p{outline:2px dashed #b48a35;outline-offset:3px}
+.rk-hy .hy-nice-r figure small{font:400 13px 'OcTenor','PTSerifCy',serif;color:var(--vt-panink,#22332b);opacity:.75}
+.rk-hy .hy-nice-r figure.nw .hy-cv-p{outline:2px dashed var(--vt-panb,#173A2B);outline-offset:3px}
 .rk-hy .hy-nice-r .hy-cv{cursor:default;pointer-events:none}
-.rk-hy .hy-nice-ar{font:26px Georgia,serif;color:#a8822f}
-.rk-hy .hy-nice-t{font:italic 600 18px/1.35 'CormorantCy',Georgia,serif;color:#3a2610}
+.rk-hy .hy-nice-ar{font:26px 'PTSerifCy',serif;color:var(--vt-panb,#173A2B);opacity:.7}
+.rk-hy .hy-nice-t{font:400 17px/1.4 'OcTenor','PTSerifCy','PT Serif',serif;color:var(--vt-panink,#22332b)}
 .rk-hy .hy-nice-r:not(.on) :is(figure.nw,.hy-nice-t){opacity:.5;transition:opacity .3s ease}
 .rk-hy .hy-nice .hy-nice-ck{flex:none;width:auto;cursor:pointer;--s:46px}
 .rk-hy .hy-nice-ck b{display:none}

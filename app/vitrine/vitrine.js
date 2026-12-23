@@ -20,7 +20,7 @@
     return k==='logo'?'write':(k||'write');};
 
   // ——— the frame ———
-  const frame=mk('div',null,'<div class="win"><i class="sh"></i><i class="mo"></i></div><div class="vt-lamp l"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=3"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=3"><i class="halo"></i></div><div class="vt-lamp r"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=3"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=3"><i class="halo"></i></div><div class="hole"></div><div class="line"></div><div class="line l2"></div><div class="leg"><b>Евстафиади</b><i>ИСТОРИЯ СЕМЬИ</i></div>');frame.id='vtFrame';
+  const frame=mk('div',null,'<div class="win"><i class="sh"></i><i class="mo"></i></div><div class="vt-lamp l"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=3"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=3"><i class="halo"></i></div><div class="vt-lamp r"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=3"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=3"><i class="halo"></i></div><div class="hole"></div><div class="vt-brass"></div><div class="line"></div><div class="line l2"></div><div class="leg"><div class="vt-cut"><div class="vt-plq"><b>Евстафиади</b><i>ИСТОРИЯ СЕМЬИ</i></div></div></div>');frame.id='vtFrame';
   // the window's own soft shadow lies on the desk, under the sheets
   // ——— the window's light (strength 2): it lies still over the whole inside — field and sheets alike — under the mat; the sheets move
   // under it. Its colour follows the view (warm shade by day, cool moonlight in Г)
@@ -395,6 +395,6 @@
 
   window.OCHERKI_VITRINE=Object.assign(window.OCHERKI_VITRINE||{},{
     view:()=>H.dataset.vt,
-    setView(v){if(!/^[bvg]$/.test(v))return;H.dataset.vt=v;try{localStorage.setItem('ocVitrine',v);}catch(_){}glow();},
+    setView(v){if(!/^[bvg]$/.test(v))return;if(H.dataset.vt===v)return;/* v356: day ↔ evening as one: for the change every colour, line, shadow and glow goes over the same .8s together */H.classList.add('vt-swap');void H.offsetWidth;clearTimeout(this._sw);this._sw=setTimeout(()=>H.classList.remove('vt-swap'),1000);H.dataset.vt=v;try{localStorage.setItem('ocVitrine',v);}catch(_){}glow();},
     sync,glow,openView});
 })();
