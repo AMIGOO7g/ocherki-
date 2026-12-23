@@ -296,7 +296,7 @@
       };
       audioTracks.vinyl.loop = true;
 
-      const AUDIO_TARGET = { music:.72, vinyl:.24 };
+      const AUDIO_TARGET = { music:.6, vinyl:.24 };
       const AUDIO_PREF_KEY = 'ocherki_audio_preferences_v1';
       let savedAudioPrefs={};
       try{ savedAudioPrefs=JSON.parse(localStorage.getItem(AUDIO_PREF_KEY)||'{}')||{}; }catch(_){ savedAudioPrefs={}; }
@@ -402,7 +402,7 @@
       });
       // v355: the café — a quiet room behind the music, in every view: it comes up softly with the music and goes with it (paused,
       // muted, the page hidden), never on its own. Its own pace, not the music's: four seconds in, two out
-      const cafe=new Audio('assets/audio/cafe.mp3');cafe.loop=true;cafe.volume=0;cafe.preload='none';const CAFE=.10;let cafeOn=false;
+      const cafe=new Audio('assets/audio/cafe.mp3');cafe.loop=true;cafe.volume=0;cafe.preload='none';const CAFE=.22;let cafeOn=false;
       setInterval(()=>{let m=null;try{m=currentMusic();}catch(_){}/* between tracks the needle's hiss plays: the room stays */const want=!!m&&(!m.paused||!audioTracks.vinyl.paused)&&!allMuted&&!document.hidden&&audioLayers.music!==false;
         if(want===cafeOn)return;cafeOn=want;if(want){cafe.play().then(()=>fadeAudio(cafe,CAFE,4000)).catch(()=>{cafeOn=false;});}
         else fadeAudio(cafe,0,2000).then(()=>{if(!cafeOn)cafe.pause();});},400);
