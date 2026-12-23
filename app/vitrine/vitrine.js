@@ -20,7 +20,7 @@
     return k==='logo'?'write':(k||'write');};
 
   // ——— the frame ———
-  const frame=mk('div',null,'<div class="win"><i class="sh"></i><i class="mo"></i></div><div class="vt-lamp l"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=2"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=2"></div><div class="vt-lamp r"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=2"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=2"></div><div class="hole"></div><div class="line"></div><div class="line l2"></div><div class="leg"><b>Евстафиади</b><i>ИСТОРИЯ СЕМЬИ</i></div>');frame.id='vtFrame';
+  const frame=mk('div',null,'<div class="win"><i class="sh"></i><i class="mo"></i></div><div class="vt-lamp l"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=3"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=3"><i class="halo"></i></div><div class="vt-lamp r"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=3"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=3"><i class="halo"></i></div><div class="hole"></div><div class="line"></div><div class="line l2"></div><div class="leg"><b>Евстафиади</b><i>ИСТОРИЯ СЕМЬИ</i></div>');frame.id='vtFrame';
   // the window's own soft shadow lies on the desk, under the sheets
   // ——— the window's light (strength 2): it lies still over the whole inside — field and sheets alike — under the mat; the sheets move
   // under it. Its colour follows the view (warm shade by day, cool moonlight in Г)
@@ -140,7 +140,7 @@
   // the old clock's size and height (measured on the old desk: screen height → pivot height, scale); it stays in the left corner
   const lerp=(t,pts)=>{if(t<=pts[0][0])return pts[0][1]*(t/pts[0][0]);for(let i=1;i<pts.length;i++)if(t<=pts[i][0]){const [a,x]=pts[i-1],[b,y]=pts[i];return x+(y-x)*(t-a)/(b-a);}const [a,x]=pts[pts.length-1];return x+(t-a);};
   const placeClock=()=>{const h=innerHeight,sc=Math.max(.8,lerp(h,[[900,.94],[1440,1.61],[2160,2.5],[4320,5]])) /* build 332's scale at these heights */;
-    /* low in the corner: the pendulum's bob all but touches the mat */const py=Math.round(h-96-8-114*sc),px=Math.round(60+50*sc);
+    /* v354: lower — the pendulum's bob swings onto the mat (more than half of it over the mat's edge), as the author asked */const py=Math.round(h-96-94*sc),px=Math.round(60+50*sc);
     const v=`translate(${px}px,${py}px) scale(${sc.toFixed(3)})`;if(clock.style.transform!==v)clock.style.transform=v;};
   // the hands turn by themselves (as in the old clock): an endless rotation started at the right place, set again every 10 minutes
   // and when the page is shown again — no correction every few seconds (the seconds hand jumped back)
@@ -295,6 +295,13 @@
     setInterval(glow,20000);setInterval(tick,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});setInterval(sync,400);addEventListener('resize',sync);holdSheet(15000);$('#v35SheetFrame')?.addEventListener('load',()=>holdSheet(6000));cascade();setTimeout(cascade,1500);
     // the light stays day: the views are chosen by the person, not by the hour
     try{if(window.OCHERKI_LIGHT?.()!=='day')window.OCHERKI_SET_LIGHT?.('day');}catch(_){}};
+  // v354: a lamp is a switch — pressed, the evening comes (the dark view Г: lamps lit, the light round the mat's edge);
+  // pressed again, the view that was before. The choice stays, as the one in «Ещё».
+  frame.addEventListener('click',e=>{const l=e.target.closest('.vt-lamp');if(!l)return;const V=window.OCHERKI_VITRINE;let prev='b';try{prev=localStorage.getItem('ocVtBeforeEve')||'b';}catch(_){}
+    if(H.dataset.vt!=='g'){try{localStorage.setItem('ocVtBeforeEve',H.dataset.vt||'b');}catch(_){}V.setView('g');}else V.setView(/^[bv]$/.test(prev)?prev:'b');
+    frame.querySelectorAll('.vt-lamp').forEach((x,i)=>{try{x.animate([{rotate:'0deg'},{rotate:(i?-1.6:1.6)+'deg'},{rotate:(i?1:-1)+'deg'},{rotate:(i?-.45:.45)+'deg'},{rotate:'0deg'}],{duration:2400,easing:'ease-in-out',composite:'add'});}catch(_){}});});
+  // the hand over a lamp: it sways a little (it can be touched)
+  frame.addEventListener('pointerover',e=>{const l=e.target.closest('.vt-lamp');if(!l||l.contains(e.relatedTarget)||l._sw)return;l._sw=1;try{l.animate([{rotate:'0deg'},{rotate:'1.1deg'},{rotate:'-.7deg'},{rotate:'.3deg'},{rotate:'0deg'}],{duration:1800,easing:'ease-in-out',composite:'add'}).onfinish=()=>{l._sw=0;};}catch(_){l._sw=0;}});
   if(document.body)boot();else addEventListener('DOMContentLoaded',boot);
 
   // ——— the entry ———
@@ -314,10 +321,11 @@
     const mid=innerWidth/2,items=[];
     top.querySelectorAll('.hk,.ht').forEach(e=>{const r=e.getBoundingClientRect();items.push({e,d:Math.abs(r.left-mid)});});
     items.sort((a,b)=>a.d-b.d).forEach(({e},i)=>A(e,DROP0,{duration:1500*k,delay:T0+(fast?150:700)+i*(fast?40:70),easing:'cubic-bezier(.3,.6,.4,1)'}));
-    // v353: the two lamps drop from under the mat's top edge with the keys (they hang in the frame: the camera never moves them)
-    frame.querySelectorAll('.vt-lamp').forEach((e,i)=>A(e,DROP0.map(f=>Object.assign({},f,{translate:f.translate==='0px -150px'?'0px -260px':f.translate,rotate:(parseFloat(f.rotate)*.5)+'deg'})),{duration:1700*k,delay:T0+(fast?200:1000)+i*(fast?40:90),easing:'cubic-bezier(.3,.6,.4,1)'}));
+    // v354: the lamps come after the keys (keys → lamps → clock), drop from under the mat and swing a few times, dying away
+    {const E='cubic-bezier(.45,0,.55,1)';const LAMP=[{translate:'0px -260px',rotate:'0deg',easing:'cubic-bezier(.5,0,.75,.4)'},{offset:.13,translate:'0px 7px',rotate:'2.6deg',easing:E},{offset:.2,translate:'0px -3px',rotate:'-2.1deg',easing:E},{offset:.3,translate:'0px 0px',rotate:'1.6deg',easing:E},{offset:.42,rotate:'-1.15deg',easing:E},{offset:.54,rotate:'.8deg',easing:E},{offset:.66,rotate:'-.5deg',easing:E},{offset:.78,rotate:'.28deg',easing:E},{offset:.89,rotate:'-.12deg',easing:E},{translate:'0px 0px',rotate:'0deg'}];
+     frame.querySelectorAll('.vt-lamp').forEach((e,i)=>A(e,LAMP,{duration:5400*k,delay:T0+(fast?450:1700)+i*(fast?60:160),easing:'linear'}));}
     // the clock: it comes, the hands run from noon to the hour, then the pendulum starts
-    const cd=T0+(fast?350:2000);
+    const cd=T0+(fast?650:2700);/* v354: after the lamps */
     [...clock.children].forEach(e=>A(e,[{opacity:0},{opacity:getComputedStyle(e).opacity}],{duration:700*k,delay:cd}));
     {const t=handDeg();[[clock.querySelector('.hd.h'),t.h*30-90],[clock.querySelector('.hd.m'),t.m*6-90]].forEach(([h,deg])=>{A(h,[{rotate:(-deg-90)+'deg'},{rotate:'0deg'}],{duration:1500*k,delay:cd+200,easing:'cubic-bezier(.4,0,.2,1)',composite:'add'});});}
     const pend=$('.pend',clock);if(pend){pend.style.animationPlayState='paused';setTimeout(()=>{pend.style.animationPlayState='';},cd+1500*k);}

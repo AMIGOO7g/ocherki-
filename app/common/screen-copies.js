@@ -71,9 +71,10 @@
         if(Array.isArray(v)){const r=[];for(const x of v)r.push(await walk(x));return r;}if(v&&typeof v==='object'){const o={};for(const [k,x] of Object.entries(v))o[k]=await walk(x);return o;}return v;})(value);
       OcScreen.lastLight=info;return out;},
     // v308: how dark the right half of a photo is (0 black … 1 white) — the contents list stands there; measured once, then the book is laid anew
-    tone(src){src=String(src||'').replace(/&amp;/g,'&');if(!src)return null;const k=src.length>200?keyOf(src):src;if(tones.has(k))return tones.get(k);tones.set(k,null);
+    tone(src,guess){src=String(src||'').replace(/&amp;/g,'&');if(!src)return null;const k=src.length>200?keyOf(src):src;if(tones.has(k))return tones.get(k);tones.set(k,null);
       const im=new Image();im.decoding='async';im.onload=()=>{try{const c=document.createElement('canvas');c.width=24;c.height=24;const g=c.getContext('2d',{willReadFrequently:true});const w=im.naturalWidth,h=im.naturalHeight;
         g.drawImage(im,w*.5,h*.08,w*.5,h*.84,0,0,24,24);const d=g.getImageData(0,0,24,24).data;let s=0,n=0;for(let i=0;i<d.length;i+=4){s+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;n++;}tones.set(k,n?s/n:null);
+        /* v354: only when the measure says otherwise than the guess the page was laid with (each first visit to «Рукопись» laid the whole book twice) */if(typeof guess==='boolean'&&n&&(s/n<.5)===guess)return;
         clearTimeout(toneT);toneT=setTimeout(()=>{try{if(document.documentElement.classList.contains('bk-on')&&window.__ocDeskRelayout)window.__ocDeskRelayout();else window.__ocherkiPeekSig='';}catch(_){}},60);}catch(_){}};im.src=src;return null;},
     /* v324: a tiny copy (about 420 px) of any photo link — data: or blob: — for the little pages of the Рукопись and its photo
        strip. Made one at a time in free time, kept as a blob link in memory; null until ready ('oc-tiny' is sent when one is). */

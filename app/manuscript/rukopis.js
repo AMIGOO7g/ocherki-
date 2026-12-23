@@ -884,7 +884,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
     const ADV_NO=(()=>{try{return new Set(JSON.parse(localStorage.getItem('oc-adv-no')||'[]'));}catch(_){return new Set();}})();
     const advNoSave=()=>{try{localStorage.setItem('oc-adv-no',JSON.stringify([...ADV_NO].slice(-400)));}catch(_){}};
     let advList=[],advCur=null,advGo=0;
-    function review(i0,i1,acc){const B=BKo(),S=window.__ocherkiSpreads||[],out=acc||[];if(!B?.compositions||!S.length)return out;
+    function review(i0,i1,acc,cheap){const B=BKo(),S=window.__ocherkiSpreads||[],out=acc||[];if(!B?.compositions||!S.length)return out;
       const ph=i=>{const s=S[i];return !!s&&[s.left,s.right].some(p=>p&&(p.photoIndex!=null||(p.photoIndices||[]).length));},full=i=>{const s=S[i];return !!s&&[s.left,s.right].filter(Boolean).every(p=>p.photoIndex!=null||(p.photoIndices||[]).length);};
       const look=i=>{try{return B.shapeNow?.(i)||'';}catch(_){return '';}};const near=(a,b)=>info[a]&&info[b]&&info[a].ch&&info[a].sid===info[b].sid;
       const mine=i=>{try{return (B.own?.(i)||'auto')==='auto';}catch(_){return false;}};/* v333: what the author chose himself is not the director's to advise on */
@@ -897,14 +897,14 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
           if(ph(i-1)&&look(i)&&look(i)===look(i-1))why='два разворота подряд в одной композиции';
           else if(i>=2&&near(i-1,i-2)&&ph(i-2)&&look(i)&&look(i)===look(i-2))why='через разворот снова та же композиция';
           else if(i>=2&&near(i-1,i-2)&&full(i)&&full(i-1)&&full(i-2))why='три больших фото-разворота подряд';
-          if(why&&altFor(i))out.push({i,kind:'shape',major:true,key:'shape|'+(B.refId?.(i)||i)+'|'+why,text:why});}
+          /* v354: in the background the other compositions are not drawn (each look drew every one of them: 0.7 s a spread on a real book) — whether one fits is seen when the advice is opened */if(why&&(cheap||altFor(i)))out.push({i,kind:'shape',major:true,key:'shape|'+(B.refId?.(i)||i)+'|'+why,text:why});}
         if(ph(i)&&sp.beat!=='p01'){const none=photosOf(sp).filter(q=>!String(q.caption||'').trim()&&q.isDocument!==true);if(none.length)out.push({i,kind:'cap',major:false,id:String(none[0].id),key:'cap|'+none.map(q=>q.id).join(','),text:none.length>1?'Фото на этом развороте без подписей — подпишите, кто на них и когда':'Фото на этом развороте без подписи — подпишите, кто на нём и когда'});}}
       return acc?out:out.filter(x=>!ADV_NO.has(x.key));}
     /* v353: the advice is looked for one spread at a time, in the pauses — it was one long piece (the other compositions of every spread
        drawn at once): «Рукопись» stood deaf to a press for half a second just after it came. A press or a turn waits for nothing now */
     let revTok=0;function reviewSoon(done){const tok=++revTok,out=[];let i=0;const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:400}):f=>setTimeout(f,30);
       const slice=dl=>{if(tok!==revTok||!on)return;if(carryD||pend||cpOpen||turning||settling){setTimeout(()=>idle(slice),250);return;}const S=window.__ocherkiSpreads||[],t0=performance.now();
-        do{review(i,i+1,out);i++;}while(i<S.length&&performance.now()-t0<8&&(!dl||dl.timeRemaining?.()>4));
+        do{review(i,i+1,out,true);i++;}while(i<S.length&&performance.now()-t0<8&&(!dl||dl.timeRemaining?.()>4));
         if(i<S.length)idle(slice);else done(out.filter(x=>!ADV_NO.has(x.key)));};idle(slice);}
     const pagesOfTh=i=>thOf(i)?.querySelector('em small')?.textContent?.trim()||'';
     function markAdv(){grid.querySelectorAll('.hy-adm').forEach(m=>m.remove());const by=new Map();advList.forEach(x=>{by.set(x.i,(by.get(x.i)||0)+1);});
@@ -921,7 +921,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
     function advShow(x){if(!on||!x)return;if(cpOpen)cpClose(true);advHide(true);
       if(cur!==x.i){const n0=++advGo;choose(x.i,false);setTimeout(()=>{if(n0===advGo)advShow(x);},900);return;}
       const B=BKo();let alt=null,v=null;
-      if(x.kind==='shape'){const f=altFor(x.i);if(!f)return;alt=f.alt;v=f.v;}
+      if(x.kind==='shape'){const f=altFor(x.i);if(!f){/* v354: no other composition fits here after all — the mark goes */advList=advList.filter(a=>a.key!==x.key);markAdv();return;}alt=f.alt;v=f.v;}
       advCur={...x,alt,pv:!!v};const pg=pagesOfTh(x.i);
       advEl.querySelector('p').textContent=x.kind==='shape'?`${x.text[0].toUpperCase()+x.text.slice(1)}${pg?' ('+pg+')':''}. Предлагаю: ${String(alt.label||'').toLowerCase()}.`:x.text;
       advEl.querySelector('.hy-adv-do').textContent=x.kind==='cap'?'подписать':x.kind==='hero'?'снять отметку':'сделать';
@@ -943,7 +943,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
     function niceOpen(){const B=BKo();if(!B?.ideal||pend||!on)return;advHide(true);if(cpOpen)cpClose(true);spEl.classList.add('hy-relay');kitePlace(true);
       setTimeout(()=>{let rows=[];try{rows=B.ideal();}catch(_){}
          /* v333: the repeats the gold key counts are in the list too (the fresh lay alone may repeat them) */
-         try{review().filter(x=>x.kind==='shape'&&!rows.some(r=>r.i===x.i)).forEach(x=>{const f=altFor(x.i),id=B.refId?.(x.i);if(!f||!id)return;const a=f.alt.id;rows.push({i:x.i,id,want:a,pin:/^hero-/.test(a)?{autoHero:(/^hero-light/.test(a)?'A':'C')+(/-r$/.test(a)?'R':'L')}:{autoLayout:a}});});rows.sort((p,q)=>p.i-q.i);}catch(_){}spEl.classList.remove('hy-relay');kitePlace(false);
+         try{review(0,undefined,null,true).filter(x=>x.kind==='shape'&&!rows.some(r=>r.i===x.i)).forEach(x=>{const f=altFor(x.i),id=B.refId?.(x.i);if(!f||!id)return;const a=f.alt.id;rows.push({i:x.i,id,want:a,pin:/^hero-/.test(a)?{autoHero:(/^hero-light/.test(a)?'A':'C')+(/-r$/.test(a)?'R':'L')}:{autoLayout:a}});});rows.sort((p,q)=>p.i-q.i);}catch(_){}spEl.classList.remove('hy-relay');kitePlace(false);
         if(!rows.length){window.OCHERKI_SAY?.('Режиссёр доволен: менять нечего — книга собрана красиво');return;}
         const veil=document.createElement('div');veil.className='hy-nice-veil';const box=document.createElement('div');box.className='hy-nice';box.style.setProperty('--s',getComputedStyle(plate).getPropertyValue('--s'));
         const label=(i,id)=>{if(/^hero-/.test(id))return 'Портрет '+(/-r$/.test(id)?'справа':'слева')+', на '+(/light/.test(id)?'светлом':'тёмном');let c=null;try{c=B.compositions(i);}catch(_){}return (c?.list||[]).find(o=>o.id===id)?.label||'Другая композиция';};
@@ -1016,7 +1016,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
         {const fd=spVeil();choose(k,'after');fd();}},30);}
     // ——— coming and going
     // the rows come in one after another — from the right when the book was open (it goes off to the left), else rising softly
-    function arrive(fromBook,fromStacks){/* v340: the tray with the little spreads, the row under the spread once the spread has come */{const pre0=arrive.pre;setTimeout(()=>{if(on)el.classList.add('hy-tron');},fromStacks?300:pre0?0:380);setTimeout(()=>{if(on)el.classList.add('hy-vron');},fromStacks?900:pre0?900:1240);}const kids=[...grid.children];ring.style.visibility='hidden';setTimeout(()=>{ring.style.visibility='';ringSync(true);ring.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out'});},1500);[plate,grid,fs,cp,spEl,cap,openB,lfL,lfR].forEach(x=>x.style.visibility='');
+    function arrive(fromBook,fromStacks){/* v354: the director looks round once «Рукопись» has come (its marks came only by chance, with a second laying-out of the book that is gone now) */advise();/* v340: the tray with the little spreads, the row under the spread once the spread has come */{const pre0=arrive.pre;setTimeout(()=>{if(on)el.classList.add('hy-tron');},fromStacks?300:pre0?0:380);setTimeout(()=>{if(on)el.classList.add('hy-vron');},fromStacks?900:pre0?900:1240);}const kids=[...grid.children];ring.style.visibility='hidden';setTimeout(()=>{ring.style.visibility='';ringSync(true);ring.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out'});},1500);[plate,grid,fs,cp,spEl,cap,openB,lfL,lfR].forEach(x=>x.style.visibility='');
       if(fromStacks){kids.forEach((t,k)=>{const it=items[k],x=it?.t==='sp'?info[it.i]:null,g=fromStacks(x?.sid||'',x?.i);if(!g){t.animate([{opacity:0},{opacity:1}],{duration:500,delay:300,easing:'ease-out',fill:'backwards'});return;}
           const r=t.getBoundingClientRect(),dx=g.left+g.width/2-(r.left+r.width/2),dy=g.top+g.height/2-(r.top+r.height/2),s=Math.min(1,g.width/r.width);
           t.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`,opacity:0},{opacity:1,offset:.25},{transform:'none',opacity:1}],{duration:720,delay:Math.min(k,24)*18,easing:'cubic-bezier(.22,.7,.3,1)',fill:'backwards'});});

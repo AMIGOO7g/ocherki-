@@ -99,7 +99,7 @@
   // choice under the picked quote's key; '' leaves the place without a quote
   // v307: a dark photo under the contents: the words are white on it (dark words were lost on it)
   // v308: measured where the list stands (the right half of the photo, as the page shows it); until it is measured, the photo's own tone
-  const tocDark = (page, img) => { try { const t = img && window.OcScreen?.tone?.(img); if (t != null) return t < .5; } catch (_) {} const ph = page?.tocSource?.photos?.[0]; const br = Number(ph?.inferred?.brightness); return ph?.inferred?.tone === 'dark' || (Number.isFinite(br) && br < .45); };
+  /* v354: the guess (from the photo's own description) goes with the question: the measured tone lays the book anew only when it says otherwise */ const tocDark = (page, img) => { const ph = page?.tocSource?.photos?.[0]; const br = Number(ph?.inferred?.brightness); const guess = ph?.inferred?.tone === 'dark' || (Number.isFinite(br) && br < .45); try { const t = img && window.OcScreen?.tone?.(img, guess); if (t != null) return t < .5; } catch (_) {} return guess; };
   const quoteKey = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 90);
   const quoteFix = (source, value) => { const map = source?.quoteChoices; const key = quoteKey(value); return map && key && Object.prototype.hasOwnProperty.call(map, key) ? String(map[key] || '') : value; };
   const quoteAttrs = (page, value) => ` data-oc-quote="${escapeHtml(String(value || ''))}" data-oc-sec="${escapeHtml(String(page?.sectionId || ''))}"`;
