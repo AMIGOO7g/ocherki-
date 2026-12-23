@@ -416,6 +416,9 @@ html.sh-shell.sh-is-night .rk-sh.rk-piling.rk-pb{--shd:0 calc(2px / var(--sc,1))
 .rk-hy.busy .hy-grid,.rk-hy.busy .hy-sp{opacity:.55;transition:opacity .25s ease}
 .rk-hy .hy-th{position:absolute;display:flex;background:#fbf7ef;box-shadow:1px 2px 5px rgba(60,40,20,.3);cursor:grab;transition:translate .25s ease,opacity .25s ease,box-shadow .25s ease}
 .rk-hy .hy-th .hy-p{position:relative;flex:1;height:100%;overflow:hidden}
+/* v355: a little page out of sight is not laid out (on a big book «Рукопись» laid out every page of every little spread — 8–9 thousand
+   boxes — on each arrival; only the rows on the screen are now, the others as the wheel brings them) */
+.rk-hy .hy-th .hy-p{content-visibility:auto;contain-intrinsic-size:auto 120px auto 160px}
 .rk-hy .hy-th .hy-tl{box-shadow:inset -6px 0 8px -6px rgba(40,25,10,.35)}.rk-hy .hy-th .hy-tr{box-shadow:inset 6px 0 8px -6px rgba(40,25,10,.35)}
 .rk-hy .hy-th.single .hy-tl{visibility:hidden}.rk-hy .hy-th.single{background:none;box-shadow:none}.rk-hy .hy-th.single .hy-tr{box-shadow:1px 2px 5px rgba(60,40,20,.3)}
 .rk-hy .hy-th.single>.bk-lt{left:50%}

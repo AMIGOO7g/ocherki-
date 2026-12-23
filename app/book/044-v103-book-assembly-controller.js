@@ -2183,9 +2183,11 @@
   }
 
   // v250: all the sizes are read first and the pages set after (reading after each write laid the whole page out again for every page)
-  function scaleAllPageCanvases(){
+  /* v355: may be given the part of the page to look at (the little spreads just drawn) — over the whole document each call read
+     the size of every page of the book and of «Рукопись» (a forced laying-out every 14 ms while its little spreads were filled) */
+  function scaleAllPageCanvases(root){
     const [pageW,pageH]=currentPageSize();const todo=[];
-    document.querySelectorAll('.page-canvas-host').forEach(host=>{
+    (Array.isArray(root)?root:[root&&root.querySelectorAll?root:document]).flatMap(r=>[...r.querySelectorAll('.page-canvas-host')]).forEach(host=>{
       const canvas=host.querySelector(':scope > .page-canvas');
       if(!canvas)return;
       const w=host.clientWidth || host.offsetWidth || host.getBoundingClientRect().width;
@@ -2207,8 +2209,8 @@
   const pageCanvasResizeObserver=new ResizeObserver(()=>{
     requestAnimationFrame(scaleAllPageCanvases);
   });
-  function observePageCanvasHosts(){
-    document.querySelectorAll('.page-canvas-host').forEach(el=>{
+  function observePageCanvasHosts(root){
+    (Array.isArray(root)?root:[root&&root.querySelectorAll?root:document]).flatMap(r=>[...r.querySelectorAll('.page-canvas-host')]).forEach(el=>{
       if(!el.dataset.canvasObserved){
         el.dataset.canvasObserved='1';
         pageCanvasResizeObserver.observe(el);
@@ -2767,7 +2769,7 @@
     // spread to open
     report:()=>(window.__ocherkiDirectorReport||[]).map(r=>({...r,spread:bookSpreads.findIndex(sp=>[sp.left,sp.right].some(pg=>pg&&(r.pageNo?pg.pageNo===r.pageNo:pg.sectionId===r.sectionId)))})),
     // pages just put on the desk are drawn (a little page is drawn when it comes in sight) and fitted to their places
-    scale:()=>{observePageCanvasHosts();scaleAllPageCanvases();}};
+    scale:root=>{observePageCanvasHosts(root);scaleAllPageCanvases(root);}};
   const variantCache=new Map(),lookCache=new Map();
   /* v291: a variant's little and full spreads keep each photograph as a short link to one shared copy (each held the whole picture
      inline, again for every variant, and memory ran out after a few spreads of compositions) */
