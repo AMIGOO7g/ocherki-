@@ -14,6 +14,18 @@
 
   const local=[];
   /* ---------- the notes, as the book's plate tells them ---------- */
+  /* v350: the short episode and the short chapter are told from the sheets' words themselves (the same rule and words as the book's) —
+     no laying-out needed, so they are always as the sheets are now */
+  let stNow=null;const escT=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+  function textTips(){const out=[];const chs=(stNow?.sections||[]).filter(s=>s&&s.type==='chapter'&&s.included!==false);if(!chs.length)return out;
+    const textOf=s=>(s.pages||[]).map(p=>p.sample?'':String(p.text||'')).join('').trim().length;
+    /* not about the one being written now: told once the author goes on to another episode or chapter (it rose after the first words) */
+    const act=chs.find(s=>(s.pages||[]).some(p=>p.active)),actEp=String((act?.pages||[]).find(p=>p.active)?.episode||'');
+    const ec=chs.find(s=>s!==act&&textOf(s)<3000);if(ec)out.push({text:`Глава «${escT(String(ec.title||'').replace(/^Глава\s+\d+[.:]?\s*/i,''))}» пока короткая — допишите хотя бы на один разворот.`,sectionId:ec.id});
+    let hit=null;for(const s of chs){const by=new Map();(s.pages||[]).forEach(p=>{const k=String(p.episode||'');if(!k)return;by.set(k,(by.get(k)||0)+(p.sample?0:String(p.text||'').trim().length));});
+      const base=String((s.pages||[])[0]?.episode||'');for(const [k,n] of by){if(k!==base&&n>0&&n<250&&!(s===act&&k===actEp)){hit={s,k};break;}}if(hit)break;}
+    if(hit)out.push({text:`Эпизод «${escT(hit.k.replace(/^Эпизод\s*\d+\.?\s*/i,''))}» пока короткий — пара строк. Допишите его или оставьте как есть.`,sectionId:hit.s.id});
+    return out;}
   function collect(){const ok=okSet(),out=[];let rep=[];try{rep=BK()?.report?.()||[];}catch(_){}
     const ph=r=>r.photoId==='cover'&&!r.sectionId?'Фото обложки':r.caption?'Фото «'+esc(r.caption)+'»':'Фото';
     rep.forEach(r=>{const d={s:r.spread,ph:r.photoId||'',sec:r.sectionId||'',p:r.photoId||''};
@@ -23,7 +35,7 @@
       else if(r.code==='PHOTOS_TO_ALBUM')out.push({id:nid(r),act:0,d,text:r.count+' фото не вошли в главу «'+esc(chapterName(r.title))+'» — они в «Фотоальбоме»',acts:[['text','дописать главу'],['see','показать']]});});
     // v292: what the bell said itself (a photograph just put on a sheet), until the book's own note comes or it is answered
     {const now=Date.now();for(let i=local.length-1;i>=0;i--)if(now-local[i].t>6e5)local.splice(i,1);local.forEach(x=>out.push(x));}
-    (window.__ocherkiBookTips||[]).forEach(t=>{const p='tip:'+t.text;if(ok.has(p))return;out.push({id:p,act:0,short:/пока коротк|длинная — в книге/.test(t.text),d:{sec:t.sectionId||'',p,s:-1},text:t.text,acts:[...(t.sectionId?[['go','открыть']]:[]),['keep','понятно']]});});
+    [...(window.__ocherkiBookTips||[]).filter(t=>!/пока коротк/.test(t.text)),...textTips()].forEach(t=>{const p='tip:'+t.text;if(ok.has(p))return;out.push({id:p,act:0,short:/пока коротк|длинная — в книге/.test(t.text),d:{sec:t.sectionId||'',p,s:-1},text:t.text,acts:[...(t.sectionId?[['go','открыть']]:[]),['keep','понятно']]});});
     // the ones that ask first, then the chapters and the advice; «можно заменить» — two, the rest counted
     const rank=x=>x.act?0:/^PHOTOS_TO_ALBUM/.test(x.id)?1:/^tip:/.test(x.id)?2:3;out.sort((a,b)=>rank(a)-rank(b));
     const fair=out.filter(x=>/^PHOTO_COULD_BE_BETTER/.test(x.id));fair.slice(2).forEach(x=>{x.extra=1;});return out;}
@@ -257,23 +269,13 @@
   setInterval(()=>{if(document.visibilityState==='visible')poll();},2500);
   // «Глава пока короткая»: rung once as the author leaves that chapter (not oftener than once in ten minutes for one chapter)
   let secNow='';const leftAt={};
-  addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OCHERKI_STRUCTURE_STATE')return;let id='';try{for(const s of d.payload?.sections||[])if((s.pages||[]).some(p=>p.active)){id=s.id;break;}}catch(_){}
+  addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OCHERKI_STRUCTURE_STATE')return;if(d.payload?.sections)stNow=d.payload;let id='';try{for(const s of d.payload?.sections||[])if((s.pages||[]).some(p=>p.active)){id=s.id;break;}}catch(_){}
     if(!id||id===secNow)return;const was=secNow;secNow=id;if(!was)return;
     const t=collect().find(x=>x.short&&x.d.sec===was);if(t&&Date.now()-(leftAt[was]||0)>6e5){leftAt[was]=Date.now();setTimeout(()=>ring(1,t.id),700);}});
 
-  // v295: the notes are the laid-out book's — so the book is laid out quietly while the author rests (a pause in the writing), not
-  // only when it is opened: the balloon comes in the editor and in «Рукопись» soon after something is amiss (days of writing, then
-  // a hundred notes at once in the book)
-  {let lastIn=0,bgAt=Date.now()+15000,bgRun=false;/* v296: only after the author has done something, and never as the constructor comes up (it stopped for four seconds) */const mark=()=>{lastIn=Date.now();};
-    ['keydown','pointerdown','wheel'].forEach(t=>addEventListener(t,mark,true));
-    const hookIn=()=>{const f=document.getElementById('v35SheetFrame');if(!f||f.__ocBallIn)return;f.__ocBallIn=1;const on=()=>{try{['keydown','pointerdown','input'].forEach(t=>f.contentDocument.addEventListener(t,mark,true));}catch(_){}};f.addEventListener('load',on);if(f.contentDocument?.readyState==='complete')on();};
-    setTimeout(hookIn,1500);setTimeout(hookIn,6000);
-    addEventListener('message',e=>{if(e.data?.type==='OCHERKI_STRUCTURE_STATE')mark();});
-    setInterval(()=>{if(bgRun||document.visibilityState!=='visible'||!H.classList.contains('oc-shown')||H.classList.contains('bk-on'))return;
-      const now=Date.now();if(!lastIn||now-lastIn<7000||now-bgAt<25000)return;const B=window.__ocherkiBook;if(!B||!window.__ocherkiBookInSteps)return;
-      let fresh=0;try{fresh=B.fresh?.()||0;}catch(_){}if(fresh)return;bgRun=true;bgAt=now;
-      try{window.__ocherkiBookInSteps(()=>{bgRun=false;bgAt=Date.now();try{window.OCHERKI_BLACKBOX?.note?.('шарик','книга собрана в тишине');}catch(_){}poll();},null,true);}catch(_){bgRun=false;}},2000);}
-
+  /* v350: no laying-out of the book in the background any more — the whole book was laid out at once each half minute after the
+     author's last touch, and everything (the clock, the balloon, the typing) stood still meanwhile. The notes of the laid-out book come
+     when «Рукопись» or «Книга» lays it out; what can be told from the words alone (a short episode, a short chapter) is told at once */
   // v297: letters and edits from the family come as their own balloons: OCHERKI_BELL.send('letter'|'pen',[{text,acts:[[a,label]],on(a)}])
   const others={letter:[],pen:[]};
   function send(kind,items){if(!others[kind])return;(items||[]).forEach((x,i)=>{others[kind].push(Object.assign({id:kind+':'+Date.now()+':'+i,act:1,acts:[['open','прочитать'],['later','позже']]},x));});
