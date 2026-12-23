@@ -115,7 +115,7 @@
     if(!(from in ORD)||!(target in ORD)||from===target)return run(target);
     // the long way, «Писать» ↔ «Книга», goes through «Рукопись» and hovers over it
     /* v347: «Писать» ↔ «Книга» in one flight, straight (it went through «Рукопись»: two flights, twice as long) */
-    /* v347: «Писать» ↔ «Книга» straight: a shorter flight (the sheet and the spread are much of a size) */const wbms=(from==='write'||target==='write')&&(from==='book'||target==='book')?900:ms;
+    /* v347: «Писать» ↔ «Книга» straight: a shorter flight (the sheet and the spread are much of a size) */const wbms=(from==='write'||target==='write')&&(from==='book'||target==='book')?660:ms;/* v353: 0.9 → 0.66 s, in step with the 0.8 s flight */
     if(target==='book')return prep(()=>fly(from,target,()=>run(target),null,wbms));
     fly(from,target,()=>run(target),null,wbms);}
   // the book is laid out before the camera goes up to it (a book being laid out under a flying camera froze the flight); if that
