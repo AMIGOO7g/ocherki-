@@ -9,6 +9,8 @@
 
   // ——— time runs fast while the camera is in the air: the screens' own delays and motions are over almost at once ———
   const oST=window.setTimeout.bind(window),oCT=window.clearTimeout.bind(window),oRAF=window.requestAnimationFrame.bind(window),oCAF=window.cancelAnimationFrame.bind(window);
+  /* v352: for the author's check — the address «…index.html?cam=250» makes every flight that many ms (what is left is the constructor thinking) */
+  try{const m=/[?&]cam=(\d+)/.exec((window.top||window).location.search)||/[?&]cam=(\d+)/.exec(location.search);if(m)window.__ocCamMs=Math.max(60,+m[1]);}catch(_){}
   let fast=false;
   function fastOn(){if(fast)return;fast=true;
     window.setTimeout=function(fn,d,...a){if(typeof fn!=='function')return oST(fn,d,...a);return oST(fn,Math.min(+d||0,30000)/40,...a);};

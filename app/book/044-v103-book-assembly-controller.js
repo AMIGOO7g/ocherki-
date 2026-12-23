@@ -415,7 +415,9 @@
         else{const b=String(sp.beat||'');const ok=b&&compositionChoices(sp).some(x=>x.ok&&x.id===b&&x.id!=='auto');pin.autoLayout=ok?b:'';}}
       want.set(id,pin);});
     const out=[];want.forEach((pin,id)=>{const ph=byId.get(id),d={id};let ch=false;
-      ['autoLayout','autoHero'].forEach(k=>{if(!(k in pin))return;const v=pin[k]||'';if((ph[k]||'')!==v){d[k]=v;if(v)ph[k]=v;else delete ph[k];ch=true;}});
+      /* v352: the director writes a choice only where none is kept yet — never over one it kept before (on a big book seven photos were
+         rewritten back and forth at every layout: the book swung between 149 and 151 spreads untouched). Only the author clears them. */
+      ['autoLayout','autoHero'].forEach(k=>{if(!(k in pin))return;const v=pin[k]||'';if(ph[k])return;if(v){d[k]=v;ph[k]=v;ch=true;}});
       if(ch)out.push(d);});
     if(out.length){/* the book as laid already holds them — it is not out of date for them */try{directorContentFingerprint=contentFingerprint(structure);}catch(_){}window.__ocPinsSent=(window.__ocPinsSent||0)+out.length;try{document.getElementById('v35SheetFrame')?.contentWindow?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'setAutoPins',pins:out},'*');}catch(_){}}}
   function spreadPhotoRef(sp){
