@@ -80,9 +80,12 @@
   // whole book was measured again (twenty seconds and more: «страница не отвечает»); the measuring never reads it
   const pageKey=page=>{const src=page.source||{};return JSON.stringify(page,(k,v)=>k==='source'||k==='measuredFlow'||k==='id'?undefined:v)+'§'+JSON.stringify({t:src.title,e:src.episode,i:src.inferred,g:(src.segments||[]).length});};
   function measurePage(page,source,host,render,side,metaKey){
-    if(globalThis.OCHERKI_SAFE_LAYOUT||globalThis.OCHERKI_TOLERANT_LAYOUT||globalThis.OCHERKI_NO_PAGE_CACHE||(document.fonts&&document.fonts.status!=='loaded'))return renderer().paginateText(page,source,host,render,side);
+    /* v350: the safe and the tolerant layouts (the second and third tries when a page does not fit) are remembered too, each under
+       its own mark — they measured the whole book anew every time: a book of 300 pages stood still for fifteen seconds at each change */
+    if(globalThis.OCHERKI_NO_PAGE_CACHE||(document.fonts&&document.fonts.status!=='loaded'))return renderer().paginateText(page,source,host,render,side);
+    const modeKey=(globalThis.OCHERKI_SAFE_LAYOUT?'S':'')+(globalThis.OCHERKI_TOLERANT_LAYOUT?'T':'');
     if(!PSIG){measureSig();mergeLoaded();}
-    let key='';try{key=metaKey+'|'+side+'|'+host.style.width+'x'+host.style.height+'|'+String(source)+'|'+pageKey(page);}catch(_){key='';}
+    let key='';try{key=modeKey+'|'+metaKey+'|'+side+'|'+host.style.width+'x'+host.style.height+'|'+String(source)+'|'+pageKey(page);}catch(_){key='';}
     const hit=key&&PCACHE.get(key);
     if(hit){for(const k of hit.del)delete page[k];for(const [k,v] of hit.set)page[k]=structuredClone(v);
       if(hit.err){const e=new Error(hit.err.message);e.name=hit.err.name;Object.assign(e,structuredClone(hit.err.props||{}));throw e;}
@@ -91,7 +94,10 @@
     // v251: a page that does not fit throws — the director tries a page that way (a line fewer, a line more) on every layout; the
     // throw is remembered too (it was measured again at every layout: forty-five pages, a second and a half), with what it changed
     const before={...page};
-    const keep=(extra)=>{if(!key)return;try{const set=[];for(const k of Object.keys(page))if(page[k]!==before[k])set.push([k,structuredClone(page[k])]);
+    /* v350: what the measuring changed inside the page's own lists and objects is remembered too (only a changed field itself was:
+       the tolerant layout writes into them, and a remembered page came back without it — the book laid out two spreads shorter) */
+    const J=v=>{try{return JSON.stringify(v);}catch(_){return '';}};const beforeJ={};if(modeKey)for(const k of Object.keys(page))if(page[k]&&typeof page[k]==='object')beforeJ[k]=J(page[k]);
+    const keep=(extra)=>{if(!key)return;try{const set=[];for(const k of Object.keys(page))if(page[k]!==before[k]||(k in beforeJ&&J(page[k])!==beforeJ[k]))set.push([k,structuredClone(page[k])]);
       const del=Object.keys(before).filter(k=>!(k in page));if(PCACHE.size>6000)PCACHE.clear();PCACHE.set(key,Object.assign({set,del},extra()));persistSoon();}catch(_){}};
     let result;
     try{result=renderer().paginateText(page,source,host,render,side);}
