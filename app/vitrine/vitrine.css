@@ -525,11 +525,10 @@ html.vt[data-vt="g"] .bk-keys button.bk-k,html.vt[data-vt="g"] .bk-keys button.b
 html.vt[data-vt="g"] .bk-keys button.bk-k:hover{color:#FFFDF6!important;-webkit-text-fill-color:#FFFDF6!important;text-shadow:0 0 2px rgba(255,248,228,.9),0 0 7px rgba(255,244,214,.45)}
 html.vt[data-vt="g"] .bk-keys button.bk-k:hover :is(b,span){opacity:1;color:#FFF8E8!important;-webkit-text-fill-color:#FFF8E8!important;text-shadow:0 0 2px rgba(255,248,228,.6)}
 html.vt .bk-stripv{-webkit-mask:linear-gradient(90deg,transparent var(--vt-cl,0px),#000 calc(var(--vt-cl,0px) + 46px),#000 calc(100% - var(--vt-cr2,0px) - 46px),transparent calc(100% - var(--vt-cr2,0px)))!important;mask:linear-gradient(90deg,transparent var(--vt-cl,0px),#000 calc(var(--vt-cl,0px) + 46px),#000 calc(100% - var(--vt-cr2,0px) - 46px),transparent calc(100% - var(--vt-cr2,0px)))!important}
-/* v344: the thing followed stays whole: the table round it fades on its own (--cam-k, set by camera.js frame by frame), the sheet
-   or the spread itself never melts; drawing back, the sheet lies over the table it comes down onto until it is in its cell */
-html.cam-fly:is(.cam-out,.cam-in)::view-transition-old(root),html.cam-fly:is(.cam-out,.cam-in)::view-transition-new(root){-webkit-mask:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent),linear-gradient(transparent,#000 64px,#000 calc(100% - 96px),transparent),linear-gradient(#000,#000) calc(var(--cam-hx0) - 10px) calc(var(--cam-hy0) - 10px)/calc(var(--cam-hx1) - var(--cam-hx0) + 20px) calc(var(--cam-hy1) - var(--cam-hy0) + 20px) no-repeat,linear-gradient(rgba(0,0,0,var(--cam-k,1)),rgba(0,0,0,var(--cam-k,1)));-webkit-mask-composite:source-in,source-in,source-over;mask:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent),linear-gradient(transparent,#000 64px,#000 calc(100% - 96px),transparent),linear-gradient(#000,#000) calc(var(--cam-hx0) - 10px) calc(var(--cam-hy0) - 10px)/calc(var(--cam-hx1) - var(--cam-hx0) + 20px) calc(var(--cam-hy1) - var(--cam-hy0) + 20px) no-repeat,linear-gradient(rgba(0,0,0,var(--cam-k,1)),rgba(0,0,0,var(--cam-k,1)));mask-composite:intersect,intersect,add}
-html.cam-fly.cam-out::view-transition-old(root){z-index:2}
-html.cam-fly.cam-out::view-transition-new(root){z-index:1}
+/* v355: the thing followed to and from «Писать» (the sheet, the cell, the book's spread) is a picture of its own: it stays where it
+   was, whole, while the next table is laid out, and only the camera moves it (no fading of its own, no mask over the screen) */
+html.cam-fly::view-transition-group(cam-hero){animation:none;transform-origin:0 0}
+html.cam-fly::view-transition-old(cam-hero){animation:none;opacity:1}
 /* v345: one clean light in the room — the window's, in the frame, standing still. The warm (yellow) light that lay on each spread
    and page of «Книга» and «Рукопись» goes: it was not the constructor's cream, and it travelled with the table in flight */
 html.vt :is(.bk-lt,.rk-lt){display:none!important}
@@ -603,3 +602,10 @@ html.vt body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{all:unset;display:bloc
 html.vt body .bk-board .bk-vars.vask:not(.empty) .bkv-ask:hover{background:var(--vt-keyon);color:var(--vt-cr);box-shadow:0 0 0 2px var(--vt-keyonb),inset 0 2px 6px rgba(0,0,0,.45),var(--vt-sh)}
 html.vt[data-vt="g"] body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{background:transparent;box-shadow:0 0 0 1px rgba(239,232,217,.6);color:#EFE8D9}
 html.vt[data-vt="g"] body .bk-board .bk-vars.vask:not(.empty) .bkv-ask:hover{background:rgba(239,232,217,.12)}
+
+/* v355: a little spread is seen only once it is drawn — its empty place (and its shadow) showed on the dark table before */
+html.vt .rk-hy .hy-th:not(.hy-fill):not(.hy-empty):not(.single){opacity:0!important;box-shadow:none!important}
+/* v355: the count on «собрать красиво» in the constructor's colours — by day dark green with a cream figure, in the evening cream
+   with a green one (it was dark brown: not seen on the dark, a dark blot on the light) */
+html.vt .rk-hy .hy-kc .hy-n{background:var(--vt-g)!important;color:#F6F1E7!important;-webkit-text-fill-color:#F6F1E7!important;box-shadow:0 0 0 1.5px #F6F1E7,0 1px 3px rgba(0,0,0,.3)!important;font:700 12px/20px 'PTSerifCy','PT Serif',serif!important}
+html.vt[data-vt="g"] .rk-hy .hy-kc .hy-n{background:#F6F1E7!important;color:var(--vt-g)!important;-webkit-text-fill-color:var(--vt-g)!important;box-shadow:0 0 0 1.5px var(--vt-g),0 1px 4px rgba(0,0,0,.5)!important}

@@ -865,6 +865,8 @@ html.hy-carry,html.hy-carry *{cursor:grabbing!important}
 /* the mark in the line of page numbers */
 .rk-hy .hy-th em .hy-adm{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:middle;padding:1px 10px 1px 3px;border-radius:14px;background:linear-gradient(#efe3cb,#dcc59c);border:1px solid #a88754;font:italic 600 14px 'CormorantCy',Georgia,serif;color:#3a2610;pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .5s ease}
 .rk-hy .hy-th em .hy-adm.on{opacity:1}
+/* v355: the caption clips (one line, ellipsis); the mark is taller than the line — room above and below so its edge is whole */
+.rk-hy .hy-th em:has(.hy-adm){padding:3px 0 4px;margin-top:-3px}html.vt .rk-hy .hy-th em:has(.hy-adm){margin-top:5px}
 .rk-hy .hy-th em .hy-adm b{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fbecbe,#e2bd62 45%,#b48a35);font:700 11px/18px Georgia,serif;text-align:center;color:#3a2610}
 /* the advice on the composition plate: its own beige, the words and two buttons */
 .rk-hy .hy-adv{display:none;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:10px;padding:4px 18px 4px 4px;cursor:default}

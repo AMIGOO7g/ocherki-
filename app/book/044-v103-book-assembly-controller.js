@@ -2190,6 +2190,8 @@
     (Array.isArray(root)?root:[root&&root.querySelectorAll?root:document]).flatMap(r=>[...r.querySelectorAll('.page-canvas-host')]).forEach(host=>{
       const canvas=host.querySelector(':scope > .page-canvas');
       if(!canvas)return;
+      /* v355: a page kept out of sight (content-visibility) is left as it is — asking its size laid it out there and then, one by one */
+      if(host.checkVisibility&&!host.checkVisibility({contentVisibilityAuto:true}))return;
       const w=host.clientWidth || host.offsetWidth || host.getBoundingClientRect().width;
       const h=host.clientHeight || host.offsetHeight || host.getBoundingClientRect().height;
       if(!(w>1) || !(h>1)) return;
