@@ -20,7 +20,7 @@
     return k==='logo'?'write':(k||'write');};
 
   // ——— the frame ———
-  const frame=mk('div',null,'<div class="win"><i class="sh"></i><i class="mo"></i></div><div class="hole"></div><div class="line"></div><div class="line l2"></div><div class="leg"><b>Евстафиади</b><i>ИСТОРИЯ СЕМЬИ</i></div>');frame.id='vtFrame';
+  const frame=mk('div',null,'<div class="win"><i class="sh"></i><i class="mo"></i></div><div class="vt-lamp l"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=2"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=2"></div><div class="vt-lamp r"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=2"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=2"></div><div class="hole"></div><div class="line"></div><div class="line l2"></div><div class="leg"><b>Евстафиади</b><i>ИСТОРИЯ СЕМЬИ</i></div>');frame.id='vtFrame';
   // the window's own soft shadow lies on the desk, under the sheets
   // ——— the window's light (strength 2): it lies still over the whole inside — field and sheets alike — under the mat; the sheets move
   // under it. Its colour follows the view (warm shade by day, cool moonlight in Г)
@@ -314,6 +314,8 @@
     const mid=innerWidth/2,items=[];
     top.querySelectorAll('.hk,.ht').forEach(e=>{const r=e.getBoundingClientRect();items.push({e,d:Math.abs(r.left-mid)});});
     items.sort((a,b)=>a.d-b.d).forEach(({e},i)=>A(e,DROP0,{duration:1500*k,delay:T0+(fast?150:700)+i*(fast?40:70),easing:'cubic-bezier(.3,.6,.4,1)'}));
+    // v353: the two lamps drop from under the mat's top edge with the keys (they hang in the frame: the camera never moves them)
+    frame.querySelectorAll('.vt-lamp').forEach((e,i)=>A(e,DROP0.map(f=>Object.assign({},f,{translate:f.translate==='0px -150px'?'0px -260px':f.translate,rotate:(parseFloat(f.rotate)*.5)+'deg'})),{duration:1700*k,delay:T0+(fast?200:1000)+i*(fast?40:90),easing:'cubic-bezier(.3,.6,.4,1)'}));
     // the clock: it comes, the hands run from noon to the hour, then the pendulum starts
     const cd=T0+(fast?350:2000);
     [...clock.children].forEach(e=>A(e,[{opacity:0},{opacity:getComputedStyle(e).opacity}],{duration:700*k,delay:cd}));
@@ -342,7 +344,7 @@
     const showAll=()=>{if(shown)return;shown=true;timers.forEach(clearTimeout);st.querySelectorAll('.vs-q p span').forEach(sp=>{const a=sp.getAnimations()[0];if(!a||a.playState==='finished')return;const o=+getComputedStyle(sp).opacity||0;a.cancel();Object.assign(sp.style,{opacity:'1',translate:'0 0',scale:'1'});sp.animate([{opacity:o},{opacity:1}],{duration:Math.round(700*(1-o))+150,easing:'ease-out'});});low.classList.add('on');setTimeout(()=>(wantAuth?$('.vs-em',st):$('.vs-go',st))?.focus({preventScroll:true}),500);};
     const start=()=>{st.classList.add('on');timers.push(setTimeout(showAll,verseEnd));
       /* the blurred photo comes only once it is wholly loaded and decoded (it came in steps) */const ld=src=>new Promise(r=>{const im=new Image();im.src=src;(im.decode?im.decode():Promise.reject()).then(r,()=>{if(im.complete)r();else{im.onload=r;im.onerror=r;}});});
-      /* the old film's grain and threads come with it: both loaded first, then the photo develops as in a darkroom tray */Promise.all([ld('assets/vitrine/start.jpg'),ld('assets/vitrine/noise-tile.jpg')]).then(()=>st.classList.add('ph'));};
+      /* the old film's grain and threads come with it: both loaded first, then the photo develops as in a darkroom tray */Promise.all([ld('assets/vitrine/start-dev.jpg'),ld('assets/vitrine/start-wash.jpg'),ld('assets/vitrine/noise-tile.jpg')]).then(()=>st.classList.add('ph'));};
     const wait=()=>H.classList.contains('oc-desk')?requestAnimationFrame(start):setTimeout(wait,60);wait();
     // ——— the entry by e-mail: the same server as the old greeting (a code comes by letter; no password) ———
     const em=$('.vs-em',st),cd=$('.vs-cd',st),sb=$('.vs-sb',st),cb=$('.vs-cb',st),say=t=>{$('.vs-st',st).textContent=t;};let sentTo='';

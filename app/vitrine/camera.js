@@ -76,7 +76,7 @@
   function calmOn(){clearTimeout(calmOn.t);H.classList.add('cam-calm');}
   function calmOff(){clearTimeout(calmOn.t);calmOn.t=oST(()=>H.classList.remove('cam-calm'),1000);}
   function fly(from,to,run,done,ms){flying=true;light(to);calmOn();oRAF(()=>oRAF(()=>fly2(from,to,run,done,ms)));}
-  function fly2(from,to,run,done,ms){const dur=+(window.__ocCamMs||ms||1100);const src=spot(from,to);let dst=null;if(from==='write'&&src)restW=src;
+  function fly2(from,to,run,done,ms){const dur=+(window.__ocCamMs||ms||800);/* v353: 1.1 s → 0.8 s (the author: a little quicker, but not the jerk of 0.25 s) */const src=spot(from,to);let dst=null;if(from==='write'&&src)restW=src;
     H.classList.add('cam-fly');H.dataset.camTo=to;name(true);
     /* v347: the old table is taken as a picture for one frame only — the new one is laid out afterwards, live, under that picture
        (it was laid out inside the picture-taking: the whole screen, the clock too, stood still until it was ready). While it is

@@ -657,6 +657,7 @@
     /* v326: the big spread changes softly — its old look stays over the new one and melts away (the new composition came at once) */
     function spVeil(ms){if(!on||turning)return()=>{};const v=document.createElement('div');v.className='hy-hold hy-veil';v.style.cssText='position:absolute;inset:0;z-index:20;pointer-events:none';
       [Lp,Rp].forEach(P=>{if(getComputedStyle(P).visibility==='hidden'||P.classList.contains('blank'))return;const h=P.cloneNode(true);h.classList.remove('hy-L','hy-R');Object.assign(h.style,{position:'absolute',left:P.offsetLeft+'px',top:P.offsetTop+'px',width:P.offsetWidth+'px',height:P.offsetHeight+'px',margin:'0'});v.appendChild(h);});
+      /* v353: the spine's shade lies on the held pages too (they covered the real one: the gutter went flat for a moment) */{const g=spEl.querySelector(':scope>.bk-gutter');if(g)v.appendChild(g.cloneNode(true));}
       spEl.appendChild(v);return()=>{const ims=[...Lp.querySelectorAll('img'),...Rp.querySelectorAll('img')];Promise.race([Promise.all(ims.map(im=>im.decode?im.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,220))]).then(()=>{v.animate([{opacity:1},{opacity:0}],{duration:ms||650,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>v.remove();});};}
     /* v325: one frame for the chosen little spread — it glides from the old one to the new, as in the book's row */
     function ringSync(now){const t=thOf(cur);if(!t||!geo){ring.style.opacity='0';return;}const sg=t.classList.contains('single'),x=grid.offsetLeft+t.offsetLeft+(sg?t.offsetWidth/2:0),y=grid.offsetTop+t.offsetTop,w=sg?t.offsetWidth/2:t.offsetWidth,h=t.offsetHeight;
@@ -883,13 +884,13 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
     const ADV_NO=(()=>{try{return new Set(JSON.parse(localStorage.getItem('oc-adv-no')||'[]'));}catch(_){return new Set();}})();
     const advNoSave=()=>{try{localStorage.setItem('oc-adv-no',JSON.stringify([...ADV_NO].slice(-400)));}catch(_){}};
     let advList=[],advCur=null,advGo=0;
-    function review(){const B=BKo(),S=window.__ocherkiSpreads||[],out=[];if(!B?.compositions||!S.length)return out;
+    function review(i0,i1,acc){const B=BKo(),S=window.__ocherkiSpreads||[],out=acc||[];if(!B?.compositions||!S.length)return out;
       const ph=i=>{const s=S[i];return !!s&&[s.left,s.right].some(p=>p&&(p.photoIndex!=null||(p.photoIndices||[]).length));},full=i=>{const s=S[i];return !!s&&[s.left,s.right].filter(Boolean).every(p=>p.photoIndex!=null||(p.photoIndices||[]).length);};
       const look=i=>{try{return B.shapeNow?.(i)||'';}catch(_){return '';}};const near=(a,b)=>info[a]&&info[b]&&info[a].ch&&info[a].sid===info[b].sid;
       const mine=i=>{try{return (B.own?.(i)||'auto')==='auto';}catch(_){return false;}};/* v333: what the author chose himself is not the director's to advise on */
       const many=i=>{try{return (B.compositions(i)?.list||[]).length>1;}catch(_){return false;}};
       const photosOf=sp=>[sp.left,sp.right].flatMap(p=>!p?[]:p.photoIndex!=null?[p.source?.photos?.[p.photoIndex]]:(p.photoIndices||[]).map(k=>p.source?.photos?.[k])).filter(Boolean);
-      for(let i=0;i<S.length;i++){if(!info[i]?.ch)continue;const sp=S[i];
+      for(let i=i0??0;i<Math.min(S.length,i1??S.length);i++){if(!info[i]?.ch)continue;const sp=S[i];
         if(sp.beat==='p01'){const q=photosOf(sp)[0],nm=String(q?.heroName||q?.people||'').trim(),cap=String(q?.caption||'').trim();
           if(q&&!nm&&(!cap||/^фото\b/iu.test(cap)))out.push({i,kind:'hero',major:true,id:String(q.id),key:'hero|'+q.id,text:cap?`Портрет без имени героя — вместо имени под ним стоит «${cap.length>44?cap.slice(0,42)+'…':cap}». Снять отметку «портрет героя», чтобы фото встало обычным?`:'Портрет без имени героя — страница с именем остаётся пустой. Снять отметку «портрет героя», чтобы фото встало обычным?'});}
         if(i>0&&near(i,i-1)&&ph(i)&&many(i)&&mine(i)){let why='';
@@ -898,7 +899,13 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
           else if(i>=2&&near(i-1,i-2)&&full(i)&&full(i-1)&&full(i-2))why='три больших фото-разворота подряд';
           if(why&&altFor(i))out.push({i,kind:'shape',major:true,key:'shape|'+(B.refId?.(i)||i)+'|'+why,text:why});}
         if(ph(i)&&sp.beat!=='p01'){const none=photosOf(sp).filter(q=>!String(q.caption||'').trim()&&q.isDocument!==true);if(none.length)out.push({i,kind:'cap',major:false,id:String(none[0].id),key:'cap|'+none.map(q=>q.id).join(','),text:none.length>1?'Фото на этом развороте без подписей — подпишите, кто на них и когда':'Фото на этом развороте без подписи — подпишите, кто на нём и когда'});}}
-      return out.filter(x=>!ADV_NO.has(x.key));}
+      return acc?out:out.filter(x=>!ADV_NO.has(x.key));}
+    /* v353: the advice is looked for one spread at a time, in the pauses — it was one long piece (the other compositions of every spread
+       drawn at once): «Рукопись» stood deaf to a press for half a second just after it came. A press or a turn waits for nothing now */
+    let revTok=0;function reviewSoon(done){const tok=++revTok,out=[];let i=0;const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:400}):f=>setTimeout(f,30);
+      const slice=dl=>{if(tok!==revTok||!on)return;if(carryD||pend||cpOpen||turning||settling){setTimeout(()=>idle(slice),250);return;}const S=window.__ocherkiSpreads||[],t0=performance.now();
+        do{review(i,i+1,out);i++;}while(i<S.length&&performance.now()-t0<8&&(!dl||dl.timeRemaining?.()>4));
+        if(i<S.length)idle(slice);else done(out.filter(x=>!ADV_NO.has(x.key)));};idle(slice);}
     const pagesOfTh=i=>thOf(i)?.querySelector('em small')?.textContent?.trim()||'';
     function markAdv(){grid.querySelectorAll('.hy-adm').forEach(m=>m.remove());const by=new Map();advList.forEach(x=>{by.set(x.i,(by.get(x.i)||0)+1);});
       by.forEach((k,i)=>{const t=thOf(i),em=t?.querySelector(':scope>em');if(!em)return;const m=document.createElement('span');m.className='hy-adm';m.dataset.i=i;m.innerHTML=`<b>${k}</b>${k===1?'совет':k<5?'совета':'советов'}`;em.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));});
@@ -930,8 +937,8 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       advHide(false);rebuild({action:'setAutoPins',pins:[{id,...pin}]},{i:x.i},()=>send({action:'setAutoPins',pins:old.length?old:[{id,autoLayout:'',autoHero:''}]}),null,16000);});
     const advSeen=new Set();let advT=0;
     function advise(tries=0){clearTimeout(advT);advT=setTimeout(()=>{if(!on)return;if(carryD||pend||cpOpen||turning||settling){if(tries<12)advise(tries+1);return;}
-        if(advCur&&advCur.i!==cur)advHide(false);advList=review();markAdv();if(advCur)return;
-        const x=advList.find(a=>a.major&&a.i===cur&&!advSeen.has(a.key));/* only the open spread's own advice comes by itself — the book never turns away from where the author is */if(!x)return;advSeen.add(x.key);advShow(x);},1600);}
+        if(advCur&&advCur.i!==cur)advHide(false);reviewSoon(list=>{if(!on)return;advList=list;markAdv();if(advCur)return;
+        const x=advList.find(a=>a.major&&a.i===cur&&!advSeen.has(a.key));/* only the open spread's own advice comes by itself — the book never turns away from where the author is */if(!x)return;advSeen.add(x.key);advShow(x);});},1600);}
     /* «собрать красиво» — the book as the director would lay it afresh, spread by spread: what was, what will be; the author chooses */
     function niceOpen(){const B=BKo();if(!B?.ideal||pend||!on)return;advHide(true);if(cpOpen)cpClose(true);spEl.classList.add('hy-relay');kitePlace(true);
       setTimeout(()=>{let rows=[];try{rows=B.ideal();}catch(_){}
@@ -1484,7 +1491,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       /* v326: the old pages are held whole — paper, photographs and the window's light on them — inside the spread itself
          (they were held without the light: the spread went white a moment before the leaf) */
       const hold=document.createElement('div');hold.className='hy-hold';hold.style.cssText='position:absolute;inset:0;z-index:20;pointer-events:none';
-      [Lp,Rp].forEach(P=>{if(getComputedStyle(P).visibility==='hidden')return;const h=P.cloneNode(true);h.classList.remove('hy-L','hy-R');h.style.position='absolute';h.style.left=P.offsetLeft+'px';h.style.top=P.offsetTop+'px';h.style.width=P.offsetWidth+'px';h.style.height=P.offsetHeight+'px';h.style.margin='0';hold.appendChild(h);});spEl.appendChild(hold);
+      [Lp,Rp].forEach(P=>{if(getComputedStyle(P).visibility==='hidden')return;const h=P.cloneNode(true);h.classList.remove('hy-L','hy-R');h.style.position='absolute';h.style.left=P.offsetLeft+'px';h.style.top=P.offsetTop+'px';h.style.width=P.offsetWidth+'px';h.style.height=P.offsetHeight+'px';h.style.margin='0';hold.appendChild(h);});/* v353: and the spine's shade over them, as on the spread itself (the gutter vanished for a moment before the leaf) */{const g=spEl.querySelector(':scope>.bk-gutter');if(g)hold.appendChild(g.cloneNode(true));}spEl.appendChild(hold);
       const landing=d>0?Lp:Rp,wasBlank=landing.classList.contains('blank');choose(j,false);spEl.classList.toggle('single',single0);
       const fin=()=>{Lp.classList.remove('hold');Rp.classList.remove('hold');spEl.classList.toggle('single',!!sp1.single);turning=false;hold.remove();lightBig();};
       const ims=[...Lp.querySelectorAll('img'),...Rp.querySelectorAll('img')];

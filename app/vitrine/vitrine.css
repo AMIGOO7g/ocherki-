@@ -38,6 +38,18 @@ html.vt[data-vtm="write"] .wc.wc-w{opacity:0!important;pointer-events:none!impor
 #vtFrame .win .sh{background:var(--vt-winc);-webkit-mask-image:var(--vt-win-sh);mask-image:var(--vt-win-sh)}
 #vtFrame .win .mo{background:rgb(205,222,232);opacity:0;-webkit-mask-image:var(--vt-win-mo);mask-image:var(--vt-win-mo)}
 html.vt[data-vt="g"] #vtFrame .win .mo{opacity:.45}
+/* v353: two pendant lamps (photographed, not drawn) in the frame's upper corners; the rod goes in under the mat. Unlit by day;
+   lit in Г, softly, as the logo is (a decoration, not a light). Their shadow on the wall as the balloon's: its own shape, down-right */
+#vtFrame .vt-lamp{position:absolute;top:22px;width:100px;height:193px;transform-origin:50% 0;pointer-events:none}
+#vtFrame .vt-lamp.l{left:200px}#vtFrame .vt-lamp.r{right:245px}
+#vtFrame .vt-lamp img{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .8s var(--vt-ease),filter .8s var(--vt-ease)}
+#vtFrame .vt-lamp .of{filter:drop-shadow(7px 10px 5px rgba(48,28,10,.17))}
+#vtFrame .vt-lamp .on{opacity:0;filter:drop-shadow(0 0 3px rgba(255,251,240,.5)) drop-shadow(0 0 12px rgba(236,244,236,.22))}
+html.vt[data-vt="g"] #vtFrame .vt-lamp .of{filter:drop-shadow(7px 10px 5px rgba(0,0,0,.34))}
+html.vt[data-vt="g"] #vtFrame .vt-lamp .on{opacity:1}
+/* Г: the lamps are the light; the window's light and panes go */
+#vtFrame .win{transition:opacity .8s var(--vt-ease)}
+html.vt[data-vt="g"] #vtFrame .win{opacity:0}
 #vtFrame .hole{position:absolute;left:60px;right:60px;top:60px;bottom:96px;border-radius:30px;box-shadow:0 0 0 4000px var(--vt-mat),inset 0 14px 24px var(--vt-msh1),inset 0 3px 6px var(--vt-msh2),inset 0 0 60px var(--vt-msh3),inset 0 0 14px var(--vt-msh2);transition:box-shadow .8s var(--vt-ease)}
 /* the mat lies over the inside: its shadow falls on it, deeper under the top edge */
 html.vt{--vt-msh1:rgba(8,26,18,.46);--vt-msh2:rgba(8,26,18,.34);--vt-msh3:rgba(8,26,18,.24)}
@@ -231,12 +243,14 @@ html.vt-pre #vtTop,html.vt-clip #vtTop{clip-path:inset(60px 0 -100vh 0)}
 #vtStart .vs-in{position:absolute;inset:0;background:#3b3c3a;display:flex;align-items:center;justify-content:center}
 /* the photo, half-way between grey and sepia, develops as a print did in the darkroom tray: first a pale fog, then the dark
    places come, then the half-tones, and it settles */
-#vtStart .vs-ph{position:absolute;inset:-40px;background:url(../../assets/vitrine/start.jpg) center/cover no-repeat;filter:blur(14px) grayscale(1) sepia(.42) brightness(.62) contrast(1);opacity:0}
+#vtStart .vs-ph{position:absolute;inset:-40px;background:url(../../assets/vitrine/start-dev.jpg) center/cover no-repeat;opacity:0}
+/* v353: the photo comes up as the old one did — washed-out light to its own greys — but as two pictures already blurred and toned,
+   one melting into the other (the blur and the light were worked out anew on every frame: the browser dropped frames, it came in steps) */
+#vtStart .vs-ph::before{content:'';position:absolute;inset:0;background:url(../../assets/vitrine/start-wash.jpg) center/cover no-repeat;opacity:0}
 #vtStart.ph .vs-ph{animation:vsDevelop 6s cubic-bezier(.45,.05,.4,1) both}
-@keyframes vsDevelop{0%{opacity:0;filter:blur(18px) grayscale(1) sepia(.42) brightness(1.9) contrast(.3)}
-  22%{opacity:.5;filter:blur(17px) grayscale(1) sepia(.42) brightness(1.55) contrast(.42)}
-  55%{opacity:.85;filter:blur(15px) grayscale(1) sepia(.42) brightness(1) contrast(.75)}
-  100%{opacity:1;filter:blur(14px) grayscale(1) sepia(.42) brightness(.62) contrast(1)}}
+#vtStart.ph .vs-ph::before{animation:vsWash 6s cubic-bezier(.45,.05,.4,1) both}
+@keyframes vsDevelop{0%{opacity:0}22%{opacity:.5}55%{opacity:.85}100%{opacity:1}}
+@keyframes vsWash{0%{opacity:1}22%{opacity:.73}55%{opacity:.3}100%{opacity:0}}
 /* the old film's grain, dust and threads over it (only the specks: screened, so they lighten, never grey the photo) */
 #vtStart .vs-nz{position:absolute;inset:0;background:url(../../assets/vitrine/noise-tile.jpg) 0 0/640px 640px repeat;mix-blend-mode:screen;opacity:0;pointer-events:none}
 /* v346: a fifth quieter, and it comes to rest softly with the photo (it ran in faster and faster and stopped dead: a jolt of light at the end) */

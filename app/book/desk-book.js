@@ -371,7 +371,7 @@
   let fromMs0=false,fromAr0=false,want0=-1,openUid='',camIn0=false;
   function open0(){board.classList.remove('bk-rest');
     const B=BK();n=B?.ready?.()||0;if(!n){window.OCHERKI_SAY?.('В книге пока нечего показать — напишите хотя бы несколько строк');return;}
-    const fromMs=H.classList.contains('rk-on');busy=true;isOpen=true;
+    const fromMs=H.classList.contains('rk-on');busy=true;isOpen=true;/* v353: the little spreads hidden from the very start (they showed a moment before they came down) */if(document.documentElement.classList.contains('vt')){strip.getAnimations().forEach(a=>{try{a.cancel();}catch(_){}});strip.style.opacity='0';}
     // the spread of the sheet being written — or of the one in the middle of «Рукопись» (and on which side its page lies)
     let uid='';try{uid=(fromMs&&window.OCHERKI_MANUSCRIPT?.centerUid?.())||frame()?.contentWindow?.currentPage?.()?.uid||'';}catch(_){}
     openUid=uid;let side='right';cur=0;try{const pk=window.__ocherkiPeekPage?.(uid,fromMs?-1:(window.__ocherkiEditorRatio?.()??-1));if(pk){cur=Math.max(0,Math.min(n-1,pk.spread));side=pk.side;}}catch(_){}
@@ -383,20 +383,20 @@
     // v285: the heavy part (strip, plates, the spread) is done first with the book unseen; it moves only two frames later, in one
     // smooth movement (started in the same frame, the first part of its way was lost — the book came in with a jerk)
     fromMs0=fromMs;fromAr0=fromAr;board.style.visibility='hidden';board.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{board.style.visibility='';board.style.opacity='';board.classList.remove('bk-now');come0();}));}
-  function come0(){const fromMs=fromMs0,fromAr=fromAr0,quick=fromMs||fromAr||camIn0;/* v347: brought by the camera from «Писать» its plates and strip come as soon as from «Рукопись» */stripCalm=performance.now()+(quick?1100:2600);
+  function come0(){const fromMs=fromMs0,fromAr=fromAr0,quick=fromMs||fromAr||camIn0;/* v347: brought by the camera from «Писать» its plates and strip come as soon as from «Рукопись» */stripCalm=performance.now()+(quick?800:2600);
     // v286: the plates come out from under the book as it comes to rest — the compositions' column to the left (its little spreads
     // come once the spread is open), the settings, the file and the notes to the right, one after another
     {const d=quick?560:1060;untuck();vars.hidden=false;vars.dataset.key='';vplace();try{syncVars(fromMs||fromAr?cur:(want0>=0?want0:cur));}catch(_){}// v287: the frames of the spread it opens on, at once
       slideIn(vars,-1,d);slideIn(kl,1,d+60);slideIn(kr,1,d+140);cap.animate([{opacity:0},{opacity:1}],{duration:500,delay:d,easing:'ease-out',fill:'backwards'});
       setTimeout(()=>{if(!isOpen)return;const b0=busy;busy=false;try{syncNotes();}catch(_){}busy=b0;},d+220);}
-    {const v=$('.bk-stripv'),t0=performance.now();v.getAnimations().forEach(a=>{try{a.cancel();}catch(_){}});v.style.opacity='0';
+    {const v=$('.bk-stripv'),t0=performance.now();v.getAnimations().forEach(a=>{try{a.cancel();}catch(_){}});/* v353: in the vitrine the tray stands at once with the book; only the little spreads wait (hidden inside it) */const VT=document.documentElement.classList.contains('vt');if(VT){strip.getAnimations().forEach(a=>{try{a.cancel();}catch(_){}});strip.style.opacity='0';v.style.opacity='';}else v.style.opacity='0';
       // v289: the little spreads come last — out from under the book's lower edge, once the plates are out and the ones in sight are
       // drawn (they are drawn only when the book rests; the strip came out empty and filled before the eye)
       const after=(quick?560:1060)+420,token=openUid+':'+t0;come0.strip=token;
       const ready=()=>{const vr=v.getBoundingClientRect();for(let k=Math.max(0,cur-4);k<=Math.min(n-1,cur+4);k++){const el=strip.children[k];if(!el)continue;const r=el.getBoundingClientRect();if(r.right<vr.left||r.left>vr.right)continue;if(!filled.has(k)&&!el.children[0]?.firstElementChild)return false;}return true;};
       const wait=()=>{if(!isOpen||come0.strip!==token)return;/* v349: the little spreads come out from under the book after the camera has landed (they stood there already as it began to move) */if(window.OC_CAM?.flying?.()){setTimeout(wait,120);return;}/* v327: the strip waits for the book to come to its spread (it came out at the cover and then slid aside) */const there=!(want0>0)||cur===want0;if(!there)wait.at=0;else if(!wait.at)wait.at=performance.now();const el=performance.now()-t0,calm=performance.now()>=stripCalm&&!flipping&&there&&performance.now()-wait.at>260;
         if(el<after||!(calm&&ready())&&el<Math.max(after,stripCalm-t0)+(want0>0?5200:2500)){setTimeout(wait,120);return;}paintStrip();
-        v.style.opacity='';v.animate([{translate:`0px ${-stripHide()}px`,opacity:0},{opacity:1,offset:.3},{translate:'0px 0px',opacity:1}],{duration:820,easing:'cubic-bezier(.3,.1,.2,1)',fill:'backwards'});v.dataset.out='1';};
+        v.style.opacity='';if(VT){/* v353: they come down from under the tray's upper edge (cut there) onto their places */strip.style.opacity='';v.style.clipPath='inset(0px -80px -80px -80px)';const a=strip.animate([{transform:`translateY(${-(strip.offsetTop+strip.offsetHeight+6)}px)`},{transform:'none'}],{duration:760,easing:'cubic-bezier(.25,.1,.2,1)',fill:'backwards'});const off=()=>{if(a.playState!=='running')v.style.clipPath='';};a.onfinish=off;a.oncancel=off;}else v.animate([{translate:`0px ${-stripHide()}px`,opacity:0},{opacity:1,offset:.3},{translate:'0px 0px',opacity:1}],{duration:820,easing:'cubic-bezier(.3,.1,.2,1)',fill:'backwards'});v.dataset.out='1';};
       v.dataset.out='';setTimeout(wait,120);}
     if(fromMs||fromAr){// from «Рукопись» (or from the archive, its things going aside at the same moment): the whole book comes in from the right
       clearTimeout(paneT);aside(true,0,fromMs);H.classList.add('bk-paneoff');if(fromMs){try{window.OCHERKI_MANUSCRIPT?.slideAway?.(620);}catch(_){}window.OCHERKI_MANUSCRIPT?.close?.(true);}
