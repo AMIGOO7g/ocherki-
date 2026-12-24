@@ -63,7 +63,7 @@
       if(ar&&ar.width>100){const x=fr.left+ar.left;sx=Math.round(cur+(sL-x));}else sx=cur;}
     const pl=sL+sw+TABS+M,cx=pl+P/2,pT=g.t;/* m15: the page as tall as the sheet, level with it top and bottom */
     setv('--e-sx',sx+'px');setv('--e-cl',colL+'px');setv('--e-ct',capT+'px');setv('--e-ch',(SB-capT)+'px');
-    const pd=Math.round((P/.9-P)/2);setv('--e-pl',Math.round(pl)-pd+'px');setv('--e-pt',pT+'px');setv('--e-ps',Math.round(P/.9)+'px');/* the pane shows its page at 90 % */
+    const pd=Math.round((P/.9-P)/2);/* v365: the page keeps the book's shape — a tall format makes it narrower, centred in its place (it stayed square) */const bw=parseFloat(H.style.getPropertyValue('--book-page-w'))||1,bh=parseFloat(H.style.getPropertyValue('--book-page-h'))||1,ar=Math.min(1,bw/bh),PWd=Math.round(P/.9*ar);setv('--e-pl',Math.round(cx-PWd/2)+'px');setv('--e-pt',pT+'px');setv('--e-ps',Math.round(P/.9)+'px');setv('--e-pw',PWd+'px');/* the pane shows its page at 90 % */
     setv('--e-capx',Math.round(pl)+'px');setv('--e-capt',Math.round(pT-CAPH-14)+'px');setv('--e-reft',Math.round(pT+P+16)+'px');setv('--e-pcx',Math.round(cx)+'px');
     setv('--e-tabt',Math.round(g.t+g.h/2)+'px');setv('--e-bb',Math.round(g.t+g.h)+'px');if(!sedge){sedge=document.createElement('i');sedge.className='vt-sedge';document.body.appendChild(sedge);}sedge.style.cssText=open?`left:${Math.round(pl+P-430)}px;top:${pT}px;width:300px`:`left:${Math.round(sL+sw-260)}px;top:${g.t}px;width:300px`;
     const PW=200;setv('--e-kl',Math.round(cx-PW*.62)+'px');setv('--e-kt',pT+'px');setv('--e-kw',PW+'px');}
@@ -101,9 +101,9 @@
      50 under the medallion, 60 over the mat; from the book to the thumbnails' strip the same gap as from the book to its side
      plates (G); the strip one caption line high */
   function layBook(){const sp=$('.bk-board .bk-spread'),st=$('.bk-stripv'),med=$('#vtTop .med'),kl=$('.bk-board .bk-kl');if(!sp||!st||!med)return;
-    const z=zone(),SW=184,G=83,TH=150,mb=med.getBoundingClientRect().bottom;let T=Math.round(mb+50);const B=innerHeight-96-60;
+    const z=zone(),SW=184,G=40,TH=150,CU=250+40,mb=med.getBoundingClientRect().bottom;let T=Math.round(mb+50);const B=innerHeight-96-60;
     const ow=sp.offsetWidth,oh=sp.offsetHeight;if(ow<100||oh<60)return;
-    const aw=(z.R-z.L)-2*(SW+G),ah=B-T-G-TH;const k=Math.min(1.8,aw/ow,ah/oh);/* m15: it may grow past its own size where the screen allows */const bw=Math.round(ow*k),bh=Math.round(oh*k);
+    /* v365: 40 between the book, its side plates and the strip; the plates stay 40 clear of the curtains (250 deep in «Книга») */const aw=Math.min(z.R-z.L,z.W-2*CU)-2*(SW+G),ah=B-T-G-TH;const k=Math.min(1.8,aw/ow,ah/oh);/* m15: it may grow past its own size where the screen allows */const bw=Math.round(ow*k),bh=Math.round(oh*k);
     T+=Math.max(0,Math.round(((B-T)-(bh+G+TH))/2));/* a wide screen: the group stands in the middle of the height */
     const sl=Math.round(z.W/2-bw/2);const o=sp.offsetParent?sp.offsetParent.getBoundingClientRect():{left:0,top:0};
     setv('--bk-s',k.toFixed(4));setv('--bk-tx',Math.round(sl-(o.left+sp.offsetLeft)-(ow-bw)/2)+'px');setv('--bk-ty',Math.round(T-(o.top+sp.offsetTop))+'px');
@@ -147,7 +147,7 @@
     if(H.dataset.vtm==='book'){layBook();fitVars();}
     /* while the camera flies the frame moves: the cut follows it every frame */if(window.OC_CAM?.flying?.()||performance.now()<hot)ask();};
   const ask=()=>{if(!raf)raf=requestAnimationFrame(tick);};
-  addEventListener('resize',ask);setInterval(ask,700);
+  addEventListener('resize',ask);addEventListener('oc-format',ask);setInterval(ask,700);
   document.addEventListener('mouseover',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))ask();},{passive:true});document.addEventListener('mouseout',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))ask();},{passive:true});
   new MutationObserver(()=>{hot=performance.now()+1600;ask();}).observe(H,{attributes:true,attributeFilter:['data-vtm','data-vt','class']});
   ask();

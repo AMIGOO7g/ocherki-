@@ -547,7 +547,7 @@ html.vt[data-vt="g"] body>.vt-curt.l{filter:drop-shadow(18px 10px 14px rgba(0,0,
 html.vt body>.vt-curt{transition:width .9s cubic-bezier(.45,.05,.3,1),opacity .6s ease!important}
 html.vt body>.vt-curt.l,html.vt body>.vt-curt.r{width:160px!important}
 html.vt[data-vtm="write"] body>.vt-curt.l,html.vt[data-vtm="write"] body>.vt-curt.r{width:250px!important}
-html.vt[data-vtm="book"] body>.vt-curt.l,html.vt[data-vtm="book"] body>.vt-curt.r{width:205px!important}
+html.vt[data-vtm="book"] body>.vt-curt.l,html.vt[data-vtm="book"] body>.vt-curt.r{width:250px!important}/* v365: the book as deep as the editor */
 html.vt[data-vtm="write"] .vt-wtab{right:246px!important}/* its edge still tucked under the deeper curtain */
 /* the shadows all fall the same way — right and down, from the window on the left */
 html.vt{--vt-sh:4px 6px 10px rgba(60,40,10,.18)}
@@ -560,3 +560,33 @@ html.vt[data-vt="g"] :is(#vtTop .lab,.vt-more .lab,.rk-hy .hy-kc b,.rk-hy .hy-ki
    (the manuscript's boy and the book's variants boy were still drawn in the old sepia) */
 html.vt :is(.rk-hy .hy-kite,.bkv-kite) img{filter:brightness(0) invert(.22) blur(.6px) drop-shadow(10px 16px 7px rgba(20,30,22,.3))!important;opacity:.7!important;transition:filter .8s cubic-bezier(.37,0,.63,1),opacity .8s}
 html.vt[data-vt="g"] :is(.rk-hy .hy-kite,.bkv-kite) img,html.vt[data-vt="g"] .bk-kite img{filter:brightness(0) invert(.94) blur(.6px) drop-shadow(10px 16px 7px rgba(0,0,0,.45))!important;opacity:.72!important}
+/* v365: curtain — the cloth starts at the mat edge (its own first fold), so no dark seam reads as a gap at the brass; the side darkening at the outer edge is removed, the floor shade stays */
+html.vt body>.vt-curt{background-position:0 0!important}
+html.vt[data-vt="g"] body>.vt-curt::after{background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,.34))!important}
+html.vt:not([data-vt="g"]) body>.vt-curt::after{background:none!important}
+/* v365: the notes card in the middle — everything above the veil (keys, logo, lamps, frame, curtains) softens like under the menus; the curtains blur under the chapters menu too */
+html.vt body>:is(#vtTop,#vtFrame){transition:filter .45s ease}
+html.vt .vt-ledo{transition:opacity .4s cubic-bezier(.37,0,.63,1),filter .45s ease}
+html.vt body>.vt-curt{transition:width .9s cubic-bezier(.45,.05,.3,1),opacity .6s ease,filter .45s ease!important}
+html.vt.vt-nv body>:is(#vtTop,#vtFrame,.vt-ledo){filter:blur(3px)}
+html.vt:is(.vt-nv,.vt-menu) body>.vt-curt:is(.l,.r)[class]{filter:blur(3px)!important}
+/* v365: «скрыть» stands exactly under the middle of the «так ляжет» book; the page counter moves to its right */
+html.vt[data-vtm="write"] .vt-whide{left:var(--e-pcx)!important;translate:-50% 0}
+html.vt[data-vtm="write"] .vt-cap{left:calc(var(--e-pcx) + 64px)!important;translate:0 0!important}
+/* v365: «так ляжет» takes the book's format (narrower for the tall book) */
+html.vt[data-vtm="write"] .shell .wp-pane{width:var(--e-pw,var(--e-ps))!important}
+/* v365: the ring thickens smoothly — the border no longer changes width (it stepped 1→2 px a moment after the light); the extra half-pixel is an inner line that fades in with the glow */
+html.vt :is(#vtTop .vk,#vtTop .tag,.vt-more .vk,.vt-wtab,:is(.vt-whide,.vt-ref) .i,.rk-hy :is(.hy-lf,.hy-cp-ar button))::after,html.vt .rk-hy .hy-kc .k::after{
+  border-width:1.5px!important;box-shadow:var(--vt-rg),inset 0 0 0 0 var(--vt-rc)!important;transition:opacity .45s cubic-bezier(.37,0,.63,1),box-shadow .45s cubic-bezier(.37,0,.63,1)!important}
+html.vt :is(#vtTop .vk:hover,#vtTop .hk:has(.lab:hover) .vk,#vtTop .tag:hover,.vt-more .vk:hover,.vt-wtab:hover,:is(.vt-whide,.vt-ref):hover .i,.rk-hy :is(.hy-lf,.hy-cp-ar button):hover)::after,
+html.vt .rk-hy .hy-kc:hover .k::after,html.vt :is(#vtTop .vk.on,#vtTop .tag.cur,.vt-more .vk.on)::after,html.vt .rk-hy .hy-kc[data-a="nice"] .k::after{border-width:1.5px!important;box-shadow:var(--vt-rg),inset 0 0 0 .6px var(--vt-rc)!important}
+/* v365: the tab's breath reaches exactly the hover look and fades; it lives on its own layer, so pointing at the tab only brings its steady ring up smoothly (the breath used to be cut and the light jumped) */
+html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover)::after{animation:none!important}
+html.vt[data-vtm="write"] .vt-wtab::before{content:"";position:absolute;inset:-2px;border-radius:inherit;border:1.5px solid var(--vt-rc);box-shadow:var(--vt-rg),inset 0 0 0 .6px var(--vt-rc);opacity:0;filter:opacity(1);transition:filter .45s cubic-bezier(.37,0,.63,1);pointer-events:none;z-index:3}
+@keyframes vtBreath3{0%,100%{opacity:0}50%{opacity:1}}
+html.vt[data-vtm="write"] .vt-wtab.vt-pulse::before{animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite}
+html.vt[data-vtm="write"] .vt-wtab:hover::before{filter:opacity(0)}
+html.vt[data-vtm="write"] .vt-wtab::after{opacity:.6!important}
+html.vt[data-vtm="write"] .vt-wtab:hover::after{opacity:1!important}
+/* v365: both lamps the same distance from the mat's edges (the right one stood 45 px further in, once to clear the balloon — it does not need to) */
+#vtFrame .vt-lamp.r{right:200px}

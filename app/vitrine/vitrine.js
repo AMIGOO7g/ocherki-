@@ -160,7 +160,7 @@
   let thinkOn=false,thinkT0=0;
   const thinkWhat=()=>{const C=window.OC_CAM,D=window.OCHERKI_DESKBOOK,st=D?.state?.()||{};
     if(document.querySelector('.bk-girl.on'))return 'собираю книгу';if(st.busy)return 'раскладываю развороты';
-    if(document.querySelector('.bk-kite.on'))return 'подбираю композиции';if(C?.flying?.())return '';return null;};
+    if(document.querySelector('.bk-kite.on'))return 'подбираю композиции';/* v365: a camera flight between screens is not «thinking» — the hands only run while the constructor really works */return null;};
   /* v364: the speed changes smoothly (the playback rate glides, the swing keeps its place — the duration was changed mid-swing and it
      jumped), and at the end the hands walk on to the real time instead of jumping to it */
   const rateTo=(an,to,ms)=>{if(!an)return;const fr=an.playbackRate||1,t0=performance.now();cancelAnimationFrame(an._ocRt);
@@ -172,7 +172,7 @@
       const a=el.animate([{transform:`rotate(${from}deg)`},{transform:`rotate(${from+d}deg)`}],{duration:900+d*2,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'});
       a.onfinish=()=>{if(--left===0&&!thinkOn)tick();};});};
   const thinkLoop=()=>{const w=thinkWhat(),now=performance.now();
-    if(w!==null){if(!thinkT0)thinkT0=now;if(!thinkOn&&now-thinkT0>500){thinkOn=true;H.classList.add('vt-think');
+    if(w!==null){if(!thinkT0)thinkT0=now;if(!thinkOn&&now-thinkT0>1500){thinkOn=true;H.classList.add('vt-think');
         [['.h',90],['.m',600]].forEach(([q,r])=>rateTo(clock.querySelector(q)?._ocRot?.[0],r,700));rateTo(pendAn(),1.7,700);}
       if(thinkOn&&w&&think.textContent!==w)think.textContent=w;
       const md=top.querySelector('.med'),mr=md&&md.getBoundingClientRect();if(mr&&mr.width>40){const k=mr.width/112;think.style.left=Math.round(mr.left+mr.width/2+30*k)+'px';think.style.top=Math.round(mr.top+mr.height/2+72*k)+'px';}}
@@ -344,7 +344,7 @@
     // the old keys' drop (write.js bringIn): from under the mat's top edge, a bounce and a swing that settles; the medallion first,
     // then the others from the middle outwards
     const DROP0=[{translate:'0px -150px',rotate:'0deg'},{offset:.42,translate:'0px 7px',rotate:'3.2deg'},{offset:.62,translate:'0px -3px',rotate:'-2.2deg'},{offset:.8,translate:'0px 1px',rotate:'1deg'},{offset:.92,translate:'0px 0px',rotate:'-.4deg'},{translate:'0px 0px',rotate:'0deg'}];
-    const hm=$('.hm',top);A(hm,DROP0.map(f=>Object.assign({},f,{rotate:(parseFloat(f.rotate)*.7)+'deg'})),{duration:1700*k,delay:T0,easing:'cubic-bezier(.3,.6,.4,1)'});
+    const hm=$('.hm',top);/* v364: the clock hangs in this group — it starts high enough for the pendulum to be hidden too */A(hm,DROP0.map((f,i)=>Object.assign({},f,{rotate:(parseFloat(f.rotate)*.7)+'deg'},i?{}:{translate:'0px -340px'})),{duration:1700*k,delay:T0,easing:'cubic-bezier(.3,.6,.4,1)'});
     const mid=innerWidth/2,items=[];
     top.querySelectorAll('.hk,.ht').forEach(e=>{const r=e.getBoundingClientRect();items.push({e,d:Math.abs(r.left-mid)});});
     items.sort((a,b)=>a.d-b.d).forEach(({e},i)=>A(e,DROP0,{duration:1500*k,delay:T0+(fast?150:700)+i*(fast?40:70),easing:'cubic-bezier(.3,.6,.4,1)'}));
