@@ -168,3 +168,7 @@ html.vt[data-vt="g"] #vtTop .vk.on svg{filter:none!important}
 /* the green table is real cloth: a quiet felt over it (a seamless tile), only on the green — the paper and the keys keep theirs */
 html.vt body .shell .desk-day::after{content:'';position:absolute;inset:0;pointer-events:none;background:url(../../assets/vitrine/felt.jpg) 0 0/384px 384px repeat;mix-blend-mode:overlay;opacity:0;transition:opacity .8s cubic-bezier(.37,0,.63,1)}
 html.vt[data-vt="g"] body .shell .desk-day::after{opacity:.55}
+html.vt .rk-hy .hy-hist button svg{color:#173A2B!important;stroke:currentColor!important}
+html.vt .rk-hy .hy-hist button:hover:not([disabled]) svg{color:#F3EEE4!important}
+html.vt[data-vt="g"] .rk-hy .hy-hist button svg{color:#EFE8D9!important}
+html.vt[data-vt="g"] .rk-hy .hy-hist button:hover:not([disabled]) svg{color:#173A2B!important}
