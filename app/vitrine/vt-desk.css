@@ -1,0 +1,76 @@
+/* v357 — the desk's layout (vt-desk.js sets the --e-* numbers) */
+
+/* ——— «Писать» ——— */
+/* the old left plate and the «Очерки жизни» plate go (the plate stays as the boy's invisible footing over «Так ляжет») */
+html.vt .ws-left,html.vt .ws-left *{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+html.vt[data-vtm="write"] .ws-ttl{left:var(--e-kl)!important;top:var(--e-kt)!important;width:var(--e-kw)!important;height:8px!important;min-height:0!important;padding:0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none!important}
+html.vt .ws-ttl>*,html.vt .ws-ttl .oc-bt{visibility:hidden!important}
+/* the sheet on the left half */
+html.vt[data-vtm="write"] .v35-sheet-frame{translate:var(--e-sx,0) 0}
+/* «Так ляжет» on the right half, its bottom on the sheet's bottom */
+html.vt[data-vtm="write"] .shell .wp-pane{left:var(--e-pl)!important;top:var(--e-pt)!important;width:var(--e-ps)!important;height:var(--e-ps)!important}
+html.vt[data-vtm="write"] .wp-pane .wp-cap{visibility:hidden!important}
+html.vt .shell .wp-keys.k-open{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+
+/* «Фото листа»: a recessed column under the medallion, like the middle column of «Рукопись» */
+.vt-col{position:fixed;left:var(--e-cl);top:var(--e-ct);width:130px;height:var(--e-ch);box-sizing:border-box;z-index:20;display:none;flex-direction:column;align-items:center;gap:12px;
+  padding:16px 0 14px;border-radius:22px;border:1px solid var(--vt-keyb,rgba(23,58,43,.45));background:rgba(23,58,43,.035);
+  box-shadow:inset 0 3px 8px rgba(20,40,30,.22),inset 0 0 0 transparent;overflow:hidden;opacity:0;transition:opacity .6s cubic-bezier(.37,0,.63,1),background-color .8s,border-color .8s}
+html.vt .vt-col{display:flex}
+html.vt[data-vtm="write"] .shell.oc-ready .vt-col{opacity:1}
+html.vt:not([data-vtm="write"]) .vt-col{pointer-events:none}
+html.vt[data-vt="g"] .vt-col{background:rgba(0,0,0,.18);border-color:rgba(239,232,217,.28);box-shadow:inset 0 3px 9px rgba(0,0,0,.45)}
+.vt-col-h{font:400 11px/1.35 'PTSerifCy','PT Serif',serif;letter-spacing:.22em;text-transform:uppercase;text-align:center;color:#1f2e27;transition:color .8s}
+.vt-col-add{all:unset;box-sizing:border-box;width:84px;height:68px;border:1px dashed rgba(23,58,43,.55);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font:400 15px 'PTSerifCy','PT Serif',serif;color:#1f2e27;cursor:pointer;transition:background-color .3s,border-color .8s,color .8s}
+.vt-col-add i{font:300 24px/1 'PTSerifCy','PT Serif',serif;font-style:normal}
+.vt-col-add:hover{background:rgba(23,58,43,.07)}
+.vt-col.no-photo .vt-col-add{opacity:.35;pointer-events:none}
+.vt-col-list{display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden;width:100%;padding:2px 0 8px;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+.vt-col-list img{width:84px;height:auto;max-height:84px;object-fit:cover;display:block;border:3px solid #FBF8F1;box-shadow:0 2px 5px rgba(20,30,22,.3);cursor:pointer;transition:transform .25s,box-shadow .25s}
+.vt-col-list img:hover{transform:translateY(-2px);box-shadow:0 5px 10px rgba(20,30,22,.32)}
+html.vt[data-vt="g"] :is(.vt-col-h,.vt-col-add){color:#F3EEE4}
+html.vt[data-vt="g"] .vt-col-add{border-color:rgba(239,232,217,.5)}
+
+/* the caption row over «Так ляжет»: «так ляжет в книге · страница N», ‹ 1 из 2 ›, the round «обновить» */
+.vt-cap{position:fixed;left:var(--e-capx);top:var(--e-capt);height:34px;translate:-50% 0;z-index:19;display:none;align-items:center;gap:14px;white-space:nowrap;
+  font:400 12px 'PTSerifCy','PT Serif',serif;letter-spacing:.2em;text-transform:uppercase;color:#1f2e27;opacity:0;transition:opacity .6s cubic-bezier(.37,0,.63,1),color .8s}
+html.vt .vt-cap{display:flex}
+html.vt[data-vtm="write"] .shell.oc-ready.wp-on .vt-cap{opacity:1}
+html.vt:not([data-vtm="write"]) .vt-cap{pointer-events:none}
+.vt-cap-pg{display:none;align-items:center;gap:2px;letter-spacing:.04em;text-transform:none;font-size:14px}
+.vt-cap-pg.on{display:inline-flex}
+.vt-cap-pg button{all:unset;cursor:pointer;font-size:20px;line-height:1;padding:0 6px}
+.vt-cap-pg button:disabled{opacity:.25;cursor:default}
+.vt-cap-ref{all:unset;box-sizing:border-box;width:34px;height:34px;border-radius:50%;border:1px solid rgba(23,58,43,.6);display:grid;place-items:center;cursor:pointer;color:#1f2e27;transition:background-color .3s,border-color .8s,color .8s}
+.vt-cap-ref svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.vt-cap-ref:hover{background:rgba(23,58,43,.08)}
+.vt-cap-ref.stale{background:#173A2B;color:#F3EEE4;border-color:#173A2B}
+html.vt[data-vt="g"] .vt-cap,html.vt[data-vt="g"] .vt-cap-ref{color:#F3EEE4}
+html.vt[data-vt="g"] .vt-cap-ref{border-color:rgba(239,232,217,.6)}
+html.vt[data-vt="g"] .vt-cap-ref.stale{background:#F3EEE4;color:#173A2B}
+
+/* the boy over «Так ляжет»: no words, above the keys, a soft shadow; the mouse goes through him */
+html.vt[data-vtm="write"] .bk-kite.plate{z-index:2147483130!important;pointer-events:none!important}
+html.vt .bk-kite span{display:none!important}
+
+/* ——— «Рукопись» ——— */
+/* the chapter's name stands in the caption's line («с. 22–23 · Глава 1 · Корни»), not glued over the row */
+html.vt .rk-hy .hy-chn{visibility:hidden!important}
+html.vt .rk-hy .hy-th em .hy-chc{font-weight:600;color:#173A2B;font-family:inherit;letter-spacing:inherit;transition:color .8s}
+html.vt[data-vt="g"] .rk-hy .hy-th em .hy-chc{color:#F3EEE4}
+/* the thumbnails fade out at the top and the bottom of their frame — a still mask, there from the first frame */
+html.vt .rk-hy .hy-left .hy-grid{-webkit-mask-image:linear-gradient(transparent 0,#000 22px,#000 calc(100% - 40px),transparent 100%);mask-image:linear-gradient(transparent 0,#000 22px,#000 calc(100% - 40px),transparent 100%)}
+/* the middle column's words: darker and a little larger */
+html.vt .rk-hy .hy-pl .hy-kc b{font-size:15px!important;opacity:1!important;color:#1f2e27!important;-webkit-text-fill-color:#1f2e27!important}
+html.vt[data-vt="g"] .rk-hy .hy-pl .hy-kc b{color:#F3EEE4!important;-webkit-text-fill-color:#F3EEE4!important}
+/* «+ фото» in the strip: its top and bottom on the photographs' own (vt-desk.js gives their height and offset) */
+html.vt .rk-hy .hy-fs-add{height:var(--fs-ph,var(--fh,90px))!important;top:var(--fs-py,4px)!important}
+
+/* ——— the boy and the girl: the same «echo of the past» — graphite, see-through, softly blurred, one shadow; light at night ——— */
+html.vt .bk-girl span{display:none!important}
+html.vt .bk-girl img{width:280px!important;opacity:.7!important;-webkit-mask-image:linear-gradient(#000 83.4%,transparent 84.4%);mask-image:linear-gradient(#000 83.4%,transparent 84.4%)}
+html.vt :is(.bk-girl,.bk-kite) img{filter:brightness(0) invert(.22) blur(.6px) drop-shadow(10px 16px 7px rgba(20,30,22,.3))!important;opacity:.7!important;transition:filter .8s cubic-bezier(.37,0,.63,1),opacity .8s}
+html.vt[data-vt="g"] :is(.bk-girl,.bk-kite) img{filter:brightness(0) invert(.94) blur(.6px) drop-shadow(10px 16px 7px rgba(0,0,0,.45))!important;opacity:.72!important}

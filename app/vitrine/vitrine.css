@@ -390,7 +390,7 @@ html.vt[data-vt="g"] :is(.hy-chn,.hy-chn *){color:rgba(239,232,217,.85)!importan
 /* the book's notes are carried by the balloon; an empty compositions column goes */
 html.vt .bk-notes,html.vt .bk-vars.empty{display:none!important}
 /* «Рукопись»'s keys as the keys at the top */
-html.vt .hy-kc .k{width:58px!important;height:58px!important}
+html.vt .hy-kc .k{width:46px!important;height:46px!important}
 html.vt .hy-kc .k::before{background:var(--vt-key)!important;box-shadow:0 0 0 1px var(--vt-keyb),inset 0 2px 5px rgba(20,40,30,.28),var(--vt-sh)!important}
 html.vt .hy-kc .k::after,html.vt .hy-kc .k .gl,html.vt .hy-kc .k .nf{display:none!important}
 html.vt .hy-kc .k svg,html.vt .hy-kc .k svg *{color:var(--vt-gr)!important;stroke:var(--vt-gr)!important;fill:none!important}
@@ -409,16 +409,13 @@ html.vt .rk-hy .hy-th em .hy-adm *{background:none!important;background-image:no
 html.vt[data-vt="g"] .rk-hy .hy-th em .hy-adm{background:transparent!important;box-shadow:0 0 0 1px rgba(239,232,217,.6)!important}
 html.vt[data-vt="g"] .rk-hy .hy-th em .hy-adm,html.vt[data-vt="g"] .rk-hy .hy-th em .hy-adm *{color:#EFE8D9!important}
 /* the rows of little spreads: one recessed tray, no fading at its ends; its inner shade lies over the top ones too */
-html.vt .rk-hy .hy-left{top:250px!important;height:1290px!important;-webkit-mask-image:none!important;mask-image:none!important;border-radius:18px;
+html.vt .rk-hy .hy-left{-webkit-mask-image:none!important;mask-image:none!important;border-radius:18px;
   background:var(--vt-key);border:1px solid var(--vt-keyb);box-shadow:inset 0 3px 8px rgba(20,40,30,.22),inset 0 1px 2px rgba(20,40,30,.18),var(--vt-sh)}
 html.vt[data-vt="g"] .rk-hy .hy-left{background:rgba(8,22,14,.35);border-color:rgba(239,232,217,.32);box-shadow:inset 0 4px 10px rgba(0,0,0,.45),inset 0 1px 2px rgba(0,0,0,.35)}
 html.vt .rk-hy .hy-left::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;z-index:30;
   box-shadow:inset 0 10px 14px -8px rgba(20,40,30,.42),inset 0 -8px 12px -8px rgba(20,40,30,.22),inset 8px 0 12px -10px rgba(20,40,30,.2),inset -8px 0 12px -10px rgba(20,40,30,.2)}
 html.vt[data-vt="g"] .rk-hy .hy-left::after{box-shadow:inset 0 12px 16px -8px rgba(0,0,0,.65),inset 0 -10px 14px -8px rgba(0,0,0,.4),inset 10px 0 14px -10px rgba(0,0,0,.35),inset -10px 0 14px -10px rgba(0,0,0,.35)}
 /* everything a little higher, air under it; the three bottoms in one line */
-html.vt .hy-pl{top:250px!important;height:1290px!important}
-html.vt .hy-fs,html.vt .hy-cp{translate:0 -129px!important}
-html.vt .hy-right{translate:0 -170px}
 /* v347: the little spreads lie on the table edge to edge (a cream margin round each half showed as white edges round dark
    photographs): one thin rim round the whole spread — green on the light tables, white on the dark one — and a warm shade */
 html.vt .hy-th .hy-tl{box-shadow:-4px 12px 18px -6px rgba(70,45,20,.35)!important}

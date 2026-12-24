@@ -103,13 +103,13 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261221-vt7';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261224-v357';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
-      for(const [c,id,lab] of [['mic','voiceBtn','Говорить вместо печати'],['aa','textBtn','Шрифт и размер']]){
+      for(const [c,id,lab] of [['mic','voiceBtn','Говорить вместо печати'],['fn','','Пояснение к слову'],['aa','textBtn','Шрифт и размер']]){
         const b=d.createElement('button');b.type='button';b.className='vt-tl '+c;b.setAttribute('aria-label',lab);b.title=lab;
-        b.innerHTML='<svg viewBox="0 0 24 24">'+(c==='mic'?'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>':'<path d="M3 18l5-12 5 12M5 14h6M15 18l3-7 3 7M16 16h4"/>')+'</svg>';b.addEventListener('click',e=>{e.stopPropagation();d.getElementById(id)?.click();});pp.appendChild(b);
+        b.innerHTML=c==='fn'?'<b>¹</b>':'<svg viewBox="0 0 24 24">'+(c==='mic'?'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>':'<path d="M3 18l5-12 5 12M5 14h6M15 18l3-7 3 7M16 16h4"/>')+'</svg>';b.addEventListener('click',e=>{e.stopPropagation();if(c==='fn'){/* v357: «пояснение» — the next word pressed gets the number */const o=f.contentWindow?.OC_SHEET;const on=!b.classList.contains('on');if(o?.fnPick?.(on,()=>b.classList.remove('on'))!==false)b.classList.toggle('on',on);return;}d.getElementById(id)?.click();});pp.appendChild(b);if(c==='fn')continue;
         /* it shows that it is listening (or that its menu is open) */const src=d.getElementById(c==='mic'?'voiceBtn':'textMenu');if(src)new MutationObserver(()=>b.classList.toggle('on',src.classList.contains(c==='mic'?'is-listening':'open'))).observe(src,{attributes:true,attributeFilter:['class']});}}}
     const fr=f.getBoundingClientRect(),a=d.getElementById('activeSheet');if(!a)return;
     // the one shadow under the sheet lies on the sheet's own box (not while a turn runs)

@@ -43,3 +43,20 @@ html.vtf body .sheet-stack.section-shadow-lock::before,html.vtf body.host-night 
    flashed for a frame on the click) */
 html.vtf body:is(.host-day,.host-night) .sheet.ghost.is-pulling.is-pulling.is-pulling.is-pulling{background:#FBF8F1!important;background-image:none!important}
 html.vtf body .sheet.ghost.is-pulling::after{display:none!important}
+/* v357: the sheet's bottom row — big buttons with words: «фото», «голос», «пояснение», «шрифт»; «сохранено…» one line higher */
+#activeSheet .paper>:is(.oc-cam,.vt-tl){box-sizing:border-box!important;width:auto!important;height:34px!important;bottom:12px!important;padding:0 13px 0 11px!important;display:inline-flex!important;align-items:center;gap:6px;
+  border:1px solid rgba(23,58,43,.55)!important;border-radius:17px!important;background:#FBF8F1;color:#22332b!important;opacity:1;font:400 15px 'PTSerifCy','PT Serif',Georgia,serif;white-space:nowrap;transition:background-color .3s,border-color .8s,color .8s,opacity .3s}
+#activeSheet .paper>:is(.oc-cam,.vt-tl) svg{width:16px!important;height:16px!important;flex:none;fill:none;stroke:currentColor;stroke-width:1.5}
+#activeSheet .paper>:is(.oc-cam,.vt-tl):hover{background:#EFE9DD}
+#activeSheet .paper>.vt-tl.on{background:#173A2B;color:#F3EEE4!important;border-color:#173A2B!important}
+#activeSheet .paper>.oc-cam::after{content:'фото'}
+#activeSheet .paper>.vt-tl.mic::after{content:'голос'}
+#activeSheet .paper>.vt-tl.fn::after{content:'пояснение'}
+#activeSheet .paper>.vt-tl.aa::after{content:'шрифт'}
+#activeSheet .paper>.vt-tl.fn b{font:600 13px/1 'PTSerifCy','PT Serif',serif}
+#activeSheet .paper>.oc-cam{left:40px!important}
+#activeSheet .paper>.vt-tl.mic{left:126px!important}
+#activeSheet .paper>.vt-tl.fn{left:220px!important}
+#activeSheet .paper>.vt-tl.aa{left:331px!important}
+#activeSheet:not(.oc-can-photo) .paper>.oc-cam{opacity:.35!important;pointer-events:none!important}
+.footer .sv-at{bottom:40px!important;color:#3d4a43!important;opacity:1!important}
