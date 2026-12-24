@@ -86,7 +86,7 @@
   /* ——— the evening light: the lamps' pools over the table and the LED strip inside the columns (CSS fades them with the view) ——— */
   /* v359: the plates' light lies over the evening's shade (it was under it and the shade put it out): one glowing ring per plate,
      drawn above the dimming layer, following the plate */
-  const LEDSEL='.rk-hy .hy-pl,.rk-hy .hy-left,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray';
+  const LEDSEL='.rk-hy .hy-pl,.rk-hy .hy-left,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.rk-hy .hy-vr';
   // the plate's own visibility through its ancestors (a plate fading with its screen takes its light with it)
   const effOp=e=>{let o=1;for(let x=e;x&&x!==document.body;x=x.parentElement){const c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden')return 0;o*=+c.opacity;if(o<.02)return 0;}return o;};
   let hot=0;

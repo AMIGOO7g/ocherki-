@@ -143,6 +143,7 @@ html.vt[data-vt="g"] .rk-hy .hy-hist button:hover:not([disabled]) svg{background
 /* the thumbnail you are on stands out: in the evening the others are a little muted, the chosen one keeps its full light and a
    bright cream line with a soft glow (Рукопись and Книга alike); the change is smooth */
 html.vt .rk-hy .hy-th:not(.hy-new),html.vt .bk-board .bk-th{transition:opacity .45s ease,outline-color .45s ease,box-shadow .45s ease}
+html.vt .bk-board .bk-th{transition:opacity .45s ease,outline-color .45s ease,box-shadow .45s ease,translate .4s cubic-bezier(.2,.8,.3,1),scale .4s cubic-bezier(.2,.8,.3,1)}
 html.vt[data-vt="g"] .rk-hy .hy-th:not(.hy-new):not(.cur){outline-color:rgba(239,232,217,.4);opacity:.74}
 html.vt[data-vt="g"] .rk-hy .hy-th:not(.hy-new):not(.cur):hover{opacity:.92}
 html.vt[data-vt="g"] .rk-hy .hy-th.cur{outline:2.5px solid #FFFDF6;opacity:1;box-shadow:0 0 10px 2px rgba(255,250,236,.38),0 0 26px 6px rgba(255,250,236,.12)}
@@ -275,14 +276,14 @@ html.vt[data-vt="g"] .vt-wall{opacity:1}
 /* the day↔evening change is slower and softer (was .8 s) */
 html.vt :is(.vt-ldim,.vt-ledo){transition-duration:1.6s!important}
 /* no thin light rim on the plates in the evening: only the LED (the two lines side by side read as glass) */
-html.vt[data-vt="g"] :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray){border-color:transparent!important}
+html.vt[data-vt="g"] :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.rk-hy .hy-vr){border-color:transparent!important}
 /* the plate under the hand lights up (smoothly); the others keep their calm light */
 .vt-ledo::before{transition:box-shadow .6s cubic-bezier(.37,0,.63,1),border-color .6s,opacity .6s}
 html[data-vt="g"] .vt-ledo:not(.hot)::before{border-color:rgba(255,252,240,.78);box-shadow:0 0 2px rgba(255,252,240,.7),0 0 6px rgba(255,246,222,.4),0 0 12px rgba(255,240,210,.18),inset 0 0 2px rgba(255,252,240,.7),inset 0 0 6px rgba(255,246,222,.32),inset 0 0 12px rgba(255,240,210,.12)}
 html[data-vt="g"] .vt-ledo.hot::before{border-color:#FFFDF6;box-shadow:0 0 3px rgba(255,253,246,1),0 0 9px rgba(255,248,228,.8),0 0 22px rgba(255,242,214,.45),inset 0 0 3px rgba(255,253,246,1),inset 0 0 9px rgba(255,248,228,.7),inset 0 0 24px rgba(255,242,214,.35)}
 /* by day the plate under the hand: its rim goes from grey-green to the deep green */
-html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray){transition:border-color .6s cubic-bezier(.37,0,.63,1),box-shadow .6s}
-html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray):hover{border-color:#173A2B!important}
+html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.rk-hy .hy-vr){transition:border-color .6s cubic-bezier(.37,0,.63,1),box-shadow .6s}
+html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.rk-hy .hy-vr):hover{border-color:#173A2B!important}
 /* the lamps hang lower (40 px): the rod is longer, it still goes in under the mat */
 /* the mat's bevel: the cut edge of a real passe-partout round the opening, just outside the brass hairline — lit from the top left */
 #vtFrame .vt-bevel{position:absolute;left:45px;right:45px;top:45px;bottom:81px;border-radius:45px;pointer-events:none;box-sizing:border-box;border:8px solid;
@@ -481,7 +482,7 @@ html.vt :is(.vt-whide,.vt-ref):hover{background:none!important;box-shadow:none!i
 #vtClock .hd.m{width:86px!important}
 #vtClock .hd.s{width:90px!important;height:1.5px!important;margin-top:-.75px!important;opacity:.75!important}
 #vtClock .pend,#vtClock .pend::before{height:108px!important;width:1.5px!important}
-#vtClock .pend::after{top:100px!important;width:32px!important;height:32px!important;left:-15.25px!important}
+#vtClock .pend::after{top:100px!important;width:42px!important;height:42px!important;left:-20.25px!important;box-shadow:0 0 0 1.8px var(--vt-hand),inset 0 3px 5px rgba(0,0,0,.18),0 2px 5px rgba(0,0,0,.25)!important}
 #vtClock .pend{filter:drop-shadow(5px 9px 5px rgba(20,15,5,.36))!important}
 html.vt[data-vt="g"] #vtClock .hd,html.vt[data-vt="g"] #vtClock .pend{filter:drop-shadow(2px 5px 4px rgba(0,0,0,.55))!important}
 /* v362: «I am thinking» — a short italic line beside the pendulum, appearing and fading as softly as the LED line */

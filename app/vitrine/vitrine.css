@@ -377,9 +377,9 @@ html.vt .vt-bkch.on{clip-path:inset(0 0 0 0 round 18px);transition:clip-path .55
 /* the gold bar goes everywhere: the tags at the medallion speak for it */
 html.vt .wc.wc-w{opacity:0!important;pointer-events:none!important}
 /* plates: recessed paper with a thin green line; in Г dark and recessed, the words light */
-html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars){background:var(--vt-key)!important;border:1px solid var(--vt-keyb)!important;
+html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars,.rk-hy .hy-vr){background:var(--vt-key)!important;border:1px solid var(--vt-keyb)!important;
   box-shadow:inset 0 3px 8px rgba(20,40,30,.22),inset 0 1px 2px rgba(20,40,30,.18),var(--vt-sh)!important}
-html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars,.bk-keys .bk-k)::before,html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars)::after{display:none!important}
+html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars,.rk-hy .hy-vr,.bk-keys .bk-k)::before,html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars)::after{display:none!important}
 html.vt :is(.hy-pl,.hy-fs,.bk-keys) :is(b,span,em,i,p,button,small){color:var(--vt-gr)!important;-webkit-text-fill-color:var(--vt-gr)!important}
 html.vt :is(.hy-fs-k,.hy-kick){font-family:'PTSerifCy','PT Serif',serif!important;font-style:normal!important;letter-spacing:.2em!important;opacity:.7}
 html.vt .bk-keys .bk-k{color:var(--vt-gr)!important;font-family:'PTSerifCy','PT Serif',serif!important;border-color:var(--vt-sep)!important}
@@ -454,17 +454,18 @@ html.vt .hy-fs>:not(.hy-fs-k){transition:translate .55s cubic-bezier(.45,.05,.3,
 html.vt .rk-hy.hy-vopen .hy-fs>:not(.hy-fs-k){translate:0 170px;opacity:0;pointer-events:none}
 /* the row under the spread: «‹ вариант i из n ›» and «все варианты» */
 .hy-vr{display:none}
-html.vt .hy-vr{position:absolute;left:0;right:0;z-index:5;display:flex;justify-content:center;align-items:center;gap:22px;font:400 17px 'PTSerifCy','PT Serif',serif;color:var(--vt-gr);white-space:nowrap;pointer-events:none}
+html.vt .hy-vr{position:absolute;left:50%;right:auto;translate:-50% 0;width:max-content;z-index:5;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:10px 16px;padding:12px 22px 16px;border-radius:18px;font:400 17px 'PTSerifCy','PT Serif',serif;color:var(--vt-gr);white-space:nowrap;pointer-events:auto}
+html.vt .hy-vr-k{grid-column:1/-1;text-align:center;font:400 13px/1.2 'PTSerifCy','PT Serif',serif;letter-spacing:.2em;text-transform:uppercase;opacity:.7}
 html.vt .hy-vr-c{all:unset;pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:12px;height:40px;padding:0 18px;border-radius:20px;background:var(--vt-key);
-  box-shadow:0 0 0 1px var(--vt-keyb),inset 0 2px 5px rgba(20,40,30,.18),var(--vt-sh);font:inherit;color:inherit;transition:background-color .35s ease,color .35s ease,opacity .35s ease}
+  box-shadow:0 0 0 1px var(--vt-keyb),inset 0 2px 5px rgba(20,40,30,.18),var(--vt-sh);font:inherit;color:inherit;transition:background-color .35s ease,color .35s ease,opacity .35s ease,box-shadow .45s ease}
 html.vt .hy-vr-c.nav{cursor:default}
 html.vt .hy-vr-c b{font-size:22px;font-weight:400;line-height:1;cursor:pointer;padding:0 2px;transition:opacity .35s ease}
 html.vt .hy-vr-c b.dim{opacity:.28;pointer-events:none}
-html.vt .hy-vr-c.all:hover,html.vt .hy-vr-c.all.on{background:var(--vt-keyon);color:var(--vt-cr)}
+html.vt .hy-vr-c.all:hover,html.vt .hy-vr-c.all.on{box-shadow:0 0 0 2px #173A2B,inset 0 2px 5px rgba(20,40,30,.18)}
 html.vt .hy-vr.none .hy-vr-c{opacity:.55}html.vt .hy-vr.none .hy-vr-c.all{pointer-events:none}
 html.vt[data-vt="g"] .hy-vr{color:#EFE8D9}
 html.vt[data-vt="g"] .hy-vr-c{background:rgba(8,22,14,.35);box-shadow:0 0 0 1px rgba(239,232,217,.32),inset 0 3px 8px rgba(0,0,0,.45)}
-html.vt[data-vt="g"] .hy-vr-c.all:hover,html.vt[data-vt="g"] .hy-vr-c.all.on{background:#EFE8D9;color:#173A2B}
+html.vt[data-vt="g"] .hy-vr-c.all:hover,html.vt[data-vt="g"] .hy-vr-c.all.on{box-shadow:0 0 0 2px #FFFDF6,0 0 8px 1px rgba(255,250,236,.45),0 0 22px 4px rgba(255,250,236,.14)}
 /* «все главы»: the stacks larger and in the middle, cream paper, no ribbons, the names in a plain face */
 html.vt .rk-all.on{transform-origin:50% 0;transform:translateY(560px) scale(1.55)!important}
 html.vt .rk-st :is(.rk-top,.rk-ly,.rk-nk,.rk-ely,.rk-etop){filter:saturate(.35) brightness(1.06)}
@@ -473,7 +474,7 @@ html.vt .rk-st .rk-top h3{font-family:'PTSerifCy','PT Serif',serif!important;fon
 /* the book: the spread a little higher; the strip of little spreads on its own recessed tray (vitrine.js lays the tray behind it) */
 html.vt .bk-spread{transform-origin:50% 0;translate:0 -50px;scale:.96}
 /* v342: the turning leaf is drawn over the spread's own box — it takes the same lift and size, or the book fell and rose at each turn */
-html.vt .bq-curl.bk-curl:not(.hy-curl){transform-origin:50% 0;translate:0 -50px;scale:.96}/* v347: not the leaf of «Рукопись» (it took the book's lift and came down 50px lower and smaller: the spread jumped at each turn) */
+html.vt .bq-curl.bk-curl:not(.hy-curl){transform-origin:50% 0;translate:var(--bk-tx,0) var(--bk-ty,-50px);scale:var(--bk-s,.96)}/* v347: not the leaf of «Рукопись» (it took the book's lift and came down 50px lower and smaller: the spread jumped at each turn) */
 html.vt .bk-stripv{background:none!important;border:0!important;box-shadow:none!important;translate:0 -80px!important;height:200px!important;overflow:visible!important;z-index:2!important}
 html.vt .bk-stripv>.bk-strip{top:30px!important;margin-top:0!important}
 html.vt .bk-th{opacity:1!important;filter:none!important}
@@ -589,16 +590,16 @@ html.vt[data-vt="g"] .rk-hy .hy-th:not(.single):not(.hy-empty),html.vt[data-vt="
 
 /* v354: the book's compositions column as the plates at the right — in Г dark and recessed, its words light — and its
    «Загрузить дополнительные развороты» as «Рукопись»'s «все варианты» (it was the old yellow button) */
-html.vt[data-vt="g"] .bk-vars{background:rgba(8,22,14,.35)!important;border:1px solid rgba(239,232,217,.32)!important;box-shadow:inset 0 4px 10px rgba(0,0,0,.45),inset 0 1px 2px rgba(0,0,0,.35)!important}
+html.vt[data-vt="g"] :is(.bk-vars,.rk-hy .hy-vr){background:rgba(8,22,14,.35)!important;border:1px solid rgba(239,232,217,.32)!important;box-shadow:inset 0 4px 10px rgba(0,0,0,.45),inset 0 1px 2px rgba(0,0,0,.35)!important}
 html.vt .bk-vars :is(.bkv-kick,.bkv-none,.bkv-say,.bkv-cnt,.bkv-load){color:var(--vt-gr)!important;-webkit-text-fill-color:var(--vt-gr)!important;font-family:'PTSerifCy','PT Serif',serif!important;font-style:normal!important}
 html.vt .bk-vars .bkv-kick{letter-spacing:.2em!important;opacity:.7}
 html.vt .bk-vars .bk-th em,html.vt .bk-vars .bk-th em b{color:var(--vt-g)!important;-webkit-text-fill-color:var(--vt-g)!important;font-family:'PTSerifCy','PT Serif',serif!important}
 html.vt[data-vt="g"] .bk-vars :is(.bkv-kick,.bkv-none,.bkv-say,.bkv-cnt,.bkv-load),html.vt[data-vt="g"] .bk-vars .bk-th em,html.vt[data-vt="g"] .bk-vars .bk-th em b{color:#EFE8D9!important;-webkit-text-fill-color:#EFE8D9!important}
-html.vt body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{all:unset;display:block;box-sizing:border-box;margin:18px auto 8px;width:calc(100% - 24px);padding:10px 14px;border-radius:20px;text-align:center;cursor:pointer;
-  background:var(--vt-key);box-shadow:0 0 0 1px var(--vt-keyb),inset 0 2px 5px rgba(20,40,30,.18),var(--vt-sh);font:400 16px/1.3 'PTSerifCy','PT Serif',serif;color:var(--vt-gr);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease}
-html.vt body .bk-board .bk-vars.vask:not(.empty) .bkv-ask:hover{background:var(--vt-keyon);color:var(--vt-cr);box-shadow:0 0 0 2px var(--vt-keyonb),inset 0 2px 6px rgba(0,0,0,.45),var(--vt-sh)}
+html.vt body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{all:unset;display:block;box-sizing:border-box;margin:14px auto 6px;width:calc(100% - 56px);padding:6px 12px;border-radius:16px;text-align:center;cursor:pointer;
+  background:var(--vt-key);box-shadow:0 0 0 1px var(--vt-keyb),inset 0 2px 5px rgba(20,40,30,.18),var(--vt-sh);font:400 14px/1.25 'PTSerifCy','PT Serif',serif;color:var(--vt-gr);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease}
+html.vt body .bk-board .bk-vars.vask:not(.empty) .bkv-ask:hover{box-shadow:0 0 0 2px #173A2B,inset 0 2px 5px rgba(20,40,30,.18),var(--vt-sh)}
 html.vt[data-vt="g"] body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{background:transparent;box-shadow:0 0 0 1px rgba(239,232,217,.6);color:#EFE8D9}
-html.vt[data-vt="g"] body .bk-board .bk-vars.vask:not(.empty) .bkv-ask:hover{background:rgba(239,232,217,.12)}
+html.vt[data-vt="g"] body .bk-board .bk-vars.vask:not(.empty) .bkv-ask:hover{box-shadow:0 0 0 2px #FFFDF6,0 0 8px 1px rgba(255,250,236,.45),0 0 22px 4px rgba(255,250,236,.14)}
 
 /* v355: a little spread is seen only once it is drawn — its empty place (and its shadow) showed on the dark table before */
 html.vt .rk-hy .hy-th:not(.hy-fill):not(.hy-empty):not(.single){opacity:0!important;box-shadow:none!important}

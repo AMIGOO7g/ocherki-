@@ -593,7 +593,7 @@
     /* v340: in the vitrine the compositions are chosen under the spread — «‹ вариант i из n ›» and «все варианты»; the variants come up
        inside the photographs' plate while the photographs sink (the plate itself stays where it is) */
     const VT=()=>H.classList.contains('vt');
-    const vr=document.createElement('div');vr.className='hy-vr';vr.innerHTML='<span class="hy-vr-c nav"><b data-d="-1">‹</b><span class="t">вариант 1</span><b data-d="1">›</b></span><button type="button" class="hy-vr-c all">все варианты</button>';right.appendChild(vr);
+    const vr=document.createElement('div');vr.className='hy-vr';vr.innerHTML='<span class="hy-vr-k">композиции разворота</span><span class="hy-vr-c nav"><b data-d="-1">‹</b><span class="t">вариант 1</span><b data-d="1">›</b></span><button type="button" class="hy-vr-c all">загрузить варианты</button>';right.appendChild(vr);
     const kite=document.createElement('div');kite.className='hy-kite';kite.setAttribute('aria-hidden','true');kite.innerHTML='<img src="assets/book/kite.webp" alt="" draggable="false">';el.appendChild(kite);
     // v322: the spread is leafed like the book — ‹ › at its foot with its line between them (the wheel over it leafs too)
     const lfL=document.createElement('button'),lfR=document.createElement('button');[[lfL,-1,'‹','Предыдущий разворот'],[lfR,1,'›','Следующий разворот']].forEach(([b,d,t,a])=>{b.type='button';b.className='hy-lf';b.dataset.d=d;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+(d<0?'M14.5 6 8.5 12l6 6':'M9.5 6l6 6-6 6')+'"/></svg>';b.setAttribute('aria-label',a);right.appendChild(b);});
@@ -651,11 +651,11 @@
         Object.assign(fs.style,{left:rx+'px',width:rw2+'px',top:fsT+'px',height:fsH+'px'});Object.assign(cp.style,{left:rx+'px',width:rw2+'px',top:fsT+'px'});
         /* v357: the spread, its caption and the variants as one group in the middle between the zone's top and the photo strip
            (on a wide screen the spread is held by the width, and it used to hang high over a large empty field) */
-        const VH=Math.max(40,vr.offsetHeight||40),VG=40;let h2=Math.min(fsT-T-40-VG-VH-24,rw2/2*ph/pw);h2=Math.max(140,Math.round(h2));const w2=Math.round(h2*pw/ph);
+        const VH=Math.max(96,vr.offsetHeight||96),VG=40;let h2=Math.min(fsT-T-40-VG-VH-24,rw2/2*ph/pw);h2=Math.max(140,Math.round(h2));const w2=Math.round(h2*pw/ph);
         const grp=h2+VG+VH,rt=T;/* m17: the spread's top level with the thumbnails' top */
         Object.assign(right.style,{left:rx+'px',top:rt+'px',width:rw2+'px',height:(fsT-rt)+'px'});
         Object.assign(spEl.style,{width:2*w2+'px',height:h2+'px',left:Math.round((rw2-2*w2)/2)+'px',top:'0px'});
-        cap.style.top=(h2+14)+'px';const vt=h2+VG;vr.style.top=vt+'px';openB.style.top=vt+'px';
+        cap.style.top=(h2+14)+'px';const vt=h2+VG;vr.style.top=(h2+Math.max(14,Math.round((fsT-rt-h2-VH)/2)))+'px';/* v363: the compositions' plate in the middle between the spread and the photo strip */openB.style.top=vt+'px';
         lfL.style.display=lfR.style.display='none';
         Object.assign(geo,{top:T,bot:B,rbot:B,air:L,lw:lw2,cols:cols2,gap:gap2,tw:tw2,th:th2,rh:th2+56,rw:rw2,w:w2,h:h2,rtop:rt,st:0});}
       cpFit(true);}
@@ -1438,7 +1438,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
             if(v&&!(v.look&&seen.has(v.look))&&!(v.shape&&seenSh.has(v.shape))&&!seenMini.has(mk)&&lockedHere.every(id=>mh.includes('data-frame-photo="'+id+'"'))){if(v.look)seen.add(v.look);if(v.shape)seenSh.add(v.shape);seenMini.add(mk);vars.push({id:x.id,label:x.label,mini:v.mini,single:!!v.single});}if(dl&&dl.timeRemaining()<6)break;}
         if(j<ids.length){idle(step);return;}const res={n:vars.length,vars};cpKnown.set(k,res);cpRun=null;run.cbs.forEach(f=>{try{f(res);}catch(_){}});if(i===cur)cpMark();};
       idle(step);}
-    function cpProbe(){clearTimeout(cpProbeT);const i=cur,k=cpKey(i);if(!on||cpKnown.has(k))return cpMark();
+    function cpProbe(){clearTimeout(cpProbeT);const i=cur,k=cpKey(i);if(!on||cpKnown.has(k))return cpMark();/* v363: in the vitrine nothing is tried by itself — the plate's «загрузить варианты» asks */if(VT())return;
       cpProbeT=setTimeout(()=>{if(!on||i!==cur||cpOpen||carryD||turning||pend)return cpProbe();cpProbeRun(i);},900);}
     function cpMark(){const v=cpKnown.get(cpKey(cur));if(v&&v.n===0)cp.classList.add('none');const none=cp.classList.contains('none');const a=cp.querySelector('.hy-cp-ask');if(a){const t=none?'других композиций нет':'показать композиции';if(a.textContent!==t)a.textContent=t;}}
     function cpSync(){const own=BKo()?.own?.(cur)||'auto';cpProbe();cp.classList.toggle('own',cpOpen&&own!=='auto'&&!cpPick);cp.classList.toggle('picking',!!cpPick);}
@@ -1473,9 +1473,9 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
     // v340: the row under the spread speaks for the plate: which variant stands, how many there are, the arrows go through them
     function vrList(){const c=BKo()?.compositions?.(cur),k=cpKnown.get(cpKey(cur));if(!c||!c.list?.length)return [c?.now||'auto'];return k?[c.now,...k.vars.map(v=>v.id)]:null;}
     function vrSync(){if(!on||!VT())return;const L=vrList(),id=cpPick||(cpOpen?cpNow:BKo()?.compositions?.(cur)?.now),i=L?Math.max(0,L.indexOf(id)):0,n=L?L.length:0;
-      const t=n>1?`вариант ${i+1} из ${n}`:n===1?'других вариантов нет':'варианты подбираются';const T=vr.querySelector('.t');if(T.textContent!==t){if(window.__ocFadeHtml&&T.textContent)window.__ocFadeHtml(T,t);else T.textContent=t;}
+      const t=n>1?`вариант ${i+1} из ${n}`:n===1?'других вариантов нет':cpRun?'варианты подбираются':'варианты не загружены';const T=vr.querySelector('.t');if(T.textContent!==t){if(window.__ocFadeHtml&&T.textContent)window.__ocFadeHtml(T,t);else T.textContent=t;}
       const[bp,bn]=vr.querySelectorAll('b[data-d]');bp.classList.toggle('dim',!(n>1&&i>0));bn.classList.toggle('dim',!(n>1&&i<n-1));vr.classList.toggle('none',n===1);
-      vr.querySelector('.all').classList.toggle('on',cpOpen);const x=cp.querySelector('.hy-cp-x');if(x&&x.textContent!=='× закрыть')x.textContent='× закрыть';}
+      {const A=vr.querySelector('.all'),at=cpOpen?'скрыть варианты':'загрузить варианты';A.classList.toggle('on',cpOpen);if(A.textContent!==at){if(window.__ocFadeHtml)window.__ocFadeHtml(A,at);else A.textContent=at;}}const x=cp.querySelector('.hy-cp-x');if(x&&x.textContent!=='× закрыть')x.textContent='× закрыть';}
     setInterval(vrSync,300);
     function vrStep(d){const L=vrList();if(!L||L.length<2)return;const id=cpPick||cpNow||L[0],j=Math.max(0,Math.min(L.length-1,L.indexOf(id)+d));if(!cpOpen){cpShow();if(!cpOpen)return;}cpPreview(L[j]);vrSync();}
     vr.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('b[data-d]');if(b)return vrStep(+b.dataset.d);if(e.target.closest('.all')){if(cpOpen)cpClose();else cpShow();vrSync();}});
