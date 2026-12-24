@@ -181,10 +181,8 @@ html.vt[data-vt="g"][data-vtm="write"] .vt-wtab:hover{background:#F6F1E7;color:#
 html.vt[data-vtm="write"] .vt-whide{all:unset;position:fixed;z-index:19;top:var(--e-reft);left:calc(var(--e-capx) + 10px);height:46px;padding:0 22px;border-radius:23px;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:10px;
   background:#F7F3EB;border:1px solid rgba(23,58,43,.55);color:#173A2B;font:400 17px 'PTSerifCy','PT Serif',serif;box-shadow:0 4px 8px rgba(30,20,10,.16);transition:background-color .35s,color .35s,opacity .45s}
 html.vt[data-vtm="write"] .vt-whide .a{font-size:24px}
-html.vt[data-vtm="write"] .vt-whide:hover,html.vt[data-vtm="write"] .vt-ref:hover{background:#173A2B!important;color:#F3EEE4!important;border-color:#173A2B!important}
 html.vt[data-vtm="write"] .vt-ref{translate:calc(-100% - 10px) 0!important}
 html.vt[data-vt="g"][data-vtm="write"] :is(.vt-whide,.vt-ref){background:#0d2419!important;color:#EFE8D9!important;border:1px solid rgba(239,232,217,.6)!important}
-html.vt[data-vt="g"][data-vtm="write"] :is(.vt-whide,.vt-ref):hover{background:#F6F1E7!important;color:#173A2B!important;box-shadow:0 0 8px 1px rgba(255,250,236,.45),0 0 22px 4px rgba(255,250,236,.14)!important}
 
 /* the plates' light, over the evening's shade, drawn like the logo's glow: a bright thin line a little inside the rim, its light
    going both ways (out over the rim, in over the green) */
@@ -276,14 +274,17 @@ html.vt[data-vt="g"] .vt-wall{opacity:1}
 /* the day↔evening change is slower and softer (was .8 s) */
 html.vt :is(.vt-ldim,.vt-ledo){transition-duration:1.6s!important}
 /* no thin light rim on the plates in the evening: only the LED (the two lines side by side read as glass) */
-html.vt[data-vt="g"] :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.rk-hy .hy-vr){border-color:transparent!important}
+html.vt[data-vt="g"] :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray){border-color:transparent!important}
+html.vt[data-vt="g"] .rk-hy.rk-hy .hy-cp{border-color:transparent!important}
 /* the plate under the hand lights up (smoothly); the others keep their calm light */
 .vt-ledo::before{transition:box-shadow .6s cubic-bezier(.37,0,.63,1),border-color .6s,opacity .6s}
 html[data-vt="g"] .vt-ledo:not(.hot)::before{border-color:rgba(255,252,240,.78);box-shadow:0 0 2px rgba(255,252,240,.7),0 0 6px rgba(255,246,222,.4),0 0 12px rgba(255,240,210,.18),inset 0 0 2px rgba(255,252,240,.7),inset 0 0 6px rgba(255,246,222,.32),inset 0 0 12px rgba(255,240,210,.12)}
 html[data-vt="g"] .vt-ledo.hot::before{border-color:#FFFDF6;box-shadow:0 0 3px rgba(255,253,246,1),0 0 9px rgba(255,248,228,.8),0 0 22px rgba(255,242,214,.45),inset 0 0 3px rgba(255,253,246,1),inset 0 0 9px rgba(255,248,228,.7),inset 0 0 24px rgba(255,242,214,.35)}
 /* by day the plate under the hand: its rim goes from grey-green to the deep green */
-html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.rk-hy .hy-vr){transition:border-color .6s cubic-bezier(.37,0,.63,1),box-shadow .6s}
-html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.rk-hy .hy-vr):hover{border-color:#173A2B!important}
+html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray){transition:border-color .6s cubic-bezier(.37,0,.63,1),box-shadow .6s,outline-color .6s cubic-bezier(.37,0,.63,1);outline:1px solid transparent;outline-offset:-2px}
+html.vt:not([data-vt="g"]) .rk-hy.rk-hy .hy-cp{transition:border-color .6s cubic-bezier(.37,0,.63,1),box-shadow .6s,outline-color .6s cubic-bezier(.37,0,.63,1);outline:1px solid transparent;outline-offset:-2px}
+html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray):hover{border-color:#173A2B!important;outline-color:#173A2B}/* v364: the rim doubles in thickness, no glow */
+html.vt:not([data-vt="g"]) .rk-hy.rk-hy .hy-cp:hover{border-color:#173A2B!important;outline-color:#173A2B}/* v364: the rim doubles in thickness, no glow */
 /* the lamps hang lower (40 px): the rod is longer, it still goes in under the mat */
 /* the mat's bevel: the cut edge of a real passe-partout round the opening, just outside the brass hairline — lit from the top left */
 #vtFrame .vt-bevel{position:absolute;left:45px;right:45px;top:45px;bottom:81px;border-radius:45px;pointer-events:none;box-sizing:border-box;border:8px solid;
@@ -306,8 +307,6 @@ html.vt:not([data-vt="g"]) .oc-ncard h3,html.vt:not([data-vt="g"]) .oc-ncard .bk
 html.vt-menu #vtTop>*:not(.med),html.vt-menu #vtFrame .vt-lamp{filter:blur(3px);transition:filter .45s ease}
 html.vt-menu body>#vtTop{filter:none!important}
 /* the editor's buttons and tab: evening hover lit like the top keys */
-html.vt[data-vt="g"] :is(.vt-whide,.vt-ref,.vt-wtab):hover{background:#F6F1E7!important;color:#173A2B!important;border-color:#F6F1E7!important;box-shadow:0 0 8px 1px rgba(255,250,236,.45),0 0 22px 4px rgba(255,250,236,.14)!important}
-html.vt[data-vt="g"] :is(.vt-whide,.vt-ref,.vt-wtab):hover *{color:#173A2B!important}
 /* the name plaque in the dark-green variant on the cream mat: filled with the mat's colour */
 html.vt[data-vt="g"][data-vtd="1"] #vtFrame .vt-plq::before{background:rgb(230,222,206)!important}
 /* m15: the editor — «обновить» and «скрыть» stand in the gap between the sheet and the page, at its bottom, as the column's keys do */
@@ -345,7 +344,6 @@ html.vt[data-vtm="write"] .vt-ref{left:calc(var(--e-pcx) + 150px)!important}
 html.vt[data-vtm="write"] .vt-whide .a{display:none}
 html.vt[data-vtm="write"] :is(.vt-ref,.vt-whide) .i{width:46px;height:46px;border-radius:50%;box-sizing:border-box;display:grid;place-items:center;background:var(--vt-key);border:1px solid var(--vt-keyb);color:var(--vt-gr);box-shadow:inset 0 2px 5px rgba(20,40,30,.28),var(--vt-sh);transition:background-color .5s ease,border-color .5s ease,box-shadow .5s ease,color .5s ease}
 html.vt[data-vtm="write"] :is(.vt-ref,.vt-whide) .i svg{width:22px!important;height:22px!important;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
-html.vt[data-vtm="write"] :is(.vt-ref,.vt-whide):hover .i{background:var(--vt-keyon);border-color:var(--vt-keyonb);color:var(--vt-cr);box-shadow:inset 0 2px 6px rgba(0,0,0,.4),inset 0 0 0 1px var(--vt-keyonb),0 8px 14px rgba(40,30,10,.22)}
 html.vt[data-vtm="write"] :is(.vt-ref,.vt-whide):hover{background:none!important;color:var(--vt-ink)!important}
 html.vt[data-vt="g"][data-vtm="write"] :is(.vt-ref,.vt-whide){color:#EFE8D9!important;background:none!important;border:0!important}
 html.vt[data-vtm="write"] :is(.vt-ref,.vt-whide):active{translate:-50% 3px!important}
@@ -370,7 +368,6 @@ html.vt.vt-spots .vt-wall::before{content:"";position:absolute;inset:0;pointer-e
     radial-gradient(ellipse 260px 120px at 70% 60px,rgba(255,250,236,.20),transparent 100%)}
 /* evening: the round keys as the top's unpressed keys (dark, cream rim and sign); under the hand they light up cream */
 html.vt[data-vt="g"][data-vtm="write"] :is(.vt-ref,.vt-whide) .i{background:rgba(8,22,14,.42)!important;border:1px solid rgba(239,232,217,.55)!important;color:#EFE8D9!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.28)!important}
-html.vt[data-vt="g"][data-vtm="write"] :is(.vt-ref,.vt-whide):hover .i{background:#F6F1E7!important;border-color:#F6F1E7!important;color:#173A2B!important;box-shadow:0 0 8px 1px rgba(255,250,236,.45),0 0 22px 4px rgba(255,250,236,.14),0 6px 12px rgba(0,0,0,.3)!important}
 html.vt[data-vt="g"] .vt-ldim{background:radial-gradient(ellipse 90% 85% at 50% 45%,rgb(250,246,238) 0,rgb(245,240,230) 70%,rgb(230,224,212) 100%)!important}
 /* variant B, stronger: the hidden spots light the work itself (over everything, screen) in two pools from the top edge; the room around them sinks deeper */
 html.vt.vt-spots[data-vt="g"] .vt-lglow{background:radial-gradient(ellipse 30% 95% at 27% -8%,rgba(255,244,222,.13),rgba(255,244,222,.05) 55%,transparent 80%),
@@ -452,11 +449,11 @@ html.vt[data-vt="g"]{--vt-rc:#FFFDF6;--vt-rg:0 0 3px rgba(255,253,246,.95),0 0 9
 html.vt :is(.vt-whide,.vt-ref) .i{position:relative}
 html.vt :is(#vtTop .vk,#vtTop .tag,.vt-more .vk,.vt-wtab,:is(.vt-whide,.vt-ref) .i,.rk-hy :is(.hy-lf,.hy-cp-ar button))::after,html.vt .rk-hy .hy-kc .k::after{
   content:""!important;display:block!important;position:absolute!important;inset:-2px!important;border-radius:inherit!important;background:none!important;border:1.5px solid var(--vt-rc)!important;
-  box-shadow:var(--vt-rg)!important;opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1)!important;pointer-events:none!important;z-index:3}
+  box-shadow:var(--vt-rg)!important;opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1),border-width .45s cubic-bezier(.37,0,.63,1)!important;pointer-events:none!important;z-index:3}
 html.vt .rk-hy .hy-kc .k::after{border-radius:50%!important;inset:-1px!important}
 /* hover: the line lights up */
 html.vt :is(#vtTop .vk:hover,#vtTop .hk:has(.lab:hover) .vk,#vtTop .tag:hover,.vt-more .vk:hover,.vt-wtab:hover,:is(.vt-whide,.vt-ref):hover .i,.rk-hy :is(.hy-lf,.hy-cp-ar button):hover)::after,
-html.vt .rk-hy .hy-kc:hover .k::after{opacity:.85}
+html.vt .rk-hy .hy-kc:hover .k::after{opacity:1;border-width:2px!important}/* v364: hover as bright as chosen */
 /* chosen: fully lit, a little stronger */
 html.vt :is(#vtTop .vk.on,#vtTop .tag.cur,.vt-more .vk.on)::after,html.vt .rk-hy .hy-kc[data-a="nice"] .k::after{opacity:1;border-width:2px!important}
 /* no fill: hover and chosen keep the icon's own face */
@@ -475,7 +472,7 @@ html.vt[data-vt="g"] :is(.vt-whide,.vt-ref):hover,html.vt[data-vt="g"] .vt-wtab:
 html.vt :is(.vt-whide,.vt-ref):hover{background:none!important;box-shadow:none!important}
 /* v362: the clock behind the medallion (under #vtTop, over the mat and the curtain); the hands reach a little past the medallion's
    rim (radius 56), the pendulum hangs below it and stops short of the work area (top 244); the medallion's shadow falls on them */
-#vtClock{z-index:2147483119!important}
+#vtClock{z-index:0!important}
 #vtClock .disc{display:none}
 #vtClock .hd{height:3px!important;margin-top:-1.5px!important;opacity:.9!important;filter:drop-shadow(2px 4px 3px rgba(20,15,5,.38))}
 #vtClock .hd.h{width:74px!important}
@@ -490,7 +487,6 @@ html.vt[data-vt="g"] #vtClock .hd,html.vt[data-vt="g"] #vtClock .pend{filter:dro
   color:#2A2A26;opacity:0;transition:opacity .6s cubic-bezier(.37,0,.63,1)}
 html.vt[data-vt="g"] #vtThink{color:#EFE8D9;text-shadow:0 0 8px rgba(255,248,228,.35)}
 html.vt.vt-think #vtThink:not(:empty){opacity:.95}
-html.vt.vt-think #vtClock .pend{animation-duration:1.6s}
 /* v362: no grain on the dark green cloth (evening) */
 html.vt[data-vt="g"] body .shell .desk-day::after{opacity:0!important}
 /* v362: the day's window light (the panes' sun on the table) clearer and fuller */
@@ -529,10 +525,38 @@ html.vt .rk-hy :is(.hy-th>.hy-shn,.hy-th em .hy-shn,.hy-th em small){font-size:1
 html.vt[data-vt="g"] .rk-hy :is(.hy-th>.hy-shn,.hy-th em .hy-shn,.hy-th em small){color:rgba(239,232,217,.95)!important}
 html.vt:not([data-vt="g"]) .rk-hy :is(.hy-th>.hy-shn,.hy-th em .hy-shn,.hy-th em small){color:#2A2A26!important}
 html.vt .rk-hy :is(.hy-kick,.hy-fs-k){font-size:14px!important;opacity:1!important}
+html.vt .rk-hy .hy-pl .hy-kick{margin-top:34px}/* v364: below the pendulum's bob */
 html.vt .rk-hy .hy-hist b,html.vt .rk-hy .hy-hist span{font-size:14px!important;opacity:.95!important}
 html.vt .rk-hy .hy-fc span{font-size:14px!important}
-html.vt .rk-hy :is(.hy-vr-c,.hy-vr-c .t){opacity:1!important}
-html.vt .rk-hy .hy-vr-c:not(.all) .t{opacity:.92!important}
 html.vt .bk-board .bk-k b{font-size:13px!important;opacity:.92!important}
 html.vt .bk-board .bk-k span{font-size:14px!important}
 html.vt .bk-board .bk-keys .bk-k{opacity:1!important}
+
+/* ===== v364 ===== */
+/* the medallion has the buttons' ring: always lit in the evening, lit under the hand by day */
+#vtTop .med::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--vt-rc);box-shadow:var(--vt-rg);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none;z-index:4}
+html.vt[data-vt="g"] #vtTop .med::after,html.vt #vtTop .med:hover::after{opacity:1}
+/* the menus' glow is no longer cut by their opening clip (it stopped at the rim and looked thin); the evening glow is the buttons' ring glow */
+html.vt[data-vtm="write"] .oc-chpick.on,html.vt[data-vtm] .oc-chpick.oc-chpick.on,html.vt .vt-bkch.vt-bkch.on{clip-path:inset(-80px -80px -80px -80px round 18px)!important}
+html.vt[data-vt="g"][data-vtm] .oc-chpick.oc-chpick,html.vt[data-vt="g"] .vt-bkch.vt-bkch{
+  box-shadow:inset 0 0 0 6px #173A2B,inset 0 0 0 7.5px rgba(244,240,231,.85),inset 0 0 0 10px #173A2B,inset 0 0 0 10.8px rgba(244,240,231,.45),0 0 0 1.5px #FFFDF6,0 0 3px rgba(255,253,246,.95),0 0 9px rgba(255,248,228,.6),0 0 20px rgba(255,242,214,.28),0 18px 40px rgba(0,0,0,.45)!important}
+/* the curtains on both sides again (the author's choice, 24.12): a pair, as on a stage. How far they come in depends on the screen:
+   the editor has the most free room — they come in deepest; the book in between; the manuscript as it was (160) */
+html.vt body>.vt-curt.l{display:block!important;transform:none;filter:drop-shadow(18px 10px 14px rgba(40,30,15,.52)) drop-shadow(5px 3px 4px rgba(40,30,15,.4))!important}
+html.vt[data-vt="g"] body>.vt-curt.l{filter:drop-shadow(18px 10px 14px rgba(0,0,0,.7)) drop-shadow(5px 3px 4px rgba(0,0,0,.55))!important}
+html.vt body>.vt-curt{transition:width .9s cubic-bezier(.45,.05,.3,1),opacity .6s ease!important}
+html.vt body>.vt-curt.l,html.vt body>.vt-curt.r{width:160px!important}
+html.vt[data-vtm="write"] body>.vt-curt.l,html.vt[data-vtm="write"] body>.vt-curt.r{width:250px!important}
+html.vt[data-vtm="book"] body>.vt-curt.l,html.vt[data-vtm="book"] body>.vt-curt.r{width:205px!important}
+html.vt[data-vtm="write"] .vt-wtab{right:246px!important}/* its edge still tucked under the deeper curtain */
+/* the shadows all fall the same way — right and down, from the window on the left */
+html.vt{--vt-sh:4px 6px 10px rgba(60,40,10,.18)}
+html.vt[data-vt="g"]{--vt-sh:4px 6px 12px rgba(0,0,0,.45)}
+/* by day the plates' and buttons' rims are a little more visible */
+html.vt:not([data-vt="g"]){--vt-keyb:rgba(23,58,43,.92)}
+/* in the evening the small words are a little brighter */
+html.vt[data-vt="g"] :is(#vtTop .lab,.vt-more .lab,.rk-hy .hy-kc b,.rk-hy .hy-kick,.hy-fs-k,.rk-hy .hy-cp .hy-cp-k,.rk-hy .hy-th em,.rk-hy .hy-th em *,.bk-board .bk-th em,.bk-board .bk-th em *,.rk-hy .hy-fc em){color:#FBF7EE!important;opacity:1!important}
+/* the boy with the kite and the girl are one figure everywhere: a dark silhouette by day, a white one on the dark evening table
+   (the manuscript's boy and the book's variants boy were still drawn in the old sepia) */
+html.vt :is(.rk-hy .hy-kite,.bkv-kite) img{filter:brightness(0) invert(.22) blur(.6px) drop-shadow(10px 16px 7px rgba(20,30,22,.3))!important;opacity:.7!important;transition:filter .8s cubic-bezier(.37,0,.63,1),opacity .8s}
+html.vt[data-vt="g"] :is(.rk-hy .hy-kite,.bkv-kite) img,html.vt[data-vt="g"] .bk-kite img{filter:brightness(0) invert(.94) blur(.6px) drop-shadow(10px 16px 7px rgba(0,0,0,.45))!important;opacity:.72!important}

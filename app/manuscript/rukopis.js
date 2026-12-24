@@ -593,7 +593,6 @@
     /* v340: in the vitrine the compositions are chosen under the spread — «‹ вариант i из n ›» and «все варианты»; the variants come up
        inside the photographs' plate while the photographs sink (the plate itself stays where it is) */
     const VT=()=>H.classList.contains('vt');
-    const vr=document.createElement('div');vr.className='hy-vr';vr.innerHTML='<span class="hy-vr-k">композиции разворота</span><span class="hy-vr-c nav"><b data-d="-1">‹</b><span class="t">вариант 1</span><b data-d="1">›</b></span><button type="button" class="hy-vr-c all">загрузить варианты</button>';right.appendChild(vr);
     const kite=document.createElement('div');kite.className='hy-kite';kite.setAttribute('aria-hidden','true');kite.innerHTML='<img src="assets/book/kite.webp" alt="" draggable="false">';el.appendChild(kite);
     // v322: the spread is leafed like the book — ‹ › at its foot with its line between them (the wheel over it leafs too)
     const lfL=document.createElement('button'),lfR=document.createElement('button');[[lfL,-1,'‹','Предыдущий разворот'],[lfR,1,'›','Следующий разворот']].forEach(([b,d,t,a])=>{b.type='button';b.className='hy-lf';b.dataset.d=d;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+(d<0?'M14.5 6 8.5 12l6 6':'M9.5 6l6 6-6 6')+'"/></svg>';b.setAttribute('aria-label',a);right.appendChild(b);});
@@ -639,7 +638,7 @@
       /* v318: room at the sides — the frame of the outer little spreads and the neighbours that part were cut by the edge */Object.assign(left.style,{left:(air-PAD)+'px',top:top+'px',width:(lw+2*PAD)+'px',height:(lbot-top)+'px'});Object.assign(grid.style,{left:PAD+'px',width:lw+'px'});
       Object.assign(right.style,{left:(mid+side)+'px',top:rtop+'px',width:rw+'px',height:(rbot-rtop)+'px'});Object.assign(cp.style,{left:(mid+side)+'px',width:rw+'px',top:(VT()?fsTop:cpTop)+'px',height:(cpOpen?cpO:cpC)+'px'});cp.style.setProperty('--ch',Math.round(cpO-34)+'px');cp.style.setProperty('--sar',String(2*pw/ph));Object.assign(fs.style,{left:(mid+side)+'px',width:rw+'px',top:fsTop+'px',height:fsH+'px'});fs.style.setProperty('--fh',Math.round(fsH-52)+'px');
       const st=Math.round(Math.max(0,(rbot-rtop-h)/2));Object.assign(spEl.style,{width:2*w+'px',height:h+'px',left:Math.round((rw-2*w)/2)+'px',top:st+'px'});geo.st=st;
-      cap.style.top=(st+h+14)+'px';vr.style.top=(st+h+26)+'px';openB.style.top=(st+h+16)+'px';const sl=Math.round((rw-2*w)/2);lfL.style.left=(sl-52)+'px';lfR.style.left=(sl+2*w+14)+'px';lfL.style.top=lfR.style.top=Math.round(st+h/2-20)+'px';
+      cap.style.top=(st+h+14)+'px';openB.style.top=(st+h+16)+'px';const sl=Math.round((rw-2*w)/2);lfL.style.left=(sl-52)+'px';lfR.style.left=(sl+2*w+14)+'px';lfL.style.top=lfR.style.top=Math.round(st+h/2-20)+'px';
       /* v357: in the vitrine the zone is measured from the mat, the same on every monitor: one top line (under the medallion) and one
          bottom line (~40 px over the brass) for the thumbnails' frame, the middle column and the photo strip; the spread as large as the
          right half allows (no arrows at its sides: it is leafed with ← → or a press on its halves) */
@@ -648,14 +647,16 @@
         const bw=mid-PV/2-G-L,lw2=bw-2*PAD,cols2=lw2>=560?3:2,gap2=Math.max(22,Math.round(lw2*.034)),tw2=Math.floor((lw2-gap2*(cols2-1))/cols2),th2=Math.round(tw2*ph/(2*pw));
         Object.assign(left.style,{left:L+'px',top:T+'px',width:bw+'px',height:(B-T)+'px'});Object.assign(grid.style,{left:PAD+'px',width:lw2+'px'});
         const rx=mid+PV/2+G,rw2=innerWidth-L-rx,fsT=B-fsH;
-        Object.assign(fs.style,{left:rx+'px',width:rw2+'px',top:fsT+'px',height:fsH+'px'});Object.assign(cp.style,{left:rx+'px',width:rw2+'px',top:fsT+'px'});
+        Object.assign(fs.style,{left:rx+'px',width:rw2+'px',top:fsT+'px',height:fsH+'px'});
         /* v357: the spread, its caption and the variants as one group in the middle between the zone's top and the photo strip
            (on a wide screen the spread is held by the width, and it used to hang high over a large empty field) */
-        const VH=Math.max(96,vr.offsetHeight||96),VG=40;let h2=Math.min(fsT-T-40-VG-VH-24,rw2/2*ph/pw);h2=Math.max(140,Math.round(h2));const w2=Math.round(h2*pw/ph);
-        const grp=h2+VG+VH,rt=T;/* m17: the spread's top level with the thumbnails' top */
-        Object.assign(right.style,{left:rx+'px',top:rt+'px',width:rw2+'px',height:(fsT-rt)+'px'});
+        /* v364: the compositions have a plate of their own, the photo strip's twin (same width, height and look), 40 above it */
+        const VG=40,cpT=fsT-VG-fsH;Object.assign(cp.style,{left:rx+'px',width:rw2+'px',top:cpT+'px',height:fsH+'px'});cp.style.setProperty('--ch',Math.max(50,fsH-40)+'px');
+        let h2=Math.min(cpT-VG-T-34,rw2/2*ph/pw);h2=Math.max(140,Math.round(h2));const w2=Math.round(h2*pw/ph);
+        const rt=T;/* m17: the spread's top level with the thumbnails' top */
+        Object.assign(right.style,{left:rx+'px',top:rt+'px',width:rw2+'px',height:(cpT-rt)+'px'});
         Object.assign(spEl.style,{width:2*w2+'px',height:h2+'px',left:Math.round((rw2-2*w2)/2)+'px',top:'0px'});
-        cap.style.top=(h2+14)+'px';const vt=h2+VG;vr.style.top=(h2+Math.max(14,Math.round((fsT-rt-h2-VH)/2)))+'px';/* v363: the compositions' plate in the middle between the spread and the photo strip */openB.style.top=vt+'px';
+        cap.style.top=(h2+10)+'px';openB.style.top=(h2+VG)+'px';
         lfL.style.display=lfR.style.display='none';
         Object.assign(geo,{top:T,bot:B,rbot:B,air:L,lw:lw2,cols:cols2,gap:gap2,tw:tw2,th:th2,rh:th2+56,rw:rw2,w:w2,h:h2,rtop:rt,st:0});}
       cpFit(true);}
@@ -1438,13 +1439,14 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
             if(v&&!(v.look&&seen.has(v.look))&&!(v.shape&&seenSh.has(v.shape))&&!seenMini.has(mk)&&lockedHere.every(id=>mh.includes('data-frame-photo="'+id+'"'))){if(v.look)seen.add(v.look);if(v.shape)seenSh.add(v.shape);seenMini.add(mk);vars.push({id:x.id,label:x.label,mini:v.mini,single:!!v.single});}if(dl&&dl.timeRemaining()<6)break;}
         if(j<ids.length){idle(step);return;}const res={n:vars.length,vars};cpKnown.set(k,res);cpRun=null;run.cbs.forEach(f=>{try{f(res);}catch(_){}});if(i===cur)cpMark();};
       idle(step);}
-    function cpProbe(){clearTimeout(cpProbeT);const i=cur,k=cpKey(i);if(!on||cpKnown.has(k))return cpMark();/* v363: in the vitrine nothing is tried by itself — the plate's «загрузить варианты» asks */if(VT())return;
+    function cpProbe(){clearTimeout(cpProbeT);const i=cur,k=cpKey(i);if(!on||cpKnown.has(k))return cpMark();/* v363: in the vitrine nothing is tried by itself — the plate's «загрузить варианты» asks */if(VT())return cpAsk();
       cpProbeT=setTimeout(()=>{if(!on||i!==cur||cpOpen||carryD||turning||pend)return cpProbe();cpProbeRun(i);},900);}
-    function cpMark(){const v=cpKnown.get(cpKey(cur));if(v&&v.n===0)cp.classList.add('none');const none=cp.classList.contains('none');const a=cp.querySelector('.hy-cp-ask');if(a){const t=none?'других композиций нет':'показать композиции';if(a.textContent!==t)a.textContent=t;}}
+    function cpAsk(){if(!VT())return;const a=cp.querySelector('.hy-cp-ask');if(!a)return;const v=cpKnown.get(cpKey(cur));const t=cpOpen?'скрыть варианты':v&&v.n===0?'других вариантов нет':cpRun?'варианты подбираются':'загрузить варианты';a.classList.toggle('on',cpOpen);a.classList.toggle('dim',!cpOpen&&!!v&&v.n===0);if(a.textContent!==t){if(window.__ocFadeHtml)window.__ocFadeHtml(a,t);else a.textContent=t;}}
+    function cpMark(){if(VT())return cpAsk();const v=cpKnown.get(cpKey(cur));if(v&&v.n===0)cp.classList.add('none');const none=cp.classList.contains('none');const a=cp.querySelector('.hy-cp-ask');if(a){const t=none?'других композиций нет':'показать композиции';if(a.textContent!==t)a.textContent=t;}}
     function cpSync(){const own=BKo()?.own?.(cur)||'auto';cpProbe();cp.classList.toggle('own',cpOpen&&own!=='auto'&&!cpPick);cp.classList.toggle('picking',!!cpPick);}
     function cpShow(){if(!on||cpOpen||!geo)return;const c=BKo()?.compositions?.(cur);hintDone(3);
       if(!c||!c.list.length||cpKnown.get(cpKey(cur))?.n===0){cpSay.textContent='у этого разворота других композиций нет';cp.classList.add('said');clearTimeout(cpSay.t);cpSay.t=setTimeout(()=>cp.classList.remove('said'),2600);return;}
-      cpOpen=true;cpAt=cur;cpNow=c.now;cpPick=null;const n0=++cpN;cp.classList.add('open');vSink(true);cp.animate([{height:geo.cpC+'px'},{height:geo.cpO+'px'}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)'});cp.style.height=geo.cpO+'px';cpFit();
+      cpOpen=true;cpAt=cur;cpNow=c.now;cpPick=null;const n0=++cpN;cp.classList.add('open');if(!VT()){vSink(true);cp.animate([{height:geo.cpC+'px'},{height:geo.cpO+'px'}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)'});cp.style.height=geo.cpO+'px';cpFit();}cpAsk();
       const at=cur;cpSync();
       const lay=res=>{if(n0!==cpN||!cpOpen||cpAt!==at)return;kitePlace(false);cp.classList.remove('busy');cpSay.textContent='';cp.classList.remove('said');
         if(!res.n){cpSay.textContent='других композиций у этого разворота нет';cp.classList.add('said');setTimeout(()=>{if(n0===cpN&&cpOpen)cpClose();},1600);return;}
@@ -1461,7 +1463,8 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
     function cpArrows(){const r=cp.querySelector('.hy-cp-rail');let a=cp.querySelector('.hy-cp-ar');if(!a){a=document.createElement('span');a.className='hy-cp-ar';a.innerHTML='<button type="button" class="l" aria-label="Назад">‹</button><button type="button" class="r" aria-label="Дальше">›</button>';cp.appendChild(a);
         a.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const w=(cpIn.querySelector('.hy-cv')?.getBoundingClientRect().width||160)+14;r.scrollBy({left:b.classList.contains('l')?-w:w,behavior:'smooth'});});r.addEventListener('scroll',()=>cpArrows.upd?.(),{passive:true});}
       cpArrows.upd=()=>{const more=r.scrollWidth>r.clientWidth+4;a.classList.toggle('on',more&&cpOpen);a.querySelector('.l').disabled=r.scrollLeft<4;a.querySelector('.r').disabled=r.scrollLeft>r.scrollWidth-r.clientWidth-4;};requestAnimationFrame(cpArrows.upd);}
-    function cpClose(now){clearTimeout(cpT);cpN++;cp.querySelector('.hy-cp-ar')?.classList.remove('on');kite.classList.remove('on');cp.classList.remove('busy');if(cpPick&&!now){cpPick=null;choose(cur,'after');}cpPick=null;if(!cpOpen){cpSync();return;}cpOpen=false;cp.classList.remove('open','picking','own','said');vSink(false);
+    function cpClose(now){clearTimeout(cpT);cpN++;cp.querySelector('.hy-cp-ar')?.classList.remove('on');kite.classList.remove('on');cp.classList.remove('busy');if(cpPick&&!now){cpPick=null;choose(cur,'after');}cpPick=null;if(!cpOpen){cpSync();return;}cpOpen=false;cp.classList.remove('open','picking','own','said');vSink(false);cpAsk();
+      if(VT()){cpIn.innerHTML='';cpRest();cpSync();return;}
       if(now||!geo){cp.style.height=(geo?geo.cpC:46)+'px';cpIn.innerHTML='';cpRest();cpFit(true);return;}
       cp.animate([{height:geo.cpO+'px'},{height:geo.cpC+'px'}],{duration:380,easing:'cubic-bezier(.45,.05,.3,1)'});cp.style.height=geo.cpC+'px';const N0=cpN;setTimeout(()=>{if(!cpOpen&&cpN===N0)cpRest();},400);cpFit();cpSync();}
     function cpPreview(id){if(id===cpNow){if(cpPick){cpPick=null;choose(cur,'after');}cpSay.textContent='';cpIn.querySelectorAll('.hy-cv').forEach(b=>b.classList.toggle('cur',b.dataset.id===cpNow));cpSync();return;}
@@ -1470,29 +1473,15 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       cpIn.querySelectorAll('.hy-cv').forEach(b=>b.classList.toggle('cur',b.dataset.id===id));cpSync();}
     function cpKeep(id){const B=BKo();if(!B?.compose)return;let at=cur;try{at=B.compose(cur,id);}catch(_){}cpPick=null;const old=snapshot();cpClose(true);build(old);choose(Math.max(0,Math.min(n-1,at)),false);
       window.OCHERKI_SHOW_TOAST?.(id==='auto'?'Как выберет книга':'Сохранено');}
-    // v340: the row under the spread speaks for the plate: which variant stands, how many there are, the arrows go through them
-    function vrList(){const c=BKo()?.compositions?.(cur),k=cpKnown.get(cpKey(cur));if(!c||!c.list?.length)return [c?.now||'auto'];return k?[c.now,...k.vars.map(v=>v.id)]:null;}
-    function vrSync(){if(!on||!VT())return;const L=vrList(),id=cpPick||(cpOpen?cpNow:BKo()?.compositions?.(cur)?.now),i=L?Math.max(0,L.indexOf(id)):0,n=L?L.length:0;
-      const t=n>1?`вариант ${i+1} из ${n}`:n===1?'других вариантов нет':cpRun?'варианты подбираются':'варианты не загружены';const T=vr.querySelector('.t');if(T.textContent!==t){if(window.__ocFadeHtml&&T.textContent)window.__ocFadeHtml(T,t);else T.textContent=t;}
-      const[bp,bn]=vr.querySelectorAll('b[data-d]');bp.classList.toggle('dim',!(n>1&&i>0));bn.classList.toggle('dim',!(n>1&&i<n-1));vr.classList.toggle('none',n===1);
-      {const A=vr.querySelector('.all'),at=cpOpen?'скрыть варианты':'загрузить варианты';A.classList.toggle('on',cpOpen);if(A.textContent!==at){if(window.__ocFadeHtml)window.__ocFadeHtml(A,at);else A.textContent=at;}}const x=cp.querySelector('.hy-cp-x');if(x&&x.textContent!=='× закрыть')x.textContent='× закрыть';}
-    setInterval(vrSync,300);
-    function vrStep(d){const L=vrList();if(!L||L.length<2)return;const id=cpPick||cpNow||L[0],j=Math.max(0,Math.min(L.length-1,L.indexOf(id)+d));if(!cpOpen){cpShow();if(!cpOpen)return;}cpPreview(L[j]);vrSync();}
-    vr.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('b[data-d]');if(b)return vrStep(+b.dataset.d);if(e.target.closest('.all')){if(cpOpen)cpClose();else cpShow();vrSync();}});
-    // the photographs sink inside their plate while the variants are open, and come back up after
     let vSinkT=0;function vSink(o){if(!VT())return;clearTimeout(vSinkT);const k=fs.querySelector('.hy-fs-k');if(o){el.classList.add('hy-vclip','hy-vopen');}else{el.classList.remove('hy-vopen');vSinkT=setTimeout(()=>el.classList.remove('hy-vclip'),700);}
       const h=o?'варианты':'фото<br>книги';if(k&&k.innerHTML!==h){if(window.__ocFadeHtml)window.__ocFadeHtml(k,h);else k.innerHTML=h;}}
-    cp.addEventListener('click',e=>{const t=e.target;if(t.closest('.hy-cp-ask')||(!cpOpen&&t.closest('.hy-cv')))return cpShow();if(t.closest('.hy-cp-x'))return cpClose();
+    cp.addEventListener('click',e=>{const t=e.target;if(VT()&&t.closest('.hy-cp-ask')){e.stopPropagation();if(cpOpen)cpClose();else cpShow();return;}if(t.closest('.hy-cp-ask')||(!cpOpen&&t.closest('.hy-cv')))return cpShow();if(t.closest('.hy-cp-x'))return cpClose();
       const b=t.closest('.hy-cv');if(b){if(!b.classList.contains('wait'))cpPreview(b.dataset.id);return;}
       if(t.closest('.hy-cp-ok')){if(cpPick)cpKeep(cpPick);return;}if(t.closest('.hy-cp-no'))return cpPreview(cpNow);if(t.closest('.hy-cp-back'))return cpKeep('auto');
       if(!cpOpen&&!t.closest('button'))cpShow();});
     cp.addEventListener('wheel',e=>{if(!cpOpen)return;const r=cp.querySelector('.hy-cp-rail');if(r.scrollWidth<=r.clientWidth)return;e.preventDefault();r.scrollLeft+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY);},{passive:false});
     // the boy with the kite stands on the plate's upper edge while the compositions are laid out (as on «Так ляжет»)
     function kitePlace(on1){if(!on1){kite.classList.remove('on');return;}
-      if(VT()){const F=fs.getBoundingClientRect(),V=vr.getBoundingClientRect(),SB=spEl.getBoundingClientRect().bottom,im=kite.querySelector('img');let w=270;
-        for(;w>=150;w-=10){kite.style.setProperty('width',w+'px','important');kite.style.left='0px';kite.style.top='0px';const k0=kite.getBoundingClientRect(),i0=(im||kite).getBoundingClientRect();
-          kite.style.left=Math.round(V.right+90-k0.left)+'px';kite.style.top=Math.round(F.top+6-i0.bottom)+'px';if(kite.getBoundingClientRect().top>SB+14)break;}
-        kite.getBoundingClientRect();kite.classList.add('on');return;}
       const R=cp.getBoundingClientRect(),w=kite.offsetWidth||240;const fx=Math.min(R.right-150,R.left+R.width*.8);kite.style.left=Math.round(fx-w*.76)+'px';kite.style.top=Math.round(R.top-w*.863+6)+'px';kite.getBoundingClientRect();kite.classList.add('on');}
     // ——— v322: the spread is leafed as the book is: a leaf turns over the spine
     let turning=false,lastLeaf=0;

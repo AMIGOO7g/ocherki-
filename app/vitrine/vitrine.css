@@ -114,7 +114,8 @@ html.vt[data-vt="g"] #vtTop .med .fd{opacity:1}
 
 /* ——— the clock in the corner; its pendulum crosses the frame ——— */
 /* the clock: the old clock's size and height (its geometry at scale 1; vitrine.js scales and places it at the pivot) */
-#vtClock{position:fixed;left:0;top:0;width:0;height:0;transform-origin:0 0;z-index:2147483121;pointer-events:none}
+#vtClock{position:absolute;left:0;top:78px;width:0;height:0;pointer-events:none}
+#vtTop .med{z-index:1}
 /* the clock of build 332, as it was (thin hands, its sizes, a little transparent), in the vitrine's colours */
 #vtClock .disc{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--vt-clk);box-shadow:0 0 0 1.4px var(--vt-hand),0 1px 3px rgba(0,0,0,.35);z-index:5;transition:background-color .8s var(--vt-ease),box-shadow .8s var(--vt-ease)}
 #vtClock .pend{position:absolute;left:-.5px;top:0;width:1px;height:92px;transform-origin:.5px 0;animation:vtSwing 2.4s cubic-bezier(.37,0,.63,1) infinite alternate;z-index:1;filter:drop-shadow(10px 12px 6px rgba(40,25,10,.28))}
@@ -245,8 +246,8 @@ html.vt .oc-ball-hint{font:italic 18px VtPlayfair,'PT Serif',Georgia,serif;color
 html.vt #ocVerse{display:none!important}
 /* the vitrine's own things are seen during the entry (the old boot hid every body child until oc-shown) */
 html.vt:not(.oc-shown) body>#vtFrame#vtFrame,html.vt:not(.oc-shown) body>#vtStart#vtStart{opacity:1!important;pointer-events:auto!important}
-html.vt:not(.oc-shown) body>#vtTop#vtTop,html.vt:not(.oc-shown) body>#vtClock#vtClock{opacity:1!important}
-html.vt-pre #vtTop>*,html.vt-pre #vtClock{opacity:0}
+html.vt:not(.oc-shown) body>#vtTop#vtTop{opacity:1!important}
+html.vt-pre #vtTop>*{opacity:0}
 html.vt-pre #vtTop,html.vt-clip #vtTop{clip-path:inset(60px 0 -100vh 0)}
 #vtStart{position:fixed;inset:0;z-index:2147483647;overflow:hidden;color:#fff}
 #vtStart .vs-in{position:absolute;inset:0;background:#3b3c3a;display:flex;align-items:center;justify-content:center}
@@ -377,9 +378,12 @@ html.vt .vt-bkch.on{clip-path:inset(0 0 0 0 round 18px);transition:clip-path .55
 /* the gold bar goes everywhere: the tags at the medallion speak for it */
 html.vt .wc.wc-w{opacity:0!important;pointer-events:none!important}
 /* plates: recessed paper with a thin green line; in Г dark and recessed, the words light */
-html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars,.rk-hy .hy-vr){background:var(--vt-key)!important;border:1px solid var(--vt-keyb)!important;
+html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars){background:var(--vt-key)!important;border:1px solid var(--vt-keyb)!important;
+
   box-shadow:inset 0 3px 8px rgba(20,40,30,.22),inset 0 1px 2px rgba(20,40,30,.18),var(--vt-sh)!important}
-html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars,.rk-hy .hy-vr,.bk-keys .bk-k)::before,html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars)::after{display:none!important}
+html.vt .rk-hy.rk-hy .hy-cp{background:var(--vt-key)!important;border:1px solid var(--vt-keyb)!important;box-shadow:inset 0 3px 8px rgba(20,40,30,.22),inset 0 1px 2px rgba(20,40,30,.18),var(--vt-sh)!important}
+html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars,.bk-keys .bk-k)::before,html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars)::after{display:none!important}
+html.vt .rk-hy.rk-hy .hy-cp::before{display:none!important}
 html.vt :is(.hy-pl,.hy-fs,.bk-keys) :is(b,span,em,i,p,button,small){color:var(--vt-gr)!important;-webkit-text-fill-color:var(--vt-gr)!important}
 html.vt :is(.hy-fs-k,.hy-kick){font-family:'PTSerifCy','PT Serif',serif!important;font-style:normal!important;letter-spacing:.2em!important;opacity:.7}
 html.vt .bk-keys .bk-k{color:var(--vt-gr)!important;font-family:'PTSerifCy','PT Serif',serif!important;border-color:var(--vt-sep)!important}
@@ -432,10 +436,11 @@ html.vt .hy-fs .hy-fc.cur img{box-shadow:0 0 0 2.5px var(--vt-g),0 3px 8px rgba(
 html.vt[data-vt="g"] .hy-fs .hy-fc.cur img{box-shadow:0 0 0 2.5px #EFE8D9,0 3px 8px rgba(0,0,0,.4)!important}
 html.vt .hy-fs .hy-fc.cur *{border-color:#FBF8F1!important}
 /* the compositions: their old plate at the top goes; it now opens inside the photographs' plate (rukopis.js lays it there) */
-html.vt .hy-cp{background:none!important;border:0!important;box-shadow:none!important;opacity:0;pointer-events:none;transition:opacity .45s ease .12s}
+html.vt .hy-cp{opacity:0;pointer-events:none;transition:opacity .45s ease .12s}
+html.vt.rk-on .rk-hy .hy-cp{opacity:1;pointer-events:auto}
 html.vt .hy-cp::before,html.vt .hy-cp::after{display:none!important}
 html.vt .hy-cp.open{opacity:1;pointer-events:auto}
-html.vt .hy-cp :is(.hy-cp-k,.hy-cp-ask){display:none!important}
+
 html.vt .rk-hy .hy-cp.open .hy-cp-x{display:flex;align-items:center;align-self:center;opacity:1;margin-right:18px}
 html.vt .hy-cp :is(.hy-cp-x,.hy-cp-ok,.hy-cp-no,.hy-cp-back){font:400 16px 'PTSerifCy','PT Serif',serif!important;font-style:normal!important;height:38px;padding:0 16px!important;border-radius:19px!important;
   background:var(--vt-key)!important;border:0!important;box-shadow:0 0 0 1px var(--vt-keyb),var(--vt-sh)!important;color:var(--vt-gr)!important;-webkit-text-fill-color:var(--vt-gr)!important}
@@ -453,19 +458,6 @@ html.vt .rk-hy.hy-vclip .hy-fs{overflow:hidden}
 html.vt .hy-fs>:not(.hy-fs-k){transition:translate .55s cubic-bezier(.45,.05,.3,1),opacity .45s ease}
 html.vt .rk-hy.hy-vopen .hy-fs>:not(.hy-fs-k){translate:0 170px;opacity:0;pointer-events:none}
 /* the row under the spread: «‹ вариант i из n ›» and «все варианты» */
-.hy-vr{display:none}
-html.vt .hy-vr{position:absolute;left:50%;right:auto;translate:-50% 0;width:max-content;z-index:5;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:10px 16px;padding:12px 22px 16px;border-radius:18px;font:400 17px 'PTSerifCy','PT Serif',serif;color:var(--vt-gr);white-space:nowrap;pointer-events:auto}
-html.vt .hy-vr-k{grid-column:1/-1;text-align:center;font:400 13px/1.2 'PTSerifCy','PT Serif',serif;letter-spacing:.2em;text-transform:uppercase;opacity:.7}
-html.vt .hy-vr-c{all:unset;pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:12px;height:40px;padding:0 18px;border-radius:20px;background:var(--vt-key);
-  box-shadow:0 0 0 1px var(--vt-keyb),inset 0 2px 5px rgba(20,40,30,.18),var(--vt-sh);font:inherit;color:inherit;transition:background-color .35s ease,color .35s ease,opacity .35s ease,box-shadow .45s ease}
-html.vt .hy-vr-c.nav{cursor:default}
-html.vt .hy-vr-c b{font-size:22px;font-weight:400;line-height:1;cursor:pointer;padding:0 2px;transition:opacity .35s ease}
-html.vt .hy-vr-c b.dim{opacity:.28;pointer-events:none}
-html.vt .hy-vr-c.all:hover,html.vt .hy-vr-c.all.on{box-shadow:0 0 0 2px #173A2B,inset 0 2px 5px rgba(20,40,30,.18)}
-html.vt .hy-vr.none .hy-vr-c{opacity:.55}html.vt .hy-vr.none .hy-vr-c.all{pointer-events:none}
-html.vt[data-vt="g"] .hy-vr{color:#EFE8D9}
-html.vt[data-vt="g"] .hy-vr-c{background:rgba(8,22,14,.35);box-shadow:0 0 0 1px rgba(239,232,217,.32),inset 0 3px 8px rgba(0,0,0,.45)}
-html.vt[data-vt="g"] .hy-vr-c.all:hover,html.vt[data-vt="g"] .hy-vr-c.all.on{box-shadow:0 0 0 2px #FFFDF6,0 0 8px 1px rgba(255,250,236,.45),0 0 22px 4px rgba(255,250,236,.14)}
 /* «все главы»: the stacks larger and in the middle, cream paper, no ribbons, the names in a plain face */
 html.vt .rk-all.on{transform-origin:50% 0;transform:translateY(560px) scale(1.55)!important}
 html.vt .rk-st :is(.rk-top,.rk-ly,.rk-nk,.rk-ely,.rk-etop){filter:saturate(.35) brightness(1.06)}
@@ -491,12 +483,9 @@ html.vt .rk-hy .hy-left{transition:background-color .6s ease,border-color .6s ea
 html.vt .rk-hy .hy-left::after{transition:opacity .6s ease}
 html.vt .rk-hy:not(.hy-tron) .hy-left{background-color:transparent!important;border-color:transparent!important;box-shadow:none!important}
 html.vt .rk-hy:not(.hy-tron) .hy-left::after{opacity:0}
-html.vt .hy-vr{transition:opacity .5s ease}
-html.vt .rk-hy:not(.hy-vron) .hy-vr{opacity:0}html.vt .rk-hy:not(.hy-vron) .hy-vr *{pointer-events:none!important}
 /* v341 — «Один стол»: in flight the frame, the keys and the clock stand still; the tables below them move with the camera */
 html.cam-fly #vtFrame{view-transition-name:cam-frame;overflow:hidden}
 html.cam-fly #vtTop{view-transition-name:cam-top;height:100vh}
-html.cam-fly #vtClock{view-transition-name:cam-clock;width:1px;height:1px}
 html.cam-fly::view-transition{background:var(--vt-in)}
 html.cam-fly::view-transition-old(root),html.cam-fly::view-transition-new(root){animation:none;mix-blend-mode:normal;transform-origin:0 0;-webkit-mask:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent),linear-gradient(transparent,#000 64px,#000 calc(100% - 96px),transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent),linear-gradient(transparent,#000 64px,#000 calc(100% - 96px),transparent);mask-composite:intersect}
 /* v354: the keys and the medallion too (their old/new cross-fade of snapshots shook them by a pixel) —
@@ -590,7 +579,8 @@ html.vt[data-vt="g"] .rk-hy .hy-th:not(.single):not(.hy-empty),html.vt[data-vt="
 
 /* v354: the book's compositions column as the plates at the right — in Г dark and recessed, its words light — and its
    «Загрузить дополнительные развороты» as «Рукопись»'s «все варианты» (it was the old yellow button) */
-html.vt[data-vt="g"] :is(.bk-vars,.rk-hy .hy-vr){background:rgba(8,22,14,.35)!important;border:1px solid rgba(239,232,217,.32)!important;box-shadow:inset 0 4px 10px rgba(0,0,0,.45),inset 0 1px 2px rgba(0,0,0,.35)!important}
+html.vt[data-vt="g"] :is(.bk-vars){background:rgba(8,22,14,.35)!important;border:1px solid rgba(239,232,217,.32)!important;box-shadow:inset 0 4px 10px rgba(0,0,0,.45),inset 0 1px 2px rgba(0,0,0,.35)!important}
+html.vt[data-vt="g"] .rk-hy.rk-hy .hy-cp{background:rgba(8,22,14,.35)!important;border:1px solid rgba(239,232,217,.32)!important;box-shadow:inset 0 4px 10px rgba(0,0,0,.45),inset 0 1px 2px rgba(0,0,0,.35)!important}
 html.vt .bk-vars :is(.bkv-kick,.bkv-none,.bkv-say,.bkv-cnt,.bkv-load){color:var(--vt-gr)!important;-webkit-text-fill-color:var(--vt-gr)!important;font-family:'PTSerifCy','PT Serif',serif!important;font-style:normal!important}
 html.vt .bk-vars .bkv-kick{letter-spacing:.2em!important;opacity:.7}
 html.vt .bk-vars .bk-th em,html.vt .bk-vars .bk-th em b{color:var(--vt-g)!important;-webkit-text-fill-color:var(--vt-g)!important;font-family:'PTSerifCy','PT Serif',serif!important}
@@ -727,3 +717,19 @@ html.vt[data-vt="g"] .rk-hy .hy-adv-no{background:rgba(8,22,14,.35);border-color
 html.vt .bk-girl.over{z-index:2147483115}
 /* v356: while the view changes (html.vt-swap, 1 s) everything changes together, at one pace — nothing first, nothing late */
 html.vt-swap body *,html.vt-swap body *::before,html.vt-swap body *::after{transition-property:color,background-color,border-color,box-shadow,fill,stroke,opacity,filter,outline-color,text-shadow,-webkit-text-fill-color!important;transition-duration:.8s!important;transition-timing-function:cubic-bezier(.4,0,.2,1)!important;transition-delay:0s!important}
+
+/* v364: the compositions' plate — the photo strip's twin: its name standing on the left, the little spreads in a row, one button */
+html.vt .rk-hy .hy-cp{display:flex!important;align-items:center!important;gap:14px!important;padding:10px 14px 8px!important;cursor:default}
+html.vt .rk-hy .hy-cp .hy-cp-k{display:block!important;writing-mode:vertical-rl;rotate:180deg;white-space:normal;text-align:center;flex:none;margin-right:0;font:400 14px/1.3 'PTSerifCy','PT Serif',serif!important;letter-spacing:.2em;text-transform:uppercase;color:var(--vt-gr);max-height:100%}
+html.vt[data-vt="g"] .rk-hy .hy-cp .hy-cp-k{color:#EFE8D9}
+html.vt .rk-hy .hy-cp .hy-cp-rail{display:block!important;flex:1;min-width:0;height:100%}
+html.vt .rk-hy .hy-cp .hy-cp-in{align-items:center!important}
+html.vt .rk-hy .hy-cp :is(.hy-cp-t,.hy-cp-x){display:none!important}
+html.vt .rk-hy .hy-cp .hy-cp-ask{display:inline-flex!important;align-items:center;flex:none;align-self:center;height:46px;padding:0 20px!important;border-radius:23px!important;border:1px solid var(--vt-keyb)!important;background:var(--vt-key)!important;color:var(--vt-gr)!important;
+  font:400 16px 'PTSerifCy','PT Serif',serif!important;font-style:normal!important;white-space:nowrap;cursor:pointer;opacity:1!important;box-shadow:var(--vt-sh);transition:box-shadow .45s ease,opacity .45s ease}
+html.vt .rk-hy .hy-cp .hy-cp-ask:is(:hover,.on){box-shadow:0 0 0 2px #173A2B,var(--vt-sh)}
+html.vt .rk-hy .hy-cp .hy-cp-ask.dim{opacity:.55!important;pointer-events:none}
+html.vt[data-vt="g"] .rk-hy .hy-cp .hy-cp-ask{background:rgba(8,22,14,.35)!important;border-color:rgba(239,232,217,.45)!important;color:#EFE8D9!important}
+html.vt[data-vt="g"] .rk-hy .hy-cp .hy-cp-ask:is(:hover,.on){box-shadow:0 0 0 1.5px #FFFDF6,0 0 3px rgba(255,253,246,.95),0 0 9px rgba(255,248,228,.6),0 0 20px rgba(255,242,214,.28)}
+html.vt .rk-hy .hy-cp.picking .hy-cp-ask{display:none!important}
+html.vt .rk-hy .hy-cp .hy-cp-k{order:0}html.vt .rk-hy .hy-cp .hy-cp-ask{order:1}html.vt .rk-hy .hy-cp .hy-cp-rail{order:2}html.vt .rk-hy .hy-cp :is(.hy-cp-say,.hy-cp-acts,.hy-cp-back){order:3}

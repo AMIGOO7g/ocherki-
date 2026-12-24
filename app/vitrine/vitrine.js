@@ -144,12 +144,8 @@
   const clock=mk('div',null,'<i class="pend"></i><i class="hd h"></i><i class="hd m"></i><i class="hd s"></i><div class="disc"></div>');clock.id='vtClock';
   // the old clock's size and height (measured on the old desk: screen height → pivot height, scale); it stays in the left corner
   const lerp=(t,pts)=>{if(t<=pts[0][0])return pts[0][1]*(t/pts[0][0]);for(let i=1;i<pts.length;i++)if(t<=pts[i][0]){const [a,x]=pts[i-1],[b,y]=pts[i];return x+(y-x)*(t-a)/(b-a);}const [a,x]=pts[pts.length-1];return x+(t-a);};
-  /* v362: the clock stands behind the medallion — its pivot at the medallion's centre, the pendulum swinging below it, the hands' tips
-     peeping out from under its rim */
-  const placeClock=()=>{const md=top.querySelector('.med'),mr=md&&md.getBoundingClientRect();if(mr&&mr.width>40){const v=`translate(${Math.round(mr.left+mr.width/2)}px,${Math.round(mr.top+mr.height/2)}px) scale(${(mr.width/112).toFixed(3)})`;if(clock.style.transform!==v)clock.style.transform=v;return;}
-    const h=innerHeight,sc=Math.max(.8,lerp(h,[[900,.94],[1440,1.61],[2160,2.5],[4320,5]])) /* build 332's scale at these heights */;
-    /* v354: lower — the pendulum's bob swings onto the mat (more than half of it over the mat's edge), as the author asked */const py=Math.round(h-96-94*sc),px=Math.round(60+50*sc);
-    const v=`translate(${px}px,${py}px) scale(${sc.toFixed(3)})`;if(clock.style.transform!==v)clock.style.transform=v;};
+  /* v364: the clock lives inside the medallion's hanging group (behind the medallion, its pivot at the medallion's centre): it
+     drops and sways with it as one piece — it used to be placed after it by polling and lagged in steps */
   // the hands turn by themselves (as in the old clock): an endless rotation started at the right place, set again every 10 minutes
   // and when the page is shown again — no correction every few seconds (the seconds hand jumped back)
   const handDeg=()=>{const d=new Date(),s=d.getSeconds()+d.getMilliseconds()/1000,m=d.getMinutes()+s/60,h=(d.getHours()%12)+m/60;return {h,m,s};};
@@ -165,12 +161,22 @@
   const thinkWhat=()=>{const C=window.OC_CAM,D=window.OCHERKI_DESKBOOK,st=D?.state?.()||{};
     if(document.querySelector('.bk-girl.on'))return 'собираю книгу';if(st.busy)return 'раскладываю развороты';
     if(document.querySelector('.bk-kite.on'))return 'подбираю композиции';if(C?.flying?.())return '';return null;};
+  /* v364: the speed changes smoothly (the playback rate glides, the swing keeps its place — the duration was changed mid-swing and it
+     jumped), and at the end the hands walk on to the real time instead of jumping to it */
+  const rateTo=(an,to,ms)=>{if(!an)return;const fr=an.playbackRate||1,t0=performance.now();cancelAnimationFrame(an._ocRt);
+    const st=()=>{const f=Math.min(1,(performance.now()-t0)/ms),e=f*f*(3-2*f);try{an.updatePlaybackRate?an.updatePlaybackRate(fr+(to-fr)*e):an.playbackRate=fr+(to-fr)*e;}catch(_){}if(f<1)an._ocRt=requestAnimationFrame(st);};st();};
+  const pendAn=()=>clock.querySelector('.pend')?.getAnimations?.()[0];
+  const angleOf=el=>{const t=getComputedStyle(el).transform;if(!t||t==='none')return 0;const M=new DOMMatrix(t);return Math.atan2(M.b,M.a)*180/Math.PI;};
+  const homeHands=()=>{const t=handDeg();let left=0;[['.h',t.h*30-90],['.m',t.m*6-90]].forEach(([q,to])=>{const el=clock.querySelector(q);if(!el)return;
+      const from=angleOf(el);let d=((to-from)%360+360)%360;(el._ocRot||[]).forEach(a=>a.cancel());el._ocRot=[];left++;
+      const a=el.animate([{transform:`rotate(${from}deg)`},{transform:`rotate(${from+d}deg)`}],{duration:900+d*2,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'});
+      a.onfinish=()=>{if(--left===0&&!thinkOn)tick();};});};
   const thinkLoop=()=>{const w=thinkWhat(),now=performance.now();
     if(w!==null){if(!thinkT0)thinkT0=now;if(!thinkOn&&now-thinkT0>500){thinkOn=true;H.classList.add('vt-think');
-        [['.h',90],['.m',600]].forEach(([q,r])=>{const a=clock.querySelector(q)?._ocRot?.[0];if(a)a.playbackRate=r;});}
+        [['.h',90],['.m',600]].forEach(([q,r])=>rateTo(clock.querySelector(q)?._ocRot?.[0],r,700));rateTo(pendAn(),1.7,700);}
       if(thinkOn&&w&&think.textContent!==w)think.textContent=w;
       const md=top.querySelector('.med'),mr=md&&md.getBoundingClientRect();if(mr&&mr.width>40){const k=mr.width/112;think.style.left=Math.round(mr.left+mr.width/2+30*k)+'px';think.style.top=Math.round(mr.top+mr.height/2+72*k)+'px';}}
-    else{thinkT0=0;if(thinkOn){thinkOn=false;H.classList.remove('vt-think');tick();}}};
+    else{thinkT0=0;if(thinkOn){thinkOn=false;H.classList.remove('vt-think');rateTo(pendAn(),1,900);homeHands();}}};
   // ——— Г: the logo lights up in the evening (17:30→18:30) and goes out in the morning (6:30→7:30) ———
   /* v340: in Г the logo is always lit (it was lit only in the evening) */
   const litNow=()=>1;
@@ -213,7 +219,7 @@
   bkch.addEventListener('click',e=>{const g=e.target.closest('.cp-go[data-bi]');if(!g)return;e.stopPropagation();bkchShow(false);window.OCHERKI_DESKBOOK?.turnTo?.(+g.dataset.bi);});
   addEventListener('pointerdown',e=>{if(bkch.classList.contains('on')&&!e.target.closest?.('.vt-bkch,#vtTop .tag[data-t="chapters"]'))bkchShow(false);},true);
   let lastSync='';
-  const sync=()=>{placeClock();kiteFollow();const md=modeNow();if(H.dataset.vtm!==md){H.dataset.vtm=md;holdSheet(3500);}fitSheet();
+  const sync=()=>{kiteFollow();const md=modeNow();if(H.dataset.vtm!==md){H.dataset.vtm=md;holdSheet(3500);}fitSheet();
     const more=moreOn;
     for(const k in keyEls)keyEls[k].classList.toggle('on',k==='more'?more:k===md);
     if(md!=='book')bkchShow(false);
@@ -312,7 +318,7 @@
   // «главы»: the list unfolds downwards, its rows come one after another
   const cascade=()=>{const p=$('.oc-chpick:not(.vt-bkch)');if(!p||p._vt)return;p._vt=1;let was=false;
     new MutationObserver(()=>{const on=p.classList.contains('on');if(!on&&was)p._closedAt=performance.now();if(on&&!was){let i=0;p.querySelectorAll('.cp-row').forEach(r=>{if(r.offsetParent===null)return;try{r.animate([{opacity:0,translate:'0px -8px'},{opacity:1,translate:'0px 0px'}],{duration:380,delay:Math.min(i++,16)*38,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'});}catch(_){}});}was=on;}).observe(p,{attributes:true,attributeFilter:['class']});};
-  const boot=()=>{document.body.appendChild(frame);document.body.appendChild(bkch);document.body.appendChild(top);document.body.appendChild(clock);document.body.appendChild(more);document.body.appendChild(view);putVig();tick();glow();sync();
+  const boot=()=>{document.body.appendChild(frame);document.body.appendChild(bkch);document.body.appendChild(top);{const hm=top.querySelector('.hm');hm.insertBefore(clock,hm.querySelector('.med'));}document.body.appendChild(more);document.body.appendChild(view);putVig();tick();glow();sync();
     document.body.appendChild(think);setInterval(thinkLoop,200);setInterval(glow,20000);setInterval(tick,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});setInterval(sync,400);addEventListener('resize',sync);holdSheet(15000);$('#v35SheetFrame')?.addEventListener('load',()=>holdSheet(6000));cascade();setTimeout(cascade,1500);
     // the light stays day: the views are chosen by the person, not by the hour
     try{if(window.OCHERKI_LIGHT?.()!=='day')window.OCHERKI_SET_LIGHT?.('day');}catch(_){}};
@@ -346,8 +352,7 @@
     {const E='cubic-bezier(.45,0,.55,1)';const LAMP=[{translate:'0px -260px',rotate:'0deg',easing:'cubic-bezier(.5,0,.75,.4)'},{offset:.13,translate:'0px 7px',rotate:'2.6deg',easing:E},{offset:.2,translate:'0px -3px',rotate:'-2.1deg',easing:E},{offset:.3,translate:'0px 0px',rotate:'1.6deg',easing:E},{offset:.42,rotate:'-1.15deg',easing:E},{offset:.54,rotate:'.8deg',easing:E},{offset:.66,rotate:'-.5deg',easing:E},{offset:.78,rotate:'.28deg',easing:E},{offset:.89,rotate:'-.12deg',easing:E},{translate:'0px 0px',rotate:'0deg'}];
      frame.querySelectorAll('.vt-lamp').forEach((e,i)=>A(e,LAMP,{duration:5400*k,delay:T0+(fast?450:1700)+i*(fast?60:160),easing:'linear'}));}
     // the clock: it comes, the hands run from noon to the hour, then the pendulum starts
-    const cd=T0+(fast?650:2700);/* v354: after the lamps */
-    [...clock.children].forEach(e=>A(e,[{opacity:0},{opacity:getComputedStyle(e).opacity}],{duration:700*k,delay:cd}));
+    /* v364: the clock comes with the medallion (it hangs in its group): the hands run to the hour as it settles */const cd=T0;
     {const t=handDeg();[[clock.querySelector('.hd.h'),t.h*30-90],[clock.querySelector('.hd.m'),t.m*6-90]].forEach(([h,deg])=>{A(h,[{rotate:(-deg-90)+'deg'},{rotate:'0deg'}],{duration:1500*k,delay:cd+200,easing:'cubic-bezier(.4,0,.2,1)',composite:'add'});});}
     const pend=$('.pend',clock);if(pend){pend.style.animationPlayState='paused';setTimeout(()=>{pend.style.animationPlayState='';},cd+1500*k);}
     // the sheet and the plates: the old desk's own coming (its plates drop, its sheets slide out)

@@ -71,13 +71,6 @@
   /* ——— «Рукопись» ——— */
   // the clock stays above the mat (its colour, as everywhere); where its pendulum passes over the thumbnails' frame it is cut out by
   // the frame's own shape — it goes behind the thumbnails
-  let clipK='';
-  function clipClock(on){const clk=document.getElementById('vtClock');if(!clk)return;const l=on&&$('.rk-hy .hy-left');const r=l&&l.getBoundingClientRect();
-    if(!r||r.width<50){if(clipK){clipK='';clk.style.removeProperty('clip-path');}return;}
-    const t=getComputedStyle(clk).transform;const M=new DOMMatrix(t==='none'?undefined:t);const k=1/(M.a||1),I=M.inverse();
-    const R=(parseFloat(getComputedStyle(l).borderTopLeftRadius)||18)*k,p0=I.transformPoint({x:r.left,y:r.top}),p1=I.transformPoint({x:r.right,y:r.bottom});
-    const f=n=>n.toFixed(1);const d=`M-3000 -3000H3000V3000H-3000Z M${f(p0.x+R)} ${f(p0.y)}H${f(p1.x-R)}A${f(R)} ${f(R)} 0 0 1 ${f(p1.x)} ${f(p0.y+R)}V${f(p1.y-R)}A${f(R)} ${f(R)} 0 0 1 ${f(p1.x-R)} ${f(p1.y)}H${f(p0.x+R)}A${f(R)} ${f(R)} 0 0 1 ${f(p0.x)} ${f(p1.y-R)}V${f(p0.y+R)}A${f(R)} ${f(R)} 0 0 1 ${f(p0.x+R)} ${f(p0.y)}Z`;
-    if(d!==clipK){clipK=d;clk.style.setProperty('clip-path',`path(evenodd,'${d}')`);}}
   // «+ фото» in the strip: as tall as the photographs and level with them
   function fitAdd(){const fs=$('.rk-hy .hy-fs'),add=fs?.querySelector('.hy-fs-add'),im=fs&&[...fs.querySelectorAll('img')].find(i=>i.getBoundingClientRect().width>20);if(!add||!im)return;
     const ir=im.getBoundingClientRect(),ar=add.getBoundingClientRect();const py=parseFloat(fs.style.getPropertyValue('--fs-py'))||parseFloat(getComputedStyle(add).top)||0;
@@ -86,7 +79,7 @@
   /* ——— the evening light: the lamps' pools over the table and the LED strip inside the columns (CSS fades them with the view) ——— */
   /* v359: the plates' light lies over the evening's shade (it was under it and the shade put it out): one glowing ring per plate,
      drawn above the dimming layer, following the plate */
-  const LEDSEL='.rk-hy .hy-pl,.rk-hy .hy-left,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.rk-hy .hy-vr';
+  const LEDSEL='.rk-hy .hy-pl,.rk-hy .hy-left,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.rk-hy .hy-cp';
   // the plate's own visibility through its ancestors (a plate fading with its screen takes its light with it)
   const effOp=e=>{let o=1;for(let x=e;x&&x!==document.body;x=x.parentElement){const c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden')return 0;o*=+c.opacity;if(o<.02)return 0;}return o;};
   let hot=0;
@@ -150,7 +143,7 @@
   let raf=0;const tick=()=>{raf=0;if(!H.classList.contains('vt'))return;if(!build())return;
     if(H.dataset.vtm==='write'){layWrite();fillCol();syncCap();}
     lights();ledRings();menuVeil();watchMenus();
-    const rk=H.dataset.vtm==='manuscript'&&H.classList.contains('rk-on');clipClock(rk);if(rk)fitAdd();
+    const rk=H.dataset.vtm==='manuscript'&&H.classList.contains('rk-on');if(rk)fitAdd();
     if(H.dataset.vtm==='book'){layBook();fitVars();}
     /* while the camera flies the frame moves: the cut follows it every frame */if(window.OC_CAM?.flying?.()||performance.now()<hot)ask();};
   const ask=()=>{if(!raf)raf=requestAnimationFrame(tick);};
