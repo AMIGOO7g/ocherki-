@@ -40,7 +40,7 @@
     cap.querySelector('.vt-cap-pg').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;e.stopPropagation();$(`.wp-pg [data-pg="${b.dataset.pg}"]`)?.click();});
     return true;}
   // the column shows the open sheet's photographs (the same ones the sheet's card opens)
-  let sig='';
+  let sig='',unseen=false;
   function fillCol(){if(!col)return;const o=OC();let list=[];try{list=o?.sheetPhotos?.()||[];}catch(_){}
     const can=!!FD()?.getElementById('activeSheet')?.classList.contains('oc-can-photo');
     const s=(can?1:0)+'|'+list.map(r=>(r.id||'')+':'+String(r.src).slice(-24)).join(',');if(s===sig)return;sig=s;
@@ -50,7 +50,7 @@
   function syncCap(){if(!cap)return;const t=$('.wp-cap')?.textContent?.trim()||'так ляжет в книге';const ct=cap.querySelector('.vt-cap-t');if(ct.textContent!==t)ct.textContent=t;
     const pg=$('.wp-pg'),pgs=cap.querySelector('.vt-cap-pg');pgs.classList.toggle('on',!!pg?.classList.contains('on'));const n=pg?.querySelector('span')?.textContent||'';const ps=pgs.querySelector('span');if(ps.textContent!==n)ps.textContent=n;
     pg?.querySelectorAll('[data-pg]').forEach(b=>{const m=pgs.querySelector(`[data-pg="${b.dataset.pg}"]`);if(m)m.disabled=b.disabled;});
-    ref?.classList.toggle('stale',!!$('.wp-item.ref')?.classList.contains('is-stale'));}
+    const st=!!$('.wp-item.ref')?.classList.contains('is-stale'),op=H.classList.contains('vt-wpo');ref?.classList.toggle('stale',st);/* v362: the tab breathes from the first change until the page is opened (the page refreshes itself in the background, so «stale» alone lasts only ~2 s) */if(op)unseen=false;else if(st)unseen=true;tab?.classList.toggle('vt-pulse',unseen&&!op);}
   /* v359: one sheet in the middle; «Фото листа» fixed at its left; «Так ляжет» hidden behind a tab at the right edge. The tab slides
      the sheet to the left and lays the page at its right, nearly as tall as the sheet; «скрыть» brings the sheet back to the middle */
   const M=50,TABS=92;
@@ -126,7 +126,7 @@
     const y0=10,sh=Math.round(Hh*.30),xs=[.24,.38,.62,.76].map(f=>Math.round(W*f)),lamps=[250,W-295];
     const sc=x=>`<path d='M${x-10},${y0} C${x-44},${y0+40} ${x-92},${y0+sh*.45} ${x-104},${y0+sh} L${x+104},${y0+sh} C${x+92},${y0+sh*.45} ${x+44},${y0+40} ${x+10},${y0} Z' fill='url(#g)' filter='url(#b)'/>`;
     const lp=x=>`<ellipse cx='${x}' cy='230' rx='250' ry='240' fill='#fff' fill-opacity='1' filter='url(#c)'/><ellipse cx='${x}' cy='520' rx='200' ry='400' fill='#fff' fill-opacity='.45' filter='url(#c)'/>`;
-    const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='${Math.round(W/4)}' height='${Math.round(Hh/4)}' viewBox='0 0 ${W} ${Hh}' preserveAspectRatio='none'><defs><filter id='b' x='-50%' y='-20%' width='200%' height='140%'><feGaussianBlur stdDeviation='22'/></filter><filter id='c' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='60'/></filter><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.55'/><stop offset='.3' stop-color='#fff' stop-opacity='.3'/><stop offset='.65' stop-color='#fff' stop-opacity='.08'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></linearGradient></defs>${xs.map(sc).join('')}${lamps.map(lp).join('')}</svg>`;
+    const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='${Math.round(W/4)}' height='${Math.round(Hh/4)}' viewBox='0 0 ${W} ${Hh}' preserveAspectRatio='none'><defs><filter id='b' x='-50%' y='-20%' width='200%' height='140%'><feGaussianBlur stdDeviation='22'/></filter><filter id='c' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='60'/></filter><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.78'/><stop offset='.3' stop-color='#fff' stop-opacity='.45'/><stop offset='.65' stop-color='#fff' stop-opacity='.14'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></linearGradient></defs>${xs.map(sc).join('')}${lamps.map(lp).join('')}</svg>`;
     const u=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;l.style.webkitMaskImage=l.style.maskImage=u;
     const h=document.querySelector('.vt-hot');if(h)h.style.background=xs.map(x=>`radial-gradient(ellipse 34px 14px at ${x}px ${y0+4}px,rgba(255,252,242,.6),rgba(255,248,232,.15) 60%,transparent 100%)`).join(',');}
   addEventListener('resize',()=>{litK='';litMask();});
