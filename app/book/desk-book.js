@@ -570,12 +570,12 @@
     if(!isOpen){if(!vars.hidden){clearTimeout(vT);vars.hidden=true;}vpick=null;return;}
     if(!c||!c.list.length){if(!vars.hidden&&vars.classList.contains('empty')&&!vars.dataset.key){vplace();return;}
       const put=()=>{clearTimeout(vT);vpick=null;vlist=[];vnow='';vars.dataset.key='';vrow.innerHTML='';vcnt.textContent='';vars.classList.remove('vbusy','vask');vkitePlace();vars.querySelectorAll('.bkv-arr').forEach(b=>b.hidden=true);vars.classList.add('empty');vars.classList.remove('wait');vstate();};
-      const was=vars.hidden;if(was){put();vars.hidden=false;vplace();slideIn(vars,-1,0);}else vroll(()=>{put();vplace();});return;}
+      const was=vars.hidden;if(was){put();vars.hidden=false;vplace();varsIn();}else vroll(()=>{put();vplace();});return;}
     const key=at+'|'+c.now+'|'+c.list.map(x=>x.id).join(',');if(!vars.hidden&&vars.dataset.key===key){vplace();vstate();if(vrow.querySelector('.bkv.wait'))vfill();return;}
     // v277: laid out only when the leafing has stopped a moment (turning page after page, each spread's variants were laid out)
     const was0=vars.hidden;clearTimeout(syncVars.t);const draw=()=>{if(!isOpen||(i==null&&(flipping||busy||cur!==at)))return;
       vars.dataset.key=key;vars.dataset.at=at;vnow=c.now;clearTimeout(vAuto.t);{const d=vdup.get(key);vlist=[...c.list].filter(x=>!d||!d.has(x.id)).sort((a,b)=>(b.id===vnow)-(a.id===vnow));}vpage=0;vpick=null;
-      const was=vars.hidden;if(was){vars.hidden=false;vplace();vdraw();slideIn(vars,-1,0);}else vroll(()=>{vplace();vdraw();});};if(i!=null)draw();else syncVars.t=setTimeout(draw,was0?0:220);}
+      const was=vars.hidden;if(was){vars.hidden=false;vplace();vdraw();varsIn();}else vroll(()=>{vplace();vdraw();});};if(i!=null)draw();else syncVars.t=setTimeout(draw,was0?0:220);}
   // v289: what the plate holds changes like the bar's name — a drum: the old words and little spreads roll down past the plate's lower
   // edge as the new come from above, as far as the bar's name rolls; the plate itself stands still (it changed at once)
   function vroll(apply){const calm=isOpen&&!vars.hidden&&vars.getClientRects().length&&getComputedStyle(vars).opacity>.5&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -652,6 +652,9 @@
   // v286: the plates come out from under the book once it lies (the compositions to the left, the rest to the right), one after
   // another; on the way out they go back under it first, then the book goes (they came and went with the board, at once)
   const slideDx=side=>geo?side*-(geo.col+geo.air+36):0;
+  // v357: in the workshop the menu of compositions comes out from under the book — from its right edge, slowly
+  function varsIn(){if(!document.documentElement.classList.contains('vt'))return slideIn(vars,-1,0);if(vars.hidden)return;
+    try{vars.animate([{transform:'translateX(100%)',clipPath:'inset(-40px -40px -40px 100% round 18px)',opacity:0},{opacity:1,offset:.25},{transform:'translateX(0)',clipPath:'inset(-40px -40px -40px 0 round 18px)',opacity:1}],{duration:800,easing:'cubic-bezier(.4,0,.2,1)'});}catch(_){}}
   function slideIn(el,side,delay){if(!geo||el.hidden)return;try{el.animate([{translate:`${slideDx(side)}px 0px`,opacity:0},{opacity:0,offset:.12},{opacity:1,offset:.6},{translate:'0px 0px',opacity:1}],
     {duration:640,delay:delay||0,easing:'cubic-bezier(.22,.7,.25,1)',fill:'backwards'});}catch(_){}}
   let tucks=[];

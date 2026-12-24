@@ -15,7 +15,7 @@
   const sheetBox=()=>{const avail=Math.max(380,innerHeight-355);let h=avail,w=Math.round(h*.707);if(w<540)w=Math.min(540,Math.round(h*.826));if(w>860){w=860;h=Math.round(860/.707);}
     return {w,h,t:205+Math.max(0,Math.round((avail-h)/2))};};
   const COLW=130,CAPH=34;
-  let col=null,cap=null;
+  let col=null,cap=null,ref=null;
   const ICAM='<svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
   const IREF='<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v4h-4"/></svg>';
   function build(){
@@ -27,9 +27,11 @@
       const api=FW()?.OC_PHOTO_CARD;if(!api||api.isOpen())return;const r=im.getBoundingClientRect();
       im.style.visibility='hidden';const back=()=>{im.style.visibility='';sig='';};
       if(!api.open(im.dataset.id,r,{home:()=>im.getBoundingClientRect(),done:back}))back();});
-    cap=mk('div','vt-cap','<span class="vt-cap-t">так ляжет в книге</span><span class="vt-cap-pg"><button type="button" data-pg="-1" aria-label="Предыдущая страница листа">‹</button><span></span><button type="button" data-pg="1" aria-label="Следующая страница листа">›</button></span><button type="button" class="vt-cap-ref" aria-label="Обновить страницу" title="Обновить страницу книги">'+IREF+'</button>');
+    cap=mk('div','vt-cap','<span class="vt-cap-t">так ляжет в книге</span><span class="vt-cap-pg"><button type="button" data-pg="-1" aria-label="Предыдущая страница листа">‹</button><span></span><button type="button" data-pg="1" aria-label="Следующая страница листа">›</button></span>');
     shell.appendChild(cap);
-    cap.querySelector('.vt-cap-ref').addEventListener('click',e=>{e.stopPropagation();$('.wp-item.ref button')?.click();});
+    /* v357: «обновить» — a large capsule with its word, centred under «Так ляжет» (the small round sign was hard to see) */
+    ref=mk('button','vt-cap-ref vt-ref','<span class="i">'+IREF+'</span><span>обновить</span>');ref.type='button';ref.setAttribute('aria-label','Обновить страницу книги');shell.appendChild(ref);
+    ref.addEventListener('click',e=>{e.stopPropagation();$('.wp-item.ref button')?.click();});
     cap.querySelector('.vt-cap-pg').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;e.stopPropagation();$(`.wp-pg [data-pg="${b.dataset.pg}"]`)?.click();});
     return true;}
   // the column shows the open sheet's photographs (the same ones the sheet's card opens)
@@ -43,19 +45,20 @@
   function syncCap(){if(!cap)return;const t=$('.wp-cap')?.textContent?.trim()||'так ляжет в книге';const ct=cap.querySelector('.vt-cap-t');if(ct.textContent!==t)ct.textContent=t;
     const pg=$('.wp-pg'),pgs=cap.querySelector('.vt-cap-pg');pgs.classList.toggle('on',!!pg?.classList.contains('on'));const n=pg?.querySelector('span')?.textContent||'';const ps=pgs.querySelector('span');if(ps.textContent!==n)ps.textContent=n;
     pg?.querySelectorAll('[data-pg]').forEach(b=>{const m=pgs.querySelector(`[data-pg="${b.dataset.pg}"]`);if(m)m.disabled=b.disabled;});
-    cap.querySelector('.vt-cap-ref').classList.toggle('stale',!!$('.wp-item.ref')?.classList.contains('is-stale'));}
+    ref?.classList.toggle('stale',!!$('.wp-item.ref')?.classList.contains('is-stale'));}
   function layWrite(){const z=zone(),g=sheetBox();
     const colL=Math.round(z.W/2-COLW/2),capT=g.t+8,SB=g.t+g.h;
     // the sheet: in the middle of the left half (between the zone's left edge and the column)
     const f=$('#v35SheetFrame');let sx=0;if(f){const cur=parseFloat(H.style.getPropertyValue('--e-sx'))||0;const d=FD(),a=d?.getElementById('activeSheet');const fr=f.getBoundingClientRect(),ar=a?.getBoundingClientRect();
       if(ar&&ar.width>100){const cx=fr.left+ar.left+ar.width/2;sx=Math.round(cur+((z.L+colL)/2-cx));}else sx=cur;}
     // «Так ляжет»: in the middle of the right half, its bottom on the sheet's bottom
-    const rl=colL+COLW,cx=(rl+z.R)/2,pTop=capT+CAPH+12;const S=Math.max(300,Math.min(SB-pTop,z.R-rl-80)),P=S/.9;
+    // v357: «так ляжет в книге» on top, the page in the middle, «обновить» under it; the button's foot on the sheet's foot
+    const rl=colL+COLW,cx=(rl+z.R)/2,pTop=capT+CAPH+14,RB=46,pBot=SB-RB-18;const S=Math.max(300,Math.min(pBot-pTop,z.R-rl-80)),P=S/.9,pT=Math.round(pTop+(pBot-pTop-S)/2);
     setv('--e-sx',sx+'px');setv('--e-cl',colL+'px');setv('--e-ct',capT+'px');setv('--e-ch',(SB-capT)+'px');
-    setv('--e-pl',Math.round(cx-P/2)+'px');setv('--e-pt',Math.round(SB-S)+'px');setv('--e-ps',Math.round(P)+'px');
-    setv('--e-capx',Math.round(cx)+'px');setv('--e-capt',Math.round(SB-S-CAPH-12)+'px');
+    setv('--e-pl',Math.round(cx-P/2)+'px');setv('--e-pt',pT+'px');setv('--e-ps',Math.round(P)+'px');
+    setv('--e-capx',Math.round(cx)+'px');setv('--e-capt',Math.round(pT-CAPH-14)+'px');setv('--e-reft',Math.round(SB-RB)+'px');
     // the boy's plate (invisible): his soles on the page's top edge, in its middle
-    const PW=200;setv('--e-kl',Math.round(cx-PW*.62)+'px');setv('--e-kt',Math.round(SB-S)+'px');setv('--e-kw',PW+'px');}
+    const PW=200;setv('--e-kl',Math.round(cx-PW*.62)+'px');setv('--e-kt',pT+'px');setv('--e-kw',PW+'px');}
 
   /* ——— «Рукопись» ——— */
   // the clock stays above the mat (its colour, as everywhere); where its pendulum passes over the thumbnails' frame it is cut out by
@@ -74,13 +77,22 @@
 
   /* ——— the evening light: the lamps' pools over the table and the LED strip inside the columns (CSS fades them with the view) ——— */
   function lights(){if(!document.querySelector('.vt-ldim')){['vt-lglow','vt-ldim'].forEach(c=>{const d=document.createElement('div');d.className=c;d.setAttribute('aria-hidden','true');document.body.appendChild(d);});}
-    document.querySelectorAll('.rk-hy .hy-pl,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars').forEach(e=>{if(!e.querySelector(':scope>.vt-led')){const d=document.createElement('i');d.className='vt-led';d.setAttribute('aria-hidden','true');e.prepend(d);}});}
+    document.querySelectorAll('.rk-hy .hy-pl,.rk-hy .hy-left,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray').forEach(e=>{if(!e.querySelector(':scope>.vt-led')){const d=document.createElement('i');d.className='vt-led';d.setAttribute('aria-hidden','true');e.prepend(d);}});}
+
+  // the menu of compositions stands as high as the book: its top on the book's top, its foot on the book's foot
+  function fitVars(){const sp=$('.bk-board .bk-spread'),v=$('.bk-board .bk-vars');if(!sp||!v)return;const r=sp.getBoundingClientRect();if(r.height<100)return;
+    const t=Math.round(r.top)+'px',h=Math.round(r.height)+'px';if(v.style.getPropertyValue('--vt-bkt')!==t)v.style.setProperty('--vt-bkt',t);if(v.style.getPropertyValue('--vt-bkh')!==h)v.style.setProperty('--vt-bkh',h);}
+  /* the book's menus open beside their key; the keys stand at the right edge, so in the window the menu opens to their left */
+  function fitMenus(){document.querySelectorAll('.bk-cmenu:not([hidden])').forEach(m=>{const r=m.getBoundingClientRect(),R=innerWidth-84;if(r.right<=R)return;
+    const k=document.querySelector('.bk-board .bk-keys')?.getBoundingClientRect();const x=k&&k.width?k.left-r.width-16:R-r.width;m.style.left=Math.round(Math.max(84,x))+'px';});}
+  const watchMenus=()=>document.querySelectorAll('.bk-cmenu').forEach(m=>{if(m._vtw)return;m._vtw=1;new MutationObserver(fitMenus).observe(m,{attributes:true,attributeFilter:['hidden','style']});});
 
   /* ——— the loop: cheap, only what changed ——— */
   let raf=0;const tick=()=>{raf=0;if(!H.classList.contains('vt'))return;if(!build())return;
     if(H.dataset.vtm==='write'){layWrite();fillCol();syncCap();}
-    lights();
+    lights();watchMenus();
     const rk=H.dataset.vtm==='manuscript'&&H.classList.contains('rk-on');clipClock(rk);if(rk)fitAdd();
+    if(H.dataset.vtm==='book')fitVars();
     /* while the camera flies the frame moves: the cut follows it every frame */if(rk&&window.OC_CAM?.flying?.())ask();};
   const ask=()=>{if(!raf)raf=requestAnimationFrame(tick);};
   addEventListener('resize',ask);setInterval(ask,700);

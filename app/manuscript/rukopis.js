@@ -647,12 +647,15 @@
         Object.assign(plate.style,{left:(mid-PV/2)+'px',width:PV+'px',top:T+'px',height:(B-T)+'px'});plate.style.setProperty('--s',ksv+'px');plate.querySelectorAll('.k').forEach(b=>b.style.setProperty('--s',ksv+'px'));
         const bw=mid-PV/2-G-L,lw2=bw-2*PAD,cols2=lw2>=560?3:2,gap2=Math.max(22,Math.round(lw2*.034)),tw2=Math.floor((lw2-gap2*(cols2-1))/cols2),th2=Math.round(tw2*ph/(2*pw));
         Object.assign(left.style,{left:L+'px',top:T+'px',width:bw+'px',height:(B-T)+'px'});Object.assign(grid.style,{left:PAD+'px',width:lw2+'px'});
-        const rx=mid+PV/2+G,rw2=innerWidth-84-rx,fsT=B-fsH,rt=T+68;
+        const rx=mid+PV/2+G,rw2=innerWidth-84-rx,fsT=B-fsH;
         Object.assign(fs.style,{left:rx+'px',width:rw2+'px',top:fsT+'px',height:fsH+'px'});Object.assign(cp.style,{left:rx+'px',width:rw2+'px',top:fsT+'px'});
-        let h2=Math.min(fsT-rt-90,rw2/2*ph/pw);h2=Math.max(140,Math.round(h2));const w2=Math.round(h2*pw/ph);
+        /* v357: the spread, its caption and the variants as one group in the middle between the zone's top and the photo strip
+           (on a wide screen the spread is held by the width, and it used to hang high over a large empty field) */
+        const VH=Math.max(40,vr.offsetHeight||40),VG=40;let h2=Math.min(fsT-T-40-VG-VH-24,rw2/2*ph/pw);h2=Math.max(140,Math.round(h2));const w2=Math.round(h2*pw/ph);
+        const grp=h2+VG+VH,rt=Math.round(T+Math.max(20,(fsT-T-grp)/2));
         Object.assign(right.style,{left:rx+'px',top:rt+'px',width:rw2+'px',height:(fsT-rt)+'px'});
         Object.assign(spEl.style,{width:2*w2+'px',height:h2+'px',left:Math.round((rw2-2*w2)/2)+'px',top:'0px'});
-        cap.style.top=(h2+14)+'px';const vh=vr.offsetHeight||40,vt=Math.round(h2+((fsT-rt-h2)-vh)/2);vr.style.top=vt+'px';openB.style.top=vt+'px';
+        cap.style.top=(h2+14)+'px';const vt=h2+VG;vr.style.top=vt+'px';openB.style.top=vt+'px';
         lfL.style.display=lfR.style.display='none';
         Object.assign(geo,{top:T,bot:B,rbot:B,air:L,lw:lw2,cols:cols2,gap:gap2,tw:tw2,th:th2,rh:th2+56,rw:rw2,w:w2,h:h2,rtop:rt,st:0});}
       cpFit(true);}

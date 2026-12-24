@@ -60,3 +60,39 @@ html.vtf body .sheet.ghost.is-pulling::after{display:none!important}
 #activeSheet .paper>.vt-tl.aa{left:331px!important}
 #activeSheet:not(.oc-can-photo) .paper>.oc-cam{opacity:.35!important;pointer-events:none!important}
 .footer .sv-at{bottom:40px!important;color:#3d4a43!important;opacity:1!important}
+
+/* ——— v357: «пояснение» in the constructor's colours: the number dark green, the slip our paper with the double green line ——— */
+#activeSheet .paper>.vt-say{position:absolute;left:50%;bottom:58px;translate:-50% 6px;z-index:30;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .35s ease,translate .35s ease;
+  padding:9px 18px 10px;border-radius:12px;background:#FBF8F1;border:1.5px solid #173A2B;box-shadow:inset 0 0 0 3px #FBF8F1,inset 0 0 0 4px #173A2B,0 10px 24px rgba(10,20,14,.2);font:400 15px 'PTSerifCy','PT Serif',serif;color:#22332b}
+#activeSheet .paper>.vt-say.on{opacity:1;translate:-50% 0}
+html.vtf #editor .fn-mark{text-decoration-color:rgba(23,58,43,.7)}
+html.vtf #editor .fn-mark::after{font:700 .72em/1 'PTSerifCy','PT Serif',serif;color:#173A2B}
+html.vtf #editor .fn-mark.fn-hover,html.vtf #editor .fn-mark.fn-active{background:rgba(23,58,43,.10);box-shadow:0 0 0 3px rgba(23,58,43,.10)}
+html.vtf .fn-lit{background:rgba(23,58,43,.12);box-shadow:0 0 0 1.5px rgba(23,58,43,.45)}
+html.vtf .fn-card{background:#FBF8F1;border-radius:12px;border:1.5px solid #173A2B;box-shadow:inset 0 0 0 4px #FBF8F1,inset 0 0 0 5px #173A2B,0 22px 40px rgba(10,20,14,.28);font-family:'PTSerifCy','PT Serif',serif;color:#22332b}
+html.vtf .fn-card.shown{transform:none}
+html.vtf .fn-card::after{display:none}
+html.vtf .fn-pin{background:#173A2B;box-shadow:0 6px 12px rgba(10,20,14,.28);color:#F3EEE4;font:600 26px 'PTSerifCy','PT Serif',serif;transform:none;border-radius:10px}
+html.vtf .fn-pin::before{background:#F3EEE4;box-shadow:none;opacity:.7}
+html.vtf .fn-word{font:500 30px/1.1 'PTSerifCy','PT Serif',serif;color:#173A2B}
+html.vtf .fn-ask{font:400 15px 'PTSerifCy','PT Serif',serif;color:#3d4a43}
+html.vtf .fn-lines{font:18px/34px 'PTSerifCy','PT Serif',serif;color:#22332b;caret-color:#173A2B}
+html.vtf .fn-lines::placeholder{color:rgba(34,51,43,.45)}
+html.vtf .fn-pv{background:rgba(23,58,43,.06);border-left-color:rgba(23,58,43,.5)}
+html.vtf .fn-pv small{font-family:'PTSerifCy','PT Serif',serif;color:#3d4a43}
+html.vtf .fn-pv div{font-family:'PTSerifCy','PT Serif',serif;color:#22332b}
+html.vtf .fn-pv sup{color:#173A2B}
+html.vtf .fn-pv .fn-empty{color:rgba(34,51,43,.5)}
+html.vtf .fn-bt .fn-x{font:400 15px 'PTSerifCy','PT Serif',serif;color:#3d4a43}
+html.vtf .fn-bt .fn-x:hover{color:#173A2B}
+html.vtf .fn-bt .fn-ok{font:400 16px 'PTSerifCy','PT Serif',serif;color:#F3EEE4;background:#173A2B;padding:8px 24px;border-radius:20px;box-shadow:0 3px 8px rgba(10,20,14,.25)}
+html.vtf .fn-thread path{stroke:#173A2B}html.vtf .fn-thread circle{fill:#173A2B}
+html.vtf .fn-tip{background:#FBF8F1;color:#22332b;border:1.5px solid #173A2B;box-shadow:inset 0 0 0 3px #FBF8F1,inset 0 0 0 4px #173A2B,0 12px 26px rgba(10,20,14,.25);font-family:'PTSerifCy','PT Serif',serif}
+html.vtf .fn-tip b{color:#173A2B}
+html.vtf .fn-tip .fn-tail{background:#FBF8F1;box-shadow:1.5px 1.5px 0 #173A2B}
+html.vtf .fn-tip-a{border-top-color:rgba(23,58,43,.2)}
+html.vtf .fn-tip-a button{font-family:'PTSerifCy','PT Serif',serif;font-style:normal;color:#3d4a43}
+html.vtf .fn-tip-a button[data-a=edit]{color:#173A2B}
+/* the voice's messages («к этому компьютеру не подключён микрофон», «слушаю…»): our hint — paper, the double green line, PT Serif */
+html.vtf .voice-status{background:#FBF8F1;color:#22332b;border:1.5px solid #173A2B;box-shadow:inset 0 0 0 3px #FBF8F1,inset 0 0 0 4px #173A2B,0 10px 24px rgba(10,20,14,.22);font:400 15px/1.45 'PTSerifCy','PT Serif',serif;padding:11px 18px 12px}
+html.vtf .voice-status b{color:#173A2B}
