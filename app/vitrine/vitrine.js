@@ -91,12 +91,12 @@
   const sheetInfo=()=>{try{const w=$('#v35SheetFrame')?.contentWindow;if(!w||!w.currentPages)return null;return {n:w.currentPages().length,i:w.currentPageIndex()};}catch(_){return null;}};
 
   // ——— the sheet: under the medallion, above the bottom of the window; light paper, no window light on it ———
-  const SHEET_TOP=244,SHEET_GAP=156;/* v359: air — 50 under the medallion, 60 over the mat */
+  const SHEET_TOP=244,SHEET_GAP=192;/* v359: air — 50 under the medallion, 60 over the mat */
   // the scale of the whole vitrine on big screens (the old desk grows with the screen; the vitrine grows with it)
   // the sheet: as on the old desk it keeps a sheet's proportion and grows with the screen (to 900 px wide); on a low screen it is
   // a little wider than a sheet, as before; it stands in the middle of the room under the medallion
   const sheetBox=()=>{const avail=Math.max(380,innerHeight-SHEET_TOP-SHEET_GAP);let h=avail,w=Math.round(h*.707);
-    if(w<540)w=Math.min(540,Math.round(h*.826));if(w>860){w=860;h=Math.round(860/.707);}
+    if(w<540)w=Math.min(540,Math.round(h*.826));if(w>1100){w=1100;h=Math.round(1100/.707);}
     return {w,h,t:SHEET_TOP+Math.max(0,Math.round((avail-h)/2))};};
   const fitSheet=()=>{const wrap=$('#editorPaperWrap'),st=$('#editorStage'),f=$('#v35SheetFrame');if(!wrap||!st||!f)return;
     const on=H.dataset.vtm==='write';
@@ -134,9 +134,9 @@
   // while the desk is still settling (its plates and panes slide in), the sheet is held in its place every frame: no jump at the end
   // the boy with the kite stands on «Так ляжет»'s plate: while the plate is still coming into its place he goes with it (he was
   // left standing where the plate was when he came)
-  const kiteFollow=()=>{const k0=$('.bk-kite.on');let wait=false;if(k0&&!k0.classList.contains('plate')&&H.dataset.vtm==='write'&&!H.classList.contains('bk-on')&&window.__ocherkiKite&&$('.ws-ttl')){const pl=$('.ws-ttl.on'),r=pl?.getBoundingClientRect();if(r&&r.width>60&&+getComputedStyle(pl).opacity>.3)window.__ocherkiKite(true,k0.querySelector('span')?.textContent);wait=!k0.classList.contains('plate');}
+  const kiteFollow=()=>{const k0=$('.bk-kite.on');let wait=false;if(k0&&!k0.classList.contains('plate')&&H.dataset.vtm==='write'&&!H.classList.contains('bk-on')&&window.__ocherkiKite&&$('.ws-ttl')){const pl=window.__vtPlate?window.__vtPlate():$('.ws-ttl.on'),r=pl?.getBoundingClientRect();if(r&&r.width>60&&+getComputedStyle(pl).opacity>.3)window.__ocherkiKite(true,k0.querySelector('span')?.textContent);wait=!k0.classList.contains('plate');}
     /* until «Так ляжет»'s plate is there he is not seen (he stood on the page itself) */H.classList.toggle('vt-kwait',wait);
-    const k=$('.bk-kite.on.plate');if(!k||!window.__ocherkiKite)return;const pl=H.classList.contains('rk-on')?$('.rk-plate'):$('.ws-ttl.on');if(!pl)return;
+    const k=$('.bk-kite.on.plate');if(!k||!window.__ocherkiKite)return;const pl=H.classList.contains('rk-on')?$('.rk-plate'):(window.__vtPlate?window.__vtPlate():$('.ws-ttl.on'));if(!pl)return;
     const r=pl.getBoundingClientRect(),key=Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width);if(k._pk!==key){const first=!k._pk;k._pk=key;if(!first)window.__ocherkiKite(true,k.querySelector('span')?.textContent);}};
   let holdTill=0,holdRaf=0;const holdLoop=()=>{fitSheet();kiteFollow();if(performance.now()<holdTill)holdRaf=requestAnimationFrame(holdLoop);else holdRaf=0;};
   const holdSheet=ms=>{holdTill=Math.max(holdTill,performance.now()+ms);if(!holdRaf)holdRaf=requestAnimationFrame(holdLoop);};

@@ -8,13 +8,15 @@
   const OC=()=>{try{return FW()?.OC_SHEET;}catch(_){return null;}};
   const setv=(k,v)=>{const s=String(v);if(H.style.getPropertyValue(k)!==s)H.style.setProperty(k,s);};
   // the working zone: 24 px in from the mat on the left and right, ~40 px over the brass at the bottom, under the medallion at the top
-  const zone=()=>{const W=innerWidth,Hh=innerHeight;const CW=Math.min(W-240,2500),L=Math.round((W-CW)/2);return {W,H:Hh,L,R:W-L,T:244,B:Hh-156};};
+  const zone=()=>{const W=innerWidth,Hh=innerHeight;const CW=W-240,L=Math.round((W-CW)/2);return {W,H:Hh,L,R:W-L,T:244,B:Hh-156};};
 
   /* ——— «Писать» ——— */
   // the sheet's own box (as vitrine.js lays it): top 205, bottom 150 over the window's bottom
-  const sheetBox=()=>{const avail=Math.max(380,innerHeight-400);let h=avail,w=Math.round(h*.707);if(w<540)w=Math.min(540,Math.round(h*.826));if(w>860){w=860;h=Math.round(860/.707);}
+  const sheetBox=()=>{const avail=Math.max(380,innerHeight-436);let h=avail,w=Math.round(h*.707);if(w<540)w=Math.min(540,Math.round(h*.826));if(w>1100){w=1100;h=Math.round(1100/.707);}
     return {w,h,t:244+Math.max(0,Math.round((avail-h)/2))};};
-  const COLW=130,CAPH=34;
+  const COLW=130,CAPH=34;let sedge=null;
+  /* m15: the boy stands on «Так ляжет» when it is open, on the sheet's top edge (right) when it is hidden */
+  window.__vtPlate=()=>H.dataset.vtm!=='write'?document.querySelector('.ws-ttl.on'):document.querySelector('.vt-sedge');
   let col=null,cap=null,ref=null,tab=null,hide=null;
   const ICAM='<svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
   const IREF='<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v4h-4"/></svg>';
@@ -33,7 +35,7 @@
     ref=mk('button','vt-cap-ref vt-ref','<span class="i">'+IREF+'</span><span>обновить</span>');ref.type='button';ref.setAttribute('aria-label','Обновить страницу книги');shell.appendChild(ref);
     ref.addEventListener('click',e=>{e.stopPropagation();$('.wp-item.ref button')?.click();});
     tab=mk('button','vt-wtab','<span class="a">‹</span><span class="t">так ляжет в книге</span>');tab.type='button';tab.setAttribute('aria-label','Показать, как лист ляжет в книге');shell.appendChild(tab);
-    hide=mk('button','vt-whide','<span>скрыть</span><span class="a">›</span>');hide.type='button';hide.setAttribute('aria-label','Скрыть страницу книги');shell.appendChild(hide);
+    hide=mk('button','vt-whide','<span class="i"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" transform="rotate(180 12 12)"/></svg></span><span>скрыть</span>');hide.type='button';hide.setAttribute('aria-label','Скрыть страницу книги');shell.appendChild(hide);
     const wpo=on=>{H.classList.toggle('vt-wpo',on);ask();if(on)setTimeout(()=>$('.wp-item.ref button')?.click(),650);};tab.addEventListener('click',e=>{e.stopPropagation();wpo(true);});hide.addEventListener('click',e=>{e.stopPropagation();wpo(false);});
     cap.querySelector('.vt-cap-pg').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;e.stopPropagation();$(`.wp-pg [data-pg="${b.dataset.pg}"]`)?.click();});
     return true;}
@@ -54,16 +56,16 @@
   const M=50,TABS=92;
   function layWrite(){const z=zone(),g=sheetBox(),open=H.classList.contains('vt-wpo');
     const capT=g.t+8,SB=g.t+g.h,sw=g.w;
-    const P=Math.round(Math.min(g.h-CAPH-14-46-26,(z.R-z.L)-(COLW+M+sw+TABS+M)));
+    const KEYH=40;/* m18: the keys reach 40 below the sheet's foot, into the cascade's room: the page is nearly as tall as the sheet */const P=Math.round(Math.min(g.h-KEYH,(z.R-z.L)-(COLW+M+sw+TABS+M+M)));/* m16: the round «скрыть» and «обновить» under the page, their bottom level with the sheet's */
     const grp=COLW+M+sw+(open?TABS+M+P:0),gL=open?Math.round(z.L+((z.R-z.L)-grp)/2):Math.round(z.W/2-sw/2)-M-COLW;
     const sL=gL+COLW+M,colL=gL;
     const f=$('#v35SheetFrame');let sx=0;if(f){const cur=parseFloat(H.style.getPropertyValue('--e-sx'))||0;const d=FD(),a=d?.getElementById('activeSheet');const fr=f.getBoundingClientRect(),ar=a?.getBoundingClientRect();
       if(ar&&ar.width>100){const x=fr.left+ar.left;sx=Math.round(cur+(sL-x));}else sx=cur;}
-    const pl=sL+sw+TABS+M,cx=pl+P/2,pT=Math.round(capT+CAPH+14);
+    const pl=sL+sw+TABS+M,cx=pl+P/2,pT=g.t;/* m15: the page as tall as the sheet, level with it top and bottom */
     setv('--e-sx',sx+'px');setv('--e-cl',colL+'px');setv('--e-ct',capT+'px');setv('--e-ch',(SB-capT)+'px');
     const pd=Math.round((P/.9-P)/2);setv('--e-pl',Math.round(pl)-pd+'px');setv('--e-pt',pT+'px');setv('--e-ps',Math.round(P/.9)+'px');/* the pane shows its page at 90 % */
-    setv('--e-capx',Math.round(cx)+'px');setv('--e-capt',Math.round(pT-CAPH-14)+'px');setv('--e-reft',Math.round(pT+P+18)+'px');
-    setv('--e-tabt',Math.round(g.t+g.h/2)+'px');
+    setv('--e-capx',Math.round(pl)+'px');setv('--e-capt',Math.round(pT-CAPH-14)+'px');setv('--e-reft',Math.round(pT+P+16)+'px');setv('--e-pcx',Math.round(cx)+'px');
+    setv('--e-tabt',Math.round(g.t+g.h/2)+'px');setv('--e-bb',Math.round(g.t+g.h)+'px');if(!sedge){sedge=document.createElement('i');sedge.className='vt-sedge';document.body.appendChild(sedge);}sedge.style.cssText=open?`left:${Math.round(pl+P-430)}px;top:${pT}px;width:300px`:`left:${Math.round(sL+sw-430)}px;top:${g.t}px;width:300px`;
     const PW=200;setv('--e-kl',Math.round(cx-PW*.62)+'px');setv('--e-kt',pT+'px');setv('--e-kw',PW+'px');}
 
   /* ——— «Рукопись» ——— */
@@ -91,8 +93,8 @@
   function ledRings(){if(H.dataset.vt!=='g'){document.querySelectorAll('.vt-ledo').forEach(e=>{e.style.opacity='0';e._k='';});return;}
     const els=[...document.querySelectorAll(LEDSEL)];els.forEach(e=>{let o=e._vtLed;if(!o){o=e._vtLed=document.createElement('i');o.className='vt-ledo';o.setAttribute('aria-hidden','true');document.body.appendChild(o);}
       const r=e.getBoundingClientRect(),cs=getComputedStyle(e),op=effOp(e),vis=r.width>20&&r.height>20&&op>.02;
-      const k=[r.left,r.top,r.width,r.height].map(Math.round).join(',')+':'+op.toFixed(2);if(o._k===k)return;o._k=k;
-      if(!vis){o.style.opacity='0';return;}Object.assign(o.style,{left:Math.round(r.left)+'px',top:Math.round(r.top)+'px',width:Math.round(r.width)+'px',height:Math.round(r.height)+'px',borderRadius:cs.borderTopLeftRadius,opacity:op.toFixed(2)});});
+      const k=[r.left,r.top,r.width,r.height].map(Math.round).join(',')+':'+op.toFixed(2)+(e.matches(':hover')?'h':'');if(o._k===k)return;o._k=k;
+      if(!vis){o.style.opacity='0';return;}Object.assign(o.style,{left:Math.round(r.left)+'px',top:Math.round(r.top)+'px',width:Math.round(r.width)+'px',height:Math.round(r.height)+'px',borderRadius:cs.borderTopLeftRadius,opacity:op.toFixed(2)});o.classList.toggle('hot',e.matches(':hover'));});
     document.querySelectorAll('.vt-ledo').forEach(o=>{if(!els.some(e=>e._vtLed===o))o.style.opacity='0';});}
   /* v359: the menus stand in the middle of the window; everything else dims and softens under them */
   function menuVeil(){const m=[...document.querySelectorAll('.oc-chpick.on,.vt-bkch.on')].find(x=>x.getBoundingClientRect().height>60);let v=$('.vt-mveil');
@@ -106,7 +108,7 @@
   function layBook(){const sp=$('.bk-board .bk-spread'),st=$('.bk-stripv'),med=$('#vtTop .med'),kl=$('.bk-board .bk-kl');if(!sp||!st||!med)return;
     const z=zone(),SW=184,G=83,TH=150,mb=med.getBoundingClientRect().bottom;let T=Math.round(mb+50);const B=innerHeight-96-60;
     const ow=sp.offsetWidth,oh=sp.offsetHeight;if(ow<100||oh<60)return;
-    const aw=(z.R-z.L)-2*(SW+G),ah=B-T-G-TH;const k=Math.min(1,aw/ow,ah/oh);const bw=Math.round(ow*k),bh=Math.round(oh*k);
+    const aw=(z.R-z.L)-2*(SW+G),ah=B-T-G-TH;const k=Math.min(1.8,aw/ow,ah/oh);/* m15: it may grow past its own size where the screen allows */const bw=Math.round(ow*k),bh=Math.round(oh*k);
     T+=Math.max(0,Math.round(((B-T)-(bh+G+TH))/2));/* a wide screen: the group stands in the middle of the height */
     const sl=Math.round(z.W/2-bw/2);const o=sp.offsetParent?sp.offsetParent.getBoundingClientRect():{left:0,top:0};
     setv('--bk-s',k.toFixed(4));setv('--bk-tx',Math.round(sl-(o.left+sp.offsetLeft)-(ow-bw)/2)+'px');setv('--bk-ty',Math.round(T-(o.top+sp.offsetTop))+'px');
@@ -114,7 +116,24 @@
     setv('--bk-sty',Math.round(T+bh+G-(so.top+st.offsetTop))+'px');setv('--bk-sth',TH+'px');
     setv('--bk-vl',(sl-G-SW)+'px');setv('--bk-kl',(sl+bw+G)+'px');setv('--bk-klt',T+'px');
     if(kl)setv('--bk-krt',(T+kl.offsetHeight+14)+'px');}
-  function lights(){if(!document.querySelector('.vt-ldim')){['vt-lglow','vt-ldim'].forEach(c=>{const d=document.createElement('div');d.className=c;d.setAttribute('aria-hidden','true');document.body.appendChild(d);});}
+
+  /* m19: the evening light as in the old constructor — not a white veil but the table's own cloth, brighter, seen only where the
+     light falls (a soft, heavily blurred mask): pools under the lamps and the scallops of the hidden spots behind the mat's top edge */
+  let litK='';
+  function litMask(){const l=document.querySelector('.vt-lit');if(!l)return;const W=innerWidth,Hh=innerHeight,k=W+'x'+Hh;if(litK===k)return;litK=k;
+    const y0=10,sh=Math.round(Hh*.30),xs=[.24,.38,.62,.76].map(f=>Math.round(W*f)),lamps=[250,W-295];
+    const sc=x=>`<path d='M${x-10},${y0} C${x-44},${y0+40} ${x-92},${y0+sh*.45} ${x-104},${y0+sh} L${x+104},${y0+sh} C${x+92},${y0+sh*.45} ${x+44},${y0+40} ${x+10},${y0} Z' fill='url(#g)' filter='url(#b)'/>`;
+    const lp=x=>`<ellipse cx='${x}' cy='230' rx='250' ry='240' fill='#fff' fill-opacity='1' filter='url(#c)'/><ellipse cx='${x}' cy='520' rx='200' ry='400' fill='#fff' fill-opacity='.45' filter='url(#c)'/>`;
+    const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='${Math.round(W/4)}' height='${Math.round(Hh/4)}' viewBox='0 0 ${W} ${Hh}' preserveAspectRatio='none'><defs><filter id='b' x='-50%' y='-20%' width='200%' height='140%'><feGaussianBlur stdDeviation='22'/></filter><filter id='c' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='60'/></filter><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.55'/><stop offset='.3' stop-color='#fff' stop-opacity='.3'/><stop offset='.65' stop-color='#fff' stop-opacity='.08'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></linearGradient></defs>${xs.map(sc).join('')}${lamps.map(lp).join('')}</svg>`;
+    const u=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;l.style.webkitMaskImage=l.style.maskImage=u;
+    const h=document.querySelector('.vt-hot');if(h)h.style.background=xs.map(x=>`radial-gradient(ellipse 34px 14px at ${x}px ${y0+4}px,rgba(255,252,242,.6),rgba(255,248,232,.15) 60%,transparent 100%)`).join(',');}
+  addEventListener('resize',()=>{litK='';litMask();});
+  function lights(){const sh=document.querySelector('.shell');if(sh&&!sh.querySelector(':scope>.vt-wall')){const w=document.createElement('div');w.className='vt-wall';w.setAttribute('aria-hidden','true');const dd=sh.querySelector(':scope>.desk-day');dd?dd.after(w):sh.prepend(w);}
+    if(!document.querySelector('body>.vt-curt')){['l','r'].forEach(c=>{const d=document.createElement('div');d.className='vt-curt '+c;d.setAttribute('aria-hidden','true');document.body.appendChild(d);});}
+    if(sh&&!sh.querySelector(':scope>.vt-lit')){const w=sh.querySelector(':scope>.vt-wall');const l=document.createElement('div');l.className='vt-lit';l.setAttribute('aria-hidden','true');(w||sh.firstChild)?.after?.(l);const h=document.createElement('div');h.className='vt-hot';h.setAttribute('aria-hidden','true');l.after(h);}
+    litMask();
+    const fm=document.getElementById('vtFrame');if(fm&&!fm.querySelector('.vt-bevel')){const b=document.createElement('div');b.className='vt-bevel';fm.querySelector('.vt-brass')?.before(b);}
+    if(!document.querySelector('.vt-ldim')){['vt-lglow','vt-ldim'].forEach(c=>{const d=document.createElement('div');d.className=c;d.setAttribute('aria-hidden','true');document.body.appendChild(d);});}
 }
 
   // the menu of compositions stands as high as the book: its top on the book's top, its foot on the book's foot
@@ -134,6 +153,7 @@
     /* while the camera flies the frame moves: the cut follows it every frame */if(window.OC_CAM?.flying?.()||performance.now()<hot)ask();};
   const ask=()=>{if(!raf)raf=requestAnimationFrame(tick);};
   addEventListener('resize',ask);setInterval(ask,700);
+  document.addEventListener('mouseover',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))ask();},{passive:true});document.addEventListener('mouseout',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))ask();},{passive:true});
   new MutationObserver(()=>{hot=performance.now()+1600;ask();}).observe(H,{attributes:true,attributeFilter:['data-vtm','data-vt','class']});
   ask();
   window.OC_VTDESK={zone,ask};

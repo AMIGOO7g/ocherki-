@@ -652,7 +652,7 @@
         /* v357: the spread, its caption and the variants as one group in the middle between the zone's top and the photo strip
            (on a wide screen the spread is held by the width, and it used to hang high over a large empty field) */
         const VH=Math.max(40,vr.offsetHeight||40),VG=40;let h2=Math.min(fsT-T-40-VG-VH-24,rw2/2*ph/pw);h2=Math.max(140,Math.round(h2));const w2=Math.round(h2*pw/ph);
-        const grp=h2+VG+VH,rt=Math.round(T+Math.max(20,(fsT-T-grp)/2));
+        const grp=h2+VG+VH,rt=T;/* m17: the spread's top level with the thumbnails' top */
         Object.assign(right.style,{left:rx+'px',top:rt+'px',width:rw2+'px',height:(fsT-rt)+'px'});
         Object.assign(spEl.style,{width:2*w2+'px',height:h2+'px',left:Math.round((rw2-2*w2)/2)+'px',top:'0px'});
         cap.style.top=(h2+14)+'px';const vt=h2+VG;vr.style.top=vt+'px';openB.style.top=vt+'px';
