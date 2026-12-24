@@ -91,7 +91,7 @@
   const sheetInfo=()=>{try{const w=$('#v35SheetFrame')?.contentWindow;if(!w||!w.currentPages)return null;return {n:w.currentPages().length,i:w.currentPageIndex()};}catch(_){return null;}};
 
   // ——— the sheet: under the medallion, above the bottom of the window; light paper, no window light on it ———
-  const SHEET_TOP=205,SHEET_GAP=150;
+  const SHEET_TOP=244,SHEET_GAP=156;/* v359: air — 50 under the medallion, 60 over the mat */
   // the scale of the whole vitrine on big screens (the old desk grows with the screen; the vitrine grows with it)
   // the sheet: as on the old desk it keeps a sheet's proportion and grows with the screen (to 900 px wide); on a low screen it is
   // a little wider than a sheet, as before; it stands in the middle of the room under the medallion
@@ -103,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261224-v358';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261224-v359';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){

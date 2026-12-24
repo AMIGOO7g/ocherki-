@@ -8,14 +8,14 @@
   const OC=()=>{try{return FW()?.OC_SHEET;}catch(_){return null;}};
   const setv=(k,v)=>{const s=String(v);if(H.style.getPropertyValue(k)!==s)H.style.setProperty(k,s);};
   // the working zone: 24 px in from the mat on the left and right, ~40 px over the brass at the bottom, under the medallion at the top
-  const zone=()=>{const W=innerWidth,Hh=innerHeight;return {W,H:Hh,L:84,R:W-84,T:232,B:Hh-136};};
+  const zone=()=>{const W=innerWidth,Hh=innerHeight;const CW=Math.min(W-240,2500),L=Math.round((W-CW)/2);return {W,H:Hh,L,R:W-L,T:244,B:Hh-156};};
 
   /* ——— «Писать» ——— */
   // the sheet's own box (as vitrine.js lays it): top 205, bottom 150 over the window's bottom
-  const sheetBox=()=>{const avail=Math.max(380,innerHeight-355);let h=avail,w=Math.round(h*.707);if(w<540)w=Math.min(540,Math.round(h*.826));if(w>860){w=860;h=Math.round(860/.707);}
-    return {w,h,t:205+Math.max(0,Math.round((avail-h)/2))};};
+  const sheetBox=()=>{const avail=Math.max(380,innerHeight-400);let h=avail,w=Math.round(h*.707);if(w<540)w=Math.min(540,Math.round(h*.826));if(w>860){w=860;h=Math.round(860/.707);}
+    return {w,h,t:244+Math.max(0,Math.round((avail-h)/2))};};
   const COLW=130,CAPH=34;
-  let col=null,cap=null,ref=null;
+  let col=null,cap=null,ref=null,tab=null,hide=null;
   const ICAM='<svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
   const IREF='<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v4h-4"/></svg>';
   function build(){
@@ -32,6 +32,9 @@
     /* v357: «обновить» — a large capsule with its word, centred under «Так ляжет» (the small round sign was hard to see) */
     ref=mk('button','vt-cap-ref vt-ref','<span class="i">'+IREF+'</span><span>обновить</span>');ref.type='button';ref.setAttribute('aria-label','Обновить страницу книги');shell.appendChild(ref);
     ref.addEventListener('click',e=>{e.stopPropagation();$('.wp-item.ref button')?.click();});
+    tab=mk('button','vt-wtab','<span class="a">‹</span><span class="t">так ляжет в книге</span>');tab.type='button';tab.setAttribute('aria-label','Показать, как лист ляжет в книге');shell.appendChild(tab);
+    hide=mk('button','vt-whide','<span>скрыть</span><span class="a">›</span>');hide.type='button';hide.setAttribute('aria-label','Скрыть страницу книги');shell.appendChild(hide);
+    const wpo=on=>{H.classList.toggle('vt-wpo',on);ask();if(on)setTimeout(()=>$('.wp-item.ref button')?.click(),650);};tab.addEventListener('click',e=>{e.stopPropagation();wpo(true);});hide.addEventListener('click',e=>{e.stopPropagation();wpo(false);});
     cap.querySelector('.vt-cap-pg').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;e.stopPropagation();$(`.wp-pg [data-pg="${b.dataset.pg}"]`)?.click();});
     return true;}
   // the column shows the open sheet's photographs (the same ones the sheet's card opens)
@@ -46,18 +49,21 @@
     const pg=$('.wp-pg'),pgs=cap.querySelector('.vt-cap-pg');pgs.classList.toggle('on',!!pg?.classList.contains('on'));const n=pg?.querySelector('span')?.textContent||'';const ps=pgs.querySelector('span');if(ps.textContent!==n)ps.textContent=n;
     pg?.querySelectorAll('[data-pg]').forEach(b=>{const m=pgs.querySelector(`[data-pg="${b.dataset.pg}"]`);if(m)m.disabled=b.disabled;});
     ref?.classList.toggle('stale',!!$('.wp-item.ref')?.classList.contains('is-stale'));}
-  function layWrite(){const z=zone(),g=sheetBox();
-    const colL=Math.round(z.W/2-COLW/2),capT=g.t+8,SB=g.t+g.h;
-    // the sheet: in the middle of the left half (between the zone's left edge and the column)
+  /* v359: one sheet in the middle; «Фото листа» fixed at its left; «Так ляжет» hidden behind a tab at the right edge. The tab slides
+     the sheet to the left and lays the page at its right, nearly as tall as the sheet; «скрыть» brings the sheet back to the middle */
+  const M=50,TABS=92;
+  function layWrite(){const z=zone(),g=sheetBox(),open=H.classList.contains('vt-wpo');
+    const capT=g.t+8,SB=g.t+g.h,sw=g.w;
+    const P=Math.round(Math.min(g.h-CAPH-14-46-26,(z.R-z.L)-(COLW+M+sw+TABS+M)));
+    const grp=COLW+M+sw+(open?TABS+M+P:0),gL=open?Math.round(z.L+((z.R-z.L)-grp)/2):Math.round(z.W/2-sw/2)-M-COLW;
+    const sL=gL+COLW+M,colL=gL;
     const f=$('#v35SheetFrame');let sx=0;if(f){const cur=parseFloat(H.style.getPropertyValue('--e-sx'))||0;const d=FD(),a=d?.getElementById('activeSheet');const fr=f.getBoundingClientRect(),ar=a?.getBoundingClientRect();
-      if(ar&&ar.width>100){const cx=fr.left+ar.left+ar.width/2;sx=Math.round(cur+((z.L+colL)/2-cx));}else sx=cur;}
-    // «Так ляжет»: in the middle of the right half, its bottom on the sheet's bottom
-    // v357: «так ляжет в книге» on top, the page in the middle, «обновить» under it; the button's foot on the sheet's foot
-    const rl=colL+COLW,cx=(rl+z.R)/2,pTop=capT+CAPH+14,RB=46,pBot=SB-RB-18;const S=Math.max(300,Math.min(pBot-pTop,z.R-rl-80)),P=S/.9,pT=Math.round(pTop+(pBot-pTop-S)/2);
+      if(ar&&ar.width>100){const x=fr.left+ar.left;sx=Math.round(cur+(sL-x));}else sx=cur;}
+    const pl=sL+sw+TABS+M,cx=pl+P/2,pT=Math.round(capT+CAPH+14);
     setv('--e-sx',sx+'px');setv('--e-cl',colL+'px');setv('--e-ct',capT+'px');setv('--e-ch',(SB-capT)+'px');
-    setv('--e-pl',Math.round(cx-P/2)+'px');setv('--e-pt',pT+'px');setv('--e-ps',Math.round(P)+'px');
-    setv('--e-capx',Math.round(cx)+'px');setv('--e-capt',Math.round(pT-CAPH-14)+'px');setv('--e-reft',Math.round(SB-RB)+'px');
-    // the boy's plate (invisible): his soles on the page's top edge, in its middle
+    const pd=Math.round((P/.9-P)/2);setv('--e-pl',Math.round(pl)-pd+'px');setv('--e-pt',pT+'px');setv('--e-ps',Math.round(P/.9)+'px');/* the pane shows its page at 90 % */
+    setv('--e-capx',Math.round(cx)+'px');setv('--e-capt',Math.round(pT-CAPH-14)+'px');setv('--e-reft',Math.round(pT+P+18)+'px');
+    setv('--e-tabt',Math.round(g.t+g.h/2)+'px');
     const PW=200;setv('--e-kl',Math.round(cx-PW*.62)+'px');setv('--e-kt',pT+'px');setv('--e-kw',PW+'px');}
 
   /* ——— «Рукопись» ——— */
@@ -76,12 +82,44 @@
     const ph=Math.round(ir.height),ny=Math.round(py+(ir.top-ar.top));if(Math.abs(ar.height-ph)>.5)fs.style.setProperty('--fs-ph',ph+'px');if(Math.abs(ir.top-ar.top)>.5)fs.style.setProperty('--fs-py',ny+'px');}
 
   /* ——— the evening light: the lamps' pools over the table and the LED strip inside the columns (CSS fades them with the view) ——— */
+  /* v359: the plates' light lies over the evening's shade (it was under it and the shade put it out): one glowing ring per plate,
+     drawn above the dimming layer, following the plate */
+  const LEDSEL='.rk-hy .hy-pl,.rk-hy .hy-left,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray';
+  // the plate's own visibility through its ancestors (a plate fading with its screen takes its light with it)
+  const effOp=e=>{let o=1;for(let x=e;x&&x!==document.body;x=x.parentElement){const c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden')return 0;o*=+c.opacity;if(o<.02)return 0;}return o;};
+  let hot=0;
+  function ledRings(){if(H.dataset.vt!=='g'){document.querySelectorAll('.vt-ledo').forEach(e=>{e.style.opacity='0';e._k='';});return;}
+    const els=[...document.querySelectorAll(LEDSEL)];els.forEach(e=>{let o=e._vtLed;if(!o){o=e._vtLed=document.createElement('i');o.className='vt-ledo';o.setAttribute('aria-hidden','true');document.body.appendChild(o);}
+      const r=e.getBoundingClientRect(),cs=getComputedStyle(e),op=effOp(e),vis=r.width>20&&r.height>20&&op>.02;
+      const k=[r.left,r.top,r.width,r.height].map(Math.round).join(',')+':'+op.toFixed(2);if(o._k===k)return;o._k=k;
+      if(!vis){o.style.opacity='0';return;}Object.assign(o.style,{left:Math.round(r.left)+'px',top:Math.round(r.top)+'px',width:Math.round(r.width)+'px',height:Math.round(r.height)+'px',borderRadius:cs.borderTopLeftRadius,opacity:op.toFixed(2)});});
+    document.querySelectorAll('.vt-ledo').forEach(o=>{if(!els.some(e=>e._vtLed===o))o.style.opacity='0';});}
+  /* v359: the menus stand in the middle of the window; everything else dims and softens under them */
+  function menuVeil(){const m=[...document.querySelectorAll('.oc-chpick.on,.vt-bkch.on')].find(x=>x.getBoundingClientRect().height>60);let v=$('.vt-mveil');
+    if(!v){v=document.createElement('div');v.className='vt-mveil';v.setAttribute('aria-hidden','true');document.body.appendChild(v);}
+    H.classList.toggle('vt-menu',!!m);}
+  /* v359: «Книга» on one grid — the compositions' plate, the book, the keys' plates and the thumbnails' strip: the same air from the
+     mat and between each other (M), the side plates from the book's top to the strip's foot */
+  /* v359: «Книга» as in v358 (the compositions' plate at the left as tall as the book, the two plates at the right), with air:
+     50 under the medallion, 60 over the mat; from the book to the thumbnails' strip the same gap as from the book to its side
+     plates (G); the strip one caption line high */
+  function layBook(){const sp=$('.bk-board .bk-spread'),st=$('.bk-stripv'),med=$('#vtTop .med'),kl=$('.bk-board .bk-kl');if(!sp||!st||!med)return;
+    const z=zone(),SW=184,G=83,TH=150,mb=med.getBoundingClientRect().bottom;let T=Math.round(mb+50);const B=innerHeight-96-60;
+    const ow=sp.offsetWidth,oh=sp.offsetHeight;if(ow<100||oh<60)return;
+    const aw=(z.R-z.L)-2*(SW+G),ah=B-T-G-TH;const k=Math.min(1,aw/ow,ah/oh);const bw=Math.round(ow*k),bh=Math.round(oh*k);
+    T+=Math.max(0,Math.round(((B-T)-(bh+G+TH))/2));/* a wide screen: the group stands in the middle of the height */
+    const sl=Math.round(z.W/2-bw/2);const o=sp.offsetParent?sp.offsetParent.getBoundingClientRect():{left:0,top:0};
+    setv('--bk-s',k.toFixed(4));setv('--bk-tx',Math.round(sl-(o.left+sp.offsetLeft)-(ow-bw)/2)+'px');setv('--bk-ty',Math.round(T-(o.top+sp.offsetTop))+'px');
+    const so=st.offsetParent?st.offsetParent.getBoundingClientRect():{left:0,top:0};
+    setv('--bk-sty',Math.round(T+bh+G-(so.top+st.offsetTop))+'px');setv('--bk-sth',TH+'px');
+    setv('--bk-vl',(sl-G-SW)+'px');setv('--bk-kl',(sl+bw+G)+'px');setv('--bk-klt',T+'px');
+    if(kl)setv('--bk-krt',(T+kl.offsetHeight+14)+'px');}
   function lights(){if(!document.querySelector('.vt-ldim')){['vt-lglow','vt-ldim'].forEach(c=>{const d=document.createElement('div');d.className=c;d.setAttribute('aria-hidden','true');document.body.appendChild(d);});}
-    document.querySelectorAll('.rk-hy .hy-pl,.rk-hy .hy-left,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray').forEach(e=>{if(!e.querySelector(':scope>.vt-led')){const d=document.createElement('i');d.className='vt-led';d.setAttribute('aria-hidden','true');e.prepend(d);}});}
+}
 
   // the menu of compositions stands as high as the book: its top on the book's top, its foot on the book's foot
   function fitVars(){const sp=$('.bk-board .bk-spread'),v=$('.bk-board .bk-vars');if(!sp||!v)return;const r=sp.getBoundingClientRect();if(r.height<100)return;
-    const t=Math.round(r.top)+'px',h=Math.round(r.height)+'px';if(v.style.getPropertyValue('--vt-bkt')!==t)v.style.setProperty('--vt-bkt',t);if(v.style.getPropertyValue('--vt-bkh')!==h)v.style.setProperty('--vt-bkh',h);}
+    const t=H.style.getPropertyValue('--bk-T')||Math.round(r.top)+'px',h=H.style.getPropertyValue('--bk-H')||Math.round(r.height)+'px';if(v.style.getPropertyValue('--vt-bkt')!==t)v.style.setProperty('--vt-bkt',t);if(v.style.getPropertyValue('--vt-bkh')!==h)v.style.setProperty('--vt-bkh',h);}
   /* the book's menus open beside their key; the keys stand at the right edge, so in the window the menu opens to their left */
   function fitMenus(){document.querySelectorAll('.bk-cmenu:not([hidden])').forEach(m=>{const r=m.getBoundingClientRect(),R=innerWidth-84;if(r.right<=R)return;
     const k=document.querySelector('.bk-board .bk-keys')?.getBoundingClientRect();const x=k&&k.width?k.left-r.width-16:R-r.width;m.style.left=Math.round(Math.max(84,x))+'px';});}
@@ -90,13 +128,13 @@
   /* ——— the loop: cheap, only what changed ——— */
   let raf=0;const tick=()=>{raf=0;if(!H.classList.contains('vt'))return;if(!build())return;
     if(H.dataset.vtm==='write'){layWrite();fillCol();syncCap();}
-    lights();watchMenus();
+    lights();ledRings();menuVeil();watchMenus();
     const rk=H.dataset.vtm==='manuscript'&&H.classList.contains('rk-on');clipClock(rk);if(rk)fitAdd();
-    if(H.dataset.vtm==='book')fitVars();
-    /* while the camera flies the frame moves: the cut follows it every frame */if(rk&&window.OC_CAM?.flying?.())ask();};
+    if(H.dataset.vtm==='book'){layBook();fitVars();}
+    /* while the camera flies the frame moves: the cut follows it every frame */if(window.OC_CAM?.flying?.()||performance.now()<hot)ask();};
   const ask=()=>{if(!raf)raf=requestAnimationFrame(tick);};
   addEventListener('resize',ask);setInterval(ask,700);
-  new MutationObserver(ask).observe(H,{attributes:true,attributeFilter:['data-vtm','class']});
+  new MutationObserver(()=>{hot=performance.now()+1600;ask();}).observe(H,{attributes:true,attributeFilter:['data-vtm','data-vt','class']});
   ask();
   window.OC_VTDESK={zone,ask};
 })();

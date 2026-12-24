@@ -643,11 +643,11 @@
       /* v357: in the vitrine the zone is measured from the mat, the same on every monitor: one top line (under the medallion) and one
          bottom line (~40 px over the brass) for the thumbnails' frame, the middle column and the photo strip; the spread as large as the
          right half allows (no arrows at its sides: it is leafed with ← → or a press on its halves) */
-      if(VT()){const L=84,T=232,B=Hh-136,PV=92,G=35,ksv=46;
+      if(VT()){const M=60,L=60+M,T=244,B=Hh-96-M,PV=104,G=50,ksv=46;
         Object.assign(plate.style,{left:(mid-PV/2)+'px',width:PV+'px',top:T+'px',height:(B-T)+'px'});plate.style.setProperty('--s',ksv+'px');plate.querySelectorAll('.k').forEach(b=>b.style.setProperty('--s',ksv+'px'));
         const bw=mid-PV/2-G-L,lw2=bw-2*PAD,cols2=lw2>=560?3:2,gap2=Math.max(22,Math.round(lw2*.034)),tw2=Math.floor((lw2-gap2*(cols2-1))/cols2),th2=Math.round(tw2*ph/(2*pw));
         Object.assign(left.style,{left:L+'px',top:T+'px',width:bw+'px',height:(B-T)+'px'});Object.assign(grid.style,{left:PAD+'px',width:lw2+'px'});
-        const rx=mid+PV/2+G,rw2=innerWidth-84-rx,fsT=B-fsH;
+        const rx=mid+PV/2+G,rw2=innerWidth-L-rx,fsT=B-fsH;
         Object.assign(fs.style,{left:rx+'px',width:rw2+'px',top:fsT+'px',height:fsH+'px'});Object.assign(cp.style,{left:rx+'px',width:rw2+'px',top:fsT+'px'});
         /* v357: the spread, its caption and the variants as one group in the middle between the zone's top and the photo strip
            (on a wide screen the spread is held by the width, and it used to hang high over a large empty field) */
