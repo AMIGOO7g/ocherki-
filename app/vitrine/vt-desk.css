@@ -74,3 +74,33 @@ html.vt .bk-girl span{display:none!important}
 html.vt .bk-girl img{width:280px!important;opacity:.7!important;-webkit-mask-image:linear-gradient(#000 83.4%,transparent 84.4%);mask-image:linear-gradient(#000 83.4%,transparent 84.4%)}
 html.vt :is(.bk-girl,.bk-kite) img{filter:brightness(0) invert(.22) blur(.6px) drop-shadow(10px 16px 7px rgba(20,30,22,.3))!important;opacity:.7!important;transition:filter .8s cubic-bezier(.37,0,.63,1),opacity .8s}
 html.vt[data-vt="g"] :is(.bk-girl,.bk-kite) img{filter:brightness(0) invert(.94) blur(.6px) drop-shadow(10px 16px 7px rgba(0,0,0,.45))!important;opacity:.72!important}
+
+/* ——— «Книга»: the menu of compositions on the left slides out smoothly when the spread has others (it was put in at once) ——— */
+html.vt body .bk-board .bk-vars{transition:opacity .55s cubic-bezier(.22,.61,.36,1),transform .55s cubic-bezier(.22,.61,.36,1),visibility 0s,background-color .8s,border-color .8s,box-shadow .8s}
+html.vt body .bk-board .bk-vars.empty{opacity:0;transform:translateX(-36px);visibility:hidden;pointer-events:none;transition:opacity .4s ease,transform .4s ease,visibility 0s linear .4s}
+
+/* ——— the evening (Г) light ——— */
+/* no lit line round the window and no light from the edges any more: the light comes from the two lamps only */
+/* everything a little dimmer, two pools of milky light falling from the lamps onto the sheets; both fade with the view */
+.vt-ldim,.vt-lglow{position:fixed;left:60px;right:60px;top:60px;bottom:96px;border-radius:30px;pointer-events:none;opacity:0;transition:opacity .8s cubic-bezier(.37,0,.63,1)}
+.vt-ldim{z-index:2147483105;mix-blend-mode:multiply;background:
+  radial-gradient(ellipse 760px 1040px at 189px 40px,#fff 0,#fff 22%,rgba(255,255,255,.55) 62%,rgba(255,255,255,0) 100%),
+  radial-gradient(ellipse 760px 1040px at calc(100% - 236px) 40px,#fff 0,#fff 22%,rgba(255,255,255,.55) 62%,rgba(255,255,255,0) 100%),
+  rgb(198,200,198)}
+.vt-lglow{z-index:2147483104;mix-blend-mode:screen;background:
+  radial-gradient(ellipse 620px 820px at 189px 40px,rgba(255,250,238,.17) 0,rgba(255,250,238,.09) 40%,rgba(255,250,238,.02) 80%,rgba(255,250,238,0) 100%),
+  radial-gradient(ellipse 620px 820px at calc(100% - 236px) 40px,rgba(255,250,238,.17) 0,rgba(255,250,238,.09) 40%,rgba(255,250,238,.02) 80%,rgba(255,250,238,0) 100%)}
+html.vt[data-vt="g"] :is(.vt-ldim,.vt-lglow){opacity:1}
+/* the columns lie on the table: in the evening a shadow from the lamps under them */
+html.vt[data-vt="g"] .rk-hy .hy-left{filter:drop-shadow(22px 30px 26px rgba(0,0,0,.42))}
+html.vt[data-vt="g"] .rk-hy .hy-fs{filter:drop-shadow(-22px 30px 26px rgba(0,0,0,.42))}
+/* v357: an LED strip hidden under the columns' rim — it lights the green inside them: a bright thin line at the edge, the light
+   falling off over the green towards the middle. It lies under the keys and the words (they keep their own colours), above the
+   column's own ground; it comes up with the evening. The middle column of «Рукопись», the photos' column of the editor, the right
+   column of «Книга» (format, design) and its menu of compositions */
+html.vt :is(.rk-hy .hy-pl,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars){isolation:isolate}
+html.vt :is(.rk-hy .hy-pl,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars)>.vt-led{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .8s cubic-bezier(.37,0,.63,1);
+  background:radial-gradient(ellipse 120% 70% at 50% 50%,rgba(170,214,184,0) 55%,rgba(170,214,184,.10) 100%);
+  box-shadow:inset 0 0 0 1px rgba(246,252,240,.75),inset 0 0 4px 1px rgba(236,250,232,.6),inset 0 0 16px 3px rgba(200,236,208,.34),inset 0 0 38px 8px rgba(180,226,194,.18),inset 0 0 80px 16px rgba(170,214,184,.08)}
+html.vt[data-vt="g"] :is(.rk-hy .hy-pl,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars)>.vt-led{opacity:1}
+

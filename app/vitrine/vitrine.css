@@ -18,6 +18,8 @@ html.vt{
 html.vt[data-vt="v"]{--vt-mat:#E6DECE;--vt-rule:#173A2B;--vt-legink:#173A2B}
 html.vt[data-vt="g"]{--vt-mat:#E6DECE;--vt-rule:#173A2B;--vt-legink:#173A2B;--vt-in:#0F2A1E;--vt-ink:#EFE8D9;--vt-th:rgba(239,232,217,.8);
   --vt-vig:rgba(0,0,0,0);/* v356: no dark vignette in Г — the light from the edge is there now */--vt-keyonb:#EFE8D9;--vt-clk:#173A2B;--vt-clkring:rgba(239,232,217,.75);--vt-hand:#EFE8D9;--vt-sh:0 6px 12px rgba(0,0,0,.45);--vt-winc:rgb(10,18,30)}
+/* v357: «Тёмная целиком» — Г with a dark mat: the mat in the constructor's dark green, its lines and the plate's words cream */
+html.vt[data-vt="g"][data-vtd]{--vt-mat:#173A2B;--vt-rule:#EFE8D9;--vt-legink:#F6F1E7}
 
 /* ——— the old room goes: desk light, window, kite, girl, cat, old clock, old brand ——— */
 html.vt body .shell .desk-day{background-image:none!important;background-color:var(--vt-in)!important;transition:background-color .8s var(--vt-ease)}
@@ -33,7 +35,7 @@ html.vt[data-vtm="write"] .wc.wc-w{opacity:0!important;pointer-events:none!impor
 /* ——— the frame: the mat with its window, a hairline, the family's name ——— */
 #vtFrame{position:fixed;inset:0;z-index:2147483110;pointer-events:none}
 /* the window's light: a shade with the panes left bright, lying over the inside under the mat (it does not move with the sheets) */
-#vtFrame .win{position:absolute;left:60px;right:60px;top:60px;bottom:96px;border-radius:30px;overflow:hidden;opacity:.25}
+#vtFrame .win{position:absolute;left:60px;right:60px;top:60px;bottom:96px;border-radius:30px;overflow:hidden;opacity:.13}
 #vtFrame .win i{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:background-color .8s var(--vt-ease),opacity .8s var(--vt-ease)}
 #vtFrame .win .sh{background:var(--vt-winc);-webkit-mask-image:var(--vt-win-sh);mask-image:var(--vt-win-sh)}
 #vtFrame .win .mo{background:rgb(205,222,232);opacity:0;-webkit-mask-image:var(--vt-win-mo);mask-image:var(--vt-win-mo)}
@@ -199,6 +201,8 @@ html.vt .wp-keys .lab{-webkit-text-fill-color:var(--vt-ink)!important;text-shado
 .vt-view .m-v .mat{background:#E6DECE}.vt-view .m-v .inn{background:#F4F0E7}.vt-view .m-v .md{background:#E6DECE;border:1px solid rgba(23,58,43,.5)}
 .vt-view .m-g .mat{background:#E6DECE}.vt-view .m-g .inn{background:#0F2A1E}.vt-view .m-g .md{background:#1A4231;border:1px solid rgba(239,232,217,.6)}
 .vt-view .m-g .k1{border-color:#EFE8D9}
+.vt-view .m-d .mat{background:#173A2B}.vt-view .m-d .inn{background:#0F2A1E}.vt-view .m-d .md{background:#1A4231;border:1px solid rgba(239,232,217,.6)}
+.vt-view .m-d .k1{border-color:#EFE8D9}
 @media (max-width:860px){.vt-view .opts{flex-direction:column;gap:14px}.vt-modal .f2{padding:22px 18px}}
 
 html.vt{--vt-pan:#F7F3EB;--vt-panb:#173A2B;--vt-panink:#22332b;--vt-sep:rgba(23,58,43,.18)}
@@ -388,7 +392,7 @@ html.vt[data-vt="g"] :is(.hy-pl,.hy-fs,.bk-keys) :is(b,span,em,i,p,small),html.v
 html.vt[data-vt="g"] .hy-grid :is(span,b,em,small,i):not(.hy-adm *){color:rgba(239,232,217,.82)!important}
 html.vt[data-vt="g"] :is(.hy-chn,.hy-chn *){color:rgba(239,232,217,.85)!important}
 /* the book's notes are carried by the balloon; an empty compositions column goes */
-html.vt .bk-notes,html.vt .bk-vars.empty{display:none!important}
+html.vt .bk-notes{display:none!important}
 /* «Рукопись»'s keys as the keys at the top */
 html.vt .hy-kc .k{width:46px!important;height:46px!important}
 html.vt .hy-kc .k::before{background:var(--vt-key)!important;box-shadow:0 0 0 1px var(--vt-keyb),inset 0 2px 5px rgba(20,40,30,.28),var(--vt-sh)!important}
@@ -622,11 +626,11 @@ html.vt[data-vt="g"] #vtFrame .vt-brass{filter:brightness(1.07) saturate(1.05)}
 #vtFrame .leg{padding-top:0;align-items:center}
 #vtFrame .vt-cut{position:relative;display:flex;align-items:center;padding:6px;border-radius:16px;
   background:rgba(6,20,13,.55);box-shadow:inset 0 3px 6px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.12)}
-#vtFrame .vt-plq{position:relative;display:flex;align-items:baseline;gap:14px;padding:6px 30px 7px;border-radius:11px;border:6px solid transparent;
-  background:linear-gradient(#F6F1E7,#F6F1E7) padding-box,linear-gradient(135deg,#f7e9c8 0%,#e2c08a 18%,#c29460 36%,#f3dcae 52%,#c39462 70%,#9c7144 88%,#7d5733 100%) border-box;
+#vtFrame .vt-plq{position:relative;display:flex;align-items:baseline;gap:14px;padding:6px 30px 7px;border-radius:11px;border:5px solid transparent;
+  background:linear-gradient(#F6F1E7,#F6F1E7) padding-box,linear-gradient(135deg,#f7e9c8 0%,#e2c08a 18%,#c29460 36%,#f3dcae 52%,#c39462 70%,#9c7144 88%,#7d5733 100%) border-box fixed;
   box-shadow:0 0 0 1px rgba(58,38,20,.9),inset 0 0 0 1px rgba(58,38,20,.8),0 3px 6px rgba(0,0,0,.45)}
 /* in Г the plate is dark green with cream letters: a second face over the first, faded in */
-#vtFrame .vt-plq::before{content:'';position:absolute;inset:0;border-radius:5px;background:#173A2B;opacity:0;transition:opacity .8s var(--vt-ease)}
+#vtFrame .vt-plq::before{content:'';position:absolute;inset:0;border-radius:6px;background:#173A2B;opacity:0;transition:opacity .8s var(--vt-ease)}
 html.vt[data-vt="g"] #vtFrame .vt-plq::before{opacity:1}
 #vtFrame .vt-plq b,#vtFrame .vt-plq i{position:relative;color:#173A2B;transition:color .8s var(--vt-ease)}
 #vtFrame .vt-plq b{font-size:22px}
@@ -637,7 +641,6 @@ html.vt[data-vt="g"] #vtFrame .vt-plq b,html.vt[data-vt="g"] #vtFrame .vt-plq i{
    faded in and out with the view; behind the sheets the table lightens softly from the edge (more from the top) ——— */
 #vtFrame .hole::after{content:'';position:absolute;inset:0;border-radius:30px;pointer-events:none;opacity:0;transition:opacity .8s var(--vt-ease);
   border:1.5px solid rgba(255,251,240,.95);box-shadow:0 0 4px 1px rgba(255,248,230,.6),0 0 12px 2px rgba(255,244,214,.25),inset 0 0 5px 1px rgba(255,248,230,.5),inset 0 0 16px 3px rgba(255,246,226,.18)}
-html.vt[data-vt="g"] #vtFrame .hole::after{opacity:1}
 html.vt .vt-vig::before{content:'';position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .8s var(--vt-ease);
   background:radial-gradient(ellipse 46% 190px at 50% 0,rgba(236,242,230,.27),rgba(236,242,230,.10) 55%,rgba(236,242,230,0) 100%),
     linear-gradient(to bottom,rgba(236,242,230,.29) 0,rgba(236,242,230,.17) 24px,rgba(236,242,230,.07) 80px,rgba(236,242,230,0) 150px),
@@ -648,7 +651,6 @@ html.vt .vt-vig::before{content:'';position:absolute;inset:0;border-radius:inher
     linear-gradient(to top,rgba(236,242,230,.07) 0,rgba(236,242,230,0) 50px),
     radial-gradient(ellipse 230px 170px at 190px 175px,rgba(236,242,230,.19),rgba(236,242,230,0) 100%),
     radial-gradient(ellipse 230px 170px at calc(100% - 235px) 175px,rgba(236,242,230,.19),rgba(236,242,230,0) 100%)}
-html.vt[data-vt="g"] .vt-vig::before{opacity:1}
 
 /* ——— v356: every small sign in one design: cream keys with a green hairline, green (in Г cream) marks, PT Serif words.
    No gold and no Cormorant left in the workshop's own signs (the book's pages keep their own type) ——— */
@@ -672,7 +674,7 @@ html.vt[data-vt="g"] .rk-hy .hy-fc.locked img,html.vt[data-vt="g"] .rk-hy .hy-lk
 /* «+ фото»: a green dashed place, PT Serif */
 html.vt .rk-hy .hy-fs-add{border-color:rgba(23,58,43,.55)!important;color:var(--vt-gr)!important;background:rgba(255,255,255,.3)!important;font-family:'PTSerifCy','PT Serif',serif!important;font-style:normal!important}
 html.vt .rk-hy .hy-fs-add b{font-family:'PTSerifCy','PT Serif',serif!important}
-html.vt[data-vt="g"] .rk-hy .hy-fs-add{border-color:rgba(239,232,217,.5)!important;color:#EFE8D9!important;background:rgba(255,255,255,.04)!important}
+html.vt[data-vt="g"] .rk-hy .hy-fs-add{border-color:rgba(239,232,217,.5)!important;color:#EFE8D9!important;-webkit-text-fill-color:#EFE8D9!important;background:rgba(255,255,255,.04)!important}
 /* the hint: dark green, PT Serif */
 html.vt .oc-tip{background:rgba(23,58,43,.96)!important;box-shadow:0 8px 20px rgba(10,20,15,.3)!important}
 html.vt .oc-tip,html.vt .oc-tip *{font-family:'PTSerifCy','PT Serif',serif!important;font-style:normal!important;color:#F6F1E7!important;-webkit-text-fill-color:#F6F1E7!important}

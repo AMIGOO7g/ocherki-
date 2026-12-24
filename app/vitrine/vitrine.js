@@ -276,13 +276,13 @@
     setInterval(hookSheet,1500);hookSheet();}
 
   // ——— «Вид мастерской»: three views, chosen once and kept ———
-  const VIEWS=[['b','Зелёная рама'],['v','Светлая'],['g','Тёмная']];
+  const VIEWS=[['b','Зелёная рама'],['v','Светлая'],['g','Тёмная'],['d','Тёмная целиком']];
   const mini=v=>`<span class="mini m-${v}"><i class="mat"></i><i class="inn"></i><i class="sh"></i><i class="md"></i><i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i><i class="k k5"></i><i class="k k6"></i><i class="pl"></i><i class="pr"></i></span>`;
   const view=mk('div','vt-modal vt-view',`<div class="card"><div class="f1"><div class="f2">`
     +`<h3>ВИД МАСТЕРСКОЙ</h3><i class="rule"></i><p>Выберите, как будет выглядеть ваша мастерская.<br>Поменять можно в любой момент: «Ещё» → «Вид мастерской».</p>`
     +`<div class="opts">${VIEWS.map(([v,l])=>`<button type="button" class="opt" data-v="${v}">${mini(v)}<b>${l}</b><em>выбрано</em></button>`).join('')}</div>`
     +`<button type="button" class="ok">Готово</button></div></div></div>`);
-  const markView=()=>view.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===H.dataset.vt));
+  const markView=()=>view.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===(H.dataset.vtd?'d':H.dataset.vt)));
   function openView(){markView();view.classList.add('on');}
   function closeView(){view.classList.remove('on');try{localStorage.setItem('ocVitrineSeen','1');}catch(_){}}
   view.addEventListener('click',e=>{const o=e.target.closest('.opt');if(o){window.OCHERKI_VITRINE.setView(o.dataset.v);markView();return;}
@@ -298,7 +298,7 @@
   // v354: a lamp is a switch — pressed, the evening comes (the dark view Г: lamps lit, the light round the mat's edge);
   // pressed again, the view that was before. The choice stays, as the one in «Ещё».
   frame.addEventListener('click',e=>{const l=e.target.closest('.vt-lamp');if(!l)return;const V=window.OCHERKI_VITRINE;let prev='b';try{prev=localStorage.getItem('ocVtBeforeEve')||'b';}catch(_){}
-    if(H.dataset.vt!=='g'){try{localStorage.setItem('ocVtBeforeEve',H.dataset.vt||'b');}catch(_){}V.setView('g');}else V.setView(/^[bv]$/.test(prev)?prev:'b');
+    if(H.dataset.vt!=='g'){try{localStorage.setItem('ocVtBeforeEve',H.dataset.vt||'b');}catch(_){}V.setView('g');}else V.setView(/^[bvd]$/.test(prev)&&!(prev==='d'&&H.dataset.vtd)?prev:'b');
     frame.querySelectorAll('.vt-lamp').forEach((x,i)=>{try{x.animate([{rotate:'0deg'},{rotate:(i?-1.6:1.6)+'deg'},{rotate:(i?1:-1)+'deg'},{rotate:(i?-.45:.45)+'deg'},{rotate:'0deg'}],{duration:2400,easing:'ease-in-out',composite:'add'});}catch(_){}});});
   // the hand over a lamp: it sways a little (it can be touched)
   frame.addEventListener('pointerover',e=>{const l=e.target.closest('.vt-lamp');if(!l||l.contains(e.relatedTarget)||l._sw)return;l._sw=1;try{l.animate([{rotate:'0deg'},{rotate:'1.1deg'},{rotate:'-.7deg'},{rotate:'.3deg'},{rotate:'0deg'}],{duration:1800,easing:'ease-in-out',composite:'add'}).onfinish=()=>{l._sw=0;};}catch(_){l._sw=0;}});
@@ -395,6 +395,6 @@
 
   window.OCHERKI_VITRINE=Object.assign(window.OCHERKI_VITRINE||{},{
     view:()=>H.dataset.vt,
-    setView(v){if(!/^[bvg]$/.test(v))return;if(H.dataset.vt===v)return;/* v356: day ↔ evening as one: for the change every colour, line, shadow and glow goes over the same .8s together */H.classList.add('vt-swap');void H.offsetWidth;clearTimeout(this._sw);this._sw=setTimeout(()=>H.classList.remove('vt-swap'),1000);H.dataset.vt=v;try{localStorage.setItem('ocVitrine',v);}catch(_){}glow();},
+    setView(v){if(!/^[bvgd]$/.test(v))return;if((H.dataset.vtd?'d':H.dataset.vt)===v)return;/* v356: day ↔ evening as one: for the change every colour, line, shadow and glow goes over the same .8s together */H.classList.add('vt-swap');void H.offsetWidth;clearTimeout(this._sw);this._sw=setTimeout(()=>H.classList.remove('vt-swap'),1000);/* v357: «Тёмная целиком» is the dark view with a dark mat as well — every rule of Г holds, only the mat goes dark */H.dataset.vt=v==='d'?'g':v;if(v==='d')H.dataset.vtd='1';else delete H.dataset.vtd;try{localStorage.setItem('ocVitrine',v);}catch(_){}glow();},
     sync,glow,openView});
 })();

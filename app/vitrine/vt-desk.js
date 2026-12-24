@@ -72,9 +72,14 @@
     const ir=im.getBoundingClientRect(),ar=add.getBoundingClientRect();const py=parseFloat(fs.style.getPropertyValue('--fs-py'))||parseFloat(getComputedStyle(add).top)||0;
     const ph=Math.round(ir.height),ny=Math.round(py+(ir.top-ar.top));if(Math.abs(ar.height-ph)>.5)fs.style.setProperty('--fs-ph',ph+'px');if(Math.abs(ir.top-ar.top)>.5)fs.style.setProperty('--fs-py',ny+'px');}
 
+  /* ——— the evening light: the lamps' pools over the table and the LED strip inside the columns (CSS fades them with the view) ——— */
+  function lights(){if(!document.querySelector('.vt-ldim')){['vt-lglow','vt-ldim'].forEach(c=>{const d=document.createElement('div');d.className=c;d.setAttribute('aria-hidden','true');document.body.appendChild(d);});}
+    document.querySelectorAll('.rk-hy .hy-pl,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars').forEach(e=>{if(!e.querySelector(':scope>.vt-led')){const d=document.createElement('i');d.className='vt-led';d.setAttribute('aria-hidden','true');e.prepend(d);}});}
+
   /* ——— the loop: cheap, only what changed ——— */
   let raf=0;const tick=()=>{raf=0;if(!H.classList.contains('vt'))return;if(!build())return;
     if(H.dataset.vtm==='write'){layWrite();fillCol();syncCap();}
+    lights();
     const rk=H.dataset.vtm==='manuscript'&&H.classList.contains('rk-on');clipClock(rk);if(rk)fitAdd();
     /* while the camera flies the frame moves: the cut follows it every frame */if(rk&&window.OC_CAM?.flying?.())ask();};
   const ask=()=>{if(!raf)raf=requestAnimationFrame(tick);};

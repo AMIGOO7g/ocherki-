@@ -580,7 +580,7 @@
   // edge as the new come from above, as far as the bar's name rolls; the plate itself stands still (it changed at once)
   function vroll(apply){const calm=isOpen&&!vars.hidden&&vars.getClientRects().length&&getComputedStyle(vars).opacity>.5&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
     vars.querySelectorAll(':scope>.bkv-gh').forEach(g=>g.remove());if(!calm){apply();return;}
-    const parts=()=>[...vars.children].filter(k=>!k.matches('.bkv-kick,.bkv-done,.bkv-gh')&&k.getClientRects().length);
+    const parts=()=>[...vars.children].filter(k=>!k.matches('.bkv-kick,.bkv-done,.bkv-gh,.vt-led')&&k.getClientRects().length);
     // the old words and little spreads, as they lie, in a still layer inside the plate (its own edge clips them as it changes height)
     const R=vars.getBoundingClientRect(),bw=vars.clientLeft,bt=vars.clientTop,g=document.createElement('div');g.className='bkv-gh';g.setAttribute('aria-hidden','true');g.inert=true;
     parts().forEach(k=>{const r=k.getBoundingClientRect(),c=k.cloneNode(true);/* v301: what is hidden on the plate stays out of its copy (the places of variants not yet loaded showed in the copy for a moment, rolling down) */{const os=[...k.querySelectorAll('*')],cs=[...c.querySelectorAll('*')];for(let j=os.length-1;j>=0;j--)if(cs[j]&&getComputedStyle(os[j]).display==='none')cs[j].remove();}Object.assign(c.style,{position:'absolute',left:(r.left-R.left-bw)+'px',top:(r.top-R.top-bt)+'px',width:r.width+'px',height:r.height+'px',margin:'0',translate:'none'});g.appendChild(c);});
