@@ -436,3 +436,32 @@ html.vt-cl body>.vt-curt.r{display:none!important}
 html.vt-cl body>.vt-curt.l{display:block!important;width:160px!important;transform:none;filter:drop-shadow(18px 10px 12px rgba(40,30,15,.38)) drop-shadow(5px 3px 4px rgba(40,30,15,.3))!important}
 html.vt-cl[data-vt="g"] body>.vt-curt.l{filter:drop-shadow(18px 10px 12px rgba(0,0,0,.55)) drop-shadow(5px 3px 4px rgba(0,0,0,.45))!important}
 html.vt-cl[data-vt="g"] body>.vt-curt.l::before{background:radial-gradient(ellipse 150px 380px at 70% 20%,rgba(150,210,170,.42),transparent 100%)!important}
+/* v361: the curtain's cast shadow a little darker (day and evening); the cloth itself untouched */
+html.vt body>.vt-curt.r{filter:drop-shadow(18px 10px 14px rgba(40,30,15,.52)) drop-shadow(5px 3px 4px rgba(40,30,15,.4))!important}
+html.vt[data-vt="g"] body>.vt-curt.r{filter:drop-shadow(18px 10px 14px rgba(0,0,0,.7)) drop-shadow(5px 3px 4px rgba(0,0,0,.55))!important}
+/* v361: the «так ляжет» pull tab sits clear of the curtain (curtain 160 wide from the right edge) */
+html.vt[data-vtm="write"] .vt-wtab{right:184px!important}
+/* v361: the plates' LED line lies on the rim itself (not 3px inside it), following the plate's rounding exactly */
+.vt-ledo::before{inset:0!important}
+/* v361: evening icons — dark as they are; on hover the neon line lights up around them (as on the plates); the chosen one glows
+   brightly; no white fill anywhere */
+html.vt[data-vt="g"]{--vt-glow:0 0 0 2px #FFFDF6,0 0 4px 1px rgba(255,253,246,.9),0 0 12px 2px rgba(255,248,228,.55),0 0 24px 4px rgba(255,242,214,.25),inset 0 0 6px rgba(255,248,228,.4);
+  --vt-glowh:0 0 0 1.5px rgba(255,253,246,.9),0 0 4px 1px rgba(255,253,246,.7),0 0 10px 2px rgba(255,248,228,.4),0 0 20px 3px rgba(255,242,214,.16),inset 0 0 5px rgba(255,248,228,.3)}
+html.vt[data-vt="g"] :is(#vtTop .vk,#vtTop .tag,.vt-more .vk,.vt-wtab,:is(.vt-whide,.vt-ref) .i,.rk-hy :is(.hy-lf,.hy-cp-ar button),.hy-vr-c.all,.bk-board .bk-vars .bkv-ask){transition:box-shadow .45s cubic-bezier(.37,0,.63,1),background-color .45s cubic-bezier(.37,0,.63,1),color .45s cubic-bezier(.37,0,.63,1)!important}
+html.vt[data-vt="g"] :is(.rk-hy .hy-kc .k,.wp-keys .wp-item .key,.rk-hy .hy-phx .k)::before{transition:box-shadow .45s cubic-bezier(.37,0,.63,1),background-color .45s cubic-bezier(.37,0,.63,1)!important}
+/* hover */
+html.vt[data-vt="g"] #vtTop .vk.vk:not(.on):hover,html.vt[data-vt="g"] #vtTop .hk:has(.lab:hover) .vk.vk:not(.on),html.vt[data-vt="g"] #vtTop .tag.tag:not(.cur):hover,
+html.vt[data-vt="g"] .vt-more .vk:not(.on):hover,html.vt[data-vt="g"][data-vtm="write"] .vt-wtab:hover,
+html.vt[data-vt="g"][data-vtm="write"] :is(.vt-whide,.vt-ref):hover .i,html.vt[data-vt="g"] .rk-hy :is(.hy-lf,.hy-cp-ar button):hover,
+html.vt[data-vt="g"] .hy-vr-c.all:hover,html.vt[data-vt="g"] body .bk-board .bk-vars.vask:not(.empty) .bkv-ask:hover{
+  background:rgba(8,22,14,.55)!important;border-color:rgba(255,253,246,.9)!important;color:#FFFDF6!important;box-shadow:var(--vt-glowh)!important}
+html.vt[data-vt="g"] .rk-hy .hy-kc:hover .k::before,html.vt[data-vt="g"] .wp-keys .wp-item:hover .key::before,html.vt[data-vt="g"] .rk-hy .hy-phx .k:hover::before{
+  background:rgba(8,22,14,.55)!important;border-color:rgba(255,253,246,.9)!important;box-shadow:var(--vt-glowh)!important}
+html.vt[data-vt="g"] .rk-hy .hy-kc:hover .k svg *,html.vt[data-vt="g"] .wp-keys .wp-item:hover .key svg *,html.vt[data-vt="g"] .rk-hy .hy-phx .k:hover svg *{stroke:#FFFDF6!important}
+/* the chosen one */
+html.vt[data-vt="g"] #vtTop .vk.on,html.vt[data-vt="g"] #vtTop .tag.cur,html.vt[data-vt="g"] .vt-more .vk.on,html.vt[data-vt="g"] .hy-vr-c.all.on,
+html.vt[data-vt="g"] .rk-hy .hy-kc[data-a="nice"] .k::before{background:rgba(8,22,14,.6)!important;border-color:#FFFDF6!important;color:#FFFDF6!important;box-shadow:var(--vt-glow)!important}
+html.vt[data-vt="g"] .rk-hy .hy-kc[data-a="nice"] .k svg *{stroke:#FFFDF6!important}
+html.vt[data-vt="g"] #vtTop .vk.on svg *,html.vt[data-vt="g"] #vtTop .vk:hover svg *{stroke:#FFFDF6!important}
+html.vt[data-vt="g"] :is(.vt-whide,.vt-ref,.vt-wtab):hover *{color:#FFFDF6!important}
+html.vt[data-vt="g"][data-vtm="write"] :is(.vt-whide,.vt-ref):hover{background:none!important;box-shadow:none!important}

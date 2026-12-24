@@ -296,7 +296,7 @@
       };
       audioTracks.vinyl.loop = true;
 
-      const AUDIO_TARGET = { music:.6, vinyl:.24 };
+      const AUDIO_TARGET = { music:.42, vinyl:.24 };
       const AUDIO_PREF_KEY = 'ocherki_audio_preferences_v1';
       let savedAudioPrefs={};
       try{ savedAudioPrefs=JSON.parse(localStorage.getItem(AUDIO_PREF_KEY)||'{}')||{}; }catch(_){ savedAudioPrefs={}; }

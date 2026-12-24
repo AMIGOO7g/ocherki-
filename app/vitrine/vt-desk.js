@@ -65,7 +65,7 @@
     setv('--e-sx',sx+'px');setv('--e-cl',colL+'px');setv('--e-ct',capT+'px');setv('--e-ch',(SB-capT)+'px');
     const pd=Math.round((P/.9-P)/2);setv('--e-pl',Math.round(pl)-pd+'px');setv('--e-pt',pT+'px');setv('--e-ps',Math.round(P/.9)+'px');/* the pane shows its page at 90 % */
     setv('--e-capx',Math.round(pl)+'px');setv('--e-capt',Math.round(pT-CAPH-14)+'px');setv('--e-reft',Math.round(pT+P+16)+'px');setv('--e-pcx',Math.round(cx)+'px');
-    setv('--e-tabt',Math.round(g.t+g.h/2)+'px');setv('--e-bb',Math.round(g.t+g.h)+'px');if(!sedge){sedge=document.createElement('i');sedge.className='vt-sedge';document.body.appendChild(sedge);}sedge.style.cssText=open?`left:${Math.round(pl+P-430)}px;top:${pT}px;width:300px`:`left:${Math.round(sL+sw-430)}px;top:${g.t}px;width:300px`;
+    setv('--e-tabt',Math.round(g.t+g.h/2)+'px');setv('--e-bb',Math.round(g.t+g.h)+'px');if(!sedge){sedge=document.createElement('i');sedge.className='vt-sedge';document.body.appendChild(sedge);}sedge.style.cssText=open?`left:${Math.round(pl+P-430)}px;top:${pT}px;width:300px`:`left:${Math.round(sL+sw-260)}px;top:${g.t}px;width:300px`;
     const PW=200;setv('--e-kl',Math.round(cx-PW*.62)+'px');setv('--e-kt',pT+'px');setv('--e-kw',PW+'px');}
 
   /* ——— «Рукопись» ——— */
@@ -90,11 +90,13 @@
   // the plate's own visibility through its ancestors (a plate fading with its screen takes its light with it)
   const effOp=e=>{let o=1;for(let x=e;x&&x!==document.body;x=x.parentElement){const c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden')return 0;o*=+c.opacity;if(o<.02)return 0;}return o;};
   let hot=0;
+  /* v361: the book's strip tray lets the mouse through, so its hover is the strip's */
+  const hov=e=>e.matches(':hover')||(e.classList.contains('vt-bktray')&&!!document.querySelector('.bk-stripv:hover'));
   function ledRings(){if(H.dataset.vt!=='g'){document.querySelectorAll('.vt-ledo').forEach(e=>{e.style.opacity='0';e._k='';});return;}
     const els=[...document.querySelectorAll(LEDSEL)];els.forEach(e=>{let o=e._vtLed;if(!o){o=e._vtLed=document.createElement('i');o.className='vt-ledo';o.setAttribute('aria-hidden','true');document.body.appendChild(o);}
       const r=e.getBoundingClientRect(),cs=getComputedStyle(e),op=effOp(e),vis=r.width>20&&r.height>20&&op>.02;
-      const k=[r.left,r.top,r.width,r.height].map(Math.round).join(',')+':'+op.toFixed(2)+(e.matches(':hover')?'h':'');if(o._k===k)return;o._k=k;
-      if(!vis){o.style.opacity='0';return;}Object.assign(o.style,{left:Math.round(r.left)+'px',top:Math.round(r.top)+'px',width:Math.round(r.width)+'px',height:Math.round(r.height)+'px',borderRadius:cs.borderTopLeftRadius,opacity:op.toFixed(2)});o.classList.toggle('hot',e.matches(':hover'));});
+      const k=[r.left,r.top,r.width,r.height].map(Math.round).join(',')+':'+op.toFixed(2)+(hov(e)?'h':'');if(o._k===k)return;o._k=k;
+      if(!vis){o.style.opacity='0';return;}Object.assign(o.style,{left:Math.round(r.left)+'px',top:Math.round(r.top)+'px',width:Math.round(r.width)+'px',height:Math.round(r.height)+'px',borderRadius:cs.borderTopLeftRadius,opacity:op.toFixed(2)});o.classList.toggle('hot',hov(e));});
     document.querySelectorAll('.vt-ledo').forEach(o=>{if(!els.some(e=>e._vtLed===o))o.style.opacity='0';});}
   /* v359: the menus stand in the middle of the window; everything else dims and softens under them */
   function menuVeil(){const m=[...document.querySelectorAll('.oc-chpick.on,.vt-bkch.on')].find(x=>x.getBoundingClientRect().height>60);let v=$('.vt-mveil');
