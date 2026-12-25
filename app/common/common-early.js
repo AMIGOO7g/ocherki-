@@ -152,7 +152,10 @@ addEventListener('message',e=>{if(e.data&&e.data.type==='OCHERKI_LARGE_UI'){appl
     if(!el){el=document.createElement('div');el.id='ocSay';el.className='oc-say';document.body.appendChild(el);}
     el.innerHTML='';const t=document.createElement('span');t.textContent=text;el.appendChild(t);
     if(action){const b=document.createElement('b');b.textContent=action;b.addEventListener('click',()=>{el.classList.remove('on');try{fn?.();}catch(_){}});el.appendChild(b);}
-    el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),action?5200:3200);};
+    /* v368: a word without an action stands in the middle of the screen over a soft blur, then goes and all comes back; a word with an action stays below */
+    let vl=document.getElementById('ocSayVeil');if(!vl){vl=document.createElement('div');vl.id='ocSayVeil';vl.className='oc-say-veil';vl.addEventListener('click',()=>{el.classList.remove('on');vl.classList.remove('on');document.documentElement.classList.remove('vt-say');});document.body.appendChild(vl);}
+    el.classList.toggle('mid',!action);
+    el.classList.remove('on');void el.offsetWidth;el.classList.add('on');vl.classList.toggle('on',!action);document.documentElement.classList.toggle('vt-say',!action);clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');vl.classList.remove('on');document.documentElement.classList.remove('vt-say');},action?5200:3200);};
   // v178: a press on the signature leads back to the start (the book is saved first)
   document.querySelector('.brand-line')?.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();
     try{await document.getElementById('v35SheetFrame')?.contentWindow?.__ocherkiPersistNow?.();}catch(_){}(window.top||window).location.href='index.html';});

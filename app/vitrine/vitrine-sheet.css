@@ -104,3 +104,7 @@ html.vtf .voice-status b{color:#173A2B}
 #activeSheet .paper>:is(.oc-cam,.vt-tl):not(.on):hover{background:#FBF8F1!important;border-color:#173A2B!important;box-shadow:0 0 3px rgba(23,58,43,.75),0 0 10px rgba(23,58,43,.45),0 0 22px rgba(23,58,43,.22),inset 0 0 3px rgba(23,58,43,.45)!important}
 #activeSheet .paper>:is(.oc-cam,.vt-tl) svg{transition:filter .45s cubic-bezier(.37,0,.63,1)}
 #activeSheet .paper>:is(.oc-cam,.vt-tl):not(.on):hover svg{filter:drop-shadow(0 0 1px rgba(23,58,43,.85)) drop-shadow(0 0 4px rgba(23,58,43,.45))}
+/* v368: the four keys of the sheet stand at one even distance from each other (two touched, two stood apart) */
+#activeSheet .paper>.vt-tl.mic{left:137px!important}
+#activeSheet .paper>.vt-tl.fn{left:237px!important}
+#activeSheet .paper>.vt-tl.aa{left:361px!important}

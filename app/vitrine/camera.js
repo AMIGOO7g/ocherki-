@@ -121,8 +121,16 @@
     // the long way, «Писать» ↔ «Книга», goes through «Рукопись» and hovers over it
     /* v347: «Писать» ↔ «Книга» in one flight, straight (it went through «Рукопись»: two flights, twice as long) */
     /* v347: «Писать» ↔ «Книга» straight: a shorter flight (the sheet and the spread are much of a size) */const wbms=(from==='write'||target==='write')&&(from==='book'||target==='book')?600:ms;/* v353: 0.9 → 0.66 s, in step with the 0.8 s flight */
-    if(target==='book')return prep(()=>fly(from,target,()=>run(target),null,wbms));
-    fly(from,target,()=>run(target),null,wbms);}
+    /* v368: the curtains close, the new screen is laid out behind them, they open once it stands ready (the camera flies only where they cannot be drawn) */const D=window.OC_DRAPE,go=D?.ok?()=>drape(from,target,()=>run(target)):()=>fly(from,target,()=>run(target),null,wbms);
+    if(target==='book')return prep(go);
+    go();}
+  /* v368: the screen is ready when it stands still and every picture on it is there (no picture coming in after the curtains open) */
+  const pics=()=>{const W=innerWidth,Hh=innerHeight;for(const im of document.images){if(im.complete)continue;const r=im.getBoundingClientRect();if(r.width<4||r.right<0||r.left>W||r.bottom<0||r.top>Hh)continue;if(getComputedStyle(im).visibility==='hidden')continue;return false;}return true;};
+  function drape(from,to,run){const D=window.OC_DRAPE;flying=true;light(to);calmOn();H.classList.add('vt-cu');
+    D.close(from,()=>{window.__ocDrapeShut=true;H.classList.add('cam-live');H.dataset.camTo=to;window.__ocCam=true;fastOn();try{run();}catch(e){console.error(e);}
+      let last='';const t0=performance.now();settle(()=>{if(!at(to))return false;if((!pics()||(to==='book'&&document.querySelector('.bk-stripv')&&document.querySelector('.bk-stripv').dataset.out!=='1'))&&performance.now()-t0<2500)return false;loose=true;const d=spot(to,from);loose=false;if(!d)return performance.now()-t0>500;const k=[d.x,d.y,d.w,d.h].map(Math.round).join();const ok=k===last;last=k;return ok;},3000).then(()=>{
+        const t1=performance.now();(function fin(){finishAll();if(performance.now()-t1<350){oST(fin,16);return;}fastOff();window.__ocCam=false;H.classList.remove('cam-live');delete H.dataset.camTo;
+          oRAF(()=>oRAF(()=>{window.__ocDrapeShut=false;H.classList.remove('vt-cu');D.open(to,()=>{flying=false;calmOff();unlight();const q=queued;queued=null;if(q)whenCalm(q);});}));})();});});}
   // the book is laid out before the camera goes up to it (a book being laid out under a flying camera froze the flight); if that
   // takes longer than a moment the girl runs in the middle meanwhile
   function prep(go){let fresh=0;try{fresh=window.__ocherkiBook?.fresh?.()||0;}catch(_){}const steps=window.__ocherkiBookInSteps;

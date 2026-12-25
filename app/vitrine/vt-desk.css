@@ -828,3 +828,61 @@ html.vt:not(#q1) :is(.oc-say b,.rk-undo button){position:relative;flex:none;curs
 html.vt:not(#q1) :is(.oc-say b,.rk-undo button):hover{border-color:var(--vt-rc)!important;box-shadow:0 0 0 .5px var(--vt-rc),var(--vt-rg)!important}
 /* v367: the two plate headings of the Рукопись («Фото книги», «Композиции разворота») — one and the same letter, weight included */
 html.vt:not(#q1) .rk-hy :is(.hy-fs-k,.hy-cp-k){font-family:'OcTenor','PTSerifCy',sans-serif!important;font-size:14px!important;font-weight:400!important;letter-spacing:2.8px!important}
+/* ===== v368: the curtains drawn by the graphics card (curtain.js) take the still ones' place: the same width on each screen,
+   top and hem under the mat; they close between the screens. The lamps' light lies on them, the keys, the medallion and the clock in front ===== */
+.vt-drape{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483106;opacity:0;filter:drop-shadow(0 0 24px rgba(0,0,0,.42));transition:opacity .6s ease,filter .45s ease}
+html.vt.vt-drape-on .vt-drape{opacity:1}
+html.vt.vt-drape-on body>.vt-curt:is(.l,.r)[class]{display:none!important}
+html.vt.vt-drape-on .vt-lglow{z-index:2147483107}
+html.vt:is(.vt-nv,.vt-menu):not(.vt-drape-go) .vt-drape{filter:blur(3px) drop-shadow(0 0 24px rgba(0,0,0,.42))}
+/* what floats over the frame on a screen goes while the curtains are shut, and comes back as they open */
+html.vt :is(.wc-w,.wc-add,.wp-note,.ar-nav,#writingPromptRestore,.oc-ball-hint,.hy-bigtg){transition:opacity .35s ease}
+html.vt.vt-cu :is(.wc-w,.wc-add,.wp-note,.ar-nav,#writingPromptRestore,.oc-ball-hint,.hy-bigtg){opacity:0!important;pointer-events:none!important}
+html.vt.vt-cu .vt-ledo{opacity:0!important;transition:opacity .3s ease!important}
+/* the window's light goes off the cloth while the curtains are shut and comes back as they open */
+html.vt.vt-cu #vtFrame .win[class]{opacity:0!important;transition:opacity .45s ease!important}
+/* v368: the music's ‹ › — drawn chevrons in the middle of their circle; on the hand a glowing ring as on every key (it was a filled circle with the sign off its centre) */
+html.vt .vt-more .lab.trk b{position:relative;width:26px;height:26px;background:none!important;color:var(--vt-ink)}
+html.vt .vt-more .lab.trk b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+html.vt .vt-more .lab.trk b::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--vt-rc);box-shadow:var(--vt-rg);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+html.vt .vt-more .lab.trk b:hover::after{opacity:1}
+html.vt .vt-more .lab.trk b:hover{background:none!important;color:var(--vt-ink)!important}
+/* v368: the pause under «Музыка» (a press stops the music; while it is silent the same circle plays it on) */
+html.vt .vt-more .pp{position:absolute;left:50%;top:94px;width:30px;height:30px;margin-left:-15px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--vt-ink)}
+html.vt .vt-more .pp svg{grid-area:1/1;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s ease}
+html.vt .vt-more .pp .pl{fill:currentColor;stroke-width:1.2;opacity:0}
+html.vt .vt-more .pp.play .pl{opacity:1}html.vt .vt-more .pp.play .ps{opacity:0}
+html.vt .vt-more .pp::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--vt-rc);box-shadow:var(--vt-rg);opacity:.35;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+html.vt .vt-more .pp:hover::after{opacity:1}
+/* ===== v368: notes — at rest all stand quiet; the one under the hand lights up (its ring rises), the others step back.
+   Their actions are pill keys with the same ring on the hand ===== */
+html.vt:not(#q1) .oc-ncard .ocn,html.vt:not(#q1) .oc-ncard .ocn.act{position:relative;box-shadow:inset 0 0 0 1px var(--vt-sep)!important;opacity:.8;transition:opacity .45s cubic-bezier(.37,0,.63,1),translate .35s ease}
+html.vt:not(#q1) .oc-ncard .ocn::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--vt-rc);box-shadow:var(--vt-rg);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+html.vt:not(#q1) .oc-ncard .ocn:hover{opacity:1}
+html.vt:not(#q1) .oc-ncard .ocn:hover::after{opacity:1}
+html.vt:not(#q1) .oc-ncard :has(>.ocn:hover)>.ocn:not(:hover){opacity:.5}
+html.vt:not(#q1) .oc-ncard .ocn.gone{opacity:0}
+html.vt:not(#q1) .oc-ncard .ocn span{gap:8px 10px;margin-top:4px}
+html.vt:not(#q1) .oc-ncard .ocn button{position:relative;padding:5px 14px;border-radius:999px;font:400 15px/1.2 'OcTenor','PTSerifCy',sans-serif!important;font-style:normal!important;text-decoration:none!important;color:var(--vt-panink)!important;box-shadow:inset 0 0 0 1px var(--vt-sep)}
+html.vt:not(#q1) .oc-ncard .ocn button::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--vt-rc);box-shadow:var(--vt-rg);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+html.vt:not(#q1) .oc-ncard .ocn button:hover::after{opacity:1}
+/* v368: a word without an action — in the middle, larger, over a soft blur of the whole screen (it was low and hardly seen) */
+.oc-say-veil{position:fixed;inset:0;z-index:2147483199;pointer-events:none;opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1)}
+html.vt .oc-say-veil{background:rgba(20,32,25,.10)}
+/* the screen goes soft round the word the way it does round every menu */
+html.vt.vt-say .shell>*:not(.oc-chpick):not(.vt-bkch):not(.vt-mveil),html.vt.vt-say body>:is(#vtFrame,.vt-ledo),html.vt.vt-say #vtTop>*:not(.med),html.vt.vt-say #vtFrame .vt-lamp{filter:blur(3px);transition:filter .45s ease}
+html.vt.vt-say:not(.vt-drape-go) .vt-drape{filter:blur(3px) drop-shadow(0 0 24px rgba(0,0,0,.42))}
+html.vt .oc-say-veil.on{opacity:1;pointer-events:auto}
+html.vt:not(#q1) .oc-say.mid{bottom:auto!important;top:50%!important;translate:-50% calc(-50% + 14px)!important;padding:26px 40px!important;font-size:21px!important;text-align:center;justify-content:center}
+html.vt:not(#q1) .oc-say.mid.on{translate:-50% -50%!important}
+html.vt:not(#q1) .oc-say.mid span{font-size:21px!important;line-height:1.35}
+/* ===== v368: the photo's hanging keys (lock, remove) answer the hand as the top keys do — quickly and all at once: the key keeps
+   its face, a glowing ring comes round it and its sign glows. (The fill darkened at once while the sign followed over 2.5 s:
+   the trash can came slowly, the lock's body vanished for seconds.) ===== */
+html.vt:not(#q1) .rk-hy .hy-phx .k::before{transition:box-shadow .45s cubic-bezier(.37,0,.63,1)!important}
+html.vt:not(#q1) .rk-hy .hy-phx .k,html.vt:not(#q1) .rk-hy .hy-phx .k *{transition:filter .45s cubic-bezier(.37,0,.63,1),opacity .45s cubic-bezier(.37,0,.63,1)!important}
+html.vt:not(#q1) .rk-hy .hy-phx .k .sh{transition:transform .55s cubic-bezier(.34,1.4,.5,1),filter .45s cubic-bezier(.37,0,.63,1)!important}
+html.vt:not(#q1) .rk-hy .hy-phx .k:hover::before{background:var(--vt-key)!important;box-shadow:0 0 0 1px var(--vt-keyb),0 0 0 2px var(--vt-rc),var(--vt-rg),0 4px 8px rgba(30,20,10,.28)!important}
+html.vt:not(#q1) .rk-hy .hy-phx .k:hover :is(.c,svg,svg *){color:var(--vt-gr)!important;stroke:var(--vt-gr)!important}
+html.vt:not(#q1) .rk-hy .hy-phx .k:hover img:not(.ln){filter:brightness(0) saturate(100%) invert(18%) sepia(22%) saturate(900%) hue-rotate(100deg) brightness(.9) drop-shadow(0 0 1px rgba(23,58,43,.8)) drop-shadow(0 0 4px rgba(23,58,43,.45))!important}
+html.vt:not(#q1) .rk-hy .hy-phx .k:hover svg{filter:drop-shadow(0 0 1px rgba(23,58,43,.85)) drop-shadow(0 0 4px rgba(23,58,43,.45))}

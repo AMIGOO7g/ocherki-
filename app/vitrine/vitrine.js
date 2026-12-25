@@ -103,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v367';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v368';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -250,11 +250,11 @@
   // Where there is no room on the right, «Архив семьи» and «Мои книги» go up under the mat for the while, «Ещё» moves left to
   // where they were, and the keys come after it.
   /* v367: «Письмо» lives in the balloon now, «Крупно» belonged to the old constructor (the size is always one) — both gone from «Ещё» */const ML=[['music','Музыка'],['view','Вид'],['tour','Знакомство'],['mail','Написать'],['file','Файл книги']];
-  const more=mk('div','vt-more','<div class="rod"><i class="rh l"></i><i class="rh r"></i><i class="rb"></i></div>'+ML.map(([k,l])=>`<div class="mi hg" data-m="${k}"><i class="th" style="height:15px"></i><button type="button" class="vk" data-m="${k}" aria-label="${l==='Вид'?'Вид мастерской':l}">${sv(MI[k])}</button>${k==='music'?`<span class="lab trk"><b data-t="prev" role="button" aria-label="Предыдущая мелодия">‹</b><span data-m="music">${l}</span><b data-t="next" role="button" aria-label="Следующая мелодия">›</b></span>`:`<span class="lab" data-m="${k}">${l}</span>`}</div>`).join(''));
+  const more=mk('div','vt-more','<div class="rod"><i class="rh l"></i><i class="rh r"></i><i class="rb"></i></div>'+ML.map(([k,l])=>`<div class="mi hg" data-m="${k}"><i class="th" style="height:15px"></i><button type="button" class="vk" data-m="${k}" aria-label="${l==='Вид'?'Вид мастерской':l}">${sv(MI[k])}</button>${k==='music'?`<span class="lab trk"><b data-t="prev" role="button" aria-label="Предыдущая мелодия"><svg viewBox="0 0 24 24"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg></b><span data-m="music">${l}</span><b data-t="next" role="button" aria-label="Следующая мелодия"><svg viewBox="0 0 24 24"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg></b></span><b class="pp" data-t="pp" role="button" aria-label="Пауза"><svg class="ps" viewBox="0 0 24 24"><path d="M9 7v10M15 7v10"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M9.5 7.2v9.6l7.4-4.8z"/></svg></b>`:`<span class="lab" data-m="${k}">${l}</span>`}</div>`).join(''));
   more.querySelectorAll('.mi').forEach(g=>sway(g,[...g.querySelectorAll('.vk,.lab')]));
   let moreOn=false,mT=[];const mAn=[];
   const musicOn=()=>/pause|❚|stop|пауза/i.test(document.getElementById('transportPlayBtn')?.getAttribute('aria-label')||'')||document.getElementById('musicBtn')?.getAttribute('aria-expanded')==='true';
-  const markMusic=()=>more.querySelector('.vk[data-m="music"]')?.classList.toggle('on',musicOn());
+  const markMusic=()=>{const on=musicOn();more.querySelector('.vk[data-m="music"]')?.classList.toggle('on',on);const pp=more.querySelector('.pp');if(pp){pp.classList.toggle('play',!on);pp.setAttribute('aria-label',on?'Пауза':'Играть');}};
   const hgOf=k=>top.querySelector(`.hk[data-k="${k}"]`);
   // the keys stand at one equal step from each other (the step the widest neighbours need)
   // «Ещё» opens a second row: a thin rod hung from the top on two threads, below the first row (it never crosses its keys or names);
@@ -287,6 +287,7 @@
       mT.push(setTimeout(()=>{if(!moreOn){more.classList.remove('on');mAn.splice(0).forEach(a=>{try{a.cancel();}catch(_){}});}},440+items.length*40+40));}
     sync();};
   more.addEventListener('click',e=>{e.stopPropagation();const click=id=>document.getElementById(id)?.click();
+    /* v368: the pause under «Музыка» — stops the music, a second press plays on */const pp=e.target.closest('[data-t="pp"]');if(pp){if(musicOn())click('transportPlayBtn');else if(document.getElementById('musicBtn')?.getAttribute('aria-expanded')!=='true'){click('musicBtn');setTimeout(()=>click('transportPlayBtn'),120);}else click('transportPlayBtn');setTimeout(markMusic,350);return;}
     const tb=e.target.closest('[data-t]');if(tb){if(document.getElementById('musicBtn')?.getAttribute('aria-expanded')!=='true')click('musicBtn');setTimeout(()=>{click(tb.dataset.t==='next'?'transportNextBtn':'transportBackBtn');setTimeout(markMusic,400);},120);return;}
     const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;
     if(m==='music'){if(document.getElementById('musicBtn')?.getAttribute('aria-expanded')!=='true'){click('musicBtn');setTimeout(()=>{click('transportPlayBtn');setTimeout(markMusic,300);},120);}else{click('transportPlayBtn');setTimeout(markMusic,300);}return;}
