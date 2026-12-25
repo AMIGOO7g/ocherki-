@@ -126,18 +126,21 @@
     go();}
   /* v368: the screen is ready when it stands still and every picture on it is there (no picture coming in after the curtains open) */
   const pics=()=>{const W=innerWidth,Hh=innerHeight;/* v375: a photograph still waiting for its small copy shows an empty cell (a clear gif stands in its place) — wait for it too */for(const im of document.images){if(im.complete&&!(im.closest('.hy-fc')&&im.getAttribute('src')?.startsWith('data:image/gif')))continue;const r=im.getBoundingClientRect();if(r.width<4||r.right<0||r.left>W||r.bottom<0||r.top>Hh)continue;if(getComputedStyle(im).visibility==='hidden')continue;return false;}return true;};
-  function quiet(cb){let n=0,t=performance.now(),last=t;const t0=t;(function f(){oRAF(()=>{const x=performance.now();n=x-last<22?n+1:0;last=x;if(n>=4||x-t0>900)cb();else f();});})();}
-  function drape(from,to,run){const D=window.OC_DRAPE;flying=true;light(to);calmOn();H.classList.add('vt-cu');
-    D.close(from,()=>{window.__ocDrapeShut=true;H.classList.add('cam-live');H.dataset.camTo=to;window.__ocCam=true;fastOn();try{run();}catch(e){console.error(e);}
-      let last='';const t0=performance.now();settle(()=>{if(!at(to))return false;if((!pics()||(to==='book'&&document.querySelector('.bk-stripv')&&document.querySelector('.bk-stripv').dataset.out!=='1'))&&performance.now()-t0<2500)return false;loose=true;const d=spot(to,from);loose=false;if(!d)return performance.now()-t0>500;const k=[d.x,d.y,d.w,d.h].map(Math.round).join();const ok=k===last;last=k;return ok;},3000).then(()=>{
+  /* v379: three smooth frames, a third of a second at most (it waited up to 0.9 s) */function quiet(cb){let n=0,t=performance.now(),last=t;const t0=t;(function f(){oRAF(()=>{const x=performance.now();n=x-last<22?n+1:0;last=x;if(n>=3||x-t0>300)cb();else f();});})();}
+  function drape(from,to,run){const D=window.OC_DRAPE;flying=true;light(to);calmOn();H.classList.add('vt-cu');const tC0=performance.now();let tClose=0;
+    D.close(from,()=>{tClose=performance.now()-tC0;window.__ocDrapeShut=true;H.classList.add('cam-live');H.dataset.camTo=to;window.__ocCam=true;fastOn();try{run();}catch(e){console.error(e);}
+      let last='';const t0=performance.now();const TL=window.__ocTL=[['run',0]];const tl=k=>{if(!TL.some(x=>x[0]===k))TL.push([k,Math.round(performance.now()-t0)]);};settle(()=>{if(!at(to))return false;tl('at');if(pics())tl('pics');if((!pics()||(to==='book'&&document.querySelector('.bk-stripv')&&document.querySelector('.bk-stripv').dataset.out!=='1'))&&performance.now()-t0<2500)return false;loose=true;const d=spot(to,from);loose=false;if(!d)return performance.now()-t0>500;const k=[d.x,d.y,d.w,d.h].map(Math.round).join();const ok=k===last;last=k;return ok;},3000).then(()=>{tl('settled');
         /* v374: behind the shut curtains the screen is laid out to the end before they open: every motion is finished at once and new
            ones too, transitions are off, and they wait until nothing on the boards has changed for 0.4 s (at most 4 s) — the work
            shows ready when the cloth parts, its comings are not played to nobody */
         const t1=performance.now();let lastM=t1;H.classList.add('vt-shut');
-        const mo=new MutationObserver(l=>{for(const m of l){if(!keep(m.target.nodeType===1?m.target:m.target.parentElement)){lastM=performance.now();return;}}});
-        mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','src','hidden']});
-        (function fin(){const n=finishAll(),x=performance.now();if(n)lastM=x;if((x-t1<350||x-lastM<400)&&x-t1<4000){oST(fin,16);return;}mo.disconnect();H.classList.remove('vt-shut');fastOff();window.__ocCam=false;H.classList.remove('cam-live');delete H.dataset.camTo;
-          /* v369: they open only on a quiet screen — four smooth frames in a row (late work under an opening curtain made it stutter) */quiet(()=>{window.__ocDrapeShut=false;H.classList.remove('vt-cu');D.open(to,()=>{flying=false;calmOff();unlight();const q=queued;queued=null;if(q)whenCalm(q);});});})();});});}
+        /* v379: only a real change in sight counts — an attribute set to the value it had, the journal, a thing off the screen or hidden
+           (the little spreads of the strip filling far out of view, a counter rewritten with the same number) kept them shut to the 4 s cap */
+        const seen=e=>{if(!e||keep(e)||e.closest?.('.oc-journal'))return false;try{if(e.checkVisibility&&!e.checkVisibility())return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight;}catch(_){return true;}};
+        const mo=new MutationObserver(l=>{for(const m of l){if(m.type==='attributes'&&m.oldValue===m.target.getAttribute(m.attributeName))continue;if(seen(m.target.nodeType===1?m.target:m.target.parentElement)){lastM=performance.now();return;}}});
+        mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['class','src','hidden']});
+        (function fin(){const n=finishAll(),x=performance.now();if(n)lastM=x;if((x-t1<150||x-lastM<200)&&x-t1<2500){oST(fin,16);return;}mo.disconnect();tl('calm');H.classList.remove('vt-shut');fastOff();window.__ocCam=false;H.classList.remove('cam-live');delete H.dataset.camTo;
+          /* v369: they open only on a quiet screen — four smooth frames in a row (late work under an opening curtain made it stutter) */quiet(()=>{tl('quiet');/* v379: the journal gets each phase of the change, to measure it on the author's own computer */try{const g=k=>(TL.find(x=>x[0]===k)||[0,0])[1],f=x=>(x/1000).toFixed(1);window.OCHERKI_JOURNAL?.add('переход','→ '+({write:'Писать',manuscript:'Рукопись',book:'Книга'}[to]||to)+': до открытия штор '+f(performance.now()-t0+tClose)+' с (шторы '+f(tClose)+', новый экран '+f(g('at'))+', фото и место '+f(g('settled')-g('at'))+', тишина '+f(g('quiet')-g('settled'))+')',0);}catch(_){}window.__ocDrapeShut=false;H.classList.remove('vt-cu');D.open(to,()=>{flying=false;calmOff();unlight();const q=queued;queued=null;if(q)whenCalm(q);});});})();});});}
   // the book is laid out before the camera goes up to it (a book being laid out under a flying camera froze the flight); if that
   // takes longer than a moment the girl runs in the middle meanwhile
   function prep(go){let fresh=0;try{fresh=window.__ocherkiBook?.fresh?.()||0;}catch(_){}const steps=window.__ocherkiBookInSteps;
@@ -160,6 +163,15 @@
   function warm(){try{const B=window.__ocherkiBook;if(!B||flying||!H.classList.contains('vt')||mode()!=='write'||B.fresh())return;B.ready();warmPics();}catch(_){}}
   /* v346: no idle laying-out in the background any more (it ran every few seconds and slowed the leafing and the typing) — only when the hand goes to the key */
   addEventListener('pointerover',e=>{if(e.target?.closest?.('#vtTop .vk[data-k="manuscript"],#vtTop .vk[data-k="book"]'))oRAF(warm);},true);
+  /* v379: as the constructor comes in, the little copies of every photograph are made at once (in the browser's background), so the first
+     «Рукопись» does not wait for them behind the curtains */
+  /* and the book is laid out once now, with its little spreads, so that the first «Рукопись» or «Книга» shows it at once (it was laid out
+     behind the shut curtains: more than a second on a big book) */
+  let warmN=0;function warmAll(){const idl=window.requestIdleCallback||(f=>oST(()=>f({timeRemaining:()=>10}),60));const again=()=>{if(++warmN<40)oST(warmAll,1000);};
+    idl(()=>{try{const B=window.__ocherkiBook;if(!B||!B.structure?.()||flying||mode()!=='write'){again();return;}if(warmN<99){warmN=99;warmPics();}if(!B.fresh())B.ready();const n=B.fresh?.()||0;if(!n){warmN=0;again();return;}let k=0;
+      (function th(dl){if(flying)return;try{while(k<n&&dl.timeRemaining()>6){B.thumb?.(k);k++;}}catch(_){return;}if(k<n)idl(th,{timeout:2000});})({timeRemaining:()=>0});
+    }catch(_){}},{timeout:2500});}
+  addEventListener('vt-drape-in',()=>oST(warmAll,800),{once:true});
   window.OC_CAM={raw:m=>raw?.(m),go:cam,mode,flying:()=>flying||pend>0,anims:()=>anims};
   const wrap=()=>{const f=window.OCHERKI_SET_MODE;if(!f||f._cam)return;const g=m=>cam(m,x=>f(x));g._cam=true;g._soon=true;window.OCHERKI_SET_MODE=g;raw=f;};
   wrap();setInterval(wrap,1000);

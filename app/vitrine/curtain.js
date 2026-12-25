@@ -9,10 +9,10 @@
   const oRAF=window.requestAnimationFrame.bind(window),oST=window.setTimeout.bind(window);
   /* v369: at rest the curtains are the still curtains as they were (the same picture at its own size, the same folds); between
      the screens the cloth is held at its leading edge and comes out from behind the side as it closes, so the folds keep their size */
-  const vs=`attribute vec2 a;uniform float side,t0c,t0o,tt,wF,wT,wC,bel;uniform vec2 res;varying vec2 uv;varying vec2 pd;varying vec2 sp;
+  const vs=`attribute vec2 a;uniform float side,t0c,t0o,tt,wF,wT,wC,bel,sc,so;uniform vec2 res;varying vec2 uv;varying vec2 pd;varying vec2 sp;
 float spring(float x,float z){if(x<=0.)return 0.;float w=7.2;float s=sqrt(1.-z*z);return 1.-exp(-z*w*x)*(cos(w*s*x)+z/s*sin(w*s*x));}
 void main(){float u=a.x,y=a.y;float lag=0.24*pow(y,1.2);float z=mix(0.72,0.62,y);
- float c=spring((tt-t0c-lag)/0.95,z);float o=spring((tt-t0o-lag)/1.05,z);
+ float c=spring(((tt-t0c)*sc-lag)/0.95,z);float o=spring(((tt-t0o)*so-lag)/1.05,z);
  float w=wF+(wC-wF)*c-(wC-wT)*o;w=clamp(w,min(wF,wT)-(wC-min(wF,wT))*0.06,wC+(wC-min(wF,wT))*0.06);
  float mv=abs(c*(1.-c))*4.*(1.-step(1.,c))+abs(o*(1.-o))*4.*step(0.001,o)*(1.-step(1.,o));
  float x=u*w+u*u*sin(y*3.14159)*bel*mv;float X=side<0.?x:res.x-x;
@@ -34,7 +34,8 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.){v=1.-v;}
   const NX=80,NY=60,pts=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)[[i,j],[i+1,j],[i,j+1],[i+1,j],[i+1,j+1],[i,j+1]].forEach(([p,q])=>pts.push(p/NX,q/NY));
   const bf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,bf);g.bufferData(g.ARRAY_BUFFER,new Float32Array(pts),g.STATIC_DRAW);
   const al=g.getAttribLocation(pr,'a');g.enableVertexAttribArray(al);g.vertexAttribPointer(al,2,g.FLOAT,false,0,0);
-  const U={};['side','t0c','t0o','tt','wF','wT','wC','bel','res','natW','uI','green','texW','lp','lr','ga'].forEach(n=>U[n]=g.getUniformLocation(pr,n));
+  const U={};['side','t0c','t0o','tt','wF','wT','wC','bel','sc','so','res','natW','uI','green','texW','lp','lr','ga'].forEach(n=>U[n]=g.getUniformLocation(pr,n));
+  /* v379: between the screens the cloth moves faster — shut in 0.4 s, the opening settled in 1 s (it was 1.5 s and 1.8 s) */const SC=1.5,SO=1.78;
   // the width each screen keeps the curtains at (the still curtains' widths)
   const REST={write:250,book:250,manuscript:160};
   const mode=()=>H.dataset.vtm in REST?H.dataset.vtm:'write';
@@ -52,7 +53,7 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.){v=1.-v;}
   const now=()=>performance.now()/1000;
   function draw(t){if(!ready)return;size();g.viewport(0,0,cv.width,cv.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
     const green=H.dataset.vt==='g';g.uniform2f(U.res,W,Hh);g.uniform1f(U.tt,t);g.uniform1f(U.t0c,st.t0c);g.uniform1f(U.t0o,st.t0o);
-    g.uniform1f(U.wF,st.wF);g.uniform1f(U.wT,st.wT);g.uniform1f(U.bel,W*10/1600);
+    g.uniform1f(U.wF,st.wF);g.uniform1f(U.wT,st.wT);g.uniform1f(U.sc,st.sc||1);g.uniform1f(U.so,SO);g.uniform1f(U.bel,W*10/1600);
     /* v375: day ↔ evening the cloth changes over the same .8 s as everything else (it switched at once): the old cloth is drawn, the new one over it, fading in */const gm=gMix(green);
     /* v372: the lamp light sits round each lamp, where the lamp is on the screen */const lm=[...document.querySelectorAll('#vtFrame .vt-lamp')].map(e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.bottom-r.width/2];});
     const L1=lm[0]||[-9999,-9999],L2=lm[1]||L1;g.uniform4f(U.lp,L1[0],L1[1],L2[0],L2[1]);g.uniform1f(U.lr,W*230/2133);
@@ -86,10 +87,10 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.){v=1.-v;}
   function run(){if(!raf)raf=oRAF(loop);}
   const API={ok:false,
     // close over the screen; cb once wholly shut
-    close(from,cb){if(!entered){entered=true;anim=false;try{dispatchEvent(new Event('vt-drape-in'));}catch(_){}}size();const w=REST[from]||REST[mode()];anim=true;H.classList.add('vt-drape-go');st={t0c:now(),t0o:1e9,wF:w,wT:w};run();
-      hold=false;const t=stillAfter(w);oST(()=>{draw(now());hold=true;try{cb&&cb();}catch(e){console.error(e);}},t*1000);},
+    close(from,cb){if(!entered){entered=true;anim=false;try{dispatchEvent(new Event('vt-drape-in'));}catch(_){}}size();const w=REST[from]||REST[mode()];anim=true;H.classList.add('vt-drape-go');st={t0c:now(),t0o:1e9,wF:w,wT:w,sc:SC};run();
+      /* v379: the new screen is put behind them the moment they meet (it is only shown, not built: the swing goes on undisturbed) */hold=false;const t=shutAfter(w)/SC+.03,ts=stillAfter(w)/SC;oST(()=>{try{cb&&cb();}catch(e){console.error(e);}},t*1000);oST(()=>{if(st.t0o>1e8){draw(now());hold=true;}},ts*1000);},
     // open onto the screen that is laid out behind; cb once still
-    open(to,cb){size();hold=false;st.wT=REST[to]||REST[mode()];st.t0o=now();run();const t=settledAfter();
+    open(to,cb){size();hold=false;st.wT=REST[to]||REST[mode()];st.t0o=now();run();const t=settledAfter()/SO;
       oST(()=>{anim=false;H.classList.remove('vt-drape-go');rest();cb&&cb();},t*1000);},
     busy:()=>anim};
   window.OC_DRAPE=API;

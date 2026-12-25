@@ -100,17 +100,20 @@
       if(b[0]===0x89&&b[1]===0x50)return [b[16]<<24|b[17]<<16|b[18]<<8|b[19],b[20]<<24|b[21]<<16|b[22]<<8|b[23]];
       if(b[0]===0xFF&&b[1]===0xD8){let i=2;while(i+9<b.length){if(b[i]!==0xFF){i++;continue;}const m=b[i+1];if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC){const h=b[i+5]<<8|b[i+6],w=b[i+7]<<8|b[i+8];let o=1;
           /* EXIF turns are not read here: a turned phone photo is drawn by createImageBitmap upright, so a wrong guess only sizes it a little off */return w&&h?[w,h,o]:null;}i+=2+(b[i+2]<<8|b[i+3]);}}}catch(_){}return null;}
+  /* v379: a tiny copy is kept in the browser too (by the photo's size, type and a sample of its bytes), so the next visit has every
+     little page of the Рукопись at once; and it no longer waits for the screen copy of a big original (it waited up to 14 s in turns
+     of 0.35 s, and «Рукопись» stood shut waiting for its pictures) — the original is decoded once, already small */
+  const tkey=async(long,blob)=>{let h=2166136261>>>0;try{const n=blob.size,m=Math.max(0,(n>>1)-2048),b=new Uint8Array(await blob.slice(m,Math.min(n,m+4096)).arrayBuffer());for(let i=0;i<b.length;i++){h^=b[i];h=Math.imul(h,16777619)>>>0;}}catch(_){}return 't'+long+'|'+blob.size+'|'+blob.type+'|'+h.toString(36);};
   async function tmake(k,src,long){let blob=await (await fetch(src)).blob();long=long||420;
     const body=long+'|'+blob.size+'|'+blob.type;const same=byBody.get(body);if(same){tinies.set(k,same);return;}
-    {const cp=copyByBody.get(blob.size+'|'+blob.type);if(cp&&cp!==src)blob=await (await fetch(cp)).blob();
-      /* a big original whose screen copy is still being made waits for it (a little while at most) */
-      else if(blob.size>MIN&&(queue.length||busy)&&(tries.get(k)||0)<40){tries.set(k,(tries.get(k)||0)+1);throw LATER;}}
+    const ik=await tkey(long,blob);{const kept=await idbGet(ik);if(kept&&kept instanceof Blob){const u=URL.createObjectURL(kept);tinies.set(k,u);byBody.set(body,u);return;}}
+    {const cp=copyByBody.get(blob.size+'|'+blob.type);if(cp&&cp!==src)blob=await (await fetch(cp)).blob();}
     let wh=await dims(blob),bmp;if(!wh){bmp=await createImageBitmap(blob);wh=[bmp.width,bmp.height];bmp.close?.();}
     const [w,h]=wh,s=Math.min(1,long/Math.max(w,h));
     if(s>=.85&&blob.size<(long>600?600000:120000)){tinies.set(k,src);return;}
     const W=Math.max(1,Math.round(w*s)),H=Math.max(1,Math.round(h*s));bmp=await createImageBitmap(blob,{resizeWidth:W,resizeQuality:'medium',imageOrientation:'from-image'});/* only the width: a photo turned by its EXIF keeps its proportions */
     const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0);bmp.close?.();
-    const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));c.width=c.height=0;const u=out?URL.createObjectURL(out):src;tinies.set(k,u);if(out)byBody.set(body,u);}
+    const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));c.width=c.height=0;const u=out?URL.createObjectURL(out):src;tinies.set(k,u);if(out){byBody.set(body,u);idbPut(ik,out);}}
   const LATER=new Error('later'),tries=new Map();
   function tpump(){if(tbusy||!tq.length)return;tbusy=true;const it=tq.shift(),[k,src,long]=it;
     tmake(k,src,long).catch(e=>{if(e===LATER){tq.push(it);return;}tinies.set(k,src);}).finally(()=>{tbusy=false;clearTimeout(tT);tT=setTimeout(()=>{try{window.dispatchEvent(new Event('oc-tiny'));}catch(_){}},tq.length?400:30);if(tq.length)setTimeout(tpump,tq.every(x=>(tries.get(x[0])||0)>0&&!tinies.get(x[0]))?350:0);});}
