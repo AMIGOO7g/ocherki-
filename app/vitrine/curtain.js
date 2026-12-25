@@ -7,27 +7,29 @@
   let g=null;try{g=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true});}catch(_){}
   if(!g)return;
   const oRAF=window.requestAnimationFrame.bind(window),oST=window.setTimeout.bind(window);
-  const vs=`attribute vec2 a;uniform float side,t0c,t0o,tt,wF,wT,wC,bel;uniform vec2 res;varying vec2 uv;varying float comp;
+  /* v369: at rest the curtains are the still curtains as they were (the same picture at its own size, the same folds); between
+     the screens the cloth is held at its leading edge and comes out from behind the side as it closes, so the folds keep their size */
+  const vs=`attribute vec2 a;uniform float side,t0c,t0o,tt,wF,wT,wC,bel;uniform vec2 res;varying vec2 uv;varying vec2 pd;
 float spring(float x,float z){if(x<=0.)return 0.;float w=7.2;float s=sqrt(1.-z*z);return 1.-exp(-z*w*x)*(cos(w*s*x)+z/s*sin(w*s*x));}
-void main(){float u=a.x,y=a.y;float lag=0.24*pow(y,1.2);float z=mix(0.72,0.50,y);
+void main(){float u=a.x,y=a.y;float lag=0.24*pow(y,1.2);float z=mix(0.72,0.62,y);
  float c=spring((tt-t0c-lag)/0.95,z);float o=spring((tt-t0o-lag)/1.05,z);
  float w=wF+(wC-wF)*c-(wC-wT)*o;w=clamp(w,min(wF,wT)-(wC-min(wF,wT))*0.06,wC+(wC-min(wF,wT))*0.06);
  float mv=abs(c*(1.-c))*4.*(1.-step(1.,c))+abs(o*(1.-o))*4.*step(0.001,o)*(1.-step(1.,o));
  float x=u*w+u*u*sin(y*3.14159)*bel*mv;float X=side<0.?x:res.x-x;
- uv=vec2(u,y);comp=clamp(1.-(w-wT)/(wC-wT),0.,1.);
+ uv=vec2(u,y);pd=vec2(u*w,w);
  gl_Position=vec4(X/res.x*2.-1.,1.-y*2.,0.,1.);}`;
-  const fs=`precision highp float;uniform sampler2D tex;uniform float side,rep,la,cool;varying vec2 uv;varying float comp;
-void main(){float u=uv.x*rep;u=1.-abs(1.-mod(u,2.));if(side>0.)u=1.-u;
- vec3 c=texture2D(tex,vec2(u,uv.y)).rgb;float l=dot(c,vec3(.333));
- c*=max(0.,1.+comp*0.55*(l-la)/la);c=mix(c,vec3(dot(c,vec3(.333))),cool)*(1.+cool*0.35);
- float edge=smoothstep(0.0,0.022,1.-uv.x);c*=mix(0.88,1.,edge);
+  const fs=`precision highp float;uniform sampler2D tex;uniform float side,natW,uI,green,gx;uniform vec2 res;varying vec2 uv;varying vec2 pd;
+void main(){float u=uI-(pd.y-pd.x)/natW;u=1.-abs(1.-mod(u,2.));float v=uv.y;if(side>0.){v=1.-v;}
+ vec3 c=texture2D(tex,vec2(u,v)).rgb;
+ if(green>.5){vec2 q=vec2((pd.x-gx)/150.,(uv.y*res.y-res.y*.2)/380.);float g=max(0.,1.-length(q))*.42;
+  c=mix(c,1.-(1.-c)*(1.-vec3(150.,210.,170.)/255.),g);c*=1.-.34*max(0.,(uv.y-.4)/.6);}
  gl_FragColor=vec4(c,1.);}`;
   const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o;};
   let pr;try{pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,vs));g.attachShader(pr,sh(g.FRAGMENT_SHADER,fs));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw new Error('link');g.useProgram(pr);}catch(e){console.warn('drape',e);return;}
   const NX=80,NY=60,pts=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)[[i,j],[i+1,j],[i,j+1],[i+1,j],[i+1,j+1],[i,j+1]].forEach(([p,q])=>pts.push(p/NX,q/NY));
   const bf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,bf);g.bufferData(g.ARRAY_BUFFER,new Float32Array(pts),g.STATIC_DRAW);
   const al=g.getAttribLocation(pr,'a');g.enableVertexAttribArray(al);g.vertexAttribPointer(al,2,g.FLOAT,false,0,0);
-  const U={};['side','t0c','t0o','tt','wF','wT','wC','bel','res','rep','la','cool'].forEach(n=>U[n]=g.getUniformLocation(pr,n));
+  const U={};['side','t0c','t0o','tt','wF','wT','wC','bel','res','natW','uI','green','gx'].forEach(n=>U[n]=g.getUniformLocation(pr,n));
   // the width each screen keeps the curtains at (the still curtains' widths)
   const REST={write:250,book:250,manuscript:160};
   const mode=()=>H.dataset.vtm in REST?H.dataset.vtm:'write';
@@ -35,7 +37,7 @@ void main(){float u=uv.x*rep;u=1.-abs(1.-mod(u,2.));if(side>0.)u=1.-u;
   const TX={};let ready=false;
   const load=(k,f)=>new Promise(r=>{const im=new Image();im.decoding='async';im.onload=()=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);
     [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]].forEach(([p,v])=>g.texParameteri(g.TEXTURE_2D,p,v));
-    g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);TX[k]=t;r(true);};im.onerror=()=>r(false);im.src=base+f;});
+    g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);TX[k]={t,w:im.naturalWidth,h:im.naturalHeight};r(true);};im.onerror=()=>r(false);im.src=base+f;});
   // the picture: its size follows the screen (sharp on a 4K screen, never more than it needs)
   let W=0,Hh=0;
   function size(){const w=innerWidth,h=innerHeight;let k=1;try{const fe=window.frameElement;if(fe)k=fe.getBoundingClientRect().width/w||1;}catch(_){}
@@ -46,29 +48,34 @@ void main(){float u=uv.x*rep;u=1.-abs(1.-mod(u,2.));if(side>0.)u=1.-u;
   function draw(t){if(!ready)return;size();g.viewport(0,0,cv.width,cv.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
     const green=H.dataset.vt==='g';g.uniform2f(U.res,W,Hh);g.uniform1f(U.tt,t);g.uniform1f(U.t0c,st.t0c);g.uniform1f(U.t0o,st.t0o);
     g.uniform1f(U.wF,st.wF);g.uniform1f(U.wT,st.wT);g.uniform1f(U.bel,W*10/1600);
-    g.uniform1f(U.rep,1.5);g.uniform1f(U.la,green?.13:.80);g.uniform1f(U.cool,green?0:.18);
-    [[-1,green?TX.gl:TX.cr],[1,green?TX.gr:TX.cr]].forEach(([s,t])=>{g.bindTexture(g.TEXTURE_2D,t);g.uniform1f(U.side,s);g.uniform1f(U.wC,WC(s));g.drawArrays(g.TRIANGLES,0,pts.length/2);});}
+    const T=green?TX.gn:TX.iv,nat=T.w/T.h*Hh;g.uniform1f(U.natW,nat);g.uniform1f(U.uI,250/nat);g.uniform1f(U.green,green?1:0);g.uniform1f(U.gx,.7*REST[mode()]);
+    g.bindTexture(g.TEXTURE_2D,T.t);[-1,1].forEach(s=>{g.uniform1f(U.side,s);g.uniform1f(U.wC,WC(s));g.drawArrays(g.TRIANGLES,0,pts.length/2);});}
   /* the two halves meet on the medallion's line: the left one reaches past it under the right one */const WC=s=>W/2+W*(s<0?44:6)/1600;
   function rest(){if(anim)return;const w=REST[mode()];st={t0c:-100,t0o:-100,wF:w,wT:w};draw(0);}
   // the same spring as on the card, to know when the two halves are wholly shut (no gap along the whole height)
   const spring=(x,z)=>{if(x<=0)return 0;const w=7.2,s=Math.sqrt(1-z*z);return 1-Math.exp(-z*w*x)*(Math.cos(w*s*x)+z/s*Math.sin(w*s*x));};
   function shutAfter(wF){const thr=(W-2*wF+W*8/1600)/(WC(-1)+WC(1)-2*wF);let last=0;
-    for(let t=0;t<4;t+=1/120){for(let j=0;j<=10;j++){const y=j/10,c=spring((t-0.24*Math.pow(y,1.2))/0.95,0.72+(0.50-0.72)*y);if(c<thr){last=t;break;}}}return last+1/60;}
+    for(let t=0;t<4;t+=1/120){for(let j=0;j<=10;j++){const y=j/10,c=spring((t-0.24*Math.pow(y,1.2))/0.95,0.72+(0.62-0.72)*y);if(c<thr){last=t;break;}}}return last+1/60;}
   function settledAfter(){const wC=WC(-1),wT=st.wT;let last=0;
-    for(let t=0;t<5;t+=1/60){for(let j=0;j<=10;j++){const y=j/10,o=spring((t-0.24*Math.pow(y,1.2))/1.05,0.72+(0.50-0.72)*y);if(Math.abs(1-o)*(wC-wT)>0.4){last=t;break;}}}return last+1/30;}
-  function loop(){raf=0;if(!anim)return;draw(now());raf=oRAF(loop);}
+    for(let t=0;t<5;t+=1/60){for(let j=0;j<=10;j++){const y=j/10,o=spring((t-0.24*Math.pow(y,1.2))/1.05,0.72+(0.62-0.72)*y);if(Math.abs(1-o)*(wC-wT)>0.4){last=t;break;}}}return last+1/30;}
+  // v369: the moment the closed curtains have wholly stopped swinging (the new screen is laid out only then: work laid on the
+  // swing made the last of it stutter)
+  function stillAfter(wF){const wc=WC(1),dw=wc-wF,lo=wF-dw*0.06,hi=wc+dw*0.06;let last=0;
+    for(let t=0;t<5;t+=1/120){for(let j=0;j<=10;j++){const y=j/10,c=spring((t-0.24*Math.pow(y,1.2))/0.95,0.72+(0.62-0.72)*y);const w=Math.min(hi,Math.max(lo,wF+dw*c));if(Math.abs(w-wc)>2){last=t;break;}}}return last+1/30;}
+  let hold=false;
+  function loop(){raf=0;if(!anim||hold)return;draw(now());raf=oRAF(loop);}
   function run(){if(!raf)raf=oRAF(loop);}
   const API={ok:false,
     // close over the screen; cb once wholly shut
     close(from,cb){size();const w=REST[from]||REST[mode()];anim=true;H.classList.add('vt-drape-go');st={t0c:now(),t0o:1e9,wF:w,wT:w};run();
-      const t=shutAfter(w);oST(()=>{try{cb&&cb();}catch(e){console.error(e);}},t*1000);},
+      hold=false;const t=stillAfter(w);oST(()=>{draw(now());hold=true;try{cb&&cb();}catch(e){console.error(e);}},t*1000);},
     // open onto the screen that is laid out behind; cb once still
-    open(to,cb){size();st.wT=REST[to]||REST[mode()];st.t0o=now();run();const t=settledAfter();
+    open(to,cb){size();hold=false;st.wT=REST[to]||REST[mode()];st.t0o=now();run();const t=settledAfter();
       oST(()=>{anim=false;H.classList.remove('vt-drape-go');rest();cb&&cb();},t*1000);},
     busy:()=>anim};
   window.OC_DRAPE=API;
   const put=()=>{if(!document.body){setTimeout(put,30);return;}document.body.appendChild(cv);
-    Promise.all([load('cr','curtain-cream.webp'),load('gl','curtain-g-l.webp'),load('gr','curtain-g-r.webp')]).then(ok=>{if(ok.includes(false))return;ready=true;API.ok=true;rest();H.classList.add('vt-drape-on');});};
+    Promise.all([load('iv','curtain-ivory.webp'),load('gn','curtain-green.webp')]).then(ok=>{if(ok.includes(false))return;ready=true;API.ok=true;rest();H.classList.add('vt-drape-on');});};
   put();
   // a new light (the lamp), a new screen without the curtains (moved by the keys of the sheet), a new size: drawn again at rest
   new MutationObserver(()=>{if(!anim)rest();}).observe(H,{attributes:true,attributeFilter:['data-vt','data-vtd','data-vtm']});

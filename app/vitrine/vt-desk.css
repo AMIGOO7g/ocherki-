@@ -886,3 +886,15 @@ html.vt:not(#q1) .rk-hy .hy-phx .k:hover::before{background:var(--vt-key)!import
 html.vt:not(#q1) .rk-hy .hy-phx .k:hover :is(.c,svg,svg *){color:var(--vt-gr)!important;stroke:var(--vt-gr)!important}
 html.vt:not(#q1) .rk-hy .hy-phx .k:hover img:not(.ln){filter:brightness(0) saturate(100%) invert(18%) sepia(22%) saturate(900%) hue-rotate(100deg) brightness(.9) drop-shadow(0 0 1px rgba(23,58,43,.8)) drop-shadow(0 0 4px rgba(23,58,43,.45))!important}
 html.vt:not(#q1) .rk-hy .hy-phx .k:hover svg{filter:drop-shadow(0 0 1px rgba(23,58,43,.85)) drop-shadow(0 0 4px rgba(23,58,43,.45))}
+/* ===== v369: the curtains stand in the room exactly where the still curtains stood (over what they covered), with their shadow ===== */
+html.vt .vt-drape[class]{z-index:2147483108;filter:drop-shadow(0 0 14px rgba(40,30,15,.52)) drop-shadow(0 0 4px rgba(40,30,15,.4))}
+html.vt[data-vt="g"] .vt-drape[class]{filter:drop-shadow(0 0 14px rgba(0,0,0,.7)) drop-shadow(0 0 4px rgba(0,0,0,.55))}
+html.vt:is(.vt-nv,.vt-menu,.vt-say):not(.vt-drape-go) .vt-drape[class]{filter:blur(3px) drop-shadow(0 0 14px rgba(40,30,15,.52))}
+html.vt[data-vt="g"]:is(.vt-nv,.vt-menu,.vt-say):not(.vt-drape-go) .vt-drape[class]{filter:blur(3px) drop-shadow(0 0 14px rgba(0,0,0,.7))}
+html.vt.vt-drape-on .vt-lglow[class]{z-index:2147483104}
+/* v369: the keys of «Ещё» (the second thread) are solid in the evening whether resting, under the hand or on — they hang over the
+   spread of «Рукопись», and a see-through key showed the white page through it; their words keep a soft dark edge so that
+   they read on a white page too */
+html.vt[data-vt="g"] .vt-more .vk:not(#q1):not(#q2){background:#11291e!important}
+html.vt[data-vt="g"] .vt-more .lab{background:#11291e;border-radius:999px;padding:1px 9px 2px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+html.vt[data-vt="g"] .vt-more .pp:not(#q1){background:#11291e;border-radius:50%}
