@@ -170,5 +170,12 @@
   b.addEventListener('click',e=>{e.stopPropagation();go(!isFull());});
   document.body.appendChild(b);sync();
   P.addEventListener('fullscreenchange',sync);P.addEventListener('webkitfullscreenchange',sync);
-  document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest?.('#vtStart .vs-go,#vtStart .vs-nw')&&!isFull())go(true);},true);
+  /* v373: entering the constructor: the screen goes quietly dark, the browser turns to the whole screen under the dark, the page
+     settles to its new size, and the dark melts away (the jump of the size was seen) */
+  window.OC_FSENTER=cb=>{if(isFull()||!(P.documentElement.requestFullscreen||P.documentElement.webkitRequestFullscreen)){cb();return;}
+    const v=P.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#2b2c2a;opacity:0;pointer-events:none';P.body.appendChild(v);
+    const E='cubic-bezier(.37,0,.63,1)',a=v.animate([{opacity:0},{opacity:1}],{duration:280,easing:E,fill:'forwards'});
+    let done=false;const after=()=>{if(done)return;done=true;P.removeEventListener('fullscreenchange',after);P.removeEventListener('webkitfullscreenchange',after);
+      setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{cb();}catch(e){console.error(e);}v.animate([{opacity:1},{opacity:0}],{duration:750,easing:E,fill:'forwards'}).onfinish=()=>v.remove();})),220);};
+    a.onfinish=()=>{P.addEventListener('fullscreenchange',after);P.addEventListener('webkitfullscreenchange',after);go(true);setTimeout(after,1200);};};
 })();

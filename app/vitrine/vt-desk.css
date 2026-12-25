@@ -913,3 +913,19 @@ html.vt.vt-say body>:is(.rk-board,.bk-board,.oc-ball-cv,.vt-full){filter:blur(3p
 html.vt[data-vtm="write"] .vt-wtab:hover .ax[class]{filter:none!important}/* v370: the arrow glows by its own steady layer only (no heavy blot by day) */
 /* v372: the spaced-out capital labels («фото листа», «композиции разворота», «фото книги», «собрать книгу») drawn closer together */
 html.vt:not(#q1):not(#q2) :is(.vt-col-h,.rk-hy .hy-fs-k,.rk-hy .hy-cp-k,.rk-hy .hy-kick,.hy-fs-k,.hy-kick){letter-spacing:.12em!important}
+/* ===== v373 ===== */
+/* the open curtains cast a deeper, softer shadow on the mat (it looked flat) */
+html.vt .vt-drape[class]{filter:drop-shadow(0 0 30px rgba(40,30,15,.55)) drop-shadow(0 0 10px rgba(40,30,15,.45)) drop-shadow(0 0 3px rgba(40,30,15,.35))}
+html.vt[data-vt="g"] .vt-drape[class]{filter:drop-shadow(0 0 34px rgba(0,0,0,.78)) drop-shadow(0 0 11px rgba(0,0,0,.6)) drop-shadow(0 0 3px rgba(0,0,0,.45))}
+/* «Продолжить книгу» / «Начать новую книгу»: the constructor's own keys — a light neon ring that rises under the hand */
+#vtStart .vs-bt button{transition:background-color .45s cubic-bezier(.37,0,.63,1),box-shadow .45s cubic-bezier(.37,0,.63,1),color .45s cubic-bezier(.37,0,.63,1)!important;font-family:'OcTenor',sans-serif!important;font-weight:500!important}
+#vtStart .vs-bt .vs-go,#vtStart .vs-bt .vs-nw{color:#FCFDF6!important;background:rgba(17,41,30,.55)!important;box-shadow:0 0 0 1.5px rgba(252,253,246,.92),0 0 6px rgba(252,253,246,.35),0 0 16px rgba(252,253,246,.16)!important}
+#vtStart .vs-bt .vs-go{background:rgba(23,58,43,.78)!important}
+#vtStart .vs-bt .vs-go:hover,#vtStart .vs-bt .vs-nw:hover{box-shadow:0 0 0 2px rgba(252,253,246,1),0 0 10px rgba(252,253,246,.7),0 0 26px rgba(252,253,246,.4),0 0 44px rgba(252,253,246,.2)!important;text-shadow:0 0 6px rgba(255,250,236,.7)}
+/* one letter for the whole constructor (Manrope, under the old name OcTenor) + Freehand for the headings of the windows */
+html.vt:not(#q1) :is(.vt-modal,.vt-modal *:not(h3),.oc-ball-hint,.vt-modal button){font-family:'OcTenor',sans-serif!important;font-style:normal!important}
+html.vt:not(#q1) .vt-modal h3{font:400 36px/1.05 'OcFreehand',serif!important;letter-spacing:0!important;text-indent:0!important;text-transform:none!important}
+/* the brass reads as metal: catches of light and shade along the mat's edge and round the name plate (the plate's brass was
+   stretched over the whole screen, so on the small plate only one orange stretch of it showed) */
+html.vt #vtFrame .vt-brass[class]{background:linear-gradient(115deg,#6b4a2b 0%,#a98250 8%,#efdcae 15%,#c39b63 22%,#80603a 32%,#cfae78 44%,#fbefcf 50%,#c9a46c 57%,#86643c 69%,#c2a06e 81%,#ecd9ab 89%,#6f4e2e 100%) border-box!important}
+html.vt #vtFrame .vt-plq[class]{background:linear-gradient(#F6F1E7,#F6F1E7) padding-box,linear-gradient(115deg,#6b4a2b 0%,#a98250 8%,#efdcae 15%,#c39b63 22%,#80603a 32%,#cfae78 44%,#fbefcf 50%,#c9a46c 57%,#86643c 69%,#c2a06e 81%,#ecd9ab 89%,#6f4e2e 100%) border-box!important}

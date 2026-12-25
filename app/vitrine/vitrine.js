@@ -103,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v372';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v373';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -373,16 +373,18 @@
       +'<label class="vs-ok"><input type="checkbox" class="vs-cb"> <span>Согласен на обработку персональных данных по <a href="privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a></span></label>'
       +'<div class="vs-st" aria-live="polite"></div><button type="button" class="vs-gu">Продолжить без входа</button></form>'
       +'<div class="vs-bt"><button type="button" class="vs-go">Продолжить книгу</button><button type="button" class="vs-nw">Начать новую книгу</button></div></div></div></div>');
-    st.id='vtStart';document.body.appendChild(st);
+    st.id='vtStart';document.body.appendChild(st);H.classList.add('vs-up');
+    /* v373: the verse only on the first visit; afterwards a short greeting */let back=false;try{back=localStorage.getItem('ocVsVerse')==='1';}catch(_){}
+    if(back)$('.vs-q',st).innerHTML='<p>Рады, что вы вернулись.</p><p>Продолжим вашу историю.</p>';
     const ps=[...st.querySelectorAll('.vs-q p')],low=$('.vs-low',st),au=$('.vs-au',st),bt=$('.vs-bt',st),timers=[];let shown=false;
     // the verse comes out of the mist word by word, left to right (the old greeting's own way: a word every .14 s)
     let nw=0;ps.forEach(p=>{const w=p.textContent.split(/(\s+)/);p.textContent='';w.forEach(t=>{if(/^\s+$/.test(t)){p.appendChild(document.createTextNode(t));return;}const sp=document.createElement('span');sp.textContent=t;sp.style.animationDelay=(1.4+nw*0.14).toFixed(2)+'s';nw++;p.appendChild(sp);});});
     const verseEnd=Math.round((1.4+nw*0.14+1.4)*1000);
     const wantAuth=!authed();low.classList.toggle('auth',wantAuth);
     const showAll=()=>{if(shown)return;shown=true;timers.forEach(clearTimeout);st.querySelectorAll('.vs-q p span').forEach(sp=>{const a=sp.getAnimations()[0];if(!a||a.playState==='finished')return;const o=+getComputedStyle(sp).opacity||0;a.cancel();Object.assign(sp.style,{opacity:'1',translate:'0 0',scale:'1'});sp.animate([{opacity:o},{opacity:1}],{duration:Math.round(700*(1-o))+150,easing:'ease-out'});});low.classList.add('on');setTimeout(()=>(wantAuth?$('.vs-em',st):$('.vs-go',st))?.focus({preventScroll:true}),500);};
-    const start=()=>{st.classList.add('on');timers.push(setTimeout(showAll,verseEnd));
+    const start=()=>{/* v373: the logo, the words and the photo start together, from the dark, once the photo, the logo and the letters are loaded (the logo used to come before the photo) */
       /* the blurred photo comes only once it is wholly loaded and decoded (it came in steps) */const ld=src=>new Promise(r=>{const im=new Image();im.src=src;(im.decode?im.decode():Promise.reject()).then(r,()=>{if(im.complete)r();else{im.onload=r;im.onerror=r;}});});
-      /* the old film's grain and threads come with it: both loaded first, then the photo develops as in a darkroom tray */Promise.all([ld('assets/vitrine/start-dev.jpg'),ld('assets/vitrine/start-wash.jpg'),ld('assets/vitrine/noise-tile.jpg')]).then(()=>st.classList.add('ph'));};
+      /* the old film's grain and threads come with it: both loaded first, then the photo develops as in a darkroom tray */let go1=false;const begin=()=>{if(go1)return;go1=true;requestAnimationFrame(()=>{st.classList.add('on','ph');timers.push(setTimeout(showAll,verseEnd));});};setTimeout(begin,6000);Promise.all([ld('assets/vitrine/start-dev.jpg'),ld('assets/vitrine/start-wash.jpg'),ld('assets/vitrine/noise-tile.jpg'),ld('assets/vitrine/logo-white.svg'),ld('assets/vitrine/logo-green.svg'),document.fonts?.ready]).then(begin,begin);};
     const wait=()=>H.classList.contains('oc-desk')?requestAnimationFrame(start):setTimeout(wait,60);wait();
     // ——— the entry by e-mail: the same server as the old greeting (a code comes by letter; no password) ———
     const em=$('.vs-em',st),cd=$('.vs-cd',st),sb=$('.vs-sb',st),cb=$('.vs-cb',st),say=t=>{$('.vs-st',st).textContent=t;};let sentTo='';
@@ -401,7 +403,7 @@
       try{localStorage.setItem('ocherki_auth_email',sentTo);}catch(_){}say('Готово. Книга сохраняется в вашем аккаунте.');setTimeout(opened,600);});
     $('.vs-gu',st).addEventListener('click',e=>{e.stopPropagation();try{sessionStorage.setItem('ocherki_auth_guest','1');sessionStorage.setItem('ocVtGuest','1');}catch(_){}opened();});
     let left=false;
-    const leave=nw=>{if(left)return;left=true;showAll();st.classList.add('out');
+    const leave=nw=>{if(left)return;left=true;showAll();try{localStorage.setItem('ocVsVerse','1');}catch(_){}st.classList.add('out');
       const ease='cubic-bezier(.4,0,.2,1)';
       // the words and the buttons go first, quietly
       [$('.vs-q',st),low,$('.vs-nm',st)].forEach(e=>A(e,[{opacity:1},{opacity:0}],{duration:700,easing:ease,fill:'forwards'}));
@@ -416,7 +418,7 @@
       A(lw,[{translate:'0px 0px'},{translate:`0px ${-up}px`}],{duration:950,delay:1400,easing:'cubic-bezier(.55,0,.75,.2)',fill:'forwards'});
       setTimeout(()=>st.remove(),2600);assemble(false,2250);
       if(nw)setTimeout(()=>{oldKey('shelf')?.click();setTimeout(()=>$('.sh-new [data-new]')?.click(),900);},7000);};
-    bt.addEventListener('click',e=>{const b=e.target.closest('button');if(b)leave(b.classList.contains('vs-nw'));});
+    bt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const nw=b.classList.contains('vs-nw');/* v373: going to the whole screen happens under a short dark veil, so the jump of the size is never seen */if(window.OC_FSENTER)window.OC_FSENTER(()=>leave(nw));else leave(nw);});
     st.addEventListener('click',e=>{if(!e.target.closest('.vs-low'))showAll();});
     addEventListener('keydown',e=>{if(left||!document.getElementById('vtStart'))return;if(e.key==='Escape'||(e.key===' '&&!e.target.closest?.('input'))){if(!shown)showAll();}},true);}
   // a press during the coming finishes it at once

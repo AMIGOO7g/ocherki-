@@ -27,6 +27,7 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.){v=1.-v;}
  vec3 c=cloth(u,v);
  if(green>.5){vec2 qa=(sp-lp.xy)/vec2(lr,lr*1.25),qb=(sp-lp.zw)/vec2(lr,lr*1.25);float g=max(max(0.,1.-length(qa)),max(0.,1.-length(qb)));g=g*g*(3.-2.*g)*.42;
   c=mix(c,1.-(1.-c)*(1.-vec3(150.,210.,170.)/255.),g);c*=1.-.34*max(0.,(uv.y-.4)/.6);}
+ if(green<.5){c=1.-(1.-c)*.78;}/* v373: the light curtains lighter */
  gl_FragColor=vec4(c,1.);}`;
   const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o;};
   let pr;try{pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,vs));g.attachShader(pr,sh(g.FRAGMENT_SHADER,fs));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw new Error('link');g.useProgram(pr);}catch(e){console.warn('drape',e);return;}
@@ -55,9 +56,9 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.){v=1.-v;}
     const T=green?TX.gn:TX.iv,nat=T.w/T.h*Hh;g.uniform1f(U.natW,nat);g.uniform1f(U.uI,250/nat);g.uniform1f(U.green,green?1:0);g.uniform1f(U.texW,T.tw||T.w);
     /* v372: the lamp light sits round each lamp, where the lamp is on the screen */const lm=[...document.querySelectorAll('#vtFrame .vt-lamp')].map(e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.bottom-r.width/2];});
     const L1=lm[0]||[-9999,-9999],L2=lm[1]||L1;g.uniform4f(U.lp,L1[0],L1[1],L2[0],L2[1]);g.uniform1f(U.lr,W*230/2133);
-    g.bindTexture(g.TEXTURE_2D,T.t);[-1,1].forEach(s=>{g.uniform1f(U.side,s);g.uniform1f(U.wC,WC(s));g.drawArrays(g.TRIANGLES,0,pts.length/2);});}
+    g.bindTexture(g.TEXTURE_2D,T.t);[-1,1].forEach(s=>{g.uniform1f(U.side,s);g.uniform1f(U.wC,st.wc!=null?st.wc:WC(s));g.drawArrays(g.TRIANGLES,0,pts.length/2);});}
   /* the two halves meet on the medallion's line: the left one reaches past it under the right one */const WC=s=>W/2+W*(s<0?44:6)/1600;
-  function rest(){if(anim)return;const w=REST[mode()];st={t0c:-100,t0o:-100,wF:w,wT:w};draw(0);}
+  function rest(){if(anim||!entered)return;const w=REST[mode()];st={t0c:-100,t0o:-100,wF:w,wT:w};draw(0);}
   // the same spring as on the card, to know when the two halves are wholly shut (no gap along the whole height)
   const spring=(x,z)=>{if(x<=0)return 0;const w=7.2,s=Math.sqrt(1-z*z);return 1-Math.exp(-z*w*x)*(Math.cos(w*s*x)+z/s*Math.sin(w*s*x));};
   function shutAfter(wF){const thr=(W-2*wF+W*8/1600)/(WC(-1)+WC(1)-2*wF);let last=0;
@@ -68,12 +69,18 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.){v=1.-v;}
   // swing made the last of it stutter)
   function stillAfter(wF){const wc=WC(1),dw=wc-wF,lo=wF-dw*0.06,hi=wc+dw*0.06;let last=0;
     for(let t=0;t<5;t+=1/120){for(let j=0;j<=10;j++){const y=j/10,c=spring((t-0.24*Math.pow(y,1.2))/0.95,0.72+(0.62-0.72)*y);const w=Math.min(hi,Math.max(lo,wF+dw*c));if(Math.abs(w-wc)>2){last=t;break;}}}return last+1/30;}
+  /* v373: when the constructor has come in, the curtains slide out from both sides to their place with the same swing as when they
+     close (they used to appear from nowhere) */
+  let entered=false;
+  function enter(){if(entered)return;size();const w=REST[mode()];anim=true;st={t0c:now(),t0o:1e9,wF:0,wT:w,wc:w};hold=false;run();
+    const t=stillAfterTo(w);oST(()=>{anim=false;entered=true;rest();},t*1000);}
+  function stillAfterTo(w){let last=0;for(let t=0;t<5;t+=1/120){for(let j=0;j<=10;j++){const y=j/10,c=spring((t-0.24*Math.pow(y,1.2))/0.95,0.72+(0.62-0.72)*y);if(Math.abs(1-c)*w>0.4){last=t;break;}}}return last+1/30;}
   let hold=false;
   function loop(){raf=0;if(!anim||hold)return;draw(now());raf=oRAF(loop);}
   function run(){if(!raf)raf=oRAF(loop);}
   const API={ok:false,
     // close over the screen; cb once wholly shut
-    close(from,cb){size();const w=REST[from]||REST[mode()];anim=true;H.classList.add('vt-drape-go');st={t0c:now(),t0o:1e9,wF:w,wT:w};run();
+    close(from,cb){if(!entered){entered=true;anim=false;}size();const w=REST[from]||REST[mode()];anim=true;H.classList.add('vt-drape-go');st={t0c:now(),t0o:1e9,wF:w,wT:w};run();
       hold=false;const t=stillAfter(w);oST(()=>{draw(now());hold=true;try{cb&&cb();}catch(e){console.error(e);}},t*1000);},
     // open onto the screen that is laid out behind; cb once still
     open(to,cb){size();hold=false;st.wT=REST[to]||REST[mode()];st.t0o=now();run();const t=settledAfter();
@@ -81,7 +88,8 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.){v=1.-v;}
     busy:()=>anim};
   window.OC_DRAPE=API;
   const put=()=>{if(!document.body){setTimeout(put,30);return;}document.body.appendChild(cv);
-    Promise.all([load('iv','curtain-ivory.webp'),load('gn','curtain-green.webp')]).then(ok=>{if(ok.includes(false))return;ready=true;API.ok=true;rest();H.classList.add('vt-drape-on');});};
+    Promise.all([load('iv','curtain-ivory.webp'),load('gn','curtain-green.webp')]).then(ok=>{if(ok.includes(false))return;ready=true;API.ok=true;H.classList.add('vt-drape-on');st={t0c:-100,t0o:-100,wF:0,wT:0,wc:0};draw(0);
+      const t0=performance.now(),wait=()=>{if((!document.getElementById('vtStart')&&H.classList.contains('oc-shown'))||performance.now()-t0>20000)oST(enter,350);else oST(wait,120);};wait();});};
   put();
   // a new light (the lamp), a new screen without the curtains (moved by the keys of the sheet), a new size: drawn again at rest
   new MutationObserver(()=>{if(!anim)rest();}).observe(H,{attributes:true,attributeFilter:['data-vt','data-vtd','data-vtm']});
