@@ -44,8 +44,8 @@
     const wpo=on=>{const els=[$('#v35SheetFrame'),col,tab,$('.shell .wp-pane'),cap,sedge].filter(Boolean),b0=els.map(e=>e.getBoundingClientRect().left);
       els.forEach(e=>e.getAnimations().forEach(a=>{if(a.__wp)a.cancel();}));
       H.classList.toggle('vt-wpo',on);H.classList.add('vt-wpm');clearTimeout(wpo.t);wpo.t=setTimeout(()=>H.classList.remove('vt-wpm'),WD+60);tab.setAttribute('aria-label',on?'Убрать страницу книги':'Показать, как лист ляжет в книге');try{layWrite();}catch(_){}wpAnim=performance.now()+WD+80;/* nothing is measured again while they move */
-      els.forEach((e,i)=>{const sc=parseFloat(getComputedStyle(e).scale)||1,d=(b0[i]-e.getBoundingClientRect().left)/sc;/* the page is shown at 90 %: its own movement is drawn at that size too */if(Math.abs(d)<.5)return;try{const a=e.animate([{transform:'translateX('+d+'px)'},{transform:'translateX(0px)'}],{duration:WD,easing:WE,composite:'add'});a.__wp=1;}catch(_){}});
-      ask();if(on)setTimeout(()=>{if(H.classList.contains('vt-wpo')&&$('.wp-item.ref')?.classList.contains('is-stale'))$('.wp-item.ref button')?.click();},WD+150);};tab.addEventListener('click',e=>{e.stopPropagation();wpo(!H.classList.contains('vt-wpo'));});hide.addEventListener('click',e=>{e.stopPropagation();wpo(false);});
+      els.forEach((e,i)=>{const sc=parseFloat(getComputedStyle(e).scale)||1,d=(b0[i]-e.getBoundingClientRect().left)/sc;/* the page is shown at 90 %: its own movement is drawn at that size too */if(Math.abs(d)<.5)return;/* v380: on the compositor (an added movement is played by the page itself, frame by frame, between its other work: it went in steps) */const own=getComputedStyle(e).transform;try{const a=e.animate([{transform:(own&&own!=='none'?own+' ':'')+'translateX('+d+'px)'},{transform:(own&&own!=='none'?own+' ':'')+'translateX(0px)'}],{duration:WD,easing:WE});a.__wp=1;}catch(_){}});
+      ask();setTimeout(()=>{dirty=true;ask();},WD+100);if(on)setTimeout(()=>{if(H.classList.contains('vt-wpo')&&$('.wp-item.ref')?.classList.contains('is-stale'))$('.wp-item.ref button')?.click();},WD+150);};tab.addEventListener('click',e=>{e.stopPropagation();wpo(!H.classList.contains('vt-wpo'));});hide.addEventListener('click',e=>{e.stopPropagation();wpo(false);});
     cap.querySelector('.vt-cap-pg').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;e.stopPropagation();$(`.wp-pg [data-pg="${b.dataset.pg}"]`)?.click();});
     return true;}
   // the column shows the open sheet's photographs (the same ones the sheet's card opens)
@@ -155,19 +155,24 @@
     document.querySelectorAll('.oc-chpick,.vt-bkch').forEach(m=>{if(m._vtv)return;m._vtv=1;new MutationObserver(menuVeil).observe(m,{attributes:true,attributeFilter:['class']});});};
 
   /* ——— the loop: cheap, only what changed ——— */
+  /* v380: the room is laid out only when something it depends on has changed (a size, a class, a menu, the format) — the 0.7 s pass
+     measured the whole page every time, though nothing had moved (a sixth of the editor's time at rest) */
+  let dirty=true,lastFull=0;const RO=new ResizeObserver(()=>{dirty=true;ask();});const roSeen=new WeakSet();
+  const roWatch=()=>{['#editorPaperWrap','.shell .wp-pane','.shell .wp-page','#v35SheetFrame','.bk-board .bk-spread','.bk-stripv','.rk-hy','#vtFrame','.ws-left'].forEach(q=>{const e=document.querySelector(q);if(e&&!roSeen.has(e)){roSeen.add(e);try{RO.observe(e);}catch(_){}}});};
   let raf=0;const tick=()=>{raf=0;if(!H.classList.contains('vt'))return;if(!build())return;
+    {const now=performance.now();if(!dirty&&now>=hot&&!window.OC_CAM?.flying?.()&&now-lastFull<3000&&now>=wpAnim)return;dirty=false;lastFull=now;roWatch();}
     if(H.dataset.vtm==='write'){layWrite();fillCol();syncCap();}
     lights();ledRings();menuVeil();watchMenus();
     const rk=H.dataset.vtm==='manuscript'&&H.classList.contains('rk-on');if(rk)fitAdd();
     if(H.dataset.vtm==='book'){layBook();fitVars();}
     /* while the camera flies the frame moves: the cut follows it every frame */if(window.OC_CAM?.flying?.()||performance.now()<hot){/* v378: behind shut curtains nothing moves on the screen — laid out a few times a second, not every frame */if(H.classList.contains('vt-cu'))window.__vtOST(ask,120);else ask();}};
   const ask=()=>{if(!raf)raf=requestAnimationFrame(tick);};
-  addEventListener('resize',ask);addEventListener('oc-format',ask);setInterval(ask,700);
-  document.addEventListener('click',()=>{requestAnimationFrame(()=>{watchMenus();menuVeil();});},true);/* v366: a menu just made on this click is caught at once */
-  document.addEventListener('mouseover',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))ask();},{passive:true});document.addEventListener('mouseout',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))ask();},{passive:true});
+  const dask=()=>{dirty=true;ask();};addEventListener('resize',dask);addEventListener('oc-format',dask);setInterval(ask,700);
+  document.addEventListener('click',()=>{dirty=true;requestAnimationFrame(()=>{watchMenus();menuVeil();ask();});},true);/* v366: a menu just made on this click is caught at once */
+  document.addEventListener('mouseover',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))dask();},{passive:true});document.addEventListener('mouseout',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))dask();},{passive:true});
   /* v378: the room is laid out every frame for 1.6 s only when the screen itself changes — any class on the page used to start it (the page's classes change all the time, so it ran nearly always, measuring the whole layout every frame) */
-  const HOTC=/^(vt-wpo|vt-wpm|rk-on|bk-on|bk-closing|vt-e0|vt-e1|vt-cu|vt-drape-go|oc-shown|vt-menu|cam-live|vt-swap)$/;
-  new MutationObserver(l=>{let h=false;for(const m of l){if(m.attributeName!=='class'){h=true;break;}const a=new Set((m.oldValue||'').split(/\s+/)),b=new Set(H.className.split(/\s+/));for(const c of a)if(!b.has(c)&&HOTC.test(c)){h=true;break;}if(!h)for(const c of b)if(!a.has(c)&&HOTC.test(c)){h=true;break;}if(h)break;}if(h)hot=performance.now()+1600;ask();}).observe(H,{attributes:true,attributeOldValue:true,attributeFilter:['data-vtm','data-vt','class']});
+  const HOTC=/^(rk-on|bk-on|bk-closing|vt-e0|vt-e1|vt-cu|vt-drape-go|oc-shown|vt-menu|cam-live|vt-swap)$/;
+  new MutationObserver(l=>{let h=false;for(const m of l){if(m.attributeName!=='class'){h=true;break;}const a=new Set((m.oldValue||'').split(/\s+/)),b=new Set(H.className.split(/\s+/));for(const c of a)if(!b.has(c)&&HOTC.test(c)){h=true;break;}if(!h)for(const c of b)if(!a.has(c)&&HOTC.test(c)){h=true;break;}if(h)break;}if(h)hot=performance.now()+1600;dirty=true;ask();}).observe(H,{attributes:true,attributeOldValue:true,attributeFilter:['data-vtm','data-vt','class']});
   ask();
   window.OC_VTDESK={zone,ask};
 })();

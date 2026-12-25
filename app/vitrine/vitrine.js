@@ -103,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v379';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v380';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -211,7 +211,12 @@
     const st={left:(v.offsetLeft+cl)+'px',top:v.offsetTop+'px',width:Math.max(0,v.offsetWidth-cl-cr)+'px',height:v.offsetHeight+'px'};const cs=getComputedStyle(v);st.opacity=v.offsetParent?cs.opacity:'0';st.translate=cs.translate;for(const k in st)if(tray.style[k]!==st[k])tray.style[k]=st[k];}
   /* v340: the tray follows the strip every frame (it blinked and stood empty when it followed the 400 ms loop) */
   /* v350: only while the book is open or closing (and one look after): measured every frame in the editor too, it made the browser lay the page out anew each frame while one typed */
-  let trayOn=false;(function trayLoop(){try{const open=H.classList.contains('bk-on')||H.classList.contains('bk-closing');if(H.classList.contains('vt')&&(open||trayOn)&&$('.bk-stripv'))bkTray();trayOn=open;}catch(_){}requestAnimationFrame(trayLoop);})();
+  /* v380: every frame only while the strip moves (its own motion running, its place or classes just changed); at rest once in half a second
+     (it measured the strip every frame the book stood open: the page laid out anew sixty times a second for nothing) */
+  let trayOn=false,trayHot=0,trayN=0,trayMO=null,trayV=null;(function trayLoop(){try{const open=H.classList.contains('bk-on')||H.classList.contains('bk-closing');if(!open&&!trayOn){requestAnimationFrame(trayLoop);return;}const v=trayV&&trayV.isConnected?trayV:$('.bk-stripv');
+    if(v&&v!==trayV){trayV=v;try{trayMO?.disconnect();trayMO=new MutationObserver(()=>{trayHot=performance.now()+700;});trayMO.observe(v,{attributes:true,attributeFilter:['style','class','data-out']});}catch(_){}}
+    trayN++;/* its motions asked for once in a few frames (asking flushes the page's styles) */const moving=v&&(performance.now()<trayHot||!open||(trayN%6===0&&v.getAnimations().length>0&&(trayHot=performance.now()+300)));
+    if(H.classList.contains('vt')&&(open||trayOn)&&v&&(moving||trayN%30===0))bkTray();trayOn=open;}catch(_){}requestAnimationFrame(trayLoop);})();
   // the book's chapters drop from the tag as the editor's list does
   const bkch=mk('div','oc-chpick vt-bkch');bkch.setAttribute('role','menu');
   const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
