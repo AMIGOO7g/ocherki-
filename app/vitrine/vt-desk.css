@@ -911,3 +911,5 @@ html.vt[data-vt="g"][data-vtm="write"] .vt-wtab:hover>.t[class]{text-shadow:0 0 
 html.vt[data-vtm="write"] .vt-wtab .ax[class]{border-color:transparent!important}/* v370: the arrow is drawn by its two layers (breathing / steady) */
 html.vt.vt-say body>:is(.rk-board,.bk-board,.oc-ball-cv,.vt-full){filter:blur(3px);transition:filter .45s ease}/* v370: «Режиссёр доволен…» — the spreads and little spreads of «Рукопись» and «Книга» go into the blur too (they live outside the shell) */
 html.vt[data-vtm="write"] .vt-wtab:hover .ax[class]{filter:none!important}/* v370: the arrow glows by its own steady layer only (no heavy blot by day) */
+/* v372: the spaced-out capital labels («фото листа», «композиции разворота», «фото книги», «собрать книгу») drawn closer together */
+html.vt:not(#q1):not(#q2) :is(.vt-col-h,.rk-hy .hy-fs-k,.rk-hy .hy-cp-k,.rk-hy .hy-kick,.hy-fs-k,.hy-kick){letter-spacing:.12em!important}

@@ -55,7 +55,7 @@
      the sheet to the left and lays the page at its right, nearly as tall as the sheet; «скрыть» brings the sheet back to the middle */
   const M=50,TABS=92;
   function layWrite(){const z=zone(),g=sheetBox(),open=H.classList.contains('vt-wpo');
-    const capT=g.t+8,SB=g.t+g.h,sw=g.w;
+    const capT=g.t/* v372: «фото листа» level with the sheet top */,SB=g.t+g.h,sw=g.w;
     const KEYH=40;/* m18: the keys reach 40 below the sheet's foot, into the cascade's room: the page is nearly as tall as the sheet */const P=Math.round(Math.min(g.h-KEYH,(z.R-z.L)-(COLW+M+sw+TABS+M+M)));/* m16: the round «скрыть» and «обновить» under the page, their bottom level with the sheet's */
     const grp=COLW+M+sw+(open?TABS+M+P:0),gL=open?Math.round(z.L+((z.R-z.L)-grp)/2):Math.round(z.W/2-sw/2)-M-COLW;
     const sL=gL+COLW+M,colL=gL;
