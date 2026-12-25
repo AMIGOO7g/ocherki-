@@ -940,3 +940,41 @@ html.vt.vt-drape-go #vtTop>:is(.hk,.ht){z-index:2147483107!important}
 html.vt.vt-drape-go #vtTop>.hm{z-index:2147483121!important}
 /* v374: while the screen is laid out behind the shut curtains nothing glides (the medallion, the clock, the lamps and the balloon keep moving) */
 html.vt.vt-shut body *:not(#vtTop *):not(#vtFrame *):not(#vtClock *):not([class*="oc-ball"]){transition:none!important}
+/* v375: the window's light does not reach the top band where the keys and the tags hang: lying under it while the curtains
+   are shut they went pale and clicked back when they opened */
+#vtFrame .win{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 175px,#000 265px);mask-image:linear-gradient(to bottom,transparent 0,transparent 175px,#000 265px)}
+/* v375: one ring on the start buttons — the browser's own focus frame drew a second one beside it */
+#vtStart .vs-bt button:focus,#vtStart .vs-bt button:focus-visible{outline:none!important}
+/* v375: the medallion never goes see-through when the light changes: the light face stays solid underneath and only the dark
+   face fades over it (both used to be half-faded midway, and the clock behind showed through) */
+html.vt[data-vt="g"] #vtTop .med .fl{opacity:1!important;box-shadow:none!important;transition:box-shadow .8s var(--vt-ease)}
+html.vt[data-vt="g"] #vtTop .med .fl>*{opacity:0;transition:opacity .8s var(--vt-ease)}
+#vtTop .med .fd{inset:-.6px!important}
+html.vt .vt-more.on .pp{pointer-events:auto!important}/* v375: the pause under «Музыка» takes the press (the menu around it lets presses through, and it inherited that) */
+html.vt .vt-shd[class]{display:none!important}/* v375: the old second shadow under the sheet is gone: cut straight at the frame edge it drew a thin line under the stack and lagged when the sheet slid */
+/* v375: «Так ляжет» — the page slides out from under the right curtain while the sheet and «фото листа» slide left together, all
+   over the same 0.9 s; pressed again, everything goes back. The tab stays on the page's left edge, its arrow turned the other way */
+html.vt[data-vtm="write"] .vt-wtab{right:auto!important;left:var(--e-tabx)!important;transition:left .9s cubic-bezier(.45,.05,.3,1),background-color .45s ease,color .45s ease!important}
+html.vt[data-vtm="write"].vt-wpo .vt-wtab{opacity:1!important;pointer-events:auto!important}
+html.vt[data-vtm="write"] .vt-wtab .a{display:inline-block;transition:rotate .9s cubic-bezier(.45,.05,.3,1)}
+html.vt[data-vtm="write"].vt-wpo .vt-wtab .a{rotate:180deg}
+html.vt[data-vtm="write"].vt-wpo .vt-wtab .ax{rotate:225deg}
+html.vt[data-vtm="write"] :is(.shell .wp-pane,.vt-cap,.vt-ref){translate:var(--e-wpx,0px) 0!important;transition:translate .9s cubic-bezier(.45,.05,.3,1)!important}
+html.vt[data-vtm="write"] .vt-ref{translate:calc(-50% + var(--e-wpx,0px)) 0!important}
+html.vt[data-vtm="write"]:not(.vt-wpo) :is(.shell .wp-pane,.vt-cap,.vt-ref){opacity:1!important;visibility:visible!important;pointer-events:none!important}
+html.vt[data-vtm="write"] .vt-whide{display:none!important}
+html.vt[data-vtm="write"] .v35-sheet-frame{transition:translate .9s cubic-bezier(.45,.05,.3,1)!important}
+html.vt[data-vtm="write"] .vt-col{transition:left .9s cubic-bezier(.45,.05,.3,1)!important}
+html.vt[data-vtm="write"] .vt-sedge{transition:left .9s cubic-bezier(.45,.05,.3,1)}
+/* v375: the line by the lamp on the first visit */
+.vt-lhint{position:fixed;z-index:2147483125;display:flex;align-items:center;gap:12px;translate:0 -50%;pointer-events:none;opacity:0;transition:opacity .9s cubic-bezier(.37,0,.63,1);
+  font:400 17px/1.35 'OcTenor',sans-serif;color:var(--vt-ink,#2b2f2c);white-space:nowrap}
+.vt-lhint i{display:block;width:46px;height:1.5px;background:currentColor;opacity:.55}
+.vt-lhint.on{opacity:1}
+html.vt[data-vt="g"] .vt-lhint{color:#EFE8D9}
+.vt-lhint{flex-direction:column;gap:8px;translate:-50% 0;text-align:center;font-size:16px}
+.vt-lhint i{width:1.5px;height:26px}
+/* v375: the plate and its cut in the mat change colour with everything else, over the same 0.8 s (they changed at once — the sharp colour on the mat) */
+html.vt :is(.vt-cut,.vt-plq){transition:color .8s cubic-bezier(.37,0,.63,1),background-color .8s cubic-bezier(.37,0,.63,1),border-color .8s cubic-bezier(.37,0,.63,1),outline-color .8s cubic-bezier(.37,0,.63,1),box-shadow .8s cubic-bezier(.37,0,.63,1)!important}
+/* v375: the evening's dimming layer keeps its own warm tint while it fades out (it turned grey at once as it began to go — the sharp colour on the mat) */
+html.vt:not([data-vt="g"]) .vt-ldim{background:radial-gradient(ellipse 90% 85% at 50% 45%,rgb(250,246,238) 0,rgb(245,240,230) 70%,rgb(230,224,212) 100%)!important}

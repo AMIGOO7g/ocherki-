@@ -18,7 +18,7 @@ void main(){float u=a.x,y=a.y;float lag=0.24*pow(y,1.2);float z=mix(0.72,0.62,y)
  float x=u*w+u*u*sin(y*3.14159)*bel*mv;float X=side<0.?x:res.x-x;
  uv=vec2(u,y);pd=vec2(u*w,w);sp=vec2(X,y*res.y);
  gl_Position=vec4(X/res.x*2.-1.,1.-y*2.,0.,1.);}`;
-  const fs=`precision highp float;uniform sampler2D tex;uniform float side,natW,uI,green,texW;uniform vec2 res;uniform vec4 lp;uniform float lr;varying vec2 uv;varying vec2 pd;varying vec2 sp;
+  const fs=`precision highp float;uniform sampler2D tex;uniform float side,natW,uI,green,texW,ga;uniform vec2 res;uniform vec4 lp;uniform float lr;varying vec2 uv;varying vec2 pd;varying vec2 sp;
 /* v372: where the closed cloth runs past the picture, the picture repeats without the knife-cut seam: 6 px of each edge are left out
    (the generated pictures carry a light rim there) and the end of one repeat melts into the start of the next over 60 px */
 vec3 cloth(float u,float v){float a=6./texW,bw=60./texW,P=1.-2.*a-bw;float q=mod(u-a,P);
@@ -28,13 +28,13 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.){v=1.-v;}
  if(green>.5){vec2 qa=(sp-lp.xy)/vec2(lr,lr*1.25),qb=(sp-lp.zw)/vec2(lr,lr*1.25);float g=max(max(0.,1.-length(qa)),max(0.,1.-length(qb)));g=g*g*(3.-2.*g)*.42;
   c=mix(c,1.-(1.-c)*(1.-vec3(150.,210.,170.)/255.),g);c*=1.-.34*max(0.,(uv.y-.4)/.6);}
  if(green<.5){c=1.-(1.-c)*.78;}/* v373: the light curtains lighter */
- gl_FragColor=vec4(c,1.);}`;
+ gl_FragColor=vec4(c*ga,ga);}`;
   const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o;};
   let pr;try{pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,vs));g.attachShader(pr,sh(g.FRAGMENT_SHADER,fs));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw new Error('link');g.useProgram(pr);}catch(e){console.warn('drape',e);return;}
   const NX=80,NY=60,pts=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)[[i,j],[i+1,j],[i,j+1],[i+1,j],[i+1,j+1],[i,j+1]].forEach(([p,q])=>pts.push(p/NX,q/NY));
   const bf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,bf);g.bufferData(g.ARRAY_BUFFER,new Float32Array(pts),g.STATIC_DRAW);
   const al=g.getAttribLocation(pr,'a');g.enableVertexAttribArray(al);g.vertexAttribPointer(al,2,g.FLOAT,false,0,0);
-  const U={};['side','t0c','t0o','tt','wF','wT','wC','bel','res','natW','uI','green','texW','lp','lr'].forEach(n=>U[n]=g.getUniformLocation(pr,n));
+  const U={};['side','t0c','t0o','tt','wF','wT','wC','bel','res','natW','uI','green','texW','lp','lr','ga'].forEach(n=>U[n]=g.getUniformLocation(pr,n));
   // the width each screen keeps the curtains at (the still curtains' widths)
   const REST={write:250,book:250,manuscript:160};
   const mode=()=>H.dataset.vtm in REST?H.dataset.vtm:'write';
@@ -53,10 +53,16 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.){v=1.-v;}
   function draw(t){if(!ready)return;size();g.viewport(0,0,cv.width,cv.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
     const green=H.dataset.vt==='g';g.uniform2f(U.res,W,Hh);g.uniform1f(U.tt,t);g.uniform1f(U.t0c,st.t0c);g.uniform1f(U.t0o,st.t0o);
     g.uniform1f(U.wF,st.wF);g.uniform1f(U.wT,st.wT);g.uniform1f(U.bel,W*10/1600);
-    const T=green?TX.gn:TX.iv,nat=T.w/T.h*Hh;g.uniform1f(U.natW,nat);g.uniform1f(U.uI,250/nat);g.uniform1f(U.green,green?1:0);g.uniform1f(U.texW,T.tw||T.w);
+    /* v375: day ↔ evening the cloth changes over the same .8 s as everything else (it switched at once): the old cloth is drawn, the new one over it, fading in */const gm=gMix(green);
     /* v372: the lamp light sits round each lamp, where the lamp is on the screen */const lm=[...document.querySelectorAll('#vtFrame .vt-lamp')].map(e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.bottom-r.width/2];});
     const L1=lm[0]||[-9999,-9999],L2=lm[1]||L1;g.uniform4f(U.lp,L1[0],L1[1],L2[0],L2[1]);g.uniform1f(U.lr,W*230/2133);
-    g.bindTexture(g.TEXTURE_2D,T.t);[-1,1].forEach(s=>{g.uniform1f(U.side,s);g.uniform1f(U.wC,st.wc!=null?st.wc:WC(s));g.drawArrays(g.TRIANGLES,0,pts.length/2);});}
+    g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
+    const pass=(T,gr,a)=>{const nat=T.w/T.h*Hh;g.uniform1f(U.natW,nat);g.uniform1f(U.uI,250/nat);g.uniform1f(U.green,gr);g.uniform1f(U.texW,T.tw||T.w);g.uniform1f(U.ga,a);g.bindTexture(g.TEXTURE_2D,T.t);g.drawArrays(g.TRIANGLES,0,pts.length/2);};
+    [-1,1].forEach(s=>{g.uniform1f(U.side,s);g.uniform1f(U.wC,st.wc!=null?st.wc:WC(s));if(gm<1)pass(TX.iv,0,1);if(gm>0)pass(TX.gn,1,gm<1?gm:1);});}
+  let gFrom=null,gTo=0,gT0=0;const gMix=green=>{const to=green?1:0;if(gFrom===null){gFrom=gTo=to;}if(to!==gTo){gFrom=gNow();gTo=to;gT0=performance.now();gRun();}return gNow();};
+  function gNow(){if(gFrom===gTo)return gTo;const k=Math.min(1,(performance.now()-gT0)/800);const e=.5-.5*Math.cos(Math.PI*k);if(k>=1)gFrom=gTo;return gFrom+(gTo-gFrom)*e;}
+  function gRun(){(function f(){if(gFrom===gTo)return;if(!anim)draw(0);oRAF2(f);})();}
+  const oRAF2=window.requestAnimationFrame.bind(window);
   /* the two halves meet on the medallion's line: the left one reaches past it under the right one */const WC=s=>W/2+W*(s<0?44:6)/1600;
   function rest(){if(anim||!entered)return;const w=REST[mode()];st={t0c:-100,t0o:-100,wF:w,wT:w};draw(0);}
   // the same spring as on the card, to know when the two halves are wholly shut (no gap along the whole height)

@@ -103,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v374';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v375';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -249,7 +249,7 @@
     // as in the old constructor: more keys drop on their own threads to the right of «Ещё», in the same row, and sway.
   // Where there is no room on the right, «Архив семьи» and «Мои книги» go up under the mat for the while, «Ещё» moves left to
   // where they were, and the keys come after it.
-  /* v367: «Письмо» lives in the balloon now, «Крупно» belonged to the old constructor (the size is always one) — both gone from «Ещё» */const ML=[['music','Музыка'],['view','Вид'],['tour','Знакомство'],['mail','Написать'],['file','Файл книги']];
+  /* v367: «Письмо» lives in the balloon now, «Крупно» belonged to the old constructor (the size is always one) — both gone from «Ещё» *//* v375: «Вид» is gone — the lamp changes the view, round and round */const ML=[['music','Музыка'],['tour','Знакомство'],['mail','Написать'],['file','Файл книги']];
   const more=mk('div','vt-more','<div class="rod"><i class="rh l"></i><i class="rh r"></i><i class="rb"></i></div>'+ML.map(([k,l])=>`<div class="mi hg" data-m="${k}"><i class="th" style="height:15px"></i><button type="button" class="vk" data-m="${k}" aria-label="${l==='Вид'?'Вид мастерской':l}">${sv(MI[k])}</button>${k==='music'?`<span class="lab trk"><b data-t="prev" role="button" aria-label="Предыдущая мелодия"><svg viewBox="0 0 24 24"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg></b><span data-m="music">${l}</span><b data-t="next" role="button" aria-label="Следующая мелодия"><svg viewBox="0 0 24 24"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg></b></span><b class="pp" data-t="pp" role="button" aria-label="Пауза"><svg class="ps" viewBox="0 0 24 24"><path d="M9 7v10M15 7v10"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M9.5 7.2v9.6l7.4-4.8z"/></svg></b>`:`<span class="lab" data-m="${k}">${l}</span>`}</div>`).join(''));
   more.querySelectorAll('.mi').forEach(g=>sway(g,[...g.querySelectorAll('.vk,.lab')]));
   let moreOn=false,mT=[];const mAn=[];
@@ -315,6 +315,13 @@
     +`<button type="button" class="ok">Готово</button></div></div></div>`);
   const markView=()=>view.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===(H.dataset.vtd?'d':H.dataset.vt)));
   function openView(){markView();view.classList.add('on');}
+  /* v375: the first time in, instead of the «Вид мастерской» window, a quiet line by the left lamp: pressing it changes the view.
+     It comes in softly, stays a while and goes (at once softly when the lamp is pressed); shown once */
+  function lampHint(){try{localStorage.setItem('ocVitrineSeen','1');}catch(_){}const l=frame.querySelector('.vt-lamp');if(!l)return;
+    const r=l.getBoundingClientRect(),h=mk('div','vt-lhint','<i></i><span>нажмите на лампу —<br>сменится вид мастерской</span>');document.body.appendChild(h);
+    h.style.left=Math.round(r.left+r.width/2)+'px';h.style.top=Math.round(r.bottom+12)+'px';requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add('on')));
+    let gone=false;const go=()=>{if(gone)return;gone=true;h.classList.remove('on');setTimeout(()=>h.remove(),900);frame.removeEventListener('click',onL);};const onL=e=>{if(e.target.closest('.vt-lamp'))go();};
+    frame.addEventListener('click',onL);setTimeout(go,9000);}
   function closeView(){view.classList.remove('on');try{localStorage.setItem('ocVitrineSeen','1');}catch(_){}}
   view.addEventListener('click',e=>{const o=e.target.closest('.opt');if(o){window.OCHERKI_VITRINE.setView(o.dataset.v);markView();return;}
     if(e.target.closest('.ok')||e.target===view)closeView();});
@@ -361,7 +368,7 @@
     const pend=$('.pend',clock);if(pend){pend.style.animationPlayState='paused';setTimeout(()=>{pend.style.animationPlayState='';},cd+1500*k);}
     // the sheet and the plates: the old desk's own coming (its plates drop, its sheets slide out)
     holdSheet(T0+7000);setTimeout(()=>{H.classList.remove('oc-sw-hold');window.__ocSwEnd=performance.now();(window.__ocBringIn||(()=>H.classList.add('oc-shown')))();},T0+(fast?200:1500));
-    setTimeout(()=>{H.classList.remove('vt-full','vt-quick','vt-clip');let seen=false;try{seen=localStorage.getItem('ocVitrineSeen')==='1';}catch(_){}if(!seen)setTimeout(openView,fast?300:900);},T0+(fast?1400:4600));}
+    setTimeout(()=>{H.classList.remove('vt-full','vt-quick','vt-clip');let seen=false;try{seen=localStorage.getItem('ocVitrineSeen')==='1';}catch(_){}if(!seen)setTimeout(lampHint,fast?600:1400);},T0+(fast?1400:4600));}
   function entry(){
     if(H.classList.contains('vt-quick')){/* the desk must be drawn first (its sheet came in as black tiles while it was still loading) */const t0=performance.now(),go=()=>(H.classList.contains('oc-desk')&&(H.classList.contains('oc-barready')||performance.now()-t0>7000))?setTimeout(()=>assemble(true),250):setTimeout(go,60);go();return;}
     if(!H.classList.contains('vt-full'))return;
@@ -420,6 +427,7 @@
       if(nw)setTimeout(()=>{oldKey('shelf')?.click();setTimeout(()=>$('.sh-new [data-new]')?.click(),900);},7000);};
     bt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const nw=b.classList.contains('vs-nw');/* v373: going to the whole screen happens under a short dark veil, so the jump of the size is never seen */if(window.OC_FSENTER)window.OC_FSENTER(()=>leave(nw));else leave(nw);});
     st.addEventListener('click',e=>{if(!e.target.closest('.vs-low'))showAll();});
+    /* v375: the whole screen comes with the first press on the start page (only the dark photo and the logo are there, so the change of size is hardly seen), under the short veil */st.addEventListener('pointerdown',()=>{if(window.OC_FSENTER)window.OC_FSENTER(()=>{});},{capture:true,once:true});
     addEventListener('keydown',e=>{if(left||!document.getElementById('vtStart'))return;if(e.key==='Escape'||(e.key===' '&&!e.target.closest?.('input'))){if(!shown)showAll();}},true);}
   // a press during the coming finishes it at once
   addEventListener('pointerdown',()=>{if(!document.getElementById('vtStart')&&anims.length){anims.splice(0).forEach(a=>{try{a.finish();}catch(_){}});}},true);

@@ -125,7 +125,7 @@
     if(target==='book')return prep(go);
     go();}
   /* v368: the screen is ready when it stands still and every picture on it is there (no picture coming in after the curtains open) */
-  const pics=()=>{const W=innerWidth,Hh=innerHeight;for(const im of document.images){if(im.complete)continue;const r=im.getBoundingClientRect();if(r.width<4||r.right<0||r.left>W||r.bottom<0||r.top>Hh)continue;if(getComputedStyle(im).visibility==='hidden')continue;return false;}return true;};
+  const pics=()=>{const W=innerWidth,Hh=innerHeight;/* v375: a photograph still waiting for its small copy shows an empty cell (a clear gif stands in its place) — wait for it too */for(const im of document.images){if(im.complete&&!(im.closest('.hy-fc')&&im.getAttribute('src')?.startsWith('data:image/gif')))continue;const r=im.getBoundingClientRect();if(r.width<4||r.right<0||r.left>W||r.bottom<0||r.top>Hh)continue;if(getComputedStyle(im).visibility==='hidden')continue;return false;}return true;};
   function quiet(cb){let n=0,t=performance.now(),last=t;const t0=t;(function f(){oRAF(()=>{const x=performance.now();n=x-last<22?n+1:0;last=x;if(n>=4||x-t0>900)cb();else f();});})();}
   function drape(from,to,run){const D=window.OC_DRAPE;flying=true;light(to);calmOn();H.classList.add('vt-cu');
     D.close(from,()=>{window.__ocDrapeShut=true;H.classList.add('cam-live');H.dataset.camTo=to;window.__ocCam=true;fastOn();try{run();}catch(e){console.error(e);}
@@ -154,7 +154,10 @@
   let raw=null;
   // v345: the book is laid out ahead — when the hand rests (no key, no click for 2.5 s on «Писать») or as it comes over «Рукопись» /
   // «Книга» — so that going there the camera does not wait for it (the first way to «Рукопись» stood still for most of a second)
-  function warm(){try{const B=window.__ocherkiBook;if(!B||flying||!H.classList.contains('vt')||mode()!=='write'||B.fresh())return;B.ready();}catch(_){}}
+  /* v375: under the hand on «Рукопись» the small copies of the book's photographs start being made, so the strip and the little
+     pages have them by the time the curtains open (it waited for them, and the cells stood empty) */
+  function warmPics(){try{const T=window.OcScreen?.tiny,B=window.__ocherkiBook;if(!T||!B)return;(B.structure?.()?.sections||[]).forEach(s=>{if(s.included===false)return;(s.pages||[]).forEach(p=>(p.photos||[]).forEach(q=>{const u=q&&(q.screen||q.src);if(u)T(u);}));});}catch(_){}}
+  function warm(){try{const B=window.__ocherkiBook;if(!B||flying||!H.classList.contains('vt')||mode()!=='write'||B.fresh())return;B.ready();warmPics();}catch(_){}}
   /* v346: no idle laying-out in the background any more (it ran every few seconds and slowed the leafing and the typing) — only when the hand goes to the key */
   addEventListener('pointerover',e=>{if(e.target?.closest?.('#vtTop .vk[data-k="manuscript"],#vtTop .vk[data-k="book"]'))oRAF(warm);},true);
   window.OC_CAM={raw:m=>raw?.(m),go:cam,mode,flying:()=>flying||pend>0,anims:()=>anims};

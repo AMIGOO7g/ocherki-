@@ -250,7 +250,7 @@
   let lastRing=0,pend=0,T=0;
   function ring(k,id,ids){k=Math.max(1,k|0);const now=Date.now();if(id)litId=id;(ids||(id?[id]:[])).forEach(x=>{if(!newIds.includes(x))newIds.push(x);});if(card&&newIds.length)card.only=newIds.slice();
     if(now-lastRing<5000){pend+=k;clearTimeout(T);T=setTimeout(()=>{const p=pend;pend=0;if(p)ring(p);},5000-(now-lastRing));return;}
-    lastRing=now;ringAt=now;unseen=newIds.length||unseen+k;if(card&&!card.other){card.only=newIds.slice();draw(true);return;}launch(unseen,'note');
+    lastRing=now;ringAt=now;unseen=newIds.length||unseen+k;if(card&&!card.other){card.only=newIds.slice();draw(true);return;}/* v375: a balloon already hanging takes the new number — a second one rose from below beside it while the screen changed */{const b0=balls.find(o=>o.kind==='note'&&alive(o)&&o.state!=='pop'&&!o.fading);if(b0){b0.n=unseen;run();}else launch(unseen,'note');}
     try{dispatchEvent(new CustomEvent('oc-bell',{detail:{n:k}}));}catch(_){}
     try{window.OCHERKI_BLACKBOX?.note?.('шарик',unseen+' · '+(id||''));}catch(_){}}
 

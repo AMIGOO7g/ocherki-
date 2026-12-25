@@ -36,7 +36,7 @@
     ref.addEventListener('click',e=>{e.stopPropagation();$('.wp-item.ref button')?.click();});
     tab=mk('button','vt-wtab','<span class="a">‹</span><span class="t">так ляжет в книге</span><i class="ax" aria-hidden="true"></i>');tab.type='button';tab.setAttribute('aria-label','Показать, как лист ляжет в книге');shell.appendChild(tab);
     hide=mk('button','vt-whide','<span class="i"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" transform="rotate(180 12 12)"/></svg></span><span>скрыть</span>');hide.type='button';hide.setAttribute('aria-label','Скрыть страницу книги');shell.appendChild(hide);
-    const wpo=on=>{H.classList.toggle('vt-wpo',on);ask();if(on)setTimeout(()=>$('.wp-item.ref button')?.click(),650);};tab.addEventListener('click',e=>{e.stopPropagation();wpo(true);});hide.addEventListener('click',e=>{e.stopPropagation();wpo(false);});
+    /* v375: the tab opens and closes the page itself — it rides on the page's left edge; «скрыть» is gone */const wpo=on=>{H.classList.toggle('vt-wpo',on);tab.setAttribute('aria-label',on?'Убрать страницу книги':'Показать, как лист ляжет в книге');ask();if(on)setTimeout(()=>$('.wp-item.ref button')?.click(),650);};tab.addEventListener('click',e=>{e.stopPropagation();wpo(!H.classList.contains('vt-wpo'));});hide.addEventListener('click',e=>{e.stopPropagation();wpo(false);});
     cap.querySelector('.vt-cap-pg').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;e.stopPropagation();$(`.wp-pg [data-pg="${b.dataset.pg}"]`)?.click();});
     return true;}
   // the column shows the open sheet's photographs (the same ones the sheet's card opens)
@@ -60,12 +60,13 @@
     const grp=COLW+M+sw+(open?TABS+M+P:0),gL=open?Math.round(z.L+((z.R-z.L)-grp)/2):Math.round(z.W/2-sw/2)-M-COLW;
     const sL=gL+COLW+M,colL=gL;
     const f=$('#v35SheetFrame');let sx=0;if(f){const cur=parseFloat(H.style.getPropertyValue('--e-sx'))||0;const d=FD(),a=d?.getElementById('activeSheet');const fr=f.getBoundingClientRect(),ar=a?.getBoundingClientRect();
-      if(ar&&ar.width>100){const x=fr.left+ar.left;sx=Math.round(cur+(sL-x));}else sx=cur;}
+      /* v375: measured from where the frame stands without its shift (read mid-slide, the live position sent it the wrong way and made it tremble) */if(ar&&ar.width>100){const live=parseFloat(getComputedStyle(f).translate)||0,x=fr.left-live+ar.left;sx=Math.round(sL-x);}else sx=cur;}
     const pl=sL+sw+TABS+M,cx=pl+P/2,pT=g.t;/* m15: the page as tall as the sheet, level with it top and bottom */
     setv('--e-sx',sx+'px');setv('--e-cl',colL+'px');setv('--e-ct',capT+'px');setv('--e-ch',(SB-capT)+'px');
     const pd=Math.round((P/.9-P)/2);/* v365: the page keeps the book's shape — a tall format makes it narrower, centred in its place (it stayed square) */const bw=parseFloat(H.style.getPropertyValue('--book-page-w'))||1,bh=parseFloat(H.style.getPropertyValue('--book-page-h'))||1,ar=Math.min(1,bw/bh),PWd=Math.round(P/.9*ar);setv('--e-pl',Math.round(cx-PWd/2)+'px');setv('--e-pt',pT+'px');setv('--e-ps',Math.round(P/.9)+'px');setv('--e-pw',PWd+'px');/* the pane shows its page at 90 % */
     setv('--e-capx',Math.round(pl)+'px');setv('--e-capt',Math.round(pT-CAPH-14)+'px');setv('--e-reft',Math.round(pT+P+16)+'px');setv('--e-pcx',Math.round(cx)+'px');
     setv('--e-tabt',Math.round(g.t+g.h/2)+'px');setv('--e-bb',Math.round(g.t+g.h)+'px');if(!sedge){sedge=document.createElement('i');sedge.className='vt-sedge';document.body.appendChild(sedge);}sedge.style.cssText=open?`left:${Math.round(pl+P-430)}px;top:${pT}px;width:300px`:`left:${Math.round(sL+sw-260)}px;top:${g.t}px;width:300px`;
+    /* v375: the page slides out from under the right curtain and back (its caption and «обновить» with it); the tab rides on its left edge */{const tw=tab?.offsetWidth||46,W=innerWidth;setv('--e-tabx',Math.round(open?pl-tw-16:W-246-tw)+'px');setv('--e-wpx',open?'0px':Math.round(W-pl+40)+'px');}
     const PW=200;setv('--e-kl',Math.round(cx-PW*.62)+'px');setv('--e-kt',pT+'px');setv('--e-kw',PW+'px');}
 
   /* ——— «Рукопись» ——— */
@@ -172,7 +173,8 @@
   P.addEventListener('fullscreenchange',sync);P.addEventListener('webkitfullscreenchange',sync);
   /* v373: entering the constructor: the screen goes quietly dark, the browser turns to the whole screen under the dark, the page
      settles to its new size, and the dark melts away (the jump of the size was seen) */
-  window.OC_FSENTER=cb=>{if(isFull()||!(P.documentElement.requestFullscreen||P.documentElement.webkitRequestFullscreen)){cb();return;}
+  /* v375: asked again while it is still going (the first press on the start page, then a button), the second waits for the first */let fsQ=null;
+  window.OC_FSENTER=cb0=>{if(fsQ){fsQ.push(cb0);return;}if(isFull()||!(P.documentElement.requestFullscreen||P.documentElement.webkitRequestFullscreen)){cb0();return;}fsQ=[cb0];const cb=()=>{const q=fsQ;fsQ=null;q.forEach(f=>{try{f();}catch(e){console.error(e);}});};
     const v=P.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#2b2c2a;opacity:0;pointer-events:none';P.body.appendChild(v);
     const E='cubic-bezier(.37,0,.63,1)',a=v.animate([{opacity:0},{opacity:1}],{duration:280,easing:E,fill:'forwards'});
     let done=false;const after=()=>{if(done)return;done=true;P.removeEventListener('fullscreenchange',after);P.removeEventListener('webkitfullscreenchange',after);

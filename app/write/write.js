@@ -1111,7 +1111,8 @@
           /* v298: the photographs' bar comes out from under the stack once its prints lie there (it was there at once) */el.querySelectorAll(':scope>.ws-pbar').forEach(x=>{/* v304: only if the stack has its prints already — else it came out, went, and came out again once they lay there */if(el.matches('.ph-sheet,.ph-fam'))window.__ocPbarIn?.(x,T.sheets+1100+(x.classList.contains('ws-obar')?520:0));});return;}
       // «Так ляжет» slides out from under the book's name, the writing sheet from under the bar
       if(c.includes('wp-pane')){fade(el,to,T.sheets,300);el.querySelectorAll(':scope>.wp-page').forEach(x=>under(x,T.sheets+80));return;}
-      if(c.includes('editor-stage')){fade(el,to,T.sheets,520);slide(el,'0px -80px',T.sheets,1150);return;}
+      /* v375: in the vitrine the sheet is laid under the curtains and stands still — its old slide from above was pulled back every frame by the vitrine's own placing, and the sheet trembled */
+      if(c.includes('editor-stage')){if(document.documentElement.classList.contains('vt'))return;fade(el,to,T.sheets,520);slide(el,'0px -80px',T.sheets,1150);return;}
       // v297: the clock last of all, coming up from below the screen's edge (as the keys come down from above)
       if(el.querySelector?.(':scope .master-clock')||c.includes('master-clock')){const r=el.getBoundingClientRect(),dy=Math.max(60,Math.round(innerHeight-r.top+24));fade(el,to,T.rest+600,380);slide(el,'0px '+dy+'px',T.rest+600,1500);return;}
       // the rest — the small keys — last, from below
