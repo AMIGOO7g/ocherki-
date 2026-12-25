@@ -17,7 +17,7 @@
   let fast=false;
   function fastOn(){if(fast)return;fast=true;
     window.setTimeout=function(fn,d,...a){if(typeof fn!=='function')return oST(fn,d,...a);return oST(fn,Math.min(+d||0,30000)/40,...a);};
-    window.requestAnimationFrame=fn=>-oST(()=>fn(performance.now()),4);
+    /* v378: a frame every 16 ms, not 4 — four times a frame every loop on the page measured the whole layout anew (3–5 s of work per change of screen) */window.requestAnimationFrame=fn=>-oST(()=>fn(performance.now()),16);
     window.cancelAnimationFrame=id=>{if(id<0)oCT(-id);else oCAF(id);};}
   function fastOff(){if(!fast)return;fast=false;window.setTimeout=oST;window.requestAnimationFrame=oRAF;window.cancelAnimationFrame=id=>{if(id<0)oCT(-id);else oCAF(id);};}
   const keep=el=>!!(el&&el.closest&&el.closest('#vtTop,#vtClock,#vtFrame,[class*="oc-ball"]'));

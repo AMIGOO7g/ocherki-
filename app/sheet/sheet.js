@@ -3627,7 +3627,9 @@ window.addEventListener('message',e=>{
     // A book the editor cannot hand over (an old saved book, damaged data)
     // must not fail silently: the constructor shows the reason and offers
     // the report.
-    try{ window.parent.postMessage({type:'OCHERKI_STRUCTURE_STATE', payload:state()}, '*'); }
+    try{ const st=state();let ref=0;/* v378: the book itself is not copied into the message — it waits in the constructor's box, the message carries its number */
+      try{const w=window.parent;if(w&&w!==window&&w.__ocStructSwap&&w.__ocStructBox){ref=(w.__ocStructSeq=(w.__ocStructSeq||0)+1);w.__ocStructBox.set(ref,st);}}catch(_){ref=0;}
+      window.parent.postMessage(ref?{type:'OCHERKI_STRUCTURE_STATE', ref}:{type:'OCHERKI_STRUCTURE_STATE', payload:st}, '*'); }
     catch(error){ try{ window.parent.postMessage({type:'OCHERKI_STRUCTURE_ERROR', message:String(error?.message||error), stack:String(error?.stack||'').slice(0,4000)}, '*'); }catch(_){ } }
   }
   function emitActiveState(){

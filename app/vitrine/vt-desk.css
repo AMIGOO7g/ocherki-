@@ -1005,3 +1005,8 @@ html.vt :is(.bk-girl,.bk-kite){display:none!important}
 html.vt .bk-pmenu.vt-mid{position:fixed!important;left:50%!important;top:50%!important;translate:-50% -50%!important;z-index:2147483106!important}
 html.vt .bk-pveil{z-index:2147483105}
 html.vt-menu .vt-lhint.on,html.vt:has(.oc-nveil.on) .vt-lhint.on{opacity:0}/* v377: under a window the lamp line steps aside with the rest (it stood sharp over the blur) */
+/* v378: behind shut curtains nothing under them answers the mouse — a browser hint («двойной щелчок — открыть в редакторе») came up over the cloth from what lay behind it */
+html.vt.vt-cu :is(.rk-hy,.oct-book,.bk-board,.bk-wrap,.wp-pane,#v35SheetFrame,.ws-left,.ps-item),html.vt.vt-cu :is(.rk-hy,.oct-book,.bk-board,.bk-wrap,.wp-pane,.ws-left) *{pointer-events:none!important}
+/* v378: in the evening the lamps' light on the cloth waits too — it comes up with the lamps at the end of the entry (it stood lit before the sheet came) */
+html.vt.vt-dark0[data-vt="g"] .vt-lit{opacity:0!important}
+html.vt.vt-lampup[data-vt="g"] .vt-lit{transition:opacity 2s cubic-bezier(.37,0,.63,1)!important}

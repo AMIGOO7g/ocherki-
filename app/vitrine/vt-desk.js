@@ -1,3 +1,4 @@
+/* v378: the real timer, kept before the camera speeds the page's timers up behind the curtains */window.__vtOST=window.__vtOST||window.setTimeout.bind(window);
 /* v357 — the desk's layout, the same on every monitor: everything is measured from the mat (60/60/60/96), not from the window's width.
    «Писать»: the sheet on the left half, «Фото листа» as a recessed column under the medallion, «Так ляжет» large on the right half.
    «Рукопись»: one top line and one bottom line for the thumbnails' frame, the middle column and the photo strip. */
@@ -73,7 +74,7 @@
     setv('--e-sx',sx+'px');setv('--e-cl',colL+'px');setv('--e-ct',capT+'px');setv('--e-ch',(SB-capT)+'px');
     const pd=Math.round((P/.9-P)/2);/* v365: the page keeps the book's shape — a tall format makes it narrower, centred in its place (it stayed square) */const bw=parseFloat(H.style.getPropertyValue('--book-page-w'))||1,bh=parseFloat(H.style.getPropertyValue('--book-page-h'))||1,ar=Math.min(1,bw/bh),PWd=Math.round(P/.9*ar);setv('--e-pl',Math.round(cx-PWd/2)+'px');setv('--e-pt',pT+'px');setv('--e-ps',Math.round(P/.9)+'px');setv('--e-pw',PWd+'px');/* the pane shows its page at 90 % */
     setv('--e-capx',Math.round(pl)+'px');setv('--e-capt',Math.round(pT-CAPH-14)+'px');setv('--e-reft',Math.round(pT+P+16)+'px');setv('--e-pcx',Math.round(cx)+'px');
-    setv('--e-tabt',Math.round(g.t+g.h/2)+'px');setv('--e-bb',Math.round(g.t+g.h)+'px');if(!sedge){sedge=document.createElement('i');sedge.className='vt-sedge';document.body.appendChild(sedge);}sedge.style.cssText=open?`left:${Math.round(pl+P-430)}px;top:${pT}px;width:300px`:`left:${Math.round(sL+sw-260)}px;top:${g.t}px;width:300px`;
+    setv('--e-tabt',Math.round(g.t+g.h/2)+'px');setv('--e-bb',Math.round(g.t+g.h)+'px');if(!sedge){sedge=document.createElement('i');sedge.className='vt-sedge';document.body.appendChild(sedge);}{const css=open?`left:${Math.round(pl+P-430)}px;top:${pT}px;width:300px`:`left:${Math.round(sL+sw-260)}px;top:${g.t}px;width:300px`;if(sedge._css!==css){sedge._css=css;sedge.style.cssText=css;}}
     /* v375: the tab is part of the page — flush on its left edge, at its middle; closed, the two stand moved together so that only the
        tab looks out from under the right curtain */{const pn=$('.shell .wp-pane'),pg=pn?.querySelector('.wp-page');if(pn&&pg&&performance.now()>=wpAnim){const A=pn.getBoundingClientRect(),B=pg.getBoundingClientRect();if(B.width>50){const cs=getComputedStyle(pn),mv=parseFloat(cs.translate)||0;/* the pane shows its page at 90 %: the page's seen edge, against the pane's own place */pgIn=(B.left-mv)-parseFloat(cs.left);pgTop=B.top-parseFloat(cs.top);pgH=B.height;}}
       const tw=tab?.offsetWidth||46,W=innerWidth,pageL=Math.round(cx-PWd/2)+pgIn,wpx=open?0:Math.round((W-246)-pageL);
@@ -137,7 +138,7 @@
   addEventListener('resize',()=>{litK='';litMask();});
   function lights(){const sh=document.querySelector('.shell');if(sh&&!sh.querySelector(':scope>.vt-wall')){const w=document.createElement('div');w.className='vt-wall';w.setAttribute('aria-hidden','true');const dd=sh.querySelector(':scope>.desk-day');dd?dd.after(w):sh.prepend(w);}
     if(!document.querySelector('body>.vt-curt')){['l','r'].forEach(c=>{const d=document.createElement('div');d.className='vt-curt '+c;d.setAttribute('aria-hidden','true');document.body.appendChild(d);});}
-    if(sh&&!sh.querySelector(':scope>.vt-lit')){const w=sh.querySelector(':scope>.vt-wall');const l=document.createElement('div');l.className='vt-lampup';l.setAttribute('aria-hidden','true');(w||sh.firstChild)?.after?.(l);const h=document.createElement('div');h.className='vt-hot';h.setAttribute('aria-hidden','true');l.after(h);}
+    if(sh&&!sh.querySelector(':scope>.vt-lit')){const w=sh.querySelector(':scope>.vt-wall');const l=document.createElement('div');l.className='vt-lit';l.setAttribute('aria-hidden','true');(w||sh.firstChild)?.after?.(l);const h=document.createElement('div');h.className='vt-hot';h.setAttribute('aria-hidden','true');l.after(h);}
     litMask();
     const fm=document.getElementById('vtFrame');if(fm&&!fm.querySelector('.vt-bevel')){const b=document.createElement('div');b.className='vt-bevel';fm.querySelector('.vt-brass')?.before(b);}
     if(!document.querySelector('.vt-ldim')){['vt-lglow','vt-ldim'].forEach(c=>{const d=document.createElement('div');d.className=c;d.setAttribute('aria-hidden','true');document.body.appendChild(d);});}
@@ -159,12 +160,14 @@
     lights();ledRings();menuVeil();watchMenus();
     const rk=H.dataset.vtm==='manuscript'&&H.classList.contains('rk-on');if(rk)fitAdd();
     if(H.dataset.vtm==='book'){layBook();fitVars();}
-    /* while the camera flies the frame moves: the cut follows it every frame */if(window.OC_CAM?.flying?.()||performance.now()<hot)ask();};
+    /* while the camera flies the frame moves: the cut follows it every frame */if(window.OC_CAM?.flying?.()||performance.now()<hot){/* v378: behind shut curtains nothing moves on the screen — laid out a few times a second, not every frame */if(H.classList.contains('vt-cu'))window.__vtOST(ask,120);else ask();}};
   const ask=()=>{if(!raf)raf=requestAnimationFrame(tick);};
   addEventListener('resize',ask);addEventListener('oc-format',ask);setInterval(ask,700);
   document.addEventListener('click',()=>{requestAnimationFrame(()=>{watchMenus();menuVeil();});},true);/* v366: a menu just made on this click is caught at once */
   document.addEventListener('mouseover',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))ask();},{passive:true});document.addEventListener('mouseout',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))ask();},{passive:true});
-  new MutationObserver(()=>{hot=performance.now()+1600;ask();}).observe(H,{attributes:true,attributeFilter:['data-vtm','data-vt','class']});
+  /* v378: the room is laid out every frame for 1.6 s only when the screen itself changes — any class on the page used to start it (the page's classes change all the time, so it ran nearly always, measuring the whole layout every frame) */
+  const HOTC=/^(vt-wpo|vt-wpm|rk-on|bk-on|bk-closing|vt-e0|vt-e1|vt-cu|vt-drape-go|oc-shown|vt-menu|cam-live|vt-swap)$/;
+  new MutationObserver(l=>{let h=false;for(const m of l){if(m.attributeName!=='class'){h=true;break;}const a=new Set((m.oldValue||'').split(/\s+/)),b=new Set(H.className.split(/\s+/));for(const c of a)if(!b.has(c)&&HOTC.test(c)){h=true;break;}if(!h)for(const c of b)if(!a.has(c)&&HOTC.test(c)){h=true;break;}if(h)break;}if(h)hot=performance.now()+1600;ask();}).observe(H,{attributes:true,attributeOldValue:true,attributeFilter:['data-vtm','data-vt','class']});
   ask();
   window.OC_VTDESK={zone,ask};
 })();
@@ -216,4 +219,3 @@
   const t0=Date.now();(function wait(){if(gone)return;const shown=H.classList.contains('oc-shown')&&!document.getElementById('vtStart');
     if(shown&&(!window.OC_DRAPE||(!window.OC_DRAPE.ok&&Date.now()-t0>8000)))setTimeout(go,600);else if(Date.now()-t0<90000)setTimeout(wait,200);else go();})();
 })();
-

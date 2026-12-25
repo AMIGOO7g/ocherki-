@@ -3,7 +3,7 @@
    its string. Another note: another balloon comes to the same place, and the number grows. A press: it pops (rags of its rubber fall),
    the tag grows and turns over — on its back the notes, as cards. The same in the editor, the manuscript and the book.
    The notes themselves are the book's (its report), the tips, and what was seen at once (a photograph too small, just put in). */
-(function(){'use strict';
+(function(){'use strict';/* v378: the balloon keeps the real frame clock — behind the curtains the page's clock is sped up and it shook */const requestAnimationFrame=window.requestAnimationFrame.bind(window);
   if(window.OCHERKI_BELL)return;
   const H=document.documentElement,D=()=>window.OCHERKI_DESKBOOK,BK=()=>window.__ocherkiBook;
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
