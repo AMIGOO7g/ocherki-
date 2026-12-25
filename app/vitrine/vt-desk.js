@@ -34,7 +34,7 @@
     /* v357: «обновить» — a large capsule with its word, centred under «Так ляжет» (the small round sign was hard to see) */
     ref=mk('button','vt-cap-ref vt-ref','<span class="i">'+IREF+'</span><span>обновить</span>');ref.type='button';ref.setAttribute('aria-label','Обновить страницу книги');shell.appendChild(ref);
     ref.addEventListener('click',e=>{e.stopPropagation();$('.wp-item.ref button')?.click();});
-    tab=mk('button','vt-wtab','<span class="a">‹</span><span class="t">так ляжет в книге</span>');tab.type='button';tab.setAttribute('aria-label','Показать, как лист ляжет в книге');shell.appendChild(tab);
+    tab=mk('button','vt-wtab','<span class="a">‹</span><span class="t">так ляжет в книге</span><i class="ax" aria-hidden="true"></i>');tab.type='button';tab.setAttribute('aria-label','Показать, как лист ляжет в книге');shell.appendChild(tab);
     hide=mk('button','vt-whide','<span class="i"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" transform="rotate(180 12 12)"/></svg></span><span>скрыть</span>');hide.type='button';hide.setAttribute('aria-label','Скрыть страницу книги');shell.appendChild(hide);
     const wpo=on=>{H.classList.toggle('vt-wpo',on);ask();if(on)setTimeout(()=>$('.wp-item.ref button')?.click(),650);};tab.addEventListener('click',e=>{e.stopPropagation();wpo(true);});hide.addEventListener('click',e=>{e.stopPropagation();wpo(false);});
     cap.querySelector('.vt-cap-pg').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;e.stopPropagation();$(`.wp-pg [data-pg="${b.dataset.pg}"]`)?.click();});
@@ -137,7 +137,9 @@
   /* the book's menus open beside their key; the keys stand at the right edge, so in the window the menu opens to their left */
   function fitMenus(){document.querySelectorAll('.bk-cmenu:not([hidden])').forEach(m=>{const r=m.getBoundingClientRect(),R=innerWidth-84;if(r.right<=R)return;
     const k=document.querySelector('.bk-board .bk-keys')?.getBoundingClientRect();const x=k&&k.width?k.left-r.width-16:R-r.width;m.style.left=Math.round(Math.max(84,x))+'px';});}
-  const watchMenus=()=>document.querySelectorAll('.bk-cmenu').forEach(m=>{if(m._vtw)return;m._vtw=1;new MutationObserver(fitMenus).observe(m,{attributes:true,attributeFilter:['hidden','style']});});
+  const watchMenus=()=>{document.querySelectorAll('.bk-cmenu').forEach(m=>{if(m._vtw)return;m._vtw=1;new MutationObserver(fitMenus).observe(m,{attributes:true,attributeFilter:['hidden','style']});});
+    /* v366: the blur under a menu starts the moment the menu opens (it waited for the next 0.7 s pass of the loop, so the menu unfolded first and only then everything softened) */
+    document.querySelectorAll('.oc-chpick,.vt-bkch').forEach(m=>{if(m._vtv)return;m._vtv=1;new MutationObserver(menuVeil).observe(m,{attributes:true,attributeFilter:['class']});});};
 
   /* ——— the loop: cheap, only what changed ——— */
   let raf=0;const tick=()=>{raf=0;if(!H.classList.contains('vt'))return;if(!build())return;
@@ -148,6 +150,7 @@
     /* while the camera flies the frame moves: the cut follows it every frame */if(window.OC_CAM?.flying?.()||performance.now()<hot)ask();};
   const ask=()=>{if(!raf)raf=requestAnimationFrame(tick);};
   addEventListener('resize',ask);addEventListener('oc-format',ask);setInterval(ask,700);
+  document.addEventListener('click',()=>{requestAnimationFrame(()=>{watchMenus();menuVeil();});},true);/* v366: a menu just made on this click is caught at once */
   document.addEventListener('mouseover',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))ask();},{passive:true});document.addEventListener('mouseout',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))ask();},{passive:true});
   new MutationObserver(()=>{hot=performance.now()+1600;ask();}).observe(H,{attributes:true,attributeFilter:['data-vtm','data-vt','class']});
   ask();

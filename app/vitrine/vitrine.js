@@ -159,7 +159,8 @@
   const think=document.createElement('div');think.id='vtThink';think.setAttribute('aria-live','polite');
   let thinkOn=false,thinkT0=0;
   const thinkWhat=()=>{const C=window.OC_CAM,D=window.OCHERKI_DESKBOOK,st=D?.state?.()||{};
-    if(document.querySelector('.bk-girl.on'))return 'собираю книгу';if(st.busy)return 'раскладываю развороты';
+    /* v366: the hands run exactly while the boy or the girl is out — one signal: they start and stop together (the clock waited 1.5 s and ran on its own while the book was busy) */
+    if(document.querySelector('.bk-girl.on'))return 'собираю книгу';
     if(document.querySelector('.bk-kite.on'))return 'подбираю композиции';/* v365: a camera flight between screens is not «thinking» — the hands only run while the constructor really works */return null;};
   /* v364: the speed changes smoothly (the playback rate glides, the swing keeps its place — the duration was changed mid-swing and it
      jumped), and at the end the hands walk on to the real time instead of jumping to it */
@@ -171,8 +172,10 @@
       const from=angleOf(el);let d=((to-from)%360+360)%360;(el._ocRot||[]).forEach(a=>a.cancel());el._ocRot=[];left++;
       const a=el.animate([{transform:`rotate(${from}deg)`},{transform:`rotate(${from+d}deg)`}],{duration:900+d*2,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'});
       a.onfinish=()=>{if(--left===0&&!thinkOn)tick();};});};
-  const thinkLoop=()=>{const w=thinkWhat(),now=performance.now();
-    if(w!==null){if(!thinkT0)thinkT0=now;if(!thinkOn&&now-thinkT0>1500){thinkOn=true;H.classList.add('vt-think');
+  /* v366: the figures' own switch wakes the clock at once (not on the next 200 ms look) */
+  const thinkWatch=()=>document.querySelectorAll('.bk-kite,.bk-girl').forEach(f=>{if(f._vtTw)return;f._vtTw=1;new MutationObserver(()=>thinkLoop()).observe(f,{attributes:true,attributeFilter:['class']});});
+  const thinkLoop=()=>{thinkWatch();const w=thinkWhat(),now=performance.now();
+    if(w!==null){if(!thinkT0)thinkT0=now;if(!thinkOn){thinkOn=true;H.classList.add('vt-think');
         [['.h',90],['.m',600]].forEach(([q,r])=>rateTo(clock.querySelector(q)?._ocRot?.[0],r,700));rateTo(pendAn(),1.7,700);}
       if(thinkOn&&w&&think.textContent!==w)think.textContent=w;
       const md=top.querySelector('.med'),mr=md&&md.getBoundingClientRect();if(mr&&mr.width>40){const k=mr.width/112;think.style.left=Math.round(mr.left+mr.width/2+30*k)+'px';think.style.top=Math.round(mr.top+mr.height/2+72*k)+'px';}}
