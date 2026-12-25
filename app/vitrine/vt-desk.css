@@ -919,9 +919,7 @@ html.vt .vt-drape[class]{filter:drop-shadow(0 0 30px rgba(40,30,15,.55)) drop-sh
 html.vt[data-vt="g"] .vt-drape[class]{filter:drop-shadow(0 0 34px rgba(0,0,0,.78)) drop-shadow(0 0 11px rgba(0,0,0,.6)) drop-shadow(0 0 3px rgba(0,0,0,.45))}
 /* «Продолжить книгу» / «Начать новую книгу»: the constructor's own keys — a light neon ring that rises under the hand */
 #vtStart .vs-bt button{transition:background-color .45s cubic-bezier(.37,0,.63,1),box-shadow .45s cubic-bezier(.37,0,.63,1),color .45s cubic-bezier(.37,0,.63,1)!important;font-family:'OcTenor',sans-serif!important;font-weight:500!important}
-#vtStart .vs-bt .vs-go,#vtStart .vs-bt .vs-nw{color:#FCFDF6!important;background:rgba(17,41,30,.55)!important;box-shadow:0 0 0 1.5px rgba(252,253,246,.92),0 0 6px rgba(252,253,246,.35),0 0 16px rgba(252,253,246,.16)!important}
-#vtStart .vs-bt .vs-go{background:rgba(23,58,43,.78)!important}
-#vtStart .vs-bt .vs-go:hover,#vtStart .vs-bt .vs-nw:hover{box-shadow:0 0 0 2px rgba(252,253,246,1),0 0 10px rgba(252,253,246,.7),0 0 26px rgba(252,253,246,.4),0 0 44px rgba(252,253,246,.2)!important;text-shadow:0 0 6px rgba(255,250,236,.7)}
+#vtStart .vs-bt .vs-go,#vtStart .vs-bt .vs-nw{color:#FCFDF6!important;background:transparent!important}
 /* one letter for the whole constructor (Manrope, under the old name OcTenor) + Freehand for the headings of the windows */
 html.vt:not(#q1) :is(.vt-modal,.vt-modal *:not(h3),.oc-ball-hint,.vt-modal button){font-family:'OcTenor',sans-serif!important;font-style:normal!important}
 html.vt:not(#q1) .vt-modal h3{font:400 36px/1.05 'OcFreehand',serif!important;letter-spacing:0!important;text-indent:0!important;text-transform:none!important}
@@ -929,3 +927,16 @@ html.vt:not(#q1) .vt-modal h3{font:400 36px/1.05 'OcFreehand',serif!important;le
    stretched over the whole screen, so on the small plate only one orange stretch of it showed) */
 html.vt #vtFrame .vt-brass[class]{background:linear-gradient(115deg,#6b4a2b 0%,#a98250 8%,#efdcae 15%,#c39b63 22%,#80603a 32%,#cfae78 44%,#fbefcf 50%,#c9a46c 57%,#86643c 69%,#c2a06e 81%,#ecd9ab 89%,#6f4e2e 100%) border-box!important}
 html.vt #vtFrame .vt-plq[class]{background:linear-gradient(#F6F1E7,#F6F1E7) padding-box,linear-gradient(115deg,#6b4a2b 0%,#a98250 8%,#efdcae 15%,#c39b63 22%,#80603a 32%,#cfae78 44%,#fbefcf 50%,#c9a46c 57%,#86643c 69%,#c2a06e 81%,#ecd9ab 89%,#6f4e2e 100%) border-box!important}
+/* v374: the shadow under the mat by day is grey, not green */
+html.vt[data-vt="b"]{--vt-msh1:rgba(0,0,0,.34);--vt-msh2:rgba(0,0,0,.26);--vt-msh3:rgba(0,0,0,.17)}
+/* v374: the start buttons have no fill on the black-and-white photo: clear, a thin light edge that lights up under the hand */
+html.vt:not(#q1) #vtStart .vs-bt button{background:transparent!important;box-shadow:0 0 0 1.5px rgba(252,253,246,.5)!important;transition:box-shadow .45s ease,color .45s ease!important}
+html.vt:not(#q1) #vtStart .vs-bt button:hover,html.vt:not(#q1) #vtStart .vs-bt button:focus-visible{background:transparent!important;box-shadow:0 0 0 1.5px rgba(252,253,246,.97),0 0 14px 2px rgba(220,240,228,.45),0 0 34px 6px rgba(200,230,212,.22)!important}
+/* v374: while the curtains are shut the keys and the tags beside the medallion are under the cloth; the medallion with its clock,
+   the lamps and the balloon stay in front. #vtTop stops being a layer of its own for that time, so its hangers can lie on
+   either side of the curtains */
+html.vt.vt-drape-go body>#vtTop{position:absolute!important;z-index:auto!important;filter:none!important;clip-path:none!important}
+html.vt.vt-drape-go #vtTop>:is(.hk,.ht){z-index:2147483107!important}
+html.vt.vt-drape-go #vtTop>.hm{z-index:2147483121!important}
+/* v374: while the screen is laid out behind the shut curtains nothing glides (the medallion, the clock, the lamps and the balloon keep moving) */
+html.vt.vt-shut body *:not(#vtTop *):not(#vtFrame *):not(#vtClock *):not([class*="oc-ball"]){transition:none!important}

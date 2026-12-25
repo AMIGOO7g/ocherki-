@@ -130,7 +130,13 @@
   function drape(from,to,run){const D=window.OC_DRAPE;flying=true;light(to);calmOn();H.classList.add('vt-cu');
     D.close(from,()=>{window.__ocDrapeShut=true;H.classList.add('cam-live');H.dataset.camTo=to;window.__ocCam=true;fastOn();try{run();}catch(e){console.error(e);}
       let last='';const t0=performance.now();settle(()=>{if(!at(to))return false;if((!pics()||(to==='book'&&document.querySelector('.bk-stripv')&&document.querySelector('.bk-stripv').dataset.out!=='1'))&&performance.now()-t0<2500)return false;loose=true;const d=spot(to,from);loose=false;if(!d)return performance.now()-t0>500;const k=[d.x,d.y,d.w,d.h].map(Math.round).join();const ok=k===last;last=k;return ok;},3000).then(()=>{
-        const t1=performance.now();(function fin(){finishAll();if(performance.now()-t1<350){oST(fin,16);return;}fastOff();window.__ocCam=false;H.classList.remove('cam-live');delete H.dataset.camTo;
+        /* v374: behind the shut curtains the screen is laid out to the end before they open: every motion is finished at once and new
+           ones too, transitions are off, and they wait until nothing on the boards has changed for 0.4 s (at most 4 s) — the work
+           shows ready when the cloth parts, its comings are not played to nobody */
+        const t1=performance.now();let lastM=t1;H.classList.add('vt-shut');
+        const mo=new MutationObserver(l=>{for(const m of l){if(!keep(m.target.nodeType===1?m.target:m.target.parentElement)){lastM=performance.now();return;}}});
+        mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','src','hidden']});
+        (function fin(){const n=finishAll(),x=performance.now();if(n)lastM=x;if((x-t1<350||x-lastM<400)&&x-t1<4000){oST(fin,16);return;}mo.disconnect();H.classList.remove('vt-shut');fastOff();window.__ocCam=false;H.classList.remove('cam-live');delete H.dataset.camTo;
           /* v369: they open only on a quiet screen — four smooth frames in a row (late work under an opening curtain made it stutter) */quiet(()=>{window.__ocDrapeShut=false;H.classList.remove('vt-cu');D.open(to,()=>{flying=false;calmOff();unlight();const q=queued;queued=null;if(q)whenCalm(q);});});})();});});}
   // the book is laid out before the camera goes up to it (a book being laid out under a flying camera froze the flight); if that
   // takes longer than a moment the girl runs in the middle meanwhile

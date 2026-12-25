@@ -103,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v373';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v374';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -414,7 +414,7 @@
       if(H.dataset.vt!=='g'){A($('.vs-lg.w',st),[{opacity:1},{opacity:0}],{duration:1100,delay:300,easing:'ease-in-out',fill:'forwards'});A($('.vs-lg.gr',st),[{opacity:0},{opacity:1}],{duration:1100,delay:300,easing:'ease-in-out',fill:'forwards'});}
       // the logo rises and goes in under the mat's top edge; the medallion then drops from there
       const lw=$('.vs-lgw',st),r=lw.getBoundingClientRect(),up=Math.round(r.bottom-60+6);
-      setTimeout(()=>{$('.vs-in',st).style.clipPath='inset(27px 0 0 0)';},1350);
+      /* v374: the logo goes in under the mat's own edge (60), not 27 px above it, so it is never seen on the mat */A($('.vs-in',st),[{clipPath:'inset(0px 0 0 0)'},{clipPath:'inset(60px 0 0 0)'}],{duration:1050,delay:300,easing:'ease-in-out',fill:'forwards'});
       A(lw,[{translate:'0px 0px'},{translate:`0px ${-up}px`}],{duration:950,delay:1400,easing:'cubic-bezier(.55,0,.75,.2)',fill:'forwards'});
       setTimeout(()=>st.remove(),2600);assemble(false,2250);
       if(nw)setTimeout(()=>{oldKey('shelf')?.click();setTimeout(()=>$('.sh-new [data-new]')?.click(),900);},7000);};

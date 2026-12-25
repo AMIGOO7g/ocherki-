@@ -89,7 +89,7 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.){v=1.-v;}
   window.OC_DRAPE=API;
   const put=()=>{if(!document.body){setTimeout(put,30);return;}document.body.appendChild(cv);
     Promise.all([load('iv','curtain-ivory.webp'),load('gn','curtain-green.webp')]).then(ok=>{if(ok.includes(false))return;ready=true;API.ok=true;H.classList.add('vt-drape-on');st={t0c:-100,t0o:-100,wF:0,wT:0,wc:0};draw(0);
-      const t0=performance.now(),wait=()=>{if((!document.getElementById('vtStart')&&H.classList.contains('oc-shown'))||performance.now()-t0>20000)oST(enter,350);else oST(wait,120);};wait();});};
+      const t0=performance.now(),wait=()=>{if((!document.getElementById('vtStart')&&H.classList.contains('oc-shown')&&!H.classList.contains('vt-full')&&!H.classList.contains('vt-clip')&&!H.classList.contains('vt-nv'))||performance.now()-t0>60000)oST(enter,600);else oST(wait,120);};wait();});};
   put();
   // a new light (the lamp), a new screen without the curtains (moved by the keys of the sheet), a new size: drawn again at rest
   new MutationObserver(()=>{if(!anim)rest();}).observe(H,{attributes:true,attributeFilter:['data-vt','data-vtd','data-vtm']});
