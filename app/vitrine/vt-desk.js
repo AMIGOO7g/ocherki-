@@ -36,7 +36,15 @@
     ref.addEventListener('click',e=>{e.stopPropagation();$('.wp-item.ref button')?.click();});
     tab=mk('button','vt-wtab','<span class="a">‹</span><span class="t">так ляжет в книге</span><i class="ax" aria-hidden="true"></i>');tab.type='button';tab.setAttribute('aria-label','Показать, как лист ляжет в книге');shell.appendChild(tab);
     hide=mk('button','vt-whide','<span class="i"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" transform="rotate(180 12 12)"/></svg></span><span>скрыть</span>');hide.type='button';hide.setAttribute('aria-label','Скрыть страницу книги');shell.appendChild(hide);
-    /* v375: the tab opens and closes the page itself — it rides on the page's left edge; «скрыть» is gone */const wpo=on=>{H.classList.toggle('vt-wpo',on);tab.setAttribute('aria-label',on?'Убрать страницу книги':'Показать, как лист ляжет в книге');ask();if(on)setTimeout(()=>$('.wp-item.ref button')?.click(),650);};tab.addEventListener('click',e=>{e.stopPropagation();wpo(!H.classList.contains('vt-wpo'));});hide.addEventListener('click',e=>{e.stopPropagation();wpo(false);});
+    /* v375: the tab opens and closes the page itself; «скрыть» is gone. Everything that moves — the page with its tab, the sheet, «фото
+       листа» — is measured where it stands, laid in its new place at once and carried there by one movement on the compositor (no steps,
+       nothing laid out again on the way); the page is renewed only once it stands, and only if it is out of date */
+    const WE='cubic-bezier(.55,.05,.3,1)',WD=1100;
+    const wpo=on=>{const els=[$('#v35SheetFrame'),col,tab,$('.shell .wp-pane'),cap,sedge].filter(Boolean),b0=els.map(e=>e.getBoundingClientRect().left);
+      els.forEach(e=>e.getAnimations().forEach(a=>{if(a.__wp)a.cancel();}));
+      H.classList.toggle('vt-wpo',on);tab.setAttribute('aria-label',on?'Убрать страницу книги':'Показать, как лист ляжет в книге');try{layWrite();}catch(_){}wpAnim=performance.now()+WD+80;/* nothing is measured again while they move */
+      els.forEach((e,i)=>{const sc=parseFloat(getComputedStyle(e).scale)||1,d=(b0[i]-e.getBoundingClientRect().left)/sc;/* the page is shown at 90 %: its own movement is drawn at that size too */if(Math.abs(d)<.5)return;try{const a=e.animate([{transform:'translateX('+d+'px)'},{transform:'translateX(0px)'}],{duration:WD,easing:WE,composite:'add'});a.__wp=1;}catch(_){}});
+      ask();if(on)setTimeout(()=>{if(H.classList.contains('vt-wpo')&&$('.wp-item.ref')?.classList.contains('is-stale'))$('.wp-item.ref button')?.click();},WD+150);};tab.addEventListener('click',e=>{e.stopPropagation();wpo(!H.classList.contains('vt-wpo'));});hide.addEventListener('click',e=>{e.stopPropagation();wpo(false);});
     cap.querySelector('.vt-cap-pg').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;e.stopPropagation();$(`.wp-pg [data-pg="${b.dataset.pg}"]`)?.click();});
     return true;}
   // the column shows the open sheet's photographs (the same ones the sheet's card opens)
@@ -53,20 +61,23 @@
     const st=!!$('.wp-item.ref')?.classList.contains('is-stale'),op=H.classList.contains('vt-wpo');ref?.classList.toggle('stale',st);/* v362: the tab breathes from the first change until the page is opened (the page refreshes itself in the background, so «stale» alone lasts only ~2 s) */if(op)unseen=false;else if(st)unseen=true;tab?.classList.toggle('vt-pulse',unseen&&!op);}
   /* v359: one sheet in the middle; «Фото листа» fixed at its left; «Так ляжет» hidden behind a tab at the right edge. The tab slides
      the sheet to the left and lays the page at its right, nearly as tall as the sheet; «скрыть» brings the sheet back to the middle */
-  const M=50,TABS=92;
+  const M=50,TABS=92;let pgIn=0,pgTop=0,pgH=0,wpAnim=0;
   function layWrite(){const z=zone(),g=sheetBox(),open=H.classList.contains('vt-wpo');
     const capT=g.t/* v372: «фото листа» level with the sheet top */,SB=g.t+g.h,sw=g.w;
     const KEYH=40;/* m18: the keys reach 40 below the sheet's foot, into the cascade's room: the page is nearly as tall as the sheet */const P=Math.round(Math.min(g.h-KEYH,(z.R-z.L)-(COLW+M+sw+TABS+M+M)));/* m16: the round «скрыть» and «обновить» under the page, their bottom level with the sheet's */
     const grp=COLW+M+sw+(open?TABS+M+P:0),gL=open?Math.round(z.L+((z.R-z.L)-grp)/2):Math.round(z.W/2-sw/2)-M-COLW;
     const sL=gL+COLW+M,colL=gL;
     const f=$('#v35SheetFrame');let sx=0;if(f){const cur=parseFloat(H.style.getPropertyValue('--e-sx'))||0;const d=FD(),a=d?.getElementById('activeSheet');const fr=f.getBoundingClientRect(),ar=a?.getBoundingClientRect();
-      /* v375: measured from where the frame stands without its shift (read mid-slide, the live position sent it the wrong way and made it tremble) */if(ar&&ar.width>100){const live=parseFloat(getComputedStyle(f).translate)||0,x=fr.left-live+ar.left;sx=Math.round(sL-x);}else sx=cur;}
-    const pl=sL+sw+TABS+M,cx=pl+P/2,pT=g.t;/* m15: the page as tall as the sheet, level with it top and bottom */
+      /* v375: measured from where the frame stands without its shift (read mid-slide, the live position sent it the wrong way and made it tremble) */if(performance.now()<wpAnim)sx=cur;else if(ar&&ar.width>100){const live=parseFloat(getComputedStyle(f).translate)||0,x=fr.left-live+ar.left;sx=Math.round(sL-x);}else sx=cur;}
+    /* v375: the page keeps its open place always; closed it only stands moved under the curtain (one movement, no jump of its place) */const grpO=COLW+M+sw+TABS+M+P,gLO=Math.round(z.L+((z.R-z.L)-grpO)/2),pl=gLO+COLW+M+sw+TABS+M,cx=pl+P/2,pT=g.t;/* m15: the page as tall as the sheet, level with it top and bottom */
     setv('--e-sx',sx+'px');setv('--e-cl',colL+'px');setv('--e-ct',capT+'px');setv('--e-ch',(SB-capT)+'px');
     const pd=Math.round((P/.9-P)/2);/* v365: the page keeps the book's shape — a tall format makes it narrower, centred in its place (it stayed square) */const bw=parseFloat(H.style.getPropertyValue('--book-page-w'))||1,bh=parseFloat(H.style.getPropertyValue('--book-page-h'))||1,ar=Math.min(1,bw/bh),PWd=Math.round(P/.9*ar);setv('--e-pl',Math.round(cx-PWd/2)+'px');setv('--e-pt',pT+'px');setv('--e-ps',Math.round(P/.9)+'px');setv('--e-pw',PWd+'px');/* the pane shows its page at 90 % */
     setv('--e-capx',Math.round(pl)+'px');setv('--e-capt',Math.round(pT-CAPH-14)+'px');setv('--e-reft',Math.round(pT+P+16)+'px');setv('--e-pcx',Math.round(cx)+'px');
     setv('--e-tabt',Math.round(g.t+g.h/2)+'px');setv('--e-bb',Math.round(g.t+g.h)+'px');if(!sedge){sedge=document.createElement('i');sedge.className='vt-sedge';document.body.appendChild(sedge);}sedge.style.cssText=open?`left:${Math.round(pl+P-430)}px;top:${pT}px;width:300px`:`left:${Math.round(sL+sw-260)}px;top:${g.t}px;width:300px`;
-    /* v375: the page slides out from under the right curtain and back (its caption and «обновить» with it); the tab rides on its left edge */{const tw=tab?.offsetWidth||46,W=innerWidth;setv('--e-tabx',Math.round(open?pl-tw-16:W-246-tw)+'px');setv('--e-wpx',open?'0px':Math.round(W-pl+40)+'px');}
+    /* v375: the tab is part of the page — flush on its left edge, at its middle; closed, the two stand moved together so that only the
+       tab looks out from under the right curtain */{const pn=$('.shell .wp-pane'),pg=pn?.querySelector('.wp-page');if(pn&&pg&&performance.now()>=wpAnim){const A=pn.getBoundingClientRect(),B=pg.getBoundingClientRect();if(B.width>50){const cs=getComputedStyle(pn),mv=parseFloat(cs.translate)||0;/* the pane shows its page at 90 %: the page's seen edge, against the pane's own place */pgIn=(B.left-mv)-parseFloat(cs.left);pgTop=B.top-parseFloat(cs.top);pgH=B.height;}}
+      const tw=tab?.offsetWidth||46,W=innerWidth,pageL=Math.round(cx-PWd/2)+pgIn,wpx=open?0:Math.round((W-246)-pageL);
+      setv('--e-tabx',Math.round(pageL-tw+wpx)+'px');setv('--e-wpx',wpx+'px');if(pgH)setv('--e-tabt',Math.round(pT+pgTop+pgH/2)+'px');}
     const PW=200;setv('--e-kl',Math.round(cx-PW*.62)+'px');setv('--e-kt',pT+'px');setv('--e-kw',PW+'px');}
 
   /* ——— «Рукопись» ——— */
@@ -176,13 +187,30 @@
   /* v375: asked again while it is still going (the first press on the start page, then a button), the second waits for the first */let fsQ=null;
   window.OC_FSENTER=cb0=>{if(fsQ){fsQ.push(cb0);return;}if(isFull()||!(P.documentElement.requestFullscreen||P.documentElement.webkitRequestFullscreen)){cb0();return;}fsQ=[cb0];const cb=()=>{const q=fsQ;fsQ=null;q.forEach(f=>{try{f();}catch(e){console.error(e);}});};
     const v=P.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#2b2c2a;opacity:0;pointer-events:none';P.body.appendChild(v);
-    const E='cubic-bezier(.37,0,.63,1)',a=v.animate([{opacity:0},{opacity:1}],{duration:280,easing:E,fill:'forwards'});
+    const E='cubic-bezier(.37,0,.63,1)',a=v.animate([{opacity:0},{opacity:1}],{duration:450,easing:E,fill:'forwards'});/* v375: softer — 0.45 s in, 1 s out */
     let done=false;const after=()=>{if(done)return;done=true;P.removeEventListener('fullscreenchange',after);P.removeEventListener('webkitfullscreenchange',after);
       /* v374: the veil stays until the window has stopped changing size (no resize for .35 s, at most 2.5 s), then the room is laid out
          under it, and only then does it lift */
       const pw=P.defaultView||window,t0=performance.now();let last=performance.now();const rs=()=>{last=performance.now();};pw.addEventListener('resize',rs);
       const calm=()=>{const n=performance.now();if(n-last<350&&n-t0<2500){setTimeout(calm,60);return;}pw.removeEventListener('resize',rs);
-        try{cb();}catch(e){console.error(e);}setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{v.animate([{opacity:1},{opacity:0}],{duration:750,easing:E,fill:'forwards'}).onfinish=()=>v.remove();})),250);};
+        try{cb();}catch(e){console.error(e);}setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{v.animate([{opacity:1},{opacity:0}],{duration:1000,easing:E,fill:'forwards'}).onfinish=()=>v.remove();})),250);};
       setTimeout(calm,120);};
     a.onfinish=()=>{P.addEventListener('fullscreenchange',after);P.addEventListener('webkitfullscreenchange',after);go(true);setTimeout(after,1200);};};
 })();
+/* v375: the first entry — the sheet, «фото листа» and the tab wait while the curtains come in; then the sheet with its plate rises
+   from below and the tab looks out from under the right curtain */
+(()=>{const H=document.documentElement;H.classList.add('vt-e0');let gone=false;
+  const go=()=>{if(gone)return;gone=true;const E='cubic-bezier(.2,.75,.25,1)';const w=H.dataset.vtm==='write';
+    if(!w||!H.classList.contains('vt')){H.classList.remove('vt-e0');return;}
+    H.classList.add('vt-e1');H.classList.remove('vt-e0');
+    const st=document.getElementById('editorStage'),col=document.querySelector('.vt-col'),tab=document.querySelector('.vt-wtab');
+    const up=[{translate:'0px 260px',opacity:0},{translate:'0px 0px',opacity:1}];
+    let a=null;try{if(st)a=st.animate(up,{duration:1100,easing:E,composite:'add'});if(col)col.animate(up,{duration:1100,easing:E,composite:'add'});
+      if(tab)tab.animate([{translate:'90px 0px',opacity:0},{translate:'0px 0px',opacity:1}],{duration:800,delay:900,easing:E,composite:'add',fill:'backwards'});}catch(_){}
+    const end=()=>{H.classList.remove('vt-e1');};if(a)a.finished.then(end,end);else end();setTimeout(end,1600);};
+  addEventListener('vt-drape-in',()=>setTimeout(go,60),{once:true});
+  /* without the curtains (no graphics card, or their pictures did not come) it goes as soon as the room is shown */
+  const t0=Date.now();(function wait(){if(gone)return;const shown=H.classList.contains('oc-shown')&&!document.getElementById('vtStart');
+    if(shown&&(!window.OC_DRAPE||(!window.OC_DRAPE.ok&&Date.now()-t0>8000)))setTimeout(go,600);else if(Date.now()-t0<90000)setTimeout(wait,200);else go();})();
+})();
+

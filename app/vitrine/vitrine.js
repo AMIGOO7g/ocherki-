@@ -103,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v375';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v376';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -128,6 +128,7 @@
       sd.classList.toggle('on',show);}
     const cur=parseFloat(d.documentElement.style.getPropertyValue('--vt-dy'))||0;
     /* v339: to a hundredth of a pixel — whole pixels made the sheet tremble while its frame slid in */
+    /* v375: while the sheet rises into place at the start it is not held to its place (it would be pulled back every frame and tremble) */if(H.classList.contains('vt-e1'))return;
     const want=on?Math.round((sheetBox().t-(fr.top+a.getBoundingClientRect().top-cur))*100)/100:0;
     if(Math.abs(want-cur)>.01)d.documentElement.style.setProperty('--vt-dy',want+'px');};
 
@@ -317,11 +318,13 @@
   function openView(){markView();view.classList.add('on');}
   /* v375: the first time in, instead of the «Вид мастерской» window, a quiet line by the left lamp: pressing it changes the view.
      It comes in softly, stays a while and goes (at once softly when the lamp is pressed); shown once */
-  function lampHint(){try{localStorage.setItem('ocVitrineSeen','1');}catch(_){}const l=frame.querySelector('.vt-lamp');if(!l)return;
-    const r=l.getBoundingClientRect(),h=mk('div','vt-lhint','<i></i><span>нажмите на лампу —<br>сменится вид мастерской</span>');document.body.appendChild(h);
-    h.style.left=Math.round(r.left+r.width/2)+'px';h.style.top=Math.round(r.bottom+12)+'px';requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add('on')));
-    let gone=false;const go=()=>{if(gone)return;gone=true;h.classList.remove('on');setTimeout(()=>h.remove(),900);frame.removeEventListener('click',onL);};const onL=e=>{if(e.target.closest('.vt-lamp'))go();};
-    frame.addEventListener('click',onL);setTimeout(go,9000);}
+  function lampHint(){let done=false;try{done=localStorage.getItem('ocLampHint')==='1';}catch(_){}if(done||document.querySelector('.vt-lhint'))return;const l=frame.querySelector('.vt-lamp');if(!l)return;
+    const h=mk('div','vt-lhint','<i></i><span>нажмите на лампу —<br>сменится вид мастерской</span>');document.body.appendChild(h);
+    const put=()=>{const r=l.getBoundingClientRect();h.style.left=Math.round(r.left+r.width/2)+'px';h.style.top=Math.round(r.bottom+12)+'px';};put();addEventListener('resize',put);
+    /* v375: it waits for the curtains to come in, then stays until the lamp is first pressed — then fades and never comes again */
+    const t0=Date.now();(function show(){const H2=document.documentElement;if((H2.classList.contains('vt-drape-go')||H2.classList.contains('vt-cu')||window.OC_DRAPE?.busy?.())&&Date.now()-t0<20000){setTimeout(show,300);return;}put();requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add('on')));})();
+    const onL=e=>{if(!e.target.closest('.vt-lamp'))return;try{localStorage.setItem('ocLampHint','1');}catch(_){}h.classList.remove('on');setTimeout(()=>h.remove(),900);frame.removeEventListener('click',onL);removeEventListener('resize',put);};
+    frame.addEventListener('click',onL);}
   function closeView(){view.classList.remove('on');try{localStorage.setItem('ocVitrineSeen','1');}catch(_){}}
   view.addEventListener('click',e=>{const o=e.target.closest('.opt');if(o){window.OCHERKI_VITRINE.setView(o.dataset.v);markView();return;}
     if(e.target.closest('.ok')||e.target===view)closeView();});
@@ -368,7 +371,7 @@
     const pend=$('.pend',clock);if(pend){pend.style.animationPlayState='paused';setTimeout(()=>{pend.style.animationPlayState='';},cd+1500*k);}
     // the sheet and the plates: the old desk's own coming (its plates drop, its sheets slide out)
     holdSheet(T0+7000);setTimeout(()=>{H.classList.remove('oc-sw-hold');window.__ocSwEnd=performance.now();(window.__ocBringIn||(()=>H.classList.add('oc-shown')))();},T0+(fast?200:1500));
-    setTimeout(()=>{H.classList.remove('vt-full','vt-quick','vt-clip');let seen=false;try{seen=localStorage.getItem('ocVitrineSeen')==='1';}catch(_){}if(!seen)setTimeout(lampHint,fast?600:1400);},T0+(fast?1400:4600));}
+    setTimeout(()=>{H.classList.remove('vt-full','vt-quick','vt-clip');let seen=false;try{seen=localStorage.getItem('ocVitrineSeen')==='1';}catch(_){}setTimeout(lampHint,fast?600:1400);if(!seen)try{localStorage.setItem('ocVitrineSeen','1');}catch(_){}},T0+(fast?1400:4600));}
   function entry(){
     if(H.classList.contains('vt-quick')){/* the desk must be drawn first (its sheet came in as black tiles while it was still loading) */const t0=performance.now(),go=()=>(H.classList.contains('oc-desk')&&(H.classList.contains('oc-barready')||performance.now()-t0>7000))?setTimeout(()=>assemble(true),250):setTimeout(go,60);go();return;}
     if(!H.classList.contains('vt-full'))return;

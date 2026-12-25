@@ -79,14 +79,14 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.){v=1.-v;}
      close (they used to appear from nowhere) */
   let entered=false;
   function enter(){if(entered)return;size();const w=REST[mode()];anim=true;st={t0c:now(),t0o:1e9,wF:0,wT:w,wc:w};hold=false;run();
-    const t=stillAfterTo(w);oST(()=>{anim=false;entered=true;rest();},t*1000);}
+    const t=stillAfterTo(w);oST(()=>{anim=false;entered=true;rest();try{dispatchEvent(new Event('vt-drape-in'));}catch(_){}},t*1000);}
   function stillAfterTo(w){let last=0;for(let t=0;t<5;t+=1/120){for(let j=0;j<=10;j++){const y=j/10,c=spring((t-0.24*Math.pow(y,1.2))/0.95,0.72+(0.62-0.72)*y);if(Math.abs(1-c)*w>0.4){last=t;break;}}}return last+1/30;}
   let hold=false;
   function loop(){raf=0;if(!anim||hold)return;draw(now());raf=oRAF(loop);}
   function run(){if(!raf)raf=oRAF(loop);}
   const API={ok:false,
     // close over the screen; cb once wholly shut
-    close(from,cb){if(!entered){entered=true;anim=false;}size();const w=REST[from]||REST[mode()];anim=true;H.classList.add('vt-drape-go');st={t0c:now(),t0o:1e9,wF:w,wT:w};run();
+    close(from,cb){if(!entered){entered=true;anim=false;try{dispatchEvent(new Event('vt-drape-in'));}catch(_){}}size();const w=REST[from]||REST[mode()];anim=true;H.classList.add('vt-drape-go');st={t0c:now(),t0o:1e9,wF:w,wT:w};run();
       hold=false;const t=stillAfter(w);oST(()=>{draw(now());hold=true;try{cb&&cb();}catch(e){console.error(e);}},t*1000);},
     // open onto the screen that is laid out behind; cb once still
     open(to,cb){size();hold=false;st.wT=REST[to]||REST[mode()];st.t0o=now();run();const t=settledAfter();
