@@ -103,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v380';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v381';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){

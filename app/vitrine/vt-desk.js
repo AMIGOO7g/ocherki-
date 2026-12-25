@@ -44,7 +44,7 @@
     const wpo=on=>{const els=[$('#v35SheetFrame'),col,tab,$('.shell .wp-pane'),cap,sedge].filter(Boolean),b0=els.map(e=>e.getBoundingClientRect().left);
       els.forEach(e=>e.getAnimations().forEach(a=>{if(a.__wp)a.cancel();}));
       H.classList.toggle('vt-wpo',on);H.classList.add('vt-wpm');clearTimeout(wpo.t);wpo.t=setTimeout(()=>H.classList.remove('vt-wpm'),WD+60);tab.setAttribute('aria-label',on?'Убрать страницу книги':'Показать, как лист ляжет в книге');try{layWrite();}catch(_){}wpAnim=performance.now()+WD+80;/* nothing is measured again while they move */
-      els.forEach((e,i)=>{const sc=parseFloat(getComputedStyle(e).scale)||1,d=(b0[i]-e.getBoundingClientRect().left)/sc;/* the page is shown at 90 %: its own movement is drawn at that size too */if(Math.abs(d)<.5)return;/* v380: on the compositor (an added movement is played by the page itself, frame by frame, between its other work: it went in steps) */const own=getComputedStyle(e).transform;try{const a=e.animate([{transform:(own&&own!=='none'?own+' ':'')+'translateX('+d+'px)'},{transform:(own&&own!=='none'?own+' ':'')+'translateX(0px)'}],{duration:WD,easing:WE});a.__wp=1;}catch(_){}});
+      els.forEach((e,i)=>{const sc=parseFloat(getComputedStyle(e).scale)||1,rr=e.getBoundingClientRect(),d=(b0[i]-rr.left)/sc;ledWith(e,rr,b0[i]-rr.left);/* the page is shown at 90 %: its own movement is drawn at that size too */if(Math.abs(d)<.5)return;/* v380: on the compositor (an added movement is played by the page itself, frame by frame, between its other work: it went in steps) */const own=getComputedStyle(e).transform;try{const a=e.animate([{transform:(own&&own!=='none'?own+' ':'')+'translateX('+d+'px)'},{transform:(own&&own!=='none'?own+' ':'')+'translateX(0px)'}],{duration:WD,easing:WE});a.__wp=1;/* one start for all, the light's too */const t0=document.timeline.currentTime;a.startTime=t0;e._vtLed?.getAnimations().forEach(x=>{x.startTime=t0;});}catch(_){}});
       ask();setTimeout(()=>{dirty=true;ask();},WD+100);if(on)setTimeout(()=>{if(H.classList.contains('vt-wpo')&&$('.wp-item.ref')?.classList.contains('is-stale'))$('.wp-item.ref button')?.click();},WD+150);};tab.addEventListener('click',e=>{e.stopPropagation();wpo(!H.classList.contains('vt-wpo'));});hide.addEventListener('click',e=>{e.stopPropagation();wpo(false);});
     cap.querySelector('.vt-cap-pg').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;e.stopPropagation();$(`.wp-pg [data-pg="${b.dataset.pg}"]`)?.click();});
     return true;}
@@ -98,8 +98,24 @@
   let hot=0;
   /* v361: the book's strip tray lets the mouse through, so its hover is the strip's */
   const hov=e=>e.matches(':hover')||(e.classList.contains('vt-bktray')&&!!document.querySelector('.bk-stripv:hover'));
+  /* v381: the evening light round a plate moves with the plate, by the same movement on the graphics card (it stood, then caught up
+     in steps): when the plate is carried by «Так ляжет», and when it slides in or out by its own transition (the compositions) */
+  function ledWith(e,rr,dx){const o=e._vtLed;if(!o||H.dataset.vt!=='g'||Math.abs(dx)<.5)return;o.getAnimations().forEach(a=>a.cancel());
+    Object.assign(o.style,{left:Math.round(rr.left)+'px',top:Math.round(rr.top)+'px',width:Math.round(rr.width)+'px',height:Math.round(rr.height)+'px'});o._k='';
+    try{o.animate([{translate:dx+'px 0px'},{translate:'0px 0px'}],{duration:1100,easing:'cubic-bezier(.55,.05,.3,1)'});}catch(_){}e._ledHold=performance.now()+1120;}
+  function ledSlide(e,o){const tr=e.getAnimations().filter(a=>a.playState==='running'&&/^(transform|clip-path)$/.test(a.transitionProperty||''));
+    if(!tr.some(a=>a.transitionProperty==='transform'))return false;if(o._mv&&tr.every(a=>o._mv.has(a)))return true;
+    const cs=getComputedStyle(e),m=new DOMMatrixReadOnly(cs.transform==='none'?undefined:cs.transform),r=e.getBoundingClientRect();
+    o.getAnimations().forEach(a=>a.cancel());o._mv=new WeakSet(tr);o._k='';
+    const opT=e.getAnimations().find(a=>a.transitionProperty==='opacity'),fin=opT?+(opT.effect.getKeyframes().slice(-1)[0]?.opacity??cs.opacity):+cs.opacity,op=(e.parentElement?effOp(e.parentElement):1)*fin;
+    /* its light fades as the plate fades, in the same time (it took 1.6 s: a ring stood where the plate had gone) */if(opT){const t=opT.effect.getTiming();o.style.setProperty('transition-duration',t.duration+'ms','important');o.style.setProperty('transition-delay',Math.max(0,t.delay-(opT.currentTime||0))+'ms','important');}
+    Object.assign(o.style,{left:Math.round(r.left-m.m41)+'px',top:Math.round(r.top-m.m42)+'px',width:Math.round(r.width/(m.a||1))+'px',height:Math.round(r.height/(m.d||1))+'px',borderRadius:cs.borderTopLeftRadius,opacity:Math.max(0,Math.min(1,op)).toFixed(2)});
+    tr.forEach(a=>{const pr=a.transitionProperty==='clip-path'?'clipPath':'transform';const kf=a.effect.getKeyframes().map(k=>({offset:k.offset,easing:k.easing,[pr]:k[pr]}));const t=a.effect.getTiming();
+      try{const b=o.animate(kf,{duration:t.duration,delay:t.delay,easing:t.easing});b.currentTime=a.currentTime;b.onfinish=()=>{o._k='';o._mv=null;o.style.removeProperty('transition-duration');o.style.removeProperty('transition-delay');dirty=true;ask();};}catch(_){}});
+    hot=Math.max(hot,performance.now()+200);return true;}
   function ledRings(){if(H.dataset.vt!=='g'){document.querySelectorAll('.vt-ledo').forEach(e=>{e.style.opacity='0';e._k='';});return;}
     const els=[...document.querySelectorAll(LEDSEL)];els.forEach(e=>{let o=e._vtLed;if(!o){o=e._vtLed=document.createElement('i');o.className='vt-ledo';o.setAttribute('aria-hidden','true');document.body.appendChild(o);}
+      if(e._ledHold>performance.now())return;if(ledSlide(e,o))return;
       const r=e.getBoundingClientRect(),cs=getComputedStyle(e),op=effOp(e),vis=r.width>20&&r.height>20&&op>.02;
       const k=[r.left,r.top,r.width,r.height].map(Math.round).join(',')+':'+op.toFixed(2)+(hov(e)?'h':'');if(o._k===k)return;o._k=k;
       if(!vis){o.style.opacity='0';return;}Object.assign(o.style,{left:Math.round(r.left)+'px',top:Math.round(r.top)+'px',width:Math.round(r.width)+'px',height:Math.round(r.height)+'px',borderRadius:cs.borderTopLeftRadius,opacity:op.toFixed(2)});o.classList.toggle('hot',hov(e));});
@@ -167,7 +183,7 @@
     if(H.dataset.vtm==='book'){layBook();fitVars();}
     /* while the camera flies the frame moves: the cut follows it every frame */if(window.OC_CAM?.flying?.()||performance.now()<hot){/* v378: behind shut curtains nothing moves on the screen — laid out a few times a second, not every frame */if(H.classList.contains('vt-cu'))window.__vtOST(ask,120);else ask();}};
   const ask=()=>{if(!raf)raf=requestAnimationFrame(tick);};
-  const dask=()=>{dirty=true;ask();};addEventListener('resize',dask);addEventListener('oc-format',dask);setInterval(ask,700);
+  const dask=()=>{dirty=true;ask();};/* v381: a plate that begins to slide: its light goes with it from the first frame */addEventListener('transitionrun',e=>{if(H.dataset.vt==='g'&&(e.propertyName==='transform'||e.propertyName==='clip-path')&&e.target.matches?.(LEDSEL))dask();},true);addEventListener('resize',dask);addEventListener('oc-format',dask);setInterval(ask,700);
   document.addEventListener('click',()=>{dirty=true;requestAnimationFrame(()=>{watchMenus();menuVeil();ask();});},true);/* v366: a menu just made on this click is caught at once */
   document.addEventListener('mouseover',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))dask();},{passive:true});document.addEventListener('mouseout',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))dask();},{passive:true});
   /* v378: the room is laid out every frame for 1.6 s only when the screen itself changes — any class on the page used to start it (the page's classes change all the time, so it ran nearly always, measuring the whole layout every frame) */
@@ -214,10 +230,14 @@
     if(!w||!H.classList.contains('vt')){H.classList.remove('vt-e0');dispatchEvent(new Event('vt-entry-done'));return;}
     H.classList.add('vt-e1');H.classList.remove('vt-e0');
     const st=document.getElementById('editorStage'),col=document.querySelector('.vt-col'),tab=document.querySelector('.vt-wtab');
-    const up=[{translate:'0px 260px',opacity:0},{translate:'0px 0px',opacity:1}];
-    let a=null;try{if(st)a=st.animate(up,{duration:1100,easing:E,composite:'add'});if(col)col.animate(up,{duration:1100,easing:E,composite:'add'});
+    /* v381: the movement is played by the graphics card — added onto the element's own place («add») it was played by the page,
+       frame by frame, and came up in steps; now the element's own place is written into the movement itself */
+    const own=(el,dx,dy)=>{const v=getComputedStyle(el).translate;const p=(!v||v==='none')?[]:v.split(' ');const x=p[0]||'0px',y=p[1]||'0px';
+      return [x==='0px'?dx+'px':`calc(${x} + ${dx}px)`,y==='0px'?dy+'px':`calc(${y} + ${dy}px)`].join(' ');};
+    const up=el=>[{translate:own(el,0,260),opacity:0},{translate:own(el,0,0),opacity:1}];
+    let a=null;try{if(st)a=st.animate(up(st),{duration:1100,easing:E});if(col)col.animate(up(col),{duration:1100,easing:E});
       /* v377: the tab slides out from under the curtain, wholly hidden there at first; no fading (it faded while moving: «коряво») */
-      if(tab){const t2=tab.animate([{translate:(tab.offsetWidth+70)+'px 0px'},{translate:'0px 0px'}],{duration:900,delay:900,easing:E,composite:'add',fill:'backwards'});a=t2;}}catch(_){}
+      if(tab){const t2=tab.animate([{translate:own(tab,tab.offsetWidth+70,0)},{translate:own(tab,0,0)}],{duration:900,delay:900,easing:E,fill:'backwards'});a=t2;}}catch(_){}
     const end=()=>{if(!H.classList.contains('vt-e1'))return;H.classList.remove('vt-e1');dispatchEvent(new Event('vt-entry-done'));};if(a)a.finished.then(end,end);else end();setTimeout(end,2300);};
   addEventListener('vt-drape-in',()=>setTimeout(go,60),{once:true});
   /* without the curtains (no graphics card, or their pictures did not come) it goes as soon as the room is shown */

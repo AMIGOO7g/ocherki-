@@ -2517,6 +2517,32 @@
   // v126: what the book was last built from (sheets, their words and photos), so a sheet written a moment ago is never missed.
   const peekSig=()=>((structure?.sections)||[]).map(sec=>sec.id+':'+(sec.included===false?'x':'')+(sec.pages||[]).map(pg=>(pg.uid||pg.id||'')+'.'+String(pg.text||'').length+'.'+((pg.photos||[]).length)+'.'+(pg.episode||'')+'.'+(pg.episodeLine||'')+'.'+JSON.stringify(pg.footnotes||[])).join(',')).join('|');
   // the book laid out quietly when it is not up to date with the sheets (no notice, no «Собираю книгу…»); false if it cannot be
+  /* v381: one chapter laid out on its own, in the background — only its pages are measured and remembered; the book itself is
+     not touched. When the book is laid out after, those pages
+     come back from memory: an edit or a long paste in a chapter is measured while the author writes, a chapter at a time, not all
+     at once when «Рукопись» or «Книга» opens */
+  function warmChapter(id){if(!structure||activeDesign!=='editorial'||!window.OcherkiLayoutPagination)return false;const secs=structure.sections||[];const ch=secs.find(x=>x.id===id);if(!ch)return false;
+    try{const longWord=/[^\s\u200b]{24,}/gu,breakLong=t=>typeof t==='string'&&/[^\s\u200b]{24,}/u.test(t)?t.replace(longWord,w=>w.replace(/([^\s]{7})(?=[^\s])/gu,'$1\u200b')):t;
+      /* with everything before it (its number, the parts, the rhythm so far are those of the whole book; those pages come from memory) */const at=secs.indexOf(ch);const sub=Object.assign({},structure,{sections:secs.filter((x,i)=>i<=at)});
+      const sb=window.OcScreen&&!window.__ocFullPhotos?window.OcScreen.swap(sub):ocDeep(sub);(sb.sections||[]).forEach(sec=>(sec.pages||[]).forEach(pg=>{pg.text=breakLong(pg.text);if(pg.semanticHtml&&/[^\s<>\u200b]{24,}/.test(pg.semanticHtml))delete pg.semanticHtml;}));
+      window.OcherkiLayoutPagination.build(sb,Object.assign({},window.OCHERKI_BOOK_META||{},{format:activeFormat}));return true;}catch(_){return false;}}
+  window.__ocWarmChapter=warmChapter;
+  /* the chapters the author changed are laid out in the background, one at a time, in the order of the book, once the typing pauses;
+     when all are done and the author still rests, the whole book is put together (from memory, a moment) — «Рукопись» and «Книга»
+     then open on a book that is ready */
+  const warmSig=new Map();let warmT=0,lastEdit=0,warmBusy=false;
+  const hs=t=>{t=String(t||'');let h=2166136261>>>0;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h.toString(36)+t.length;};
+  const secSig=sec=>(sec.included===false?'x':'')+(sec.pages||[]).map(pg=>[pg.uid||pg.id,pg.type,pg.included===false?0:1,hs(pg.text),hs(pg.title),hs(pg.episode),hs(pg.episodeLine),(pg.photos||[]).map(f=>f&&f.id).join(',')].join('.')).join('|');
+  function noteEdits(first){const secs=(structure&&structure.sections)||[];let changed=false;
+    secs.forEach(sec=>{if(sec.type!=='chapter')return;const g=secSig(sec);if(first||!warmSig.has(sec.id)){if(!warmSig.has(sec.id))warmSig.set(sec.id,first?g:'');}if(warmSig.get(sec.id)!==g)changed=true;});
+    if(!changed)return;lastEdit=performance.now();clearTimeout(warmT);warmT=setTimeout(runWarm,1600);}
+  const idle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):setTimeout(f,60));
+  function runWarm(){if(warmBusy)return;if(performance.now()-lastEdit<1400||document.hidden){clearTimeout(warmT);warmT=setTimeout(runWarm,900);return;}
+    const secs=(structure&&structure.sections)||[];const next=secs.find(sec=>sec.type==='chapter'&&sec.included!==false&&warmSig.get(sec.id)!==secSig(sec));
+    if(!next){warmT=setTimeout(()=>{if(performance.now()-lastEdit<2500||document.hidden||document.documentElement.dataset.vtm&&document.documentElement.dataset.vtm!=='write')return;if(window.OC_CAM?.flying?.())return;
+      try{if(!(bookFresh()&&window.__ocherkiPeekSig===peekSig()))quietAssemble();}catch(_){}},2600);return;}
+    warmBusy=true;idle(()=>{try{const g=secSig(next);const t0=performance.now();warmChapter(next.id);warmSig.set(next.id,g);window.OCHERKI_JOURNAL?.add?.('книга','глава «'+String(next.title||'').slice(0,40)+'» разложена в фоне: '+(Math.round(performance.now()-t0)/1000).toFixed(1)+' с',0);}catch(_){}
+      warmBusy=false;warmT=setTimeout(runWarm,120);});}
   function quietAssemble(){if(!structure)return false;
     if(!bookFresh()||window.__ocherkiPeekSig!==peekSig()){window.__ocherkiQuietBuild=true;
       /* v315: the third step the full build has — a column a line short is kept (no text is lost); without it one stubborn page at a new format left the book empty: it neither turned nor opened again */
@@ -3618,6 +3644,7 @@
     const contentChanged=nextFingerprint!==directorContentFingerprint;
     directorContentFingerprint=nextFingerprint;
     structure=d.payload;try{window.OcScreen?.scan(structure);}catch(_){}
+    try{noteEdits(!hadStructure);}catch(_){}
     // Do not silently rebuild. Only a previously requested Build may continue
     // now that the structure has arrived. Preview never triggers this path.
     if(!built)renderRightPanel();

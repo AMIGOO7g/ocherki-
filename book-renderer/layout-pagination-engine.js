@@ -60,7 +60,7 @@
   // v249 — a measured page is remembered: a page measured before with the same words, the same composition, the same side, the
   // same format and the same chapter's name comes back from memory exactly as it was measured (every field the measuring set on
   // it). Only what changed is measured again — a book of forty chapters was measured whole (twenty seconds) at every change.
-  const PCACHE=new Map();let PSEQ=0;
+  const PCACHE=new Map(),ACACHE=new Map();let PSEQ=0;
   // v250 — the measured pages are kept between visits too (IndexedDB, one copy for this version of the engine): the first book
   // after opening the constructor came out of twenty seconds of measuring. A page measured before the fonts came is never kept.
   // v251: what the kept measures belong to is the measuring itself (the pack's page drawing and splitting, this engine, the pack's
@@ -413,8 +413,11 @@
       result.spreads.forEach((spread,index)=>{if(!spread.id)spread.id=`d01_spread_${index+1}`;});result.pages=result.spreads.flatMap(s=>[s.left,s.right].filter(Boolean));{let n=0;result.pages.forEach(p=>{p.pageNo=['cover','back-cover','paste'].includes(p.kind)?0:++n;});}
       const metrics=[];
       for(const spread of result.spreads)for(const side of ['left','right']){
-        const page=spread[side];if(!page)continue;session.host.innerHTML=session.render(page,side);
-        let check=auditPage(session.host.firstElementChild,page);const cosmetic=['premature-column-break','unequal-working-bottom','unfilled-measured-cell'];
+        const page=spread[side];if(!page)continue;
+        /* v381: a page that passed the check before, drawn exactly the same, is not drawn and checked again (every layout drew and
+           measured all the book's pages anew — over a second for a book of thirty chapters, at every change of one word) */
+        const markup=session.render(page,side);let ak='';try{if(!globalThis.OCHERKI_NO_PAGE_CACHE&&!(document.fonts&&document.fonts.status!=='loaded'))ak=measureSig()+'|'+(settings.format||'')+'|'+(globalThis.OCHERKI_SAFE_LAYOUT?'S':'')+(globalThis.OCHERKI_TOLERANT_LAYOUT?'T':'')+'|'+side+'|'+hashStr(markup)+'|'+hashStr(JSON.stringify(page.measuredFlow||page.nativeFlow||null));}catch(_){ak='';}
+        let check;if(ak&&ACACHE.has(ak))check={status:'pass',violations:[]};else{session.host.innerHTML=markup;check=auditPage(session.host.firstElementChild,page);if(ak&&check.status==='pass'){if(ACACHE.size>8000)ACACHE.clear();ACACHE.set(ak,1);}}const cosmetic=['premature-column-break','unequal-working-bottom','unfilled-measured-cell'];
         // A margin note or an accent that no longer fits on this screen's
         // fonts is taken off the page (the text stays whole); the book still builds.
         const accentRule=r=>/^(note-|accent-)/.test(r);
