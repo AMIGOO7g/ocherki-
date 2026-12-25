@@ -156,3 +156,19 @@
   ask();
   window.OC_VTDESK={zone,ask};
 })();
+/* v367: «во весь экран» — a round key with the same arrow as «так ляжет», in the mat over the medallion. Arrow up = open to the whole
+   screen, arrow down = fold back. The whole page (index.html) goes full screen, so the browser's tabs and white bar disappear; the
+   size of everything stays the same (the scale comes from the screen). Entering the constructor («Продолжить книгу» / «Начать новую
+   книгу») opens it to the whole screen at once. Esc (the browser's own) folds it, and the key turns its arrow by itself. */
+(()=>{const H=document.documentElement;if(!H.classList.contains('vt'))return;
+  let P;try{P=parent.document;}catch(_){P=document;}
+  const isFull=()=>!!(P.fullscreenElement||P.webkitFullscreenElement);
+  const go=on=>{try{if(on){const el=P.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el,{navigationUI:'hide'})?.catch?.(()=>{});}
+    else if(isFull())(P.exitFullscreen||P.webkitExitFullscreen)?.call(P)?.catch?.(()=>{});}catch(_){}};
+  const b=document.createElement('button');b.type='button';b.className='vt-full';b.innerHTML='<i class="ax" aria-hidden="true"></i><span class="tip"></span>';
+  const sync=()=>{const f=isFull();b.classList.toggle('is-full',f);const t=f?'Свернуть':'Во весь экран';b.setAttribute('aria-label',t);b.querySelector('.tip').textContent=t;};
+  b.addEventListener('click',e=>{e.stopPropagation();go(!isFull());});
+  document.body.appendChild(b);sync();
+  P.addEventListener('fullscreenchange',sync);P.addEventListener('webkitfullscreenchange',sync);
+  document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest?.('#vtStart .vs-go,#vtStart .vs-nw')&&!isFull())go(true);},true);
+})();

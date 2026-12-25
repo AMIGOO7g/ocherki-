@@ -103,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261224-v359';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v367';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -249,7 +249,7 @@
     // as in the old constructor: more keys drop on their own threads to the right of «Ещё», in the same row, and sway.
   // Where there is no room on the right, «Архив семьи» and «Мои книги» go up under the mat for the while, «Ещё» moves left to
   // where they were, and the keys come after it.
-  const ML=[['music','Музыка'],['view','Вид'],['big','Крупно'],['tour','Знакомство'],['mail','Написать'],['letter','Письмо'],['file','Файл книги']];
+  /* v367: «Письмо» lives in the balloon now, «Крупно» belonged to the old constructor (the size is always one) — both gone from «Ещё» */const ML=[['music','Музыка'],['view','Вид'],['tour','Знакомство'],['mail','Написать'],['file','Файл книги']];
   const more=mk('div','vt-more','<div class="rod"><i class="rh l"></i><i class="rh r"></i><i class="rb"></i></div>'+ML.map(([k,l])=>`<div class="mi hg" data-m="${k}"><i class="th" style="height:15px"></i><button type="button" class="vk" data-m="${k}" aria-label="${l==='Вид'?'Вид мастерской':l}">${sv(MI[k])}</button>${k==='music'?`<span class="lab trk"><b data-t="prev" role="button" aria-label="Предыдущая мелодия">‹</b><span data-m="music">${l}</span><b data-t="next" role="button" aria-label="Следующая мелодия">›</b></span>`:`<span class="lab" data-m="${k}">${l}</span>`}</div>`).join(''));
   more.querySelectorAll('.mi').forEach(g=>sway(g,[...g.querySelectorAll('.vk,.lab')]));
   let moreOn=false,mT=[];const mAn=[];
@@ -260,7 +260,7 @@
   // «Ещё» opens a second row: a thin rod hung from the top on two threads, below the first row (it never crosses its keys or names);
   // its keys hang from it on short threads. It lies under «Ещё», reaching left as far as it needs (never over «главы»).
   // «Архив семьи» and «Мои книги» stay where they are.
-  const RY=149;
+  const RY=201;/* v367: the first row came down 40 px onto the medallion's axis, the rod hangs 40 px lower with it */
   const layoutMore=()=>{const mid=innerWidth/2,items=[...more.querySelectorAll('.mi')];
     const ws=items.map(g=>Math.max(44,g.querySelector('.lab')?.offsetWidth||44));
     // each neighbour pair is as far apart as their names need (close together, as the old row)
@@ -297,7 +297,7 @@
     else if(m==='letter')window.OCHERKI_PAPER?.letter?.();
     else if(m==='file')window.OcherkiBookcase?.open?.();
     else if(m==='tour'){const md=H.dataset.vtm;window.OCHERKI_TOUR?.start?.(md==='manuscript'?'manuscript':md==='book'?'book':'write',true);}});
-  addEventListener('click',e=>{if(moreOn&&!more.contains(e.target)&&!e.target.closest('#vtTop .vk[data-k="more"]'))showMore(false);});
+  addEventListener('click',e=>{/* v367: only a real press outside closes «Ещё» — the music's own next/previous presses (made by the code) no longer fold it */if(!e.isTrusted)return;if(moreOn&&!more.contains(e.target)&&!e.target.closest('#vtTop .vk[data-k="more"]'))showMore(false);});
   addEventListener('keydown',e=>{if(e.key==='Escape'){if(moreOn)showMore(false);if(view.classList.contains('on'))closeView();}});
   // the second row goes away when the work goes on elsewhere: typing, scrolling, a click on the sheet (the sheet is a page of its own)
   {const away=e=>{if(!moreOn)return;if(e.type==='keydown'&&(e.key==='Escape'||['Shift','Control','Alt','Meta'].includes(e.key)))return;if(e.target&&more.contains(e.target))return;showMore(false);};
@@ -328,7 +328,7 @@
   // v354: a lamp is a switch — pressed, the evening comes (the dark view Г: lamps lit, the light round the mat's edge);
   // pressed again, the view that was before. The choice stays, as the one in «Ещё».
   frame.addEventListener('click',e=>{const l=e.target.closest('.vt-lamp');if(!l)return;const V=window.OCHERKI_VITRINE;let prev='b';try{prev=localStorage.getItem('ocVtBeforeEve')||'b';}catch(_){}
-    if(H.dataset.vt!=='g'){try{localStorage.setItem('ocVtBeforeEve',H.dataset.vt||'b');}catch(_){}V.setView('g');}else V.setView(/^[bvd]$/.test(prev)&&!(prev==='d'&&H.dataset.vtd)?prev:'b');
+    /* v367: the lamp goes round all four looks, so the person chooses the design by the light itself: evening (light mat) → fully dark → day (dark mat) → fully light → evening … */void prev;const ring=['g','d','b','v'],cur=H.dataset.vtd?'d':(H.dataset.vt||'b');V.setView(ring[(ring.indexOf(cur)+1)%ring.length]);
     frame.querySelectorAll('.vt-lamp').forEach((x,i)=>{try{x.animate([{rotate:'0deg'},{rotate:(i?-1.6:1.6)+'deg'},{rotate:(i?1:-1)+'deg'},{rotate:(i?-.45:.45)+'deg'},{rotate:'0deg'}],{duration:2400,easing:'ease-in-out',composite:'add'});}catch(_){}});});
   // the hand over a lamp: it sways a little (it can be touched)
   frame.addEventListener('pointerover',e=>{const l=e.target.closest('.vt-lamp');if(!l||l.contains(e.relatedTarget)||l._sw)return;l._sw=1;try{l.animate([{rotate:'0deg'},{rotate:'1.1deg'},{rotate:'-.7deg'},{rotate:'.3deg'},{rotate:'0deg'}],{duration:1800,easing:'ease-in-out',composite:'add'}).onfinish=()=>{l._sw=0;};}catch(_){l._sw=0;}});

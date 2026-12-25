@@ -21,10 +21,10 @@ html.vt .vt-col{display:flex}
 html.vt[data-vtm="write"] .shell.oc-ready .vt-col{opacity:1}
 html.vt:not([data-vtm="write"]) .vt-col{pointer-events:none}
 html.vt[data-vt="g"] .vt-col{background:rgba(0,0,0,.18);border-color:rgba(239,232,217,.28);box-shadow:inset 0 3px 9px rgba(0,0,0,.45)}
-.vt-col-h{font:400 11px/1.35 'PTSerifCy','PT Serif',serif;letter-spacing:.22em;text-transform:uppercase;text-align:center;color:#1f2e27;transition:color .8s}
+.vt-col-h{font:400 11px/1.35 'OcTenor','PTSerifCy','PT Serif',sans-serif;letter-spacing:.22em;text-transform:uppercase;text-align:center;color:#1f2e27;transition:color .8s}
 .vt-col-add{all:unset;box-sizing:border-box;width:84px;height:68px;border:1px dashed rgba(23,58,43,.55);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  font:400 15px 'PTSerifCy','PT Serif',serif;color:#1f2e27;cursor:pointer;transition:background-color .3s,border-color .8s,color .8s}
-.vt-col-add i{font:300 24px/1 'PTSerifCy','PT Serif',serif;font-style:normal}
+  font:400 15px 'OcTenor','PTSerifCy','PT Serif',sans-serif;color:#1f2e27;cursor:pointer;transition:background-color .3s,border-color .8s,color .8s}
+.vt-col-add i{font:300 24px/1 'OcTenor','PTSerifCy','PT Serif',sans-serif;font-style:normal}
 .vt-col-add:hover{background:rgba(23,58,43,.07)}
 .vt-col.no-photo .vt-col-add{opacity:.35;pointer-events:none}
 .vt-col-list{display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden;width:100%;padding:2px 0 8px;
@@ -36,7 +36,7 @@ html.vt[data-vt="g"] .vt-col-add{border-color:rgba(239,232,217,.5)}
 
 /* the caption row over «Так ляжет»: «так ляжет в книге · страница N», ‹ 1 из 2 ›, the round «обновить» */
 .vt-cap{position:fixed;left:var(--e-capx);top:var(--e-capt);height:34px;translate:-50% 0;z-index:19;display:none;align-items:center;gap:14px;white-space:nowrap;
-  font:400 14px 'PTSerifCy','PT Serif',serif;letter-spacing:.26em;text-transform:uppercase;color:#1f2e27;opacity:0;transition:opacity .6s cubic-bezier(.37,0,.63,1),color .8s}
+  font:400 14px 'OcTenor','PTSerifCy','PT Serif',sans-serif;letter-spacing:.26em;text-transform:uppercase;color:#1f2e27;opacity:0;transition:opacity .6s cubic-bezier(.37,0,.63,1),color .8s}
 html.vt .vt-cap{display:flex}
 html.vt[data-vtm="write"] .shell.oc-ready.wp-on .vt-cap{opacity:1}
 html.vt:not([data-vtm="write"]) .vt-cap{pointer-events:none}
@@ -101,13 +101,13 @@ html.vt[data-vt="g"] .rk-hy .hy-fs{filter:drop-shadow(-22px 30px 26px rgba(0,0,0
 html.vt .ph-front{background:#FBF8F1}
 html.vt .ph-back{background:#FBF8F1;color:#22332b}
 html.vt :is(.ph-front,.ph-back)::before,html.vt :is(.ph-front,.ph-back)::after{display:none!important}
-html.vt .ph-back :is(.ph-h,.ph-h button,.ph-act button,.ph-back label span){font-family:'PTSerifCy','PT Serif',serif!important;color:#22332b}
+html.vt .ph-back :is(.ph-h,.ph-h button,.ph-act button,.ph-back label span){font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;color:#22332b}
 html.vt .ph-h button,html.vt .ph-act button{border-bottom-color:rgba(23,58,43,.4)!important}
 html.vt .ph-bg.on{background:rgba(20,34,26,.1)}
 /* the notes' board in the evening: its edge glows as the other boards */
 html.vt[data-vt="g"] .oc-ncard .bk{box-shadow:inset 0 0 0 6px #173A2B,inset 0 0 0 7.5px rgba(244,240,231,.85),inset 0 0 0 10px #173A2B,inset 0 0 0 10.8px rgba(244,240,231,.45),0 0 0 1px rgba(246,252,240,.75),0 0 6px 1px rgba(236,250,232,.45),0 0 22px 3px rgba(200,236,208,.18),0 18px 40px rgba(0,0,0,.45)!important}
 /* ——— «Книга»: the menus of format, design and photos — the same board as the chapters and the notes (no old gold) ——— */
-html.vt .bk-cmenu{min-width:280px;padding:24px 18px 18px;border:0;border-radius:14px;background:#173A2B;color:#F4F0E7;font:400 17px 'PTSerifCy','PT Serif',serif;
+html.vt .bk-cmenu{min-width:280px;padding:24px 18px 18px;border:0;border-radius:14px;background:#173A2B;color:#F4F0E7;font:400 17px 'OcTenor','PTSerifCy','PT Serif',sans-serif;
   box-shadow:inset 0 0 0 6px #173A2B,inset 0 0 0 7.5px rgba(244,240,231,.85),inset 0 0 0 10px #173A2B,inset 0 0 0 10.8px rgba(244,240,231,.45),0 18px 40px rgba(10,20,14,.35),0 2px 6px rgba(10,20,14,.18)}
 html.vt[data-vt="g"] .bk-cmenu{box-shadow:inset 0 0 0 6px #173A2B,inset 0 0 0 7.5px rgba(244,240,231,.85),inset 0 0 0 10px #173A2B,inset 0 0 0 10.8px rgba(244,240,231,.45),0 0 0 1px rgba(246,252,240,.75),0 0 6px 1px rgba(236,250,232,.45),0 0 22px 3px rgba(200,236,208,.18),0 18px 40px rgba(0,0,0,.45)}
 html.vt .bk-cmenu b{text-align:center;padding:2px 10px 18px;margin-bottom:8px;font:500 13px/1.3 VtPlayfair,'PT Serif',serif;letter-spacing:.28em;text-indent:.28em;color:#F4F0E7;background:linear-gradient(#F4F0E7,#F4F0E7) 50% 100%/44px 1px no-repeat}
@@ -123,7 +123,7 @@ html.vt .bk-cmenu:not([hidden]){animation:vtMenuIn .35s cubic-bezier(.22,.61,.36
 
 /* «обновить»: a large capsule with its word, centred under the page, its foot on the sheet's foot */
 .vt-ref{position:fixed;left:var(--e-capx);top:var(--e-reft);translate:-50% 0;z-index:19;width:auto!important;height:46px!important;padding:0 26px 0 20px;border-radius:23px!important;display:none!important;align-items:center;gap:10px;
-  background:#F7F3EB;font:400 17px 'PTSerifCy','PT Serif',serif;letter-spacing:.02em;text-transform:none;opacity:0;transition:opacity .6s cubic-bezier(.37,0,.63,1),background-color .3s,border-color .8s,color .8s;box-shadow:0 4px 8px rgba(30,20,10,.16)}
+  background:#F7F3EB;font:400 17px 'OcTenor','PTSerifCy','PT Serif',sans-serif;letter-spacing:.02em;text-transform:none;opacity:0;transition:opacity .6s cubic-bezier(.37,0,.63,1),background-color .3s,border-color .8s,color .8s;box-shadow:0 4px 8px rgba(30,20,10,.16)}
 .vt-ref .i{display:grid;place-items:center}.vt-ref svg{width:20px!important;height:20px!important}
 html.vt .vt-ref{display:inline-flex!important}
 html.vt[data-vtm="write"] .shell.oc-ready.wp-on .vt-ref{opacity:1}
@@ -171,7 +171,7 @@ html.vt[data-vtm="write"] .shell .wp-pane{transition:opacity .45s ease,visibilit
 html.vt[data-vtm="write"]:not(.vt-wpo) .shell .wp-pane,html.vt:not(.vt-wpo) .vt-cap,html.vt:not(.vt-wpo) .vt-ref,html.vt:not(.vt-wpo) .vt-whide{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .25s ease,visibility 0s .25s!important}
 .vt-wtab,.vt-whide{display:none}
 html.vt[data-vtm="write"] .vt-wtab{all:unset;position:fixed;z-index:30;right:60px;top:var(--e-tabt);translate:0 -50%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 13px;box-sizing:border-box;cursor:pointer;
-  border-radius:16px 0 0 16px;background:#F7F3EB;border:1px solid rgba(23,58,43,.55);border-right:0;color:#173A2B;font:400 13px/1.2 'PTSerifCy','PT Serif',serif;box-shadow:-4px 6px 14px rgba(30,20,10,.14);transition:background-color .35s,color .35s,opacity .3s}
+  border-radius:16px 0 0 16px;background:#F7F3EB;border:1px solid rgba(23,58,43,.55);border-right:0;color:#173A2B;font:400 13px/1.2 'OcTenor','PTSerifCy','PT Serif',sans-serif;box-shadow:-4px 6px 14px rgba(30,20,10,.14);transition:background-color .35s,color .35s,opacity .3s}
 html.vt[data-vtm="write"] .vt-wtab .t{writing-mode:vertical-rl;rotate:180deg;letter-spacing:.18em;text-transform:uppercase}
 html.vt[data-vtm="write"] .vt-wtab .a{font-size:30px;line-height:1}
 html.vt[data-vtm="write"] .vt-wtab:hover{background:#173A2B;color:#F3EEE4}
@@ -179,7 +179,7 @@ html.vt[data-vtm="write"].vt-wpo .vt-wtab{opacity:0;pointer-events:none}
 html.vt[data-vt="g"][data-vtm="write"] .vt-wtab{background:#0d2419;color:#EFE8D9;border-color:rgba(239,232,217,.6)}
 html.vt[data-vt="g"][data-vtm="write"] .vt-wtab:hover{background:#F6F1E7;color:#173A2B;box-shadow:0 0 8px 1px rgba(255,250,236,.45),0 0 22px 4px rgba(255,250,236,.14)}
 html.vt[data-vtm="write"] .vt-whide{all:unset;position:fixed;z-index:19;top:var(--e-reft);left:calc(var(--e-capx) + 10px);height:46px;padding:0 22px;border-radius:23px;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:10px;
-  background:#F7F3EB;border:1px solid rgba(23,58,43,.55);color:#173A2B;font:400 17px 'PTSerifCy','PT Serif',serif;box-shadow:0 4px 8px rgba(30,20,10,.16);transition:background-color .35s,color .35s,opacity .45s}
+  background:#F7F3EB;border:1px solid rgba(23,58,43,.55);color:#173A2B;font:400 17px 'OcTenor','PTSerifCy','PT Serif',sans-serif;box-shadow:0 4px 8px rgba(30,20,10,.16);transition:background-color .35s,color .35s,opacity .45s}
 html.vt[data-vtm="write"] .vt-whide .a{font-size:24px}
 html.vt[data-vtm="write"] .vt-ref{translate:calc(-100% - 10px) 0!important}
 html.vt[data-vt="g"][data-vtm="write"] :is(.vt-whide,.vt-ref){background:#0d2419!important;color:#EFE8D9!important;border:1px solid rgba(239,232,217,.6)!important}
@@ -318,11 +318,13 @@ html.vt[data-vtm="write"] .vt-ref{top:calc(var(--e-bb) - 168px)!important}
 html.vt[data-vtm="write"] .vt-whide .a{font-size:22px;line-height:.8}
 html.vt[data-vtm="write"] .vt-cap{translate:0 0!important}
 /* the «нажмите на шарик» hint lay over the right lamp: it goes under the balloon's tag */
-html.vt .oc-ball-hint{translate:0 56px}
-/* «Книга»: by day a key under the hand goes deep green with white words (as the buttons) */
-html.vt:not([data-vt="g"]) .bk-keys button.bk-k{transition:background-color .35s ease,color .35s ease;border-radius:10px}
-html.vt:not([data-vt="g"]) .bk-keys button.bk-k:hover{background:#173A2B!important}
-html.vt:not([data-vt="g"]) .bk-keys button.bk-k:hover,html.vt:not([data-vt="g"]) .bk-keys button.bk-k:hover *{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
+html.vt .oc-ball-hint{translate:0 74px}
+/* «Книга» (v367): by day no green fill — the green glowing ring rises smoothly round the whole key, edge to edge, as on the keys and the sheet's buttons */
+html.vt:not([data-vt="g"]) .bk-keys button.bk-k{position:relative;border-radius:10px}
+html.vt:not([data-vt="g"]) .bk-keys button.bk-k::after{content:"";position:absolute;inset:2px;border-radius:10px;border:1.5px solid #173A2B;box-shadow:0 0 3px rgba(23,58,43,.7),0 0 10px rgba(23,58,43,.4),0 0 20px rgba(23,58,43,.2),inset 0 0 3px rgba(23,58,43,.4);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+html.vt:not([data-vt="g"]) .bk-keys button.bk-k:hover::after{opacity:1}
+html.vt:not([data-vt="g"]) .bk-keys button.bk-k.bk-k:hover{background:none!important}
+html.vt:not([data-vt="g"]) .bk-keys button.bk-k:hover,html.vt:not([data-vt="g"]) .bk-keys button.bk-k:hover *{opacity:1!important}
 /* the compositions' menu by day: cream with the double green line, as the other menus */
 html.vt:not([data-vt="g"]) .bk-cmenu.bk-cmenu{background:#FBF8F1!important;box-shadow:inset 0 0 0 6px #FBF8F1,inset 0 0 0 7.5px rgba(23,58,43,.85),inset 0 0 0 10px #FBF8F1,inset 0 0 0 10.8px rgba(23,58,43,.45),0 18px 40px rgba(20,30,22,.25)!important}
 /* bevel v2: in place of the thin inner line, a 13 px cut edge sloping down to the brass — light on the top/left faces, shade on the bottom/right */
@@ -483,7 +485,7 @@ html.vt :is(.vt-whide,.vt-ref):hover{background:none!important;box-shadow:none!i
 #vtClock .pend{filter:drop-shadow(5px 9px 5px rgba(20,15,5,.36))!important}
 html.vt[data-vt="g"] #vtClock .hd,html.vt[data-vt="g"] #vtClock .pend{filter:drop-shadow(2px 5px 4px rgba(0,0,0,.55))!important}
 /* v362: «I am thinking» — a short italic line beside the pendulum, appearing and fading as softly as the LED line */
-#vtThink{position:fixed;z-index:2147483119;translate:0 -50%;pointer-events:none;font:italic 400 17px/1.2 'PTSerifCy','PT Serif',serif;letter-spacing:.02em;white-space:nowrap;
+#vtThink{position:fixed;z-index:2147483119;translate:0 -50%;pointer-events:none;font:italic 400 17px/1.2 'OcTenor','PTSerifCy','PT Serif',sans-serif;letter-spacing:.02em;white-space:nowrap;
   color:#2A2A26;opacity:0;transition:opacity .6s cubic-bezier(.37,0,.63,1)}
 html.vt[data-vt="g"] #vtThink{color:#EFE8D9;text-shadow:0 0 8px rgba(255,248,228,.35)}
 html.vt.vt-think #vtThink:not(:empty){opacity:.95}
@@ -686,12 +688,12 @@ html.vt:not(#q1) .rk-hy :is(.hy-adv-do,.hy-adv-no)::after{content:"";position:ab
 html.vt:not(#q1) .rk-hy :is(.hy-adv-do,.hy-adv-no):hover::after{opacity:1}
 html.vt:not(#q1) .rk-hy :is(.hy-adv-do,.hy-adv-no):hover{filter:none}
 /* a plate being laid anew («собирается…»): in the plate's own colours (it turned old beige / brown), breathing softly */
-html.vt:not(#q1) .bk-board .bk-k.bk-busy::after{background:var(--vt-pan)!important;color:var(--vt-panink)!important;font:400 16px 'PTSerifCy','PT Serif',serif!important;animation:vtBusy 1.1s ease-in-out infinite alternate!important}
+html.vt:not(#q1) .bk-board .bk-k.bk-busy::after{background:var(--vt-pan)!important;color:var(--vt-panink)!important;font:400 16px 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;animation:vtBusy 1.1s ease-in-out infinite alternate!important}
 @keyframes vtBusy{from{color:color-mix(in srgb,var(--vt-panink) 40%,transparent)}to{color:var(--vt-panink)}}
 /* «Сохранить PDF»: the same window as the menus and «собрать красиво» (it was the old brown card) */
 html.vt:not(#q1) .pdf-export-modal{background:rgba(20,34,26,.18)!important;backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}
 html.vt:not(#q1) .pdf-export-card{background:var(--vt-pan)!important;color:var(--vt-panink)!important;border:9px solid transparent!important;border-radius:20px!important;padding:26px 40px 30px!important;
-  outline:1.5px solid var(--vt-rc);outline-offset:-3px;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 18px 40px rgba(0,0,0,.4)!important;font-family:'OcTenor','PTSerifCy','PT Serif',serif!important;width:min(600px,calc(100vw - 44px))!important}
+  outline:1.5px solid var(--vt-rc);outline-offset:-3px;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 18px 40px rgba(0,0,0,.4)!important;font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;width:min(600px,calc(100vw - 44px))!important}
 html.vt:not(#q1):not([data-vt="g"]) .pdf-export-card{box-shadow:0 0 0 1px rgba(23,58,43,.12),0 18px 40px rgba(20,30,22,.22)!important}
 html.vt:not(#q1) .pdf-export-kicker,html.vt:not(#q1) .pdf-export-rule{display:none!important}
 html.vt:not(#q1) .pdf-export-card h2{font:400 38px/1.05 'OcFreehand',serif!important;text-align:center;margin:4px 0 22px!important;padding-bottom:13px;color:var(--vt-panink)!important;
@@ -699,7 +701,7 @@ html.vt:not(#q1) .pdf-export-card h2{font:400 38px/1.05 'OcFreehand',serif!impor
 html.vt:not(#q1) .pdf-export-close{color:var(--vt-panink)!important;opacity:.7;font-size:30px!important}
 html.vt:not(#q1) .pdf-export-close:hover{opacity:1}
 html.vt:not(#q1) .pdf-export-mode{background:none!important;border:0!important;gap:12px!important;padding:0!important}
-html.vt:not(#q1) .pdf-export-mode button{position:relative;border:1px solid var(--vt-sep)!important;border-radius:21px!important;background:transparent!important;color:var(--vt-panink)!important;font:400 16px 'PTSerifCy','PT Serif',serif!important;box-shadow:none!important;transition:box-shadow .45s cubic-bezier(.37,0,.63,1),border-color .45s cubic-bezier(.37,0,.63,1)!important}
+html.vt:not(#q1) .pdf-export-mode button{position:relative;border:1px solid var(--vt-sep)!important;border-radius:21px!important;background:transparent!important;color:var(--vt-panink)!important;font:400 16px 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;box-shadow:none!important;transition:box-shadow .45s cubic-bezier(.37,0,.63,1),border-color .45s cubic-bezier(.37,0,.63,1)!important}
 html.vt:not(#q1) .pdf-export-mode button:hover,html.vt:not(#q1) .pdf-export-mode button.is-active{border-color:var(--vt-rc)!important;box-shadow:0 0 0 .5px var(--vt-rc),var(--vt-rg)!important}
 html.vt:not(#q1) .pdf-export-facts span{color:var(--vt-panink)!important;opacity:.75;font-size:14px!important}
 html.vt:not(#q1) .pdf-export-facts b{color:var(--vt-panink)!important;font-size:17px!important}
@@ -708,7 +710,7 @@ html.vt:not(#q1) .pdf-export-note{color:var(--vt-panink)!important;opacity:.85;f
 html.vt:not(#q1) .pdf-export-progress{background:var(--vt-sep)!important}
 html.vt:not(#q1) .pdf-export-progress i{background:var(--vt-rc)!important}
 html.vt:not(#q1) .pdf-export-actions{justify-content:center!important}
-html.vt:not(#q1) .pdf-export-actions button{position:relative;height:44px;padding:0 26px!important;border-radius:22px!important;font:400 16px 'PTSerifCy','PT Serif',serif!important;border:1px solid var(--vt-panb)!important;background:transparent!important;color:var(--vt-panink)!important;box-shadow:none!important;transition:box-shadow .45s cubic-bezier(.37,0,.63,1)!important;cursor:pointer}
+html.vt:not(#q1) .pdf-export-actions button{position:relative;height:44px;padding:0 26px!important;border-radius:22px!important;font:400 16px 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;border:1px solid var(--vt-panb)!important;background:transparent!important;color:var(--vt-panink)!important;box-shadow:none!important;transition:box-shadow .45s cubic-bezier(.37,0,.63,1)!important;cursor:pointer}
 html.vt:not(#q1) .pdf-export-actions #pdfExportDownload{background:var(--vt-panb)!important;color:var(--vt-pan)!important}
 html.vt:not(#q1) .pdf-export-actions button:hover{box-shadow:0 0 0 2px var(--vt-pan),0 0 0 3.5px var(--vt-rc),var(--vt-rg)!important}
 html.vt:not(#q1) .pdf-export-modal{z-index:2147483400!important}/* over the whole workshop (the window light lay over the card), as «собрать красиво» */
@@ -725,3 +727,104 @@ html.vt{--vt-popring:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3
 html.vt[data-vt="g"]{--vt-popring:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27g%27%20x%3D%27-5%25%27%20y%3D%27-5%25%27%20width%3D%27110%25%27%20height%3D%27110%25%27%3E%3CfeGaussianBlur%20stdDeviation%3D%273%27/%3E%3C/filter%3E%3C/defs%3E%3Crect%20x%3D%276%27%20y%3D%276%27%20rx%3D%2712%27%20style%3D%27width%3Acalc%28100%25%20-%2012px%29%3Bheight%3Acalc%28100%25%20-%2012px%29%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C250%2C236%2C.55%29%27%20stroke-width%3D%275%27%20filter%3D%27url%28%23g%29%27/%3E%3Crect%20x%3D%276%27%20y%3D%276%27%20rx%3D%2712%27%20style%3D%27width%3Acalc%28100%25%20-%2012px%29%3Bheight%3Acalc%28100%25%20-%2012px%29%27%20fill%3D%27none%27%20stroke%3D%27rgb%28255%2C253%2C246%29%27%20stroke-width%3D%271.5%27/%3E%3C/svg%3E")}
 html.vt:not(#q1)[data-vtm] :is(.oc-chpick,.vt-bkch,.bk-cmenu)[class],html.vt:not(#q1) .pdf-export-card{outline:0!important;background-image:var(--vt-popring)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important}
 html.vt:not(#q1) .rk-hy .hy-nice::after{inset:3px!important;border:0!important;box-shadow:none!important;background:var(--vt-popring) 0 0/100% 100% no-repeat!important}
+/* v367: one rule for type — the whole constructor speaks in the strict sans (Tenor); serif stays only in «История семьи» on the plate and in the logo, the handwritten Freehand only in the book's name on the plate and in window headings */
+html.vt:not(#q1) :is(.rk-hy .hy-fc,.rk-hy .hy-fc *,.rd-tip,.oc-say,.oc-say *,.oc-ball-hint){font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important}
+/* the book's name is the heading of the plate: bigger than «История семьи», the plate keeps its height (it may grow only in width for a long name) */
+html.vt:not(#q1) #vtFrame .vt-plq{white-space:nowrap}
+html.vt:not(#q1) #vtFrame .vt-plq b{font-size:38px!important;line-height:29px!important;translate:0 -6px}
+html.vt:not(#q1) #vtFrame .vt-plq i{font-size:11px!important;letter-spacing:.3em}
+/* v367: the little spreads have NO line around them at rest (on a dark cover it drew stripes where nothing is); on hover the same glowing ring as the keys rises smoothly, together with the spread brightening */
+html.vt:not(#q1):not(#q2) .rk-hy .hy-th:not(.cur):not(.hy-new),html.vt:not(#q1):not(#q2) .bk-board .bk-th:not(.cur){outline-color:transparent!important}
+html.vt:not(#q1) .rk-hy .hy-th:not(.hy-new)>.hy-hz::after{content:"";position:absolute;inset:2px;border-radius:3px;border:1.5px solid var(--vt-rc);box-shadow:var(--vt-rg);pointer-events:none}
+/* the zone (the whole spread, or the left or right page under the hand) carries the ring and rises in the same .45 s */
+html.vt:not(#q1) .rk-hy .hy-th:not(.sw0):not(.sw1)>.hy-hz{box-shadow:none!important;transition:opacity .45s cubic-bezier(.37,0,.63,1),left .25s ease,right .25s ease!important}
+html.vt:not(#q1) .bk-board .bk-th::before{content:"";position:absolute;inset:-3px;border-radius:4px;border:1.5px solid var(--vt-rc);box-shadow:var(--vt-rg);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none;z-index:5}
+html.vt:not(#q1) .bk-board .bk-th:not(.cur):not(.single):hover::before{opacity:1}
+/* v367: the plate carries only the book's name, large and centred inside the brass (no «История семьи»); a long name widens the plate, never touches the brass */
+html.vt:not(#q1) #vtFrame .vt-plq{justify-content:center;padding:3px 30px 4px!important}
+html.vt:not(#q1) #vtFrame .vt-plq i{display:none!important}
+html.vt:not(#q1) #vtFrame .vt-plq{padding:0 30px!important;height:46px;box-sizing:border-box}
+html.vt:not(#q1) #vtFrame .vt-plq b{font-size:34px!important;line-height:36px!important;translate:0 -5px!important}
+/* v367: the scroll fade of the little spreads fades only top and bottom; sideways the mask repeats beyond the grid so a ring or its glow at the right edge is never cut */
+html.vt:not(#q1) .rk-hy .hy-left .hy-grid{-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-clip:no-clip;mask-clip:no-clip}
+/* v367: «так ляжет» — the hand never restarts the breathing: the breathing layers keep their rhythm under the hand, and the steady ring and arrow rise over them in .45 s, so there is no blink whatever the moment */
+html.vt[data-vtm="write"] .vt-wtab.vt-pulse::before{animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite!important}
+html.vt[data-vtm="write"] .vt-wtab.vt-pulse .ax{animation:none!important}
+html.vt[data-vtm="write"] .vt-wtab .ax{opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1),filter .45s cubic-bezier(.37,0,.63,1)}
+html.vt[data-vtm="write"] .vt-wtab:not(.vt-pulse) .ax{opacity:.6}
+html.vt[data-vtm="write"] .vt-wtab .ax::before{content:"";position:absolute;left:-2.5px;bottom:-2.5px;width:13px;height:13px;box-sizing:border-box;border-left:2.5px solid var(--vt-rc);border-bottom:2.5px solid var(--vt-rc);opacity:0}
+html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover) .ax{opacity:0}
+html.vt[data-vtm="write"] .vt-wtab.vt-pulse .ax::before{animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite}
+html.vt[data-vtm="write"] .vt-wtab .ax{overflow:visible}
+html.vt[data-vtm="write"] .vt-wtab:hover .ax{opacity:1!important;filter:drop-shadow(0 0 2px var(--vt-rc)) drop-shadow(0 0 7px var(--vt-rc)) drop-shadow(0 0 14px var(--vt-rcg,rgba(23,58,43,.45)))!important}
+/* the old «‹» inside the tab is gone: the words stand in the middle of the tab, the arrow lives outside */
+html.vt[data-vtm="write"] .vt-wtab>.a{display:none!important}
+html.vt[data-vtm="write"] .vt-wtab>.t{margin:0 auto!important;text-align:center}
+/* the words «так ляжет в книге» glow like the logo */
+html.vt[data-vtm="write"] .vt-wtab>.t{text-shadow:0 0 4px var(--vt-rcg,rgba(23,58,43,.3))}
+html.vt[data-vt="g"][data-vtm="write"] .vt-wtab>.t{text-shadow:0 0 1px rgba(255,250,236,.9),0 0 6px rgba(255,244,214,.55),0 0 14px rgba(255,238,200,.3)}
+
+/* v367: by day the icon inside a key lights up on hover too (dark green glow), rising together with the ring; in the evening it was already so */
+html.vt :is(#vtTop .vk,.vt-more .vk,.ws-tabs button,.vt-full) svg{transition:filter .45s cubic-bezier(.37,0,.63,1)}
+html.vt:not([data-vt="g"]) :is(#vtTop .vk:hover,.vt-more .vk:hover,#vtTop .hk:has(.lab:hover) .vk) svg{filter:drop-shadow(0 0 1px rgba(23,58,43,.85)) drop-shadow(0 0 4px rgba(23,58,43,.45)) drop-shadow(0 0 10px rgba(23,58,43,.25))}
+
+/* v367: the editor's tabs (Пояснение, Шрифт, Голос …) get the same smoothly rising ring as the keys — green by day, light in the evening — and their icon lights up with it */
+html.vt .ws-tabs button{position:relative}
+html.vt .ws-tabs button::after{content:"";position:absolute;inset:1px;border-radius:999px;border:1.5px solid var(--vt-rc);box-shadow:var(--vt-rg);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+html.vt .ws-tabs button:hover::after{opacity:1}
+html.vt:not([data-vt="g"]) .ws-tabs button:hover svg{filter:drop-shadow(0 0 1px rgba(23,58,43,.85)) drop-shadow(0 0 4px rgba(23,58,43,.45))!important}
+html.vt[data-vt="g"] .ws-tabs button:hover svg{filter:drop-shadow(0 0 1px rgba(255,250,236,.9)) drop-shadow(0 0 5px rgba(255,244,214,.45))!important}
+/* v367: the editor's hanging keys (Пояснение, Шрифт, Голос …) answer the hand exactly like the top keys: no fill, the glowing ring rises in .45 s (green on the light mat, light on the dark) and the icon lights up with it */
+html.vt:not(#q1) .wp-keys .wp-item:hover .key::before{background:var(--vt-key)!important;border-color:var(--vt-rc)!important;box-shadow:inset 0 2px 5px rgba(20,40,30,.2),var(--vt-rg),var(--vt-sh)!important}
+html.vt:not(#q1) .wp-keys .key::before{transition:border-color .45s cubic-bezier(.37,0,.63,1),box-shadow .45s cubic-bezier(.37,0,.63,1)!important}
+html.vt:not(#q1) .wp-keys .wp-item:hover .key .cap svg,html.vt:not(#q1) .wp-keys .wp-item:hover .key .cap svg *{color:var(--vt-gr)!important;stroke:var(--vt-gr)!important}
+html.vt[data-vt="g"]:not(#q1) .wp-keys .wp-item:hover .key .cap svg,html.vt[data-vt="g"]:not(#q1) .wp-keys .wp-item:hover .key .cap svg *{color:#FBF7EE!important;stroke:#FBF7EE!important}
+html.vt .wp-keys .key .cap svg{transition:filter .45s cubic-bezier(.37,0,.63,1)}
+html.vt:not([data-vt="g"]) .wp-keys .wp-item:hover .key .cap svg{filter:drop-shadow(0 0 1px rgba(23,58,43,.85)) drop-shadow(0 0 4px rgba(23,58,43,.45)) drop-shadow(0 0 10px rgba(23,58,43,.25))}
+html.vt[data-vt="g"] .wp-keys .wp-item:hover .key .cap svg{filter:drop-shadow(0 0 1px rgba(255,250,236,.9)) drop-shadow(0 0 5px rgba(255,244,214,.45)) drop-shadow(0 0 12px rgba(255,238,200,.35))}
+/* v367: the top keys stand on one horizontal axis with the medallion and «начало книги / все главы» (their centres were 40 px higher) */
+html.vt #vtTop .hk{top:100px!important}
+/* v367: «во весь экран» key — in the mat band over the medallion; green on a light mat, light and glowing on a dark one; the ring and a word rise on hover */
+html.vt .vt-full{position:fixed;left:50%;top:3px;translate:-50% 0;z-index:2147483300;width:28px;height:28px;padding:0;border-radius:50%;border:0;background:transparent;cursor:pointer;
+  --fc:#173A2B;--fg:rgba(23,58,43,.45);opacity:0;transition:opacity .8s cubic-bezier(.37,0,.63,1)}
+html.vt[data-vtm] .vt-full{opacity:1}
+html.vt:is([data-vt="b"],[data-vtd="1"]) .vt-full{--fc:#FFFDF6;--fg:rgba(255,246,222,.6)}
+html.vt .vt-full .ax{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-2px 0 0 -5px;box-sizing:border-box;border-left:2.5px solid var(--fc);border-top:2.5px solid var(--fc);rotate:45deg;
+  filter:drop-shadow(0 0 2px var(--fg));transition:rotate .45s cubic-bezier(.37,0,.63,1),margin .45s cubic-bezier(.37,0,.63,1),filter .45s cubic-bezier(.37,0,.63,1)}
+html.vt .vt-full.is-full .ax{rotate:225deg;margin-top:-8px}
+html.vt .vt-full::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--fc);box-shadow:0 0 3px var(--fg),0 0 9px var(--fg),inset 0 0 3px var(--fg);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+html.vt .vt-full:hover::after{opacity:1}
+html.vt .vt-full:hover .ax{filter:drop-shadow(0 0 2px var(--fc)) drop-shadow(0 0 6px var(--fg))}
+html.vt .vt-full .tip{position:absolute;left:calc(100% + 12px);top:50%;translate:0 -50%;white-space:nowrap;font:400 14px 'OcTenor','PTSerifCy','PT Serif',sans-serif;letter-spacing:.04em;color:var(--fc);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+html.vt .vt-full:hover .tip{opacity:1}
+/* v367: «Заметки в книге» (and the other notes from the balloon) — the same window as the menus and «Сохранить PDF»: by day our cream with the green glowing ring,
+   in the evening green with the light one; the heading in Freehand, centred, underlined; the text in the strict sans */
+html.vt:not(#q1) .oc-ncard{color:var(--vt-panink)!important}
+html.vt:not(#q1):not([data-vt="g"]) .oc-ncard{--vt-pan:#FBF8F1;--vt-panink:#173A2B;--vt-sep:rgba(23,58,43,.16)}
+html.vt:not(#q1)[data-vt="g"] .oc-ncard{--vt-pan:#0f271c;--vt-panink:#F4F0E7;--vt-sep:rgba(244,240,231,.22)}
+html.vt:not(#q1) .oc-ncard .bk{background-color:var(--vt-pan)!important;background-image:var(--vt-popring)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;border-radius:20px!important;padding:22px 30px 18px!important;
+  box-shadow:0 0 0 1px rgba(0,0,0,.2),0 18px 40px rgba(0,0,0,.4)!important;font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important}
+html.vt:not(#q1):not([data-vt="g"]) .oc-ncard .bk{box-shadow:0 0 0 1px rgba(23,58,43,.12),0 18px 40px rgba(20,30,22,.22)!important}
+html.vt:not(#q1) .oc-ncard h3{font:400 36px/1.05 'OcFreehand',serif!important;letter-spacing:0!important;text-transform:none!important;text-align:center;color:var(--vt-panink)!important;margin:2px 0 16px!important;padding-bottom:13px;
+  background:linear-gradient(var(--vt-panink),var(--vt-panink)) 50% 100%/62% 2px no-repeat}
+html.vt:not(#q1) .oc-ncard .x{color:var(--vt-panink)!important;opacity:.7;font-size:30px!important;right:20px!important;top:14px!important}
+html.vt:not(#q1) .oc-ncard .x:hover{opacity:1}
+html.vt:not(#q1) .oc-ncard .ocn{background:transparent!important;box-shadow:inset 0 0 0 1px var(--vt-sep)!important;border-radius:12px}
+html.vt:not(#q1) .oc-ncard .ocn.act{box-shadow:inset 0 0 0 1.5px var(--vt-rc),var(--vt-rg)!important}
+html.vt:not(#q1) .oc-ncard :is(.ocn p,.ocn *,.pg,.pg *){color:var(--vt-panink)!important;font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important}
+html.vt:not(#q1) .oc-ncard h3::first-letter{text-transform:uppercase}
+/* v367: the short messages of the constructor («Режиссёр доволен…», refusals, «Собрано красиво · вернуть») had lost their look in v178 and were invisible
+   (black text at the page's foot). Now one small window in the common style: our cream by day / green in the evening, the glowing ring, the strict sans;
+   it rises from below and goes away smoothly */
+html.vt:not(#q1) :is(.oc-say,.rk-undo){position:fixed!important;left:50%!important;bottom:118px!important;z-index:2147483200!important;display:flex!important;align-items:center;gap:18px;box-sizing:border-box;max-width:min(760px,calc(100vw - 80px));
+  padding:15px 28px 16px!important;border-radius:16px!important;background:var(--vt-pan) var(--vt-popring) 0 0/100% 100% no-repeat!important;color:var(--vt-panink)!important;font:400 18px/1.35 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;
+  box-shadow:0 0 0 1px rgba(23,58,43,.12),0 14px 34px rgba(20,30,22,.25)!important;border:0!important;
+  translate:-50% 18px!important;opacity:0!important;pointer-events:none;transition:translate .45s cubic-bezier(.37,0,.63,1),opacity .45s cubic-bezier(.37,0,.63,1)!important}
+html.vt:not(#q1) :is(.oc-say,.rk-undo){--vt-pan:#FBF8F1;--vt-panink:#173A2B}
+html.vt:not(#q1)[data-vt="g"] :is(.oc-say,.rk-undo){--vt-pan:#0f271c;--vt-panink:#F4F0E7;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 14px 34px rgba(0,0,0,.45)!important}
+html.vt:not(#q1) :is(.oc-say.on,.rk-undo.on){translate:-50% 0!important;opacity:1!important;pointer-events:auto}
+html.vt:not(#q1) :is(.oc-say b,.rk-undo button){position:relative;flex:none;cursor:pointer;font:400 17px 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;color:var(--vt-panink)!important;background:transparent!important;
+  border:1px solid color-mix(in srgb,var(--vt-panink) 35%,transparent)!important;border-radius:999px!important;padding:6px 16px!important;transition:box-shadow .45s cubic-bezier(.37,0,.63,1),border-color .45s cubic-bezier(.37,0,.63,1)!important}
+html.vt:not(#q1) :is(.oc-say b,.rk-undo button):hover{border-color:var(--vt-rc)!important;box-shadow:0 0 0 .5px var(--vt-rc),var(--vt-rg)!important}
+/* v367: the two plate headings of the Рукопись («Фото книги», «Композиции разворота») — one and the same letter, weight included */
+html.vt:not(#q1) .rk-hy :is(.hy-fs-k,.hy-cp-k){font-family:'OcTenor','PTSerifCy',sans-serif!important;font-size:14px!important;font-weight:400!important;letter-spacing:2.8px!important}
