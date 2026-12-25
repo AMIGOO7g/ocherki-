@@ -108,3 +108,5 @@ html.vtf .voice-status b{color:#173A2B}
 #activeSheet .paper>.vt-tl.mic{left:137px!important}
 #activeSheet .paper>.vt-tl.fn{left:237px!important}
 #activeSheet .paper>.vt-tl.aa{left:361px!important}
+/* v377: the change of view — everything at one pace, stronger than any element's own timing (the tabs and keys went first, some lagged 2.45 s) */
+html.vt-swap:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5) body *,html.vt-swap:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5) body *::before,html.vt-swap:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5) body *::after{transition-property:color,background-color,border-color,box-shadow,fill,stroke,opacity,filter,outline-color,text-shadow,-webkit-text-fill-color!important;transition-duration:.8s!important;transition-timing-function:cubic-bezier(.4,0,.2,1)!important;transition-delay:0s!important}

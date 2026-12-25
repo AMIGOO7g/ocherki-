@@ -42,7 +42,7 @@
     const WE='cubic-bezier(.55,.05,.3,1)',WD=1100;
     const wpo=on=>{const els=[$('#v35SheetFrame'),col,tab,$('.shell .wp-pane'),cap,sedge].filter(Boolean),b0=els.map(e=>e.getBoundingClientRect().left);
       els.forEach(e=>e.getAnimations().forEach(a=>{if(a.__wp)a.cancel();}));
-      H.classList.toggle('vt-wpo',on);tab.setAttribute('aria-label',on?'Убрать страницу книги':'Показать, как лист ляжет в книге');try{layWrite();}catch(_){}wpAnim=performance.now()+WD+80;/* nothing is measured again while they move */
+      H.classList.toggle('vt-wpo',on);H.classList.add('vt-wpm');clearTimeout(wpo.t);wpo.t=setTimeout(()=>H.classList.remove('vt-wpm'),WD+60);tab.setAttribute('aria-label',on?'Убрать страницу книги':'Показать, как лист ляжет в книге');try{layWrite();}catch(_){}wpAnim=performance.now()+WD+80;/* nothing is measured again while they move */
       els.forEach((e,i)=>{const sc=parseFloat(getComputedStyle(e).scale)||1,d=(b0[i]-e.getBoundingClientRect().left)/sc;/* the page is shown at 90 %: its own movement is drawn at that size too */if(Math.abs(d)<.5)return;try{const a=e.animate([{transform:'translateX('+d+'px)'},{transform:'translateX(0px)'}],{duration:WD,easing:WE,composite:'add'});a.__wp=1;}catch(_){}});
       ask();if(on)setTimeout(()=>{if(H.classList.contains('vt-wpo')&&$('.wp-item.ref')?.classList.contains('is-stale'))$('.wp-item.ref button')?.click();},WD+150);};tab.addEventListener('click',e=>{e.stopPropagation();wpo(!H.classList.contains('vt-wpo'));});hide.addEventListener('click',e=>{e.stopPropagation();wpo(false);});
     cap.querySelector('.vt-cap-pg').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;e.stopPropagation();$(`.wp-pg [data-pg="${b.dataset.pg}"]`)?.click();});
@@ -120,7 +120,7 @@
     const sl=Math.round(z.W/2-bw/2);const o=sp.offsetParent?sp.offsetParent.getBoundingClientRect():{left:0,top:0};
     setv('--bk-s',k.toFixed(4));setv('--bk-tx',Math.round(sl-(o.left+sp.offsetLeft)-(ow-bw)/2)+'px');setv('--bk-ty',Math.round(T-(o.top+sp.offsetTop))+'px');
     const so=st.offsetParent?st.offsetParent.getBoundingClientRect():{left:0,top:0};
-    setv('--bk-sty',Math.round(T+bh+G-(so.top+st.offsetTop))+'px');setv('--bk-sth',TH+'px');
+    setv('--bk-sty',Math.round(T+bh+G-(so.top+st.offsetTop))+'px');/* v377: the strip stands exactly under the spread as it is seen — the spread is scaled, the strip kept its unscaled width (in the upright format it fell short of both edges) */st.style.setProperty('left',Math.round(sl-so.left)+'px','important');st.style.setProperty('width',bw+'px','important');setv('--bk-sth',TH+'px');
     setv('--bk-vl',(sl-G-SW)+'px');setv('--bk-kl',(sl+bw+G)+'px');setv('--bk-klt',T+'px');
     if(kl)setv('--bk-krt',(T+kl.offsetHeight+14)+'px');}
 
@@ -137,7 +137,7 @@
   addEventListener('resize',()=>{litK='';litMask();});
   function lights(){const sh=document.querySelector('.shell');if(sh&&!sh.querySelector(':scope>.vt-wall')){const w=document.createElement('div');w.className='vt-wall';w.setAttribute('aria-hidden','true');const dd=sh.querySelector(':scope>.desk-day');dd?dd.after(w):sh.prepend(w);}
     if(!document.querySelector('body>.vt-curt')){['l','r'].forEach(c=>{const d=document.createElement('div');d.className='vt-curt '+c;d.setAttribute('aria-hidden','true');document.body.appendChild(d);});}
-    if(sh&&!sh.querySelector(':scope>.vt-lit')){const w=sh.querySelector(':scope>.vt-wall');const l=document.createElement('div');l.className='vt-lit';l.setAttribute('aria-hidden','true');(w||sh.firstChild)?.after?.(l);const h=document.createElement('div');h.className='vt-hot';h.setAttribute('aria-hidden','true');l.after(h);}
+    if(sh&&!sh.querySelector(':scope>.vt-lit')){const w=sh.querySelector(':scope>.vt-wall');const l=document.createElement('div');l.className='vt-lampup';l.setAttribute('aria-hidden','true');(w||sh.firstChild)?.after?.(l);const h=document.createElement('div');h.className='vt-hot';h.setAttribute('aria-hidden','true');l.after(h);}
     litMask();
     const fm=document.getElementById('vtFrame');if(fm&&!fm.querySelector('.vt-bevel')){const b=document.createElement('div');b.className='vt-bevel';fm.querySelector('.vt-brass')?.before(b);}
     if(!document.querySelector('.vt-ldim')){['vt-lglow','vt-ldim'].forEach(c=>{const d=document.createElement('div');d.className=c;d.setAttribute('aria-hidden','true');document.body.appendChild(d);});}
@@ -186,28 +186,31 @@
      settles to its new size, and the dark melts away (the jump of the size was seen) */
   /* v375: asked again while it is still going (the first press on the start page, then a button), the second waits for the first */let fsQ=null;
   window.OC_FSENTER=cb0=>{if(fsQ){fsQ.push(cb0);return;}if(isFull()||!(P.documentElement.requestFullscreen||P.documentElement.webkitRequestFullscreen)){cb0();return;}fsQ=[cb0];const cb=()=>{const q=fsQ;fsQ=null;q.forEach(f=>{try{f();}catch(e){console.error(e);}});};
+    /* v377: each step goes to the journal, so where the jump comes from is seen on the author's own screen */const J=t=>{try{(window.OCHERKI_JOURNAL||P.defaultView?.OCHERKI_JOURNAL)?.add('весь экран',t+' · '+innerWidth+'×'+innerHeight);}catch(_){}};J('нажатие');
     const v=P.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#2b2c2a;opacity:0;pointer-events:none';P.body.appendChild(v);
     const E='cubic-bezier(.37,0,.63,1)',a=v.animate([{opacity:0},{opacity:1}],{duration:450,easing:E,fill:'forwards'});/* v375: softer — 0.45 s in, 1 s out */
-    let done=false;const after=()=>{if(done)return;done=true;P.removeEventListener('fullscreenchange',after);P.removeEventListener('webkitfullscreenchange',after);
+    let done=false;const after=()=>{if(done)return;done=true;J(isFull()?'экран сменился':'экран не сменился');P.removeEventListener('fullscreenchange',after);P.removeEventListener('webkitfullscreenchange',after);
       /* v374: the veil stays until the window has stopped changing size (no resize for .35 s, at most 2.5 s), then the room is laid out
          under it, and only then does it lift */
       const pw=P.defaultView||window,t0=performance.now();let last=performance.now();const rs=()=>{last=performance.now();};pw.addEventListener('resize',rs);
       const calm=()=>{const n=performance.now();if(n-last<350&&n-t0<2500){setTimeout(calm,60);return;}pw.removeEventListener('resize',rs);
-        try{cb();}catch(e){console.error(e);}setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{v.animate([{opacity:1},{opacity:0}],{duration:1000,easing:E,fill:'forwards'}).onfinish=()=>v.remove();})),250);};
+        J('размер устоялся');try{cb();}catch(e){console.error(e);}setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{J('вуаль уходит');const lr=()=>J('размер сменился после вуали');pw.addEventListener('resize',lr);setTimeout(()=>pw.removeEventListener('resize',lr),3000);v.animate([{opacity:1},{opacity:0}],{duration:1000,easing:E,fill:'forwards'}).onfinish=()=>v.remove();})),250);};
       setTimeout(calm,120);};
-    a.onfinish=()=>{P.addEventListener('fullscreenchange',after);P.addEventListener('webkitfullscreenchange',after);go(true);setTimeout(after,1200);};};
+    a.onfinish=()=>{J('вуаль закрыла');P.addEventListener('fullscreenchange',after);P.addEventListener('webkitfullscreenchange',after);go(true);setTimeout(after,1200);};};
 })();
 /* v375: the first entry — the sheet, «фото листа» and the tab wait while the curtains come in; then the sheet with its plate rises
    from below and the tab looks out from under the right curtain */
-(()=>{const H=document.documentElement;H.classList.add('vt-e0');let gone=false;
+(()=>{const H=document.documentElement;H.classList.add('vt-e0','vt-dark0');let gone=false;
+  /* v377: in the evening the lamps light up last, slowly, once everything stands */const lit=()=>{if(!H.classList.contains('vt-dark0'))return;H.classList.add('vt-lampup');H.classList.remove('vt-dark0');setTimeout(()=>H.classList.remove('vt-lampup'),2200);};addEventListener('vt-entry-done',()=>setTimeout(lit,150),{once:true});
   const go=()=>{if(gone)return;gone=true;const E='cubic-bezier(.2,.75,.25,1)';const w=H.dataset.vtm==='write';
-    if(!w||!H.classList.contains('vt')){H.classList.remove('vt-e0');return;}
+    if(!w||!H.classList.contains('vt')){H.classList.remove('vt-e0');dispatchEvent(new Event('vt-entry-done'));return;}
     H.classList.add('vt-e1');H.classList.remove('vt-e0');
     const st=document.getElementById('editorStage'),col=document.querySelector('.vt-col'),tab=document.querySelector('.vt-wtab');
     const up=[{translate:'0px 260px',opacity:0},{translate:'0px 0px',opacity:1}];
     let a=null;try{if(st)a=st.animate(up,{duration:1100,easing:E,composite:'add'});if(col)col.animate(up,{duration:1100,easing:E,composite:'add'});
-      if(tab)tab.animate([{translate:'90px 0px',opacity:0},{translate:'0px 0px',opacity:1}],{duration:800,delay:900,easing:E,composite:'add',fill:'backwards'});}catch(_){}
-    const end=()=>{H.classList.remove('vt-e1');};if(a)a.finished.then(end,end);else end();setTimeout(end,1600);};
+      /* v377: the tab slides out from under the curtain, wholly hidden there at first; no fading (it faded while moving: «коряво») */
+      if(tab){const t2=tab.animate([{translate:(tab.offsetWidth+70)+'px 0px'},{translate:'0px 0px'}],{duration:900,delay:900,easing:E,composite:'add',fill:'backwards'});a=t2;}}catch(_){}
+    const end=()=>{if(!H.classList.contains('vt-e1'))return;H.classList.remove('vt-e1');dispatchEvent(new Event('vt-entry-done'));};if(a)a.finished.then(end,end);else end();setTimeout(end,2300);};
   addEventListener('vt-drape-in',()=>setTimeout(go,60),{once:true});
   /* without the curtains (no graphics card, or their pictures did not come) it goes as soon as the room is shown */
   const t0=Date.now();(function wait(){if(gone)return;const shown=H.classList.contains('oc-shown')&&!document.getElementById('vtStart');

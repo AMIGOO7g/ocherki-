@@ -103,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-sr.top)*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v376';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261225-v377';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -428,7 +428,7 @@
       A(lw,[{translate:'0px 0px'},{translate:`0px ${-up}px`}],{duration:950,delay:1400,easing:'cubic-bezier(.55,0,.75,.2)',fill:'forwards'});
       setTimeout(()=>st.remove(),2600);assemble(false,2250);
       if(nw)setTimeout(()=>{oldKey('shelf')?.click();setTimeout(()=>$('.sh-new [data-new]')?.click(),900);},7000);};
-    bt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const nw=b.classList.contains('vs-nw');/* v373: going to the whole screen happens under a short dark veil, so the jump of the size is never seen */if(window.OC_FSENTER)window.OC_FSENTER(()=>leave(nw));else leave(nw);});
+    bt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;/* v377: the button is pressed in and comes back, so the press is felt */try{b.animate([{transform:'none',boxShadow:getComputedStyle(b).boxShadow},{transform:'translateY(3px) scale(.965)',boxShadow:b.classList.contains('vs-go')?'0 2px 6px rgba(0,0,0,.32)':getComputedStyle(b).boxShadow,offset:.4},{transform:'none'}],{duration:460,easing:'cubic-bezier(.37,0,.63,1)'});}catch(_){}const nw=b.classList.contains('vs-nw');/* v373: going to the whole screen happens under a short dark veil, so the jump of the size is never seen */if(window.OC_FSENTER)window.OC_FSENTER(()=>leave(nw));else leave(nw);});
     st.addEventListener('click',e=>{if(!e.target.closest('.vs-low'))showAll();});
     /* v375: the whole screen comes with the first press on the start page (only the dark photo and the logo are there, so the change of size is hardly seen), under the short veil */st.addEventListener('pointerdown',()=>{if(window.OC_FSENTER)window.OC_FSENTER(()=>{});},{capture:true,once:true});
     addEventListener('keydown',e=>{if(left||!document.getElementById('vtStart'))return;if(e.key==='Escape'||(e.key===' '&&!e.target.closest?.('input'))){if(!shown)showAll();}},true);}
@@ -438,6 +438,6 @@
 
   window.OCHERKI_VITRINE=Object.assign(window.OCHERKI_VITRINE||{},{
     view:()=>H.dataset.vt,
-    setView(v){if(!/^[bvgd]$/.test(v))return;if((H.dataset.vtd?'d':H.dataset.vt)===v)return;/* v356: day ↔ evening as one: for the change every colour, line, shadow and glow goes over the same .8s together */H.classList.add('vt-swap');void H.offsetWidth;clearTimeout(this._sw);this._sw=setTimeout(()=>H.classList.remove('vt-swap'),1000);/* v357: «Тёмная целиком» is the dark view with a dark mat as well — every rule of Г holds, only the mat goes dark */H.dataset.vt=v==='d'?'g':v;if(v==='d')H.dataset.vtd='1';else delete H.dataset.vtd;try{localStorage.setItem('ocVitrine',v);}catch(_){}glow();},
+    setView(v){if(!/^[bvgd]$/.test(v))return;if((H.dataset.vtd?'d':H.dataset.vt)===v)return;/* v356: day ↔ evening as one: for the change every colour, line, shadow and glow goes over the same .8s together *//* v377: the sheet's own frame changes at the same pace too (its tabs and buttons went first) */const fd=()=>[...document.querySelectorAll('iframe')].map(f=>{try{return f.contentDocument?.documentElement;}catch(_){return null;}}).filter(Boolean);H.classList.add('vt-swap');fd().forEach(d=>d.classList.add('vt-swap'));void H.offsetWidth;clearTimeout(this._sw);this._sw=setTimeout(()=>{H.classList.remove('vt-swap');fd().forEach(d=>d.classList.remove('vt-swap'));},1000);/* v357: «Тёмная целиком» is the dark view with a dark mat as well — every rule of Г holds, only the mat goes dark */H.dataset.vt=v==='d'?'g':v;if(v==='d')H.dataset.vtd='1';else delete H.dataset.vtd;try{localStorage.setItem('ocVitrine',v);}catch(_){}glow();},
     sync,glow,openView});
 })();

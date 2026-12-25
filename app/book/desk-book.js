@@ -196,6 +196,8 @@
   // the format and the photographs' colour: a press opens the list beside the plate; a choice lays the book out anew where it lies.
   // That takes the director a moment: the plate says «собирается», the book dims under it and comes back laid out anew
   const pmenu=document.createElement('div');pmenu.className='bk-cmenu bk-pmenu';pmenu.hidden=true;document.body.appendChild(pmenu);
+  /* v377: in the vitrine the format/photo choice comes in the middle like every other window, the room behind it softened */const pveil=document.createElement('div');pveil.className='oc-nveil bk-pveil';document.body.appendChild(pveil);pveil.addEventListener('pointerdown',e=>{e.stopPropagation();pmenu.hidden=true;});
+  new MutationObserver(()=>{const on=!pmenu.hidden&&document.documentElement.classList.contains('vt');pveil.classList.toggle('on',on);pmenu.classList.toggle('vt-mid',on);if(on){try{pmenu.animate([{opacity:0,scale:'.96'},{opacity:1,scale:'1'}],{duration:450,easing:'cubic-bezier(.2,.75,.25,1)'});}catch(_){}}}).observe(pmenu,{attributes:true,attributeFilter:['hidden']});
   kl.addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b||busy||flipping)return;e.stopPropagation();const B=BK(),k=b.dataset.set;
     if(!pmenu.hidden&&pmenu.dataset.set===k){pmenu.hidden=true;return;}
     const list=k==='format'?B.formats().map(x=>({key:x.key,label:`${x.name} <small>${esc(x.dims)}</small>`})):k==='album'?[{key:'mosaic',label:'Мозаикой'},{key:'single',label:'По одному фото на странице'}]:B.photoModes().map(x=>({key:x.key,label:esc(x.label)})),now=k==='format'?B.format():k==='album'?(window.OCHERKI_BOOK_META?.albumMode||'mosaic'):B.photoMode();

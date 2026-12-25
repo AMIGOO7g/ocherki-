@@ -984,3 +984,24 @@ html.vt[data-vtm="write"] .v35-sheet-frame{height:calc(100% + 480px)!important}
 html.vt.vt-e0 :is(#editorStage,.vt-col,.vt-wtab){opacity:0!important;transition:none!important}
 /* while «Так ляжет» is open «фото листа» stands where the lamp's line is: the line steps aside till it closes */
 html.vt.vt-wpo .vt-lhint.on{opacity:0}
+/* v377: the wash goes sooner, so the photo only grows brighter as it develops (it rose to 72 and sank back to 65 — brighter, then dimmer) */
+@keyframes vsWash2{0%{opacity:1}22%{opacity:.35}40%{opacity:.1}55%{opacity:0}100%{opacity:0}}
+#vtStart.ph .vs-ph::before{animation-name:vsWash2!important}
+/* v377: the closed «Так ляжет» page is not seen at all — only while it moves and while it is open (before the curtains came it lay half out at the right) */
+html.vt[data-vtm="write"]:not(.vt-wpo):not(.vt-wpm):not(#q):not(#q2):not(#q3) .shell .wp-pane{visibility:hidden!important}
+/* v377: evening entry — the lamps dark until the room stands, then they light up slowly */
+html.vt.vt-dark0[data-vt="g"] #vtFrame .vt-lamp :is(.on,.halo),html.vt.vt-dark0[data-vt="g"] .vt-lglow{opacity:0!important}
+html.vt.vt-lampup #vtFrame .vt-lamp :is(.on,.halo),html.vt.vt-lampup .vt-lglow{transition:opacity 2s cubic-bezier(.37,0,.63,1)!important}
+/* v377: held down, the start buttons stay pressed in */
+#vtStart .vs-bt button:active{transform:translateY(3px) scale(.965)}
+#vtStart .vs-bt .vs-go:active{box-shadow:0 2px 6px rgba(0,0,0,.32)!important}
+/* v377: the change of view — everything at one pace, stronger than any element's own timing (the tabs and keys went first, some lagged 2.45 s) */
+html.vt-swap:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5) body *,html.vt-swap:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5) body *::before,html.vt-swap:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5) body *::after{transition-property:color,background-color,border-color,box-shadow,fill,stroke,opacity,filter,outline-color,text-shadow,-webkit-text-fill-color!important;transition-duration:.8s!important;transition-timing-function:cubic-bezier(.4,0,.2,1)!important;transition-delay:0s!important}
+/* v377: the tab grows out of the page — no ring or glow on the side that touches the page (it read as a separate thing stuck on) */
+html.vt[data-vtm="write"]:not(#q):not(#q2) .vt-wtab::before,html.vt[data-vtm="write"]:not(#q):not(#q2) .vt-wtab::after{border-right-width:0!important;right:0!important;clip-path:inset(-40px 0 -40px -40px)!important}
+/* v377: the boy with the kite and the running girl are gone — the clock's pendulum and the balloon tell that the constructor is busy */
+html.vt :is(.bk-girl,.bk-kite){display:none!important}
+/* v377: the book's format / photo choice in the middle, over the softened room */
+html.vt .bk-pmenu.vt-mid{position:fixed!important;left:50%!important;top:50%!important;translate:-50% -50%!important;z-index:2147483106!important}
+html.vt .bk-pveil{z-index:2147483105}
+html.vt-menu .vt-lhint.on,html.vt:has(.oc-nveil.on) .vt-lhint.on{opacity:0}/* v377: under a window the lamp line steps aside with the rest (it stood sharp over the blur) */
