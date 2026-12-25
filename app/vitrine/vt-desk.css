@@ -898,3 +898,16 @@ html.vt.vt-drape-on .vt-lglow[class]{z-index:2147483104}
 html.vt[data-vt="g"] .vt-more .vk:not(#q1):not(#q2){background:#11291e!important}
 html.vt[data-vt="g"] .vt-more .lab{background:#11291e;border-radius:999px;padding:1px 9px 2px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 html.vt[data-vt="g"] .vt-more .pp:not(#q1){background:#11291e;border-radius:50%}
+/* ===== v370: «так ляжет» — the arrow breathes together with the ring (it was hidden while the tab breathed and showed only under the
+   hand); under the hand a steady arrow rises over the breathing one and the words light up; the words a size smaller ===== */
+html.vt[data-vtm="write"] .vt-wtab .ax[class]{opacity:1!important;filter:none}
+html.vt[data-vtm="write"] .vt-wtab:not(.vt-pulse) .ax::before{opacity:0}
+html.vt[data-vtm="write"] .vt-wtab .ax::after{content:"";position:absolute;left:-2.5px;bottom:-2.5px;width:13px;height:13px;box-sizing:border-box;border-left:2.5px solid var(--vt-rc);border-bottom:2.5px solid var(--vt-rc);opacity:.6;transition:opacity .45s cubic-bezier(.37,0,.63,1),filter .45s cubic-bezier(.37,0,.63,1)}
+html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover) .ax::after{opacity:0}
+html.vt[data-vtm="write"] .vt-wtab:hover .ax::after{opacity:1;filter:drop-shadow(0 0 2px var(--vt-rc)) drop-shadow(0 0 7px var(--vt-rc))}
+html.vt[data-vtm="write"] .vt-wtab .t[class]{font-size:13px!important;transition:text-shadow .45s cubic-bezier(.37,0,.63,1)}
+html.vt[data-vtm="write"] .vt-wtab:hover>.t[class]{text-shadow:0 0 1px rgba(23,58,43,.9),0 0 6px rgba(23,58,43,.55),0 0 14px rgba(23,58,43,.35)!important}
+html.vt[data-vt="g"][data-vtm="write"] .vt-wtab:hover>.t[class]{text-shadow:0 0 1px rgba(255,250,236,1),0 0 8px rgba(255,244,214,.85),0 0 18px rgba(255,238,200,.55)!important}
+html.vt[data-vtm="write"] .vt-wtab .ax[class]{border-color:transparent!important}/* v370: the arrow is drawn by its two layers (breathing / steady) */
+html.vt.vt-say body>:is(.rk-board,.bk-board,.oc-ball-cv,.vt-full){filter:blur(3px);transition:filter .45s ease}/* v370: «Режиссёр доволен…» — the spreads and little spreads of «Рукопись» and «Книга» go into the blur too (they live outside the shell) */
+html.vt[data-vtm="write"] .vt-wtab:hover .ax[class]{filter:none!important}/* v370: the arrow glows by its own steady layer only (no heavy blot by day) */
