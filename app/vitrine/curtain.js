@@ -9,30 +9,27 @@
   const oRAF=window.requestAnimationFrame.bind(window),oST=window.setTimeout.bind(window);
   /* v369: at rest the curtains are the still curtains as they were (the same picture at its own size, the same folds); between
      the screens the cloth is held at its leading edge and comes out from behind the side as it closes, so the folds keep their size */
-  const vs=`attribute vec2 a;uniform float side,t0c,t0o,tt,wF,wT,wC,bel;uniform vec2 res;varying vec2 uv;varying vec2 pd;varying vec2 sp;
+  const vs=`attribute vec2 a;uniform float side,t0c,t0o,tt,wF,wT,wC,bel;uniform vec2 res;varying vec2 uv;varying vec2 pd;
 float spring(float x,float z){if(x<=0.)return 0.;float w=7.2;float s=sqrt(1.-z*z);return 1.-exp(-z*w*x)*(cos(w*s*x)+z/s*sin(w*s*x));}
 void main(){float u=a.x,y=a.y;float lag=0.24*pow(y,1.2);float z=mix(0.72,0.62,y);
  float c=spring((tt-t0c-lag)/0.95,z);float o=spring((tt-t0o-lag)/1.05,z);
  float w=wF+(wC-wF)*c-(wC-wT)*o;w=clamp(w,min(wF,wT)-(wC-min(wF,wT))*0.06,wC+(wC-min(wF,wT))*0.06);
  float mv=abs(c*(1.-c))*4.*(1.-step(1.,c))+abs(o*(1.-o))*4.*step(0.001,o)*(1.-step(1.,o));
  float x=u*w+u*u*sin(y*3.14159)*bel*mv;float X=side<0.?x:res.x-x;
- uv=vec2(u,y);pd=vec2(u*w,w);sp=vec2(X,y*res.y);
+ uv=vec2(u,y);pd=vec2(u*w,w);
  gl_Position=vec4(X/res.x*2.-1.,1.-y*2.,0.,1.);}`;
-  /* v370: one picture for both looks (the cream one is the same cloth recoloured, so day and evening change only the colour, never the
-     folds). It is cut in two at its middle: each half's leading edge is the middle of the picture, so where they meet the cloth runs on.
-     The evening light falls round each lamp itself. */
-  const fs=`precision highp float;uniform sampler2D tex;uniform float side,natW,green,shift;uniform vec2 res;uniform vec4 lp;uniform float lr;varying vec2 uv;varying vec2 pd;varying vec2 sp;
-void main(){float u=0.5+side*(pd.y-pd.x)/natW+shift;u=clamp(u,0.002,0.998);
- vec3 c=texture2D(tex,vec2(u,uv.y)).rgb;
- if(green>.5){vec2 a=(sp-lp.xy)/vec2(lr,lr*1.25),b=(sp-lp.zw)/vec2(lr,lr*1.25);float g=max(0.,1.-length(a));g=max(g,max(0.,1.-length(b)));g=g*g*(3.-2.*g)*.38;
-  c=mix(c,1.-(1.-c)*(1.-vec3(150.,210.,170.)/255.),g);c*=1.-.30*max(0.,(uv.y-.45)/.55);}
+  const fs=`precision highp float;uniform sampler2D tex;uniform float side,natW,uI,green,gx;uniform vec2 res;varying vec2 uv;varying vec2 pd;
+void main(){float u=uI-(pd.y-pd.x)/natW;u=1.-abs(1.-mod(u,2.));float v=uv.y;if(side>0.){v=1.-v;}
+ vec3 c=texture2D(tex,vec2(u,v)).rgb;
+ if(green>.5){vec2 q=vec2((pd.x-gx)/150.,(uv.y*res.y-res.y*.2)/380.);float g=max(0.,1.-length(q))*.42;
+  c=mix(c,1.-(1.-c)*(1.-vec3(150.,210.,170.)/255.),g);c*=1.-.34*max(0.,(uv.y-.4)/.6);}
  gl_FragColor=vec4(c,1.);}`;
   const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o;};
   let pr;try{pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,vs));g.attachShader(pr,sh(g.FRAGMENT_SHADER,fs));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw new Error('link');g.useProgram(pr);}catch(e){console.warn('drape',e);return;}
   const NX=80,NY=60,pts=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)[[i,j],[i+1,j],[i,j+1],[i+1,j],[i+1,j+1],[i,j+1]].forEach(([p,q])=>pts.push(p/NX,q/NY));
   const bf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,bf);g.bufferData(g.ARRAY_BUFFER,new Float32Array(pts),g.STATIC_DRAW);
   const al=g.getAttribLocation(pr,'a');g.enableVertexAttribArray(al);g.vertexAttribPointer(al,2,g.FLOAT,false,0,0);
-  const U={};['side','t0c','t0o','tt','wF','wT','wC','bel','res','natW','green','lp','lr','shift'].forEach(n=>U[n]=g.getUniformLocation(pr,n));
+  const U={};['side','t0c','t0o','tt','wF','wT','wC','bel','res','natW','uI','green','gx'].forEach(n=>U[n]=g.getUniformLocation(pr,n));
   // the width each screen keeps the curtains at (the still curtains' widths)
   const REST={write:250,book:250,manuscript:160};
   const mode=()=>H.dataset.vtm in REST?H.dataset.vtm:'write';
@@ -51,10 +48,8 @@ void main(){float u=0.5+side*(pd.y-pd.x)/natW+shift;u=clamp(u,0.002,0.998);
   function draw(t){if(!ready)return;size();g.viewport(0,0,cv.width,cv.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
     const green=H.dataset.vt==='g';g.uniform2f(U.res,W,Hh);g.uniform1f(U.tt,t);g.uniform1f(U.t0c,st.t0c);g.uniform1f(U.t0o,st.t0o);
     g.uniform1f(U.wF,st.wF);g.uniform1f(U.wT,st.wT);g.uniform1f(U.bel,W*10/1600);
-    const T=green?TX.gn:TX.iv,nat=T.w/T.h*Hh;g.uniform1f(U.natW,nat);g.uniform1f(U.green,green?1:0);
-    const lm=[...document.querySelectorAll('#vtFrame .vt-lamp')].map(e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.bottom-r.width/2];});
-    const L1=lm[0]||[-9999,-9999],L2=lm[1]||L1;g.uniform4f(U.lp,L1[0],L1[1],L2[0],L2[1]);g.uniform1f(U.lr,W*230/2133);
-    g.bindTexture(g.TEXTURE_2D,T.t);[-1,1].forEach(s=>{g.uniform1f(U.side,s);g.uniform1f(U.wC,WC(s));/* the left half runs on under the right one: its cloth meets the right half's edge where the picture's middle is */g.uniform1f(U.shift,s<0?(WC(-1)+WC(1)-W)/nat:0);g.drawArrays(g.TRIANGLES,0,pts.length/2);});}
+    const T=green?TX.gn:TX.iv,nat=T.w/T.h*Hh;g.uniform1f(U.natW,nat);g.uniform1f(U.uI,250/nat);g.uniform1f(U.green,green?1:0);g.uniform1f(U.gx,.7*REST[mode()]);
+    g.bindTexture(g.TEXTURE_2D,T.t);[-1,1].forEach(s=>{g.uniform1f(U.side,s);g.uniform1f(U.wC,WC(s));g.drawArrays(g.TRIANGLES,0,pts.length/2);});}
   /* the two halves meet on the medallion's line: the left one reaches past it under the right one */const WC=s=>W/2+W*(s<0?44:6)/1600;
   function rest(){if(anim)return;const w=REST[mode()];st={t0c:-100,t0o:-100,wF:w,wT:w};draw(0);}
   // the same spring as on the card, to know when the two halves are wholly shut (no gap along the whole height)
@@ -80,7 +75,7 @@ void main(){float u=0.5+side*(pd.y-pd.x)/natW+shift;u=clamp(u,0.002,0.998);
     busy:()=>anim};
   window.OC_DRAPE=API;
   const put=()=>{if(!document.body){setTimeout(put,30);return;}document.body.appendChild(cv);
-    Promise.all([load('iv','curtain-velvet-c.webp'),load('gn','curtain-velvet-g.webp')]).then(ok=>{if(ok.includes(false))return;ready=true;API.ok=true;rest();H.classList.add('vt-drape-on');});};
+    Promise.all([load('iv','curtain-ivory.webp'),load('gn','curtain-green.webp')]).then(ok=>{if(ok.includes(false))return;ready=true;API.ok=true;rest();H.classList.add('vt-drape-on');});};
   put();
   // a new light (the lamp), a new screen without the curtains (moved by the keys of the sheet), a new size: drawn again at rest
   new MutationObserver(()=>{if(!anim)rest();}).observe(H,{attributes:true,attributeFilter:['data-vt','data-vtd','data-vtm']});
