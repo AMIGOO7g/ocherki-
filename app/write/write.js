@@ -174,7 +174,11 @@
   {let hw=null;setInterval(()=>{try{const w=document.getElementById('v35SheetFrame')?.contentWindow;if(w&&w!==hw&&w.document?.readyState!=='loading'){hw=w;['wheel','keydown','pointerdown'].forEach(t=>w.addEventListener(t,()=>{lastHand=performance.now();},{passive:true,capture:true}));}}catch(_){}},1000);}
   const quietRefresh=()=>{const q=performance.now()-lastHand;if(q<1100){clearTimeout(tAuto);tAuto=setTimeout(quietRefresh,1150-q);return;}
     (window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>refresh(false),{timeout:900});};
-  function refresh(first,force){if(!on||busy)return;busy=true;if(force)pane.classList.add('is-busy');ref.classList.remove('is-stale');stale=false;
+  /* v390: while «Рукопись» or the book is on, the page is not seen — it is laid once on coming back to the sheet (under the
+     curtains), not after every change made there (a fifth of a second each time on a big book) */
+  const away=()=>{const H=document.documentElement.classList;return H.contains('rk-on')||H.contains('bk-on');};
+  new MutationObserver(()=>{if(!away()&&refresh.later){refresh.later=false;refresh(false);}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  function refresh(first,force){if(!on||busy)return;if(away()){refresh.later=true;return;}busy=true;if(force)pane.classList.add('is-busy');ref.classList.remove('is-stale');stale=false;
     ref.classList.remove('is-spin');void ref.offsetWidth;ref.classList.add('is-spin');clearTimeout(refresh.s);refresh.s=setTimeout(()=>ref.classList.remove('is-spin'),950);
     setTimeout(()=>{paint(force);requestAnimationFrame(()=>window.__ocherkiScalePages?.());
       setTimeout(()=>{pane.classList.remove('is-busy');busy=false;},160);},60);}

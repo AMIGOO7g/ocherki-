@@ -2286,6 +2286,10 @@
   }
   function renderRightPanel(){
     if(!rowsEl)return;
+    /* v390: the old list of spreads is drawn only when it is seen — in the workshop it never is, and it was drawn whole (every
+       spread's little pages, a tenth of a second on a big book) after every change in «Рукопись»; it is drawn the moment it shows */
+    if(built&&!rowsEl.getClientRects().length){renderRightPanel.dirty=true;if(!renderRightPanel.io&&window.IntersectionObserver){renderRightPanel.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&renderRightPanel.dirty)renderRightPanel();});renderRightPanel.io.observe(rowsEl);}return;}
+    renderRightPanel.dirty=false;
     if(!built){
       rowsEl.innerHTML=buildMessage||`<div class="book-build-hint">Нажмите «Посмотреть книгу», чтобы увидеть готовые развороты.</div>`;
       if(countEl&&!buildMessage)countEl.textContent='не собрано';
