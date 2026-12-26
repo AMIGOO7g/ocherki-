@@ -4638,7 +4638,7 @@ window.OC_SHEET={
       first?.addEventListener('click',()=>{const ph=currentPhotos(),i=ph.indexOf(p),pg=currentPage();if(i>0){ph.splice(i,1);ph.unshift(p);pg.photoOffset=0;pg.userEdited=true;}
         first.hidden=true;try{persistSoon();window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}card.querySelector('.ph-ret')?.click();setTimeout(()=>{try{renderPhotos();}catch(_){}},700);});}
     poseAspect=null;const fromPose=from(g),fromAsp=poseAspect;card.style.transform=fromPose;shapeTo(card,g,fromAsp);HD.body.appendChild(card);open={card,bg,p,g,from:fromPose,fromAsp,back:opts.back,home:opts.home||null,pile:!!opts.pile&&!!hostPile()};tellHost(true);opts.taken?.();
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{card.classList.add('fly');card.style.transform='none';shapeTo(card,g,null);bg.classList.add('on');setTimeout(()=>{if(open&&open.card===card&&!coverCard)card.classList.add('flip');},430);}));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{card.classList.add('fly');card.style.transform='none';shapeTo(card,g,null);bg.classList.add('on');setTimeout(()=>{if(open&&open.card===card&&!coverCard){card.classList.add('flip');/* v392: «подписать» — the field «кто на фото» waits with its cursor once the card has turned */if(opts.focus)setTimeout(()=>{if(open&&open.card===card){const pe=card.querySelector('[data-k="people"]');(pe&&!pe.value.trim()?pe:card.querySelector('[data-k="caption"]'))?.focus({preventScroll:true});}},650);}},430);}));
     card.addEventListener('click',e=>e.stopPropagation());
     // the hint of the field being written in shows in one quiet line kept for it (nothing above it moves)
     {const bar=card.querySelector('.ph-tipbar');card.querySelector('.ph-back').addEventListener('focusin',e=>{const row=e.target.closest('label,.ph-two');const t=row?.closest('.ph-hero')?null:(row?.parentElement?.closest('.ph-two')||row)?.nextElementSibling;bar.textContent=t?.classList.contains('ph-tip')?t.textContent:'';});}
@@ -4666,7 +4666,7 @@ window.OC_SHEET={
   const rectPose=fn=>g=>{const r=fn();if(!r||!(r.width>2))return null;const o=off();poseAspect=r.height/r.width;return poseAt({left:r.left-o.x,top:r.top-o.y,width:r.width,height:r.height},0,r.width,g);};
   window.OC_PHOTO_CARD={open(id,fromRect,o){o=o||{};if(open)return false;let p=null,pg=null;(sections||[]).forEach(sc=>(sc.pages||[]).forEach(q=>(q.photos||[]).forEach(x=>{if(!p&&x&&String(x.id)===String(id)){p=x;pg=q;}})));
       if(!p){const al=Array.isArray(albumPhotos)?albumPhotos:[];p=al.find(x=>String(x?.id)===String(id))||null;}if(!p)return false;
-      const fr=()=>fromRect;openCard(p,g=>rectPose(fr)(g)||'none',{hy:true,page:pg,home:o.home||fr,back:()=>{try{o.done?.();}catch(_){}},taken:o.taken});return true;},
+      const fr=()=>fromRect;openCard(p,g=>rectPose(fr)(g)||'none',{hy:true,focus:!!o.focus,page:pg,home:o.home||fr,back:()=>{try{o.done?.();}catch(_){}},taken:o.taken});return true;},
     isOpen:()=>!!open,close(){if(open)close(null,open.back);}};
   // v220 — the solitaire: all the photographs of the sheet laid out over the desk in rows (the pile keeps the last three and
   // «+N»). A press on a print opens its card over the solitaire (it comes back there); a print dragged to another place

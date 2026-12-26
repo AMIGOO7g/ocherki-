@@ -281,9 +281,10 @@ html.vt-pre #vtTop,html.vt-clip #vtTop{clip-path:inset(60px 0 -100vh 0)}
 @keyframes vsWord{0%{opacity:0;translate:0 5px;scale:.985}55%{opacity:.75}100%{opacity:1;translate:0 0;scale:1}}
 #vtStart .vs-low{position:relative;margin-top:36px;min-height:150px;display:grid;justify-items:center;opacity:0;translate:0 8px;transition:opacity 1.4s ease,translate 1.4s ease;pointer-events:none}
 #vtStart .vs-low.on{opacity:1;translate:0 0;pointer-events:auto}
-#vtStart .vs-low>*{grid-area:1/1;transition:opacity .6s ease,visibility 0s linear .6s}
-#vtStart .vs-low.auth .vs-bt,#vtStart .vs-low:not(.auth) .vs-au{opacity:0;visibility:hidden;pointer-events:none}
-#vtStart .vs-low.auth .vs-au,#vtStart .vs-low:not(.auth) .vs-bt{transition:opacity .6s ease .3s,visibility 0s}
+#vtStart .vs-low>*{grid-area:1/1;transition:opacity .6s ease,translate .6s ease,visibility 0s linear .6s}
+#vtStart .vs-low.auth .vs-bt,#vtStart .vs-low:not(.auth) .vs-au{opacity:0;translate:0 8px;visibility:hidden;pointer-events:none}
+/* v392: «Продолжить книгу» / «Начать новую книгу» come up with the same soft rise as the whole lower part (they only faded in) */
+#vtStart .vs-low.auth .vs-au,#vtStart .vs-low:not(.auth) .vs-bt{transition:opacity 1.4s ease .3s,translate 1.4s ease .3s,visibility 0s}
 #vtStart .vs-bt{display:flex;gap:22px;align-self:start}
 #vtStart .vs-au{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(560px,88vw)}
 #vtStart .vs-row{display:flex;gap:12px;width:100%}
@@ -359,8 +360,10 @@ html.vt .wp-keys .wp-item.ref.is-stale .cap svg{color:var(--vt-gr)!important}
 html.vt .wp-keys .wp-item.ref.is-stale .lab,html.vt .shell:not(.is-night) .wp-item.ref.is-stale .lab{color:var(--vt-ink)!important;-webkit-text-fill-color:var(--vt-ink)!important}
 
 /* v339: the balloon's card in the middle, the room behind it dimmed and softened (fades in and out) */
-html.vt .oc-nveil{position:fixed;inset:0;z-index:2147483105;/* v346: over the book and Рукопись boards (it lay under them: only the table round them dimmed), under the frame */background:rgba(20,28,22,.46);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .5s ease}
+html.vt .oc-nveil{position:fixed;inset:0;z-index:2147483105;/* v346: over the book and Рукопись boards (it lay under them: only the table round them dimmed), under the frame */background:rgba(20,28,22,.46);opacity:0;pointer-events:none;transition:opacity .5s ease,backdrop-filter .45s ease,-webkit-backdrop-filter .45s ease}
 html.vt .oc-nveil.on{opacity:1;pointer-events:auto}
+/* v392: the room softens once the note's card has landed — while it flies the room only dims (the blur under a moving card made its flight go in steps) */
+html.vt .oc-nveil.on.soft{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 
 /* ——— v340: the tags in «Рукопись» and the book: two arrows round the name; the one that has nowhere to go is pale; the open one is green ——— */
 #vtTop .tag .ar[data-d]{padding:0 3px;cursor:pointer;transition:opacity .35s ease}
@@ -378,7 +381,7 @@ html.vt .vt-bkch.on{transition:clip-path .55s cubic-bezier(.4,0,.2,1),opacity .2
 /* the gold bar goes everywhere: the tags at the medallion speak for it */
 html.vt .wc.wc-w{opacity:0!important;pointer-events:none!important}
 /* plates: recessed paper with a thin green line; in Г dark and recessed, the words light */
-html.vt :is(.hy-pl,.hy-fs,.bk-keys,.bk-vars){background:var(--vt-key)!important;border:1px solid var(--vt-keyb)!important;
+html.vt :is(.hy-pl,.hy-fold,.hy-fs,.bk-keys,.bk-vars){background:var(--vt-key)!important;border:1px solid var(--vt-keyb)!important;
 
   box-shadow:inset 0 3px 8px rgba(20,40,30,.22),inset 0 1px 2px rgba(20,40,30,.18),var(--vt-sh)!important}
 html.vt .rk-hy.rk-hy .hy-cp{background:var(--vt-key)!important;border:1px solid var(--vt-keyb)!important;box-shadow:inset 0 3px 8px rgba(20,40,30,.22),inset 0 1px 2px rgba(20,40,30,.18),var(--vt-sh)!important}

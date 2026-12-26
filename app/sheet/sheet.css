@@ -169,7 +169,7 @@ body{
 .editor p{margin:0 0 .72em}
 .footer-line{position:absolute;left:58px;right:58px;bottom:54px;height:1px;background:linear-gradient(90deg,transparent,var(--line) 15%,var(--line) 85%,transparent)}
 .footer{position:absolute;left:58px;right:58px;bottom:17px;height:28px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;color:#9a8878;font:11px Arial,sans-serif;z-index:15}
-.footer .status{text-align:center}.footer .cloud{text-align:right;line-height:1}
+.footer .status{text-align:center}.footer .cloud{display:none}/* v392: the cloud went (it told nothing) */
 .fill-indicator{
   font-size:10px;
   color:#9a8878;

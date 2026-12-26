@@ -216,7 +216,7 @@
     const fw=Math.min(VT?520:360,innerWidth-24)/* v345: in the vitrine the card is larger, for older eyes */,bk=c.querySelector('.bk');c.style.cssText='left:-9999px;top:0;width:'+fw+'px';bk.style.position='relative';const fh=Math.min(innerHeight-80,bk.offsetHeight+2);bk.style.position='';
     const x1=VT?Math.round((innerWidth-fw)/2):innerWidth-fw-14,y1=VT?Math.max(70,Math.round((innerHeight-fh)/2)):58;
     /* v339: in the vitrine the card flies to the middle; the room behind it dims and softens */if(VT)veil(true);Object.assign(c.style,{left:x1+'px',top:y1+'px',width:fw+'px',height:fh+'px'});
-    const fl=c.querySelector('.fl'),done=()=>{if(card&&card.el===c){c.classList.add('open');c.style.height='auto';}};
+    const fl=c.querySelector('.fl'),done=()=>{if(card&&card.el===c){c.classList.add('open');c.style.height='auto';if(VT)veilSoft();}};
     if(b&&!still()){b.gone=true;const R=b.rope,e=R[R.length-1],TW=card.tag.w,TH=card.tag.h,x0=e.x-card.tag.ax,y0=e.y-3*b.k;
       c.animate([{transform:`translate(${x0-x1}px,${y0-y1}px) scale(${TW/fw},${TH/fh})`},{transform:`translate(${(x0-x1)*.35}px,${(y0-y1)*.2+18}px) scale(.62)`,offset:.5},{transform:'none'}],{duration:820,easing:'cubic-bezier(.3,.7,.2,1)',fill:'both'});
       fl.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(0deg)',offset:.2},{transform:'rotateY(180deg)'}],{duration:820,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'}).onfinish=done;}
@@ -231,7 +231,9 @@
       if(bt.dataset.a==='keep'){if(!D()?.noteDo){const s=okSet();s.add(x.d.p);try{localStorage.setItem('ocherki_report_ok',JSON.stringify([...s]));}catch(_){}}nt.classList.add('gone');setTimeout(()=>draw(true),380);}else closeCard();});
     if(!other)unseen=0;}
   function veil(on){let v=document.querySelector('.oc-nveil');if(!v){if(!on)return;v=document.createElement('div');v.className='oc-nveil';v.addEventListener('pointerdown',e=>{e.stopPropagation();closeCard();});/* v383: before the lamp line, so that a sibling rule hides it (html:has() was re-checked at every change) */document.body.insertBefore(v,document.querySelector('body>.vt-lhint'));void v.offsetWidth;}
-    v.classList.toggle('on',on);/* v365: the hanging top, lamps and curtains soften too, like under the chapters menu */document.documentElement.classList.toggle('vt-nv',on);}
+    v.classList.toggle('on',on);if(!on){v.classList.remove('soft');document.documentElement.classList.remove('vt-nv');}}
+  /* v365: the hanging top, lamps and curtains soften too, like under the chapters menu — v392: only once the card has landed */
+  function veilSoft(){const v=document.querySelector('.oc-nveil.on');if(!v)return;v.classList.add('soft');document.documentElement.classList.add('vt-nv');}
   function closeCard(now){if(!card)return;veil(false);const c=card.el,tg=card.tag,wasOther=!!card.other;card=null;litId='';pgAt=0;if(!wasOther){newIds=[];unseen=0;}if(now||still()){c.remove();return;}
     // v294: it turns back over to the tag, which goes small to where it hung and fades (it only faded away)
     c.style.pointerEvents='none';const r=c.getBoundingClientRect(),fl=c.querySelector('.fl');c.getAnimations({subtree:true}).forEach(x=>x.cancel());

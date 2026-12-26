@@ -49,15 +49,13 @@ html.vtf body .sheet.ghost.is-pulling::after{display:none!important}
 #activeSheet .paper>:is(.oc-cam,.vt-tl) svg{width:16px!important;height:16px!important;flex:none;fill:none;stroke:currentColor;stroke-width:1.5}
 #activeSheet .paper>:is(.oc-cam,.vt-tl):hover{background:#EFE9DD}
 #activeSheet .paper>.vt-tl.on{background:#173A2B;color:#F3EEE4!important;border-color:#173A2B!important}
-#activeSheet .paper>.oc-cam::after{content:'фото'}
 #activeSheet .paper>.vt-tl.mic::after{content:'голос'}
 #activeSheet .paper>.vt-tl.fn::after{content:'пояснение'}
 #activeSheet .paper>.vt-tl.aa::after{content:'шрифт'}
 #activeSheet .paper>.vt-tl.fn b{font:600 13px/1 'PTSerifCy','PT Serif',serif}
-#activeSheet .paper>.oc-cam{left:40px!important}
-#activeSheet .paper>.vt-tl.mic{left:126px!important}
-#activeSheet .paper>.vt-tl.fn{left:220px!important}
-#activeSheet .paper>.vt-tl.aa{left:331px!important}
+/* v392: «фото» is its camera alone — larger, without a frame — on the right, where the cloud was */
+#activeSheet .paper>.oc-cam{left:auto!important;right:44px!important;width:40px!important;padding:0!important;justify-content:center;border-color:transparent!important;background:transparent!important}
+#activeSheet .paper>.oc-cam svg{width:26px!important;height:26px!important}
 #activeSheet:not(.oc-can-photo) .paper>.oc-cam{opacity:.35!important;pointer-events:none!important}
 .footer .sv-at{bottom:40px!important;color:#3d4a43!important;opacity:1!important}
 
@@ -101,12 +99,12 @@ html.vtf .voice-status b{color:#173A2B}
 @font-face{font-family:'OcTenor';src:url(../../assets/fonts/Manrope-lat.woff2) format('woff2');font-weight:200 800;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap}
 #activeSheet .paper>:is(.oc-cam,.vt-tl),#activeSheet .paper>.vt-say{font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important}
 #activeSheet .paper>:is(.oc-cam,.vt-tl){transition:box-shadow .45s cubic-bezier(.37,0,.63,1),border-color .45s cubic-bezier(.37,0,.63,1),opacity .3s!important}
-#activeSheet .paper>:is(.oc-cam,.vt-tl):not(.on):hover{background:#FBF8F1!important;border-color:#173A2B!important;box-shadow:0 0 3px rgba(23,58,43,.75),0 0 10px rgba(23,58,43,.45),0 0 22px rgba(23,58,43,.22),inset 0 0 3px rgba(23,58,43,.45)!important}
+#activeSheet .paper>.vt-tl:not(.on):hover{background:#FBF8F1!important;border-color:#173A2B!important;box-shadow:0 0 3px rgba(23,58,43,.75),0 0 10px rgba(23,58,43,.45),0 0 22px rgba(23,58,43,.22),inset 0 0 3px rgba(23,58,43,.45)!important}
 #activeSheet .paper>:is(.oc-cam,.vt-tl) svg{transition:filter .45s cubic-bezier(.37,0,.63,1)}
 #activeSheet .paper>:is(.oc-cam,.vt-tl):not(.on):hover svg{filter:drop-shadow(0 0 1px rgba(23,58,43,.85)) drop-shadow(0 0 4px rgba(23,58,43,.45))}
-/* v368: the four keys of the sheet stand at one even distance from each other (two touched, two stood apart) */
-#activeSheet .paper>.vt-tl.mic{left:137px!important}
-#activeSheet .paper>.vt-tl.fn{left:237px!important}
-#activeSheet .paper>.vt-tl.aa{left:361px!important}
+/* v392: «голос», «пояснение», «шрифт» at one distance, the middle of «пояснение» on the medallion's axis (the sheet's middle) */
+#activeSheet .paper>.vt-tl.mic{left:auto!important;right:calc(50% + 67px)!important}
+#activeSheet .paper>.vt-tl.fn{left:50%!important;translate:-50% 0}
+#activeSheet .paper>.vt-tl.aa{left:calc(50% + 67px)!important}
 /* v377: the change of view — everything at one pace, stronger than any element's own timing (the tabs and keys went first, some lagged 2.45 s) */
 html.vt-swap:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5) body *,html.vt-swap:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5) body *::before,html.vt-swap:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5) body *::after{transition-property:color,background-color,border-color,box-shadow,fill,stroke,opacity,filter,outline-color,text-shadow,-webkit-text-fill-color!important;transition-duration:.8s!important;transition-timing-function:cubic-bezier(.4,0,.2,1)!important;transition-delay:0s!important}

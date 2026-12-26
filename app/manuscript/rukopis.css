@@ -511,7 +511,9 @@ html.hy-carry,html.hy-carry *{-webkit-user-select:none!important;user-select:non
 .rk-hy .hy-pl::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 3px 7px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 html.sh-shell.sh-is-night .rk-hy .hy-pl::before{opacity:1}
 .rk-hy .hy-kick{display:block;text-align:center;font:600 10px/1.35 Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#8a4a16;margin-bottom:4px;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
-.rk-hy .hy-keys{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
+.rk-hy .hy-keys{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:22px;padding-top:14px}
+/* v392: «добавить» stands right under «собрать красиво»; «назад / вперёд» and «удалить» keep to the column's foot */
+.rk-hy .hy-keys>.hy-hist{margin-top:auto}.rk-hy .hy-keys>.hy-kc[data-a="del"]{margin-bottom:14px}
 .rk-hy .hy-kc{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;cursor:grab;touch-action:none;user-select:none}
 .rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf,.hy-nice) .k{position:relative;left:auto;bottom:auto;transform:none;flex:none;cursor:inherit}
 .rk-hy .hy-kc b{font:italic 15px/1 'CormorantCy',Georgia,serif;font-weight:400;color:#3a2614;text-align:center;width:100%;}
@@ -918,3 +920,16 @@ html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 
 .rk-hy .hy-nice-r:not(.on) .hy-nice-ck .k .c{opacity:0!important}
 .rk-hy .hy-nice-k{margin-top:12px;justify-content:flex-end}
+/* v392: the spark that flies from a key to the new sheet's place — a dark green point by day, a soft light at night; no flashes */
+.hy-spark{position:fixed;left:0;top:0;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:2147483000;background:#173A2B;box-shadow:0 0 0 2px rgba(23,58,43,.12);will-change:transform}
+.hy-spark.n{background:radial-gradient(circle,#fffaf0 0 30%,#ffe2a8 70%);box-shadow:0 0 10px 4px rgba(255,214,140,.55),0 0 22px 8px rgba(255,214,140,.18)}
+/* v392: the little plate «добавить» opens beside its key: the five kinds in a row, the same keys as the column; it slides out softly and goes the same way */
+.rk-hy .hy-fold{position:absolute;left:calc(100% + 14px);top:0;display:flex;gap:16px;padding:12px 18px 10px;border-radius:18px;z-index:40;box-shadow:0 12px 28px rgba(20,30,24,.2),0 2px 4px rgba(20,30,24,.12);
+  opacity:0;visibility:hidden;translate:-10px 0;pointer-events:none;transition:opacity .3s cubic-bezier(.37,0,.63,1) .28s,translate .3s cubic-bezier(.22,.75,.25,1) .28s,visibility 0s linear .58s}
+.rk-hy .hy-fold.on{opacity:1;visibility:visible;translate:0 0;pointer-events:auto;transition-delay:0s}
+.rk-hy .hy-fold .hy-kc{opacity:0;translate:-16px 0;scale:.92;transition:opacity .34s cubic-bezier(.37,0,.63,1),translate .42s cubic-bezier(.22,.75,.25,1),scale .42s cubic-bezier(.22,.75,.25,1)}
+.rk-hy .hy-fold.on .hy-kc{opacity:1;translate:0 0;scale:1}
+/* one after another, as the variants come; going, the last goes first */
+.rk-hy .hy-fold.on .hy-kc:nth-child(1){transition-delay:.06s}.rk-hy .hy-fold.on .hy-kc:nth-child(2){transition-delay:.13s}.rk-hy .hy-fold.on .hy-kc:nth-child(3){transition-delay:.2s}.rk-hy .hy-fold.on .hy-kc:nth-child(4){transition-delay:.27s}.rk-hy .hy-fold.on .hy-kc:nth-child(5){transition-delay:.34s}
+.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(4){transition-delay:.04s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(3){transition-delay:.08s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(2){transition-delay:.12s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(1){transition-delay:.16s}
+html.vt[data-vt="g"] .rk-hy .hy-fold{background:#11291e!important;border:2px solid rgba(255,252,240,.97)!important;box-shadow:0 0 2px rgba(255,252,240,.7),0 0 6px rgba(255,246,222,.4),0 0 12px rgba(255,240,210,.18),inset 0 0 2px rgba(255,252,240,.7),inset 0 0 6px rgba(255,246,222,.32),0 12px 28px rgba(0,0,0,.35)}
