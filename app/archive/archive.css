@@ -70,27 +70,25 @@ html.sh-shell.sh-is-night .ar-waves{stroke:rgba(232,196,140,.7)}
   transition:translate .45s cubic-bezier(.2,.75,.25,1)}
 .ar-it:is(:hover,.hov) .ar-letter{translate:0 calc(var(--ar-vh)*-.26)}
 /* 4 · the sheet with corrections: the writing is text; a red line is drawn under one line, then a tick */
-.ar-sheet>img{height:100%}
-.ar-lines{position:absolute;left:21%;right:13%;top:15%;font:400 calc(var(--ar-vh)*.043)/2.15 'SignThatS','CormorantCy',serif;color:#4a3420;text-align:left;white-space:nowrap;pointer-events:none}
-.ar-lines p{margin:0}
-.ar-mark{position:absolute;left:21%;right:13%;top:15%;height:calc(var(--ar-vh)*.556);overflow:visible;fill:none;stroke:#b0302a;stroke-width:1.4;stroke-linecap:round;pointer-events:none}
-.ar-mark .ar-ul{stroke-dasharray:90;stroke-dashoffset:90;transition:stroke-dashoffset .32s ease}
-.ar-mark .ar-tick{stroke-width:1.8;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .2s ease}
-.ar-it:is(:hover,.hov) .ar-mark .ar-ul{stroke-dashoffset:0}
-.ar-it:is(:hover,.hov) .ar-mark .ar-tick{stroke-dashoffset:0;transition-delay:.3s}
+
+
+
+
+
+
+
+
 /* 5 · the telephone: its screen exactly; it wakes softly, a small card rises on it */
-.ar-phone>img{height:100%}
-.ar-scr{position:absolute;left:2.4%;right:2.4%;top:1.2%;bottom:1.2%;border-radius:13.5% / 6.8%;overflow:hidden;pointer-events:none;background:#000}
-.ar-glow{position:absolute;inset:0;background:radial-gradient(130% 70% at 50% 30%,#3a2a1c 0%,#1b130c 55%,#080605 100%);opacity:0;transition:opacity .45s ease}
-.ar-note{position:absolute;left:7%;right:7%;bottom:12%;display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;
-  background:linear-gradient(#f3e9d6,#e8d8bc);border:1px solid rgba(154,106,58,.55);box-shadow:0 4px 10px rgba(0,0,0,.35);color:#3a2614;
-  font:calc(var(--ar-vh)*.042)/1.2 'CormorantCy',serif;opacity:0;translate:0 10px;transition:opacity .4s ease,translate .45s cubic-bezier(.2,.75,.25,1)}
-.ar-note b{display:block;font:600 calc(var(--ar-vh)*.032)/1.2 'CormorantCy',serif;letter-spacing:.12em;text-transform:uppercase;color:#7a5a3a}
-.ar-ni{flex:none;width:2em;height:2em;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#c99a62,#8a5e36);box-shadow:inset 0 1px 2px rgba(255,255,255,.35)}
-.ar-ni svg{width:1.1em;height:1.1em;fill:none;stroke:#fff6ea;stroke-width:1.8}
-.ar-it:is(:hover,.hov) .ar-glow{opacity:1}
-.ar-it:is(:hover,.hov) .ar-note{opacity:1;translate:0 0;transition-delay:.12s}
-.ar-phone.has-new .ar-scr::after{content:"";position:absolute;right:16%;top:6%;width:7px;height:7px;border-radius:50%;background:#e8b070}
+
+
+
+
+
+
+
+
+
+
 /* at night: the things lie in the lamp's light, the words in its colour (the heading clearly seen) */
 html.sh-shell.sh-is-night .ar-board{--ar-ink:#f2e2c4;--ar-sub:#dcc39a}
 html.sh-shell.sh-is-night .ar-h :is(h1,p){text-shadow:0 0 12px rgba(20,10,4,.8)}

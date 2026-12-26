@@ -248,9 +248,9 @@ html.rk-on:not(.rk-hide) .rk-sh.mid{box-shadow:none!important}
 .rk-plate .rk-mv button:disabled{opacity:.25;cursor:default;background:none}
 html.rk-phcard .rk-sh.mid .rk-ph{opacity:0;transition:opacity .25s ease}
 /* v257: × on the plate takes the middle sheet away; the basket at the desk's foot shows while a sheet is carried */
-.rk-plate .rk-del{all:unset;cursor:pointer;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;font:19px/1 'CormorantCy',Georgia,serif;color:#8a5a3a;opacity:.7;margin-left:4px;transition:background .2s ease,opacity .2s ease}
-.rk-plate .rk-del:hover{opacity:1;background:rgba(150,70,40,.14)}
-html.sh-shell.sh-is-night .rk-plate .rk-del{color:#e8c39a}
+
+
+
 .rk-trash{position:fixed;left:50%;bottom:22px;z-index:60;translate:-50% 30px;display:flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;pointer-events:none;
   background:rgba(60,40,24,.62);color:#f4e4c8;font:16px 'CormorantCy',Georgia,serif;box-shadow:0 8px 24px rgba(30,18,8,.35);opacity:0;transition:opacity .3s ease,translate .35s cubic-bezier(.2,.8,.3,1),background .2s ease,scale .2s ease}
 .rk-trash svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -427,10 +427,10 @@ html.sh-shell.sh-is-night .rk-sh.rk-piling.rk-pb{--shd:0 calc(2px / var(--sc,1))
 .rk-hy .hy-th.cur{outline-offset:4px}
 .rk-hy .hy-th.taken{opacity:.35}
 /* where the hand rests: the page or the spread it would take */
-.rk-hy .hy-hz{position:absolute;top:-3px;bottom:-3px;pointer-events:none;border-radius:2px;opacity:0;transition:opacity .2s ease,left .2s ease,right .2s ease;box-shadow:0 0 0 2px rgba(196,154,84,.95),0 0 14px rgba(196,154,84,.45);z-index:9}
+.rk-hy .hy-hz{position:absolute;top:-3px;bottom:-3px;pointer-events:none;border-radius:2px;opacity:0;transition:opacity .2s ease,left .2s ease,right .2s ease;z-index:9}
 .rk-hy .hy-th.zl .hy-hz{left:-3px;right:50%;opacity:1}.rk-hy .hy-th.zr .hy-hz{left:50%;right:-3px;opacity:1}.rk-hy .hy-th.zs .hy-hz{left:-3px;right:-3px;opacity:1}
 .rk-hy .hy-th em{position:absolute;left:-10px;right:-10px;top:calc(100% + 7px);font-style:normal;text-align:center;line-height:1.2;color:#3a2614;pointer-events:none;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
-.rk-hy .hy-chn{position:absolute;left:0;right:-40px;bottom:calc(100% + 6px);text-decoration:none;font:600 13px 'CormorantCy',serif;letter-spacing:.05em;color:#6a4a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+.rk-hy .hy-chn{position:absolute;left:0;right:-40px;bottom:calc(100% + 6px);text-decoration:none;font:600 13px 'CormorantCy',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
 html.sh-shell.sh-is-night .rk-hy .hy-chn{color:#e6c48a}
 .rk-hy .hy-th em small{display:inline;font:13px 'CormorantCy',serif;color:#5a3f26}
 .rk-hy .hy-th em .hy-what{display:inline;font:italic 13px 'CormorantCy',serif;color:#8a6232;margin-left:6px}
@@ -514,7 +514,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-pl::before{opacity:1}
 .rk-hy .hy-keys{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
 .rk-hy .hy-kc{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;cursor:grab;touch-action:none;user-select:none}
 .rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf,.hy-nice) .k{position:relative;left:auto;bottom:auto;transform:none;flex:none;cursor:inherit}
-.rk-hy .hy-kc b{font:italic 15px/1 'CormorantCy',Georgia,serif;font-weight:400;color:#3a2614;text-align:center;width:100%;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
+.rk-hy .hy-kc b{font:italic 15px/1 'CormorantCy',Georgia,serif;font-weight:400;color:#3a2614;text-align:center;width:100%;}
 .rk-hy .hy-kc:hover b{color:#8a4510}
 .rk-hy .hy-kc.hy-act b{color:#8a4510}
 .rk-hy .hy-hr{width:60%;height:1px;flex:none;background:rgba(90,60,30,.35);transition:background 2.45s cubic-bezier(.37,0,.63,1)}
@@ -537,7 +537,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-hr{background:rgba(232,210,174,.22)}
 .rk-hy .hy-fs::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 3px 7px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 html.sh-shell.sh-is-night .rk-hy .hy-fs::before{opacity:1}
 .rk-hy .hy-fs-k{writing-mode:vertical-rl;rotate:180deg;font:600 10px/1.3 Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#8a4a16;margin-right:10px;text-align:center;flex:none}
-.rk-hy .hy-fs-add{flex:none;width:62px;height:var(--fh,90px);margin:0 12px 0 0;position:relative;top:4px;box-sizing:border-box;border:1.5px dashed #a0784a;border-radius:6px;background:rgba(255,250,238,.35);display:grid;place-items:center;align-content:center;color:#7a5530;font:italic 15px/1.1 'CormorantCy',serif;cursor:pointer;transition:background .3s ease,transform .2s ease}
+.rk-hy .hy-fs-add{flex:none;width:62px;margin:0 12px 0 0;position:relative;box-sizing:border-box;border:1.5px dashed #a0784a;border-radius:6px;display:grid;place-items:center;align-content:center;font:italic 15px/1.1 'CormorantCy',serif;cursor:pointer;transition:background .3s ease,transform .2s ease}
 .rk-hy .hy-fs-add b{display:block;font:300 28px/1 Georgia,serif}
 .rk-hy .hy-fs-add:hover{background:rgba(255,250,238,.7)}
 .rk-hy .hy-fs-rail{position:relative;flex:1;min-width:0;height:100%;overflow:visible;clip-path:inset(-260px 0 -12px 0)}
@@ -568,9 +568,9 @@ html.sh-shell.sh-is-night .rk-hy .hy-fc.cur span{color:#f0cf8e}
 /* the card, large, its back in plain letters */
 /* once turned, the back lies flat (a turned 3-D plane loses the pointer to the thumbnails under it) */
 /* ——— v322: «Композиции разворота» over the big spread: thin at rest, open on the press */
-.rk-hy .hy-cp{position:absolute;z-index:3;box-sizing:border-box;display:flex;gap:14px;border-radius:18px;padding:0 14px 0 18px;isolation:isolate;pointer-events:auto;overflow:hidden;font-family:'CormorantCy',Georgia,serif;cursor:pointer;
-  border:3px solid transparent;background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box;
-  box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 3px 7px rgba(70,45,25,.4),0 5px 10px rgba(60,40,20,.26)}
+.rk-hy .hy-cp{position:absolute;z-index:3;box-sizing:border-box;border-radius:18px;isolation:isolate;pointer-events:auto;overflow:hidden;font-family:'CormorantCy',Georgia,serif;
+  
+  }
 .rk-hy .hy-cp.open{cursor:default;align-items:stretch;padding-top:8px;padding-bottom:6px}
 .rk-hy .hy-cp::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 3px 7px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 html.sh-shell.sh-is-night .rk-hy .hy-cp::before{opacity:1}
@@ -605,7 +605,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp::before{opacity:1}
 .rk-hy .hy-cp-back{display:none;font-size:14px}
 .rk-hy .hy-cp.own .hy-cp-back{display:block}
 .rk-hy .hy-cp-x{display:none;flex:none;align-self:flex-start;border:0;background:none;color:#7a5530;font:18px/1 Georgia,serif;cursor:pointer;padding:2px 4px;opacity:.7}
-.rk-hy .hy-cp.open .hy-cp-x{display:block}
+.rk-hy .hy-cp.open .hy-cp-x{}
 .rk-hy .hy-cp-x:hover{opacity:1}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-k{color:#d9b27a}
 html.sh-shell.sh-is-night .rk-hy :is(.hy-cv em,.hy-cp-say,.hy-cp-x){color:#d9c29c}
@@ -641,9 +641,9 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp-no{color:#e7cfa4;border-color:rgba(217,1
 
 /* v323: the compositions' plate always open, as tall as «Фото книги»; the line under the spread goes into it */
 .rk-hy .hy-cap{display:none!important}
-.rk-hy .hy-cp{align-items:stretch;padding-top:8px;padding-bottom:6px}
-.rk-hy .hy-cp .hy-cp-k{writing-mode:vertical-rl;rotate:180deg;white-space:normal;text-align:center;font-size:10px;max-height:100%}
-.rk-hy .hy-cp .hy-cp-rail{display:block}
+.rk-hy .hy-cp{padding-top:8px;padding-bottom:6px}
+.rk-hy .hy-cp .hy-cp-k{font-size:10px;}
+.rk-hy .hy-cp .hy-cp-rail{}
 .rk-hy .hy-cp-t{align-self:center;font:italic 17px/1.3 'CormorantCy',Georgia,serif;color:#5a3b1c;letter-spacing:.02em;padding-left:6px;max-width:320px}
 .rk-hy .hy-cp-t i{font-style:italic}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-t{color:#e2cba4}
@@ -668,9 +668,9 @@ html.sh-shell.sh-is-night .rk-hy .hy-cv em{background:rgba(40,30,20,.9)}
 .rk-hy .hy-cue{position:fixed;z-index:2147483150;pointer-events:none;font:italic 15px 'CormorantCy',Georgia,serif;color:#4a2e16;background:rgba(251,245,232,.95);border:1px solid rgba(168,122,69,.6);border-radius:12px;padding:2px 11px;box-shadow:0 2px 6px rgba(40,25,10,.25);opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease}
 .rk-hy .hy-cue.on{opacity:1;transform:none}
 /* v324: the photos of the row rise softly under the hand; the brass keys of the plate rise too */
-.rk-hy .hy-kc{transition:transform .3s cubic-bezier(.22,.75,.25,1),filter .3s ease}
-.rk-hy .hy-kc:hover{transform:translateY(-3px);filter:brightness(1.05)}
-.rk-hy .hy-kc:active{transform:translateY(0) scale(.97)}
+.rk-hy .hy-kc{}
+.rk-hy .hy-kc:hover{}
+.rk-hy .hy-kc:active{}
 /* v325: a photograph flying home — its place in the strip is open and empty until it lands */
 .rk-hy .hy-fc.fly img{opacity:0}
 .rk-hy .hy-fc.fly span{opacity:0}
@@ -702,18 +702,18 @@ html.hy-carry .rk-hy .hy-ring{opacity:0!important}
 html.hy-carry .rk-hy .hy-sp>.bk-pg:hover{outline-color:transparent}
 
 /* v326: «назад / вперёд» on the plate */
-.rk-hy .hy-hist{display:flex;gap:4px;justify-content:center;width:100%;flex:none}
-.rk-hy .hy-hist button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;width:44px;padding:4px 0;border-radius:10px;color:#6b4a2b;transition:opacity .35s ease,background .25s ease,transform .25s cubic-bezier(.22,.75,.25,1)}
-.rk-hy .hy-hist button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rk-hy .hy-hist{display:flex;justify-content:center;width:100%;flex:none}
+.rk-hy .hy-hist button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;border-radius:10px;transition:opacity .35s ease,background .25s ease,transform .25s cubic-bezier(.22,.75,.25,1)}
+.rk-hy .hy-hist button svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rk-hy .hy-hist button b{font:italic 400 12px/1 'CormorantCy',Georgia,serif}
 .rk-hy .hy-hist button:hover:not([disabled]){background:rgba(120,80,40,.10);transform:translateY(-1px)}
-.rk-hy .hy-hist button[disabled]{opacity:.32;cursor:default}
+.rk-hy .hy-hist button[disabled]{cursor:default}
 html.sh-shell.sh-is-night .rk-hy .hy-hist button{color:#e8d2ae}
 /* v327: the fading edges of the strip no longer cut the top of a lifted photograph (the mask covered the rail's own height only) */
 .rk-hy .hy-fs-rail{box-sizing:content-box;padding:40px 0 10px;margin:-40px 0 -10px}
 /* v327: a spread with no other compositions says so on its button at once, quietly */
 .rk-hy .hy-cp.none .hy-cp-ask{opacity:.55;cursor:default;box-shadow:none;filter:saturate(.6)}
-.rk-hy .hy-cp .hy-cp-ask{transition:opacity .5s ease,filter .5s ease}
+.rk-hy .hy-cp .hy-cp-ask{}
 /* v327: «открыть без фото / с фото» on an episode's opening */
 .rk-hy .hy-cap .hy-epf{all:unset;cursor:pointer;margin-left:10px;padding:2px 10px;border-radius:999px;font:italic 13px/1.4 'CormorantCy',Georgia,serif;color:#7a4f22;background:rgba(255,248,234,.55);box-shadow:0 0 0 1px rgba(150,105,55,.35);transition:background .25s ease,box-shadow .25s ease;pointer-events:auto}
 .rk-hy .hy-cap .hy-epf:hover{background:rgba(255,248,234,.9);box-shadow:0 0 0 1px rgba(150,105,55,.6)}
@@ -790,7 +790,7 @@ html.hy-bigon .hy-cue{opacity:0!important}
 .rk-hy .hy-phx .k{position:absolute;left:0;top:18px;bottom:auto;transform:none;width:40px;height:40px;--s:40px}
 .rk-hy .hy-phx .k:hover{translate:0 1px}
 .rk-hy .hy-phx .k svg{width:50%;height:50%;overflow:visible}
-.rk-hy .hy-phx .k .sh{transform:translate(0,-3px) rotate(-14deg);transform-origin:16px 11px;transition:transform .55s cubic-bezier(.34,1.4,.5,1)}
+.rk-hy .hy-phx .k .sh{transform:translate(0,-3px) rotate(-14deg);transform-origin:16px 11px;}
 .rk-hy .hy-phx.locked .k.lk .sh{transform:none}
 .rk-hy .hy-phx.locked .k.lk .gl{opacity:.75}
 .rk-hy .hy-phx.locked .k.lk{color:#7a4f1c}
@@ -802,9 +802,9 @@ html.hy-bigon .hy-cue{opacity:0!important}
 .rk-hy .hy-fc>.hy-phx.in-card .k{top:11px;width:30px;height:30px;--s:30px}
 /* a locked photo shows a small brass lock in its corner (gold, no green); the frame of a locked photo on the spread stays — it is not drawn anew at every rebuild */
 .rk-hy .hy-fc.locked::after,.rk-hy .hy-lkm::after{background-color:#b8894f!important;box-shadow:0 0 0 1.5px #fffaf0,0 2px 5px rgba(0,0,0,.35)}
-.rk-hy .hy-lkm{outline-color:rgba(184,137,79,.85)!important;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease,opacity .35s ease}
+.rk-hy .hy-lkm{transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease,opacity .35s ease}
 .rk-hy .hy-lkm.kept{animation:none}
-.rk-hy .hy-fc.locked img{outline-color:rgba(184,137,79,.85)}
+.rk-hy .hy-fc.locked img{}
 /* the small corner lock of a strip card gives way to the keys while the card is pointed at */
 .rk-hy .hy-fc.locked:hover::after{opacity:0}
 /* v330: «no» — a soft red frame (red is kept for this only) */
@@ -861,32 +861,32 @@ html.hy-carry,html.hy-carry *{cursor:grabbing!important}
 .rk-hy .hy-kc[data-a="nice"]{position:relative}
 .rk-hy :is(.hy-kc[data-a="nice"]) .k{--face1:#fbe7b0;--face2:#ecc86e;--face3:#d2a548;--face4:#ad8233;--night1:#a7843f;--night2:#8a6a2e;--night3:#6e5222;--night4:#523b17}
 .rk-hy .hy-kc[data-a="nice"] .k svg{stroke:#3a2610!important}
-.rk-hy .hy-kc .hy-n{position:absolute;top:-4px;left:calc(50% + 12px);min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:#3a2a1a;color:#f2d996;font:700 12px/20px Georgia,serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.35);z-index:3;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .45s ease,transform .45s cubic-bezier(.22,.75,.25,1)}
+.rk-hy .hy-kc .hy-n{position:absolute;top:-4px;left:calc(50% + 12px);min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;text-align:center;z-index:3;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .45s ease,transform .45s cubic-bezier(.22,.75,.25,1)}
 .rk-hy .hy-kc .hy-n.on{opacity:1;transform:none}
 /* the mark in the line of page numbers */
-.rk-hy .hy-th em .hy-adm{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:middle;padding:1px 10px 1px 3px;border-radius:14px;background:linear-gradient(#efe3cb,#dcc59c);border:1px solid #a88754;font:italic 600 14px 'CormorantCy',Georgia,serif;color:#3a2610;pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .5s ease}
+.rk-hy .hy-th em .hy-adm{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:middle;padding:1px 10px 1px 3px;border-radius:14px;font:italic 600 14px 'CormorantCy',Georgia,serif;pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .5s ease}
 .rk-hy .hy-th em .hy-adm.on{opacity:1}
 /* v355: the caption clips (one line, ellipsis); the mark is taller than the line — room above and below so its edge is whole */
-.rk-hy .hy-th em:has(.hy-adm){padding:3px 0 4px;margin-top:-3px}html.vt .rk-hy .hy-th em:has(.hy-adm){margin-top:5px}
+.rk-hy .hy-th em:has(.hy-adm){padding:3px 0 4px;}html.vt .rk-hy .hy-th em:has(.hy-adm){margin-top:5px}
 .rk-hy .hy-th em .hy-adm b{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fbecbe,#e2bd62 45%,#b48a35);font:700 11px/18px Georgia,serif;text-align:center;color:#3a2610}
 /* the advice on the composition plate: its own beige, the words and two buttons */
 .rk-hy .hy-adv{display:none;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:10px;padding:4px 18px 4px 4px;cursor:default}
 .rk-hy .hy-cp.adv>:not(.hy-cp-k):not(.hy-adv){display:none!important}
 .rk-hy .hy-cp.adv .hy-adv{display:flex;animation:hyAdvIn .45s ease-out}
 @keyframes hyAdvIn{from{opacity:0}to{opacity:1}}
-.rk-hy .hy-adv p{margin:0;font:italic 600 19px/1.3 'CormorantCy',Georgia,serif;color:#3a2610}
+.rk-hy .hy-adv p{margin:0;font:italic 600 19px/1.3 'CormorantCy',Georgia,serif;}
 .rk-hy .hy-adv-k,.rk-hy .hy-nice-k{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 /* v356: big capsules with words, the main one dark green (in Г cream) — no gold, no Cormorant */
 .rk-hy :is(.hy-adv-do,.hy-adv-no){font:400 16px 'PTSerifCy','PT Serif',serif;border:1px solid var(--vt-keyon,#173A2B);border-radius:21px;height:42px;padding:0 24px;color:#F6F1E7;background:var(--vt-keyon,#173A2B);box-shadow:0 4px 8px rgba(20,30,20,.18);cursor:pointer;white-space:nowrap}
 html.vt[data-vt="g"] .rk-hy .hy-adv-do{background:#EFE8D9;border-color:#EFE8D9;color:#173A2B}
 html.vt[data-vt="g"] .rk-hy .hy-adv-do b{color:#173A2B}
 .rk-hy .hy-adv-no{background:var(--vt-key,#F7F3EB);border-color:var(--vt-keyb,rgba(23,58,43,.75));color:var(--vt-gr,#22332b);box-shadow:inset 0 2px 5px rgba(20,40,30,.16),0 4px 8px rgba(60,40,10,.12)}
-.rk-hy :is(.hy-adv-do,.hy-adv-no):hover{filter:brightness(1.05)}
+.rk-hy :is(.hy-adv-do,.hy-adv-no):hover{}
 .rk-hy :is(.hy-adv-do,.hy-adv-no):disabled{opacity:.5;cursor:default}
 html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 /* «так станет» on the big spread */
 .rk-hy .hy-sp.hy-advpv{outline:3px dashed #c9a24a;outline-offset:4px;transition:outline-color .4s ease}
-.rk-hy .hy-advtag{position:absolute;top:-36px;left:50%;transform:translateX(-50%);z-index:31;padding:4px 16px;border-radius:16px;background:linear-gradient(#efe3cb,#dcc59c);border:1px solid #a88754;color:#3a2610;font:italic 600 17px 'CormorantCy',Georgia,serif;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s ease}
+.rk-hy .hy-advtag{position:absolute;top:-36px;left:50%;transform:translateX(-50%);z-index:31;padding:4px 16px;border-radius:16px;font:italic 600 17px 'CormorantCy',Georgia,serif;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s ease}
 .rk-hy .hy-advtag.on{opacity:1}
 .rk-hy .hy-sp:not(.hy-advpv) .hy-advtag{opacity:0}
 /* «собрать книгу красиво»: a beige plate, a row for each spread — was → will be, our round key to choose it */
@@ -897,11 +897,11 @@ html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 .rk-hy .hy-nice{pointer-events:auto;position:fixed;left:50%;top:51%;transform:translate(-50%,-48%);width:min(980px,calc(100vw - 40px));max-height:calc(100vh - 60px);display:flex;flex-direction:column;padding:30px 40px 26px;box-sizing:border-box;z-index:2147483001;opacity:0;transition:opacity .34s ease,transform .34s cubic-bezier(.22,.75,.25,1);
   background:var(--vt-pan,#F7F3EB);border:1px solid var(--vt-panb,#173A2B);border-radius:18px;box-shadow:0 26px 60px rgba(10,20,14,.32),0 6px 14px rgba(10,20,14,.16)}
 /* a double line inside, as on the menu board */
-.rk-hy .hy-nice::after{content:'';position:absolute;inset:8px;border-radius:12px;pointer-events:none;border:1px solid var(--vt-panb,#173A2B);box-shadow:inset 0 0 0 3px var(--vt-pan,#F7F3EB),inset 0 0 0 4px var(--vt-panb,#173A2B);opacity:.7}
+.rk-hy .hy-nice::after{content:'';position:absolute;pointer-events:none;opacity:.7}
 .rk-hy .hy-nice-veil.on,.rk-hy .hy-nice.on{opacity:1}
 .rk-hy .hy-nice.on{transform:translate(-50%,-50%)}
-.rk-hy .hy-nice-h{font:600 12px 'PTSerifCy','PT Serif',serif;letter-spacing:.22em;text-transform:uppercase;color:var(--vt-panink,#22332b)}
-.rk-hy .hy-nice-p{margin:6px 0 10px;font:400 17px/1.4 'OcTenor','PTSerifCy','PT Serif',serif;color:var(--vt-panink,#22332b)}
+.rk-hy .hy-nice-h{color:var(--vt-panink,#22332b)}
+.rk-hy .hy-nice-p{font:400 17px/1.4 'OcTenor','PTSerifCy','PT Serif',serif;color:var(--vt-panink,#22332b)}
 .rk-hy .hy-nice-sc{flex:1;min-height:0;max-height:430px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(23,58,43,.4) transparent}
 .rk-hy .hy-nice-sc.more{-webkit-mask:linear-gradient(#000 0,#000 82%,transparent);mask:linear-gradient(#000 0,#000 82%,transparent)}
 .rk-hy .hy-nice-sc.more.less{-webkit-mask:linear-gradient(transparent,#000 12%,#000 82%,transparent);mask:linear-gradient(transparent,#000 12%,#000 82%,transparent)}
@@ -914,7 +914,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 .rk-hy .hy-nice-ar{font:26px 'PTSerifCy',serif;color:var(--vt-panb,#173A2B);opacity:.7}
 .rk-hy .hy-nice-t{font:400 17px/1.4 'OcTenor','PTSerifCy','PT Serif',serif;color:var(--vt-panink,#22332b)}
 .rk-hy .hy-nice-r:not(.on) :is(figure.nw,.hy-nice-t){opacity:.5;transition:opacity .3s ease}
-.rk-hy .hy-nice .hy-nice-ck{flex:none;width:auto;cursor:pointer;--s:46px}
+.rk-hy .hy-nice .hy-nice-ck{flex:none;width:auto;cursor:pointer;}
 .rk-hy .hy-nice-ck b{display:none}
 
 .rk-hy .hy-nice-r:not(.on) .hy-nice-ck .k .c{opacity:0!important}

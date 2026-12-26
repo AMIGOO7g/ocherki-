@@ -175,7 +175,7 @@ html.vt .wp-keys .lab{-webkit-text-fill-color:var(--vt-ink)!important;text-shado
 .vt-modal.on .card{clip-path:inset(0 0 0 0)}
 .vt-modal .f1{border:3px solid #F1EADB;padding:5px}
 .vt-modal .f2{border:1px solid #F1EADB;padding:30px 42px 28px;text-align:center;color:#F6F1E7}
-.vt-modal h3{margin:0;font:500 14px 'VtPlayfair',serif;letter-spacing:.36em;text-indent:.36em}
+.vt-modal h3{margin:0;}
 .vt-modal .rule{display:block;width:44px;height:1px;background:rgba(246,241,231,.6);margin:16px auto 18px}
 .vt-modal p{margin:0 0 26px;font:italic 18px/1.6 'OcTenor','PTSerifCy','PT Serif',sans-serif;color:rgba(246,241,231,.85)}
 .vt-view .opts{display:flex;gap:26px;justify-content:center}
@@ -322,8 +322,8 @@ html.vt .wp-keys{margin-top:-56px}
 #vtTop .tag:hover{background:var(--vt-keyon);border-color:var(--vt-keyonb);color:var(--vt-cr)}
 #vtTop .tag{}
 .vt-more .lab.trk{display:flex;align-items:center;justify-content:center;gap:2px;top:61px}
-.vt-more .lab.trk b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:400 22px/1 'PTSerifCy',serif;color:var(--vt-ink);cursor:pointer;transition:background-color .25s,color .25s}
-.vt-more .lab.trk b:hover{background:var(--vt-keyon);color:var(--vt-cr)}
+.vt-more .lab.trk b{display:grid;place-items:center;border-radius:50%;font:400 22px/1 'PTSerifCy',serif;cursor:pointer;transition:background-color .25s,color .25s}
+.vt-more .lab.trk b:hover{}
 #vtStart .vs-row input[hidden]{display:none}
 /* dark states: no white edge under the key or the tag */
 #vtTop .tag:hover,.vt-more .vk.on{box-shadow:inset 0 2px 6px rgba(0,0,0,.4),inset 0 0 0 transparent,0 8px 14px rgba(40,30,10,.22)}
@@ -474,7 +474,7 @@ html.vt .bk-th.cur{outline:none!important;box-shadow:0 0 0 2.5px var(--vt-g),0 4
 html.vt .bk-th.cur *{border-color:transparent!important}
 html.vt[data-vt="g"] .bk-th.cur{box-shadow:0 0 0 2.5px #EFE8D9,0 4px 10px rgba(0,0,0,.4)!important}
 html.vt[data-vt="g"] .bk-stripv :is(span,b,em,small,i){color:rgba(239,232,217,.88)!important}
-.vt-bktray{display:none}
+.vt-bktray{}
 html.vt .vt-bktray{display:block;position:absolute;z-index:0;box-sizing:border-box;border-radius:18px;pointer-events:none;background:var(--vt-key);border:1.5px solid var(--vt-keyb);
   box-shadow:inset 0 5px 12px rgba(20,40,30,.3),inset 0 1px 2px rgba(20,40,30,.22),0 1px 0 rgba(255,255,255,.7)}
 html.vt[data-vt="g"] .vt-bktray{background:rgba(4,14,8,.5);border-color:rgba(239,232,217,.45);box-shadow:inset 0 6px 16px rgba(0,0,0,.65),0 1px 0 rgba(239,232,217,.1)}
@@ -604,7 +604,7 @@ html.vt[data-vt="g"] .rk-hy .hy-kc .hy-n{background:#F6F1E7!important;color:var(
    plate's edge (≈7px) and made as a metal frame: a dark line outside, a light catch, the brass, a dark line inside; a gap from
    the cream line. In Г the brass is a shade lighter and its inner edge catches the lit line ——— */
 #vtFrame .vt-brass{position:absolute;left:53px;right:53px;top:53px;bottom:89px;border-radius:37px;box-sizing:border-box;pointer-events:none;padding:7px;
-  background:linear-gradient(135deg,#f7e9c8 0%,#e2c08a 18%,#c29460 36%,#f3dcae 52%,#c39462 70%,#9c7144 88%,#7d5733 100%) border-box;
+  
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 #vtFrame .vt-brass::before{content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(58,38,20,.9);box-shadow:inset 0 0 0 1px rgba(255,246,222,.75)}
 #vtFrame .vt-brass::after{content:'';position:absolute;inset:6px;border-radius:31px;border:1px solid rgba(58,38,20,.85);transition:border-color .8s var(--vt-ease)}
@@ -616,15 +616,15 @@ html.vt[data-vt="g"] #vtFrame .vt-brass{filter:brightness(1.07) saturate(1.05)}
 #vtFrame .leg{padding-top:0;align-items:center}
 #vtFrame .vt-cut{position:relative;display:flex;align-items:center;padding:6px;border-radius:16px;
   background:rgba(6,20,13,.55);box-shadow:inset 0 3px 6px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.12)}
-#vtFrame .vt-plq{position:relative;display:flex;align-items:baseline;gap:12px;padding:3px 24px 4px;border-radius:11px;border:5px solid transparent;
-  background:linear-gradient(#F6F1E7,#F6F1E7) padding-box,linear-gradient(135deg,#f7e9c8 0%,#e2c08a 18%,#c29460 36%,#f3dcae 52%,#c39462 70%,#9c7144 88%,#7d5733 100%) border-box fixed;
+#vtFrame .vt-plq{position:relative;display:flex;gap:12px;border-radius:11px;border:5px solid transparent;
+  
   box-shadow:0 0 0 1px rgba(58,38,20,.9),inset 0 0 0 1px rgba(58,38,20,.8),0 3px 6px rgba(0,0,0,.45)}
 /* in Г the plate is dark green with cream letters: a second face over the first, faded in */
 #vtFrame .vt-plq::before{content:'';position:absolute;inset:0;border-radius:6px;background:#173A2B;opacity:0;transition:opacity .8s var(--vt-ease)}
 html.vt[data-vt="g"] #vtFrame .vt-plq::before{opacity:1}
 #vtFrame .vt-plq b,#vtFrame .vt-plq i{position:relative;color:#173A2B;transition:color .8s var(--vt-ease)}
-#vtFrame .vt-plq b{font-size:19px}
-#vtFrame .vt-plq i{color:#2f3a34;opacity:.85;font-size:11px}
+#vtFrame .vt-plq b{}
+#vtFrame .vt-plq i{color:#2f3a34;opacity:.85;}
 html.vt[data-vt="g"] #vtFrame .vt-plq b,html.vt[data-vt="g"] #vtFrame .vt-plq i{color:#EFE8D9}
 
 /* ——— v356: the evening light at the edge, lit as the logo is: a thin bright line just inside the brass with a small halo,
