@@ -10,7 +10,7 @@ html.rk-shown .rk-board{opacity:1;visibility:visible;transition:opacity .3s ease
 /* the desk's own sheet and clean stack are put away while the middle sheet and the pile lie over them (they come back first on
    the way out); «Так ляжет» goes aside (rukopis.js), the clock and the signature stay */
 #editorPaperWrap .editor-paper,.ws-left,#writingPrompt{transition:opacity .3s ease}
-html.rk-hide #editorPaperWrap .editor-paper,html.rk-hide .ws-left>:not(.ws-tabs),html.rk-hide #writingPrompt{opacity:0!important;pointer-events:none!important}
+html.rk-hide #editorPaperWrap .editor-paper,html.rk-hide .ws-left>:is(.ws-rib,.ws-s,.ws-pbar,input),html.rk-hide #writingPrompt{opacity:0!important;pointer-events:none!important}
 html.rk-hide .ws-left{pointer-events:none!important}
 /* the plate over the stack stays (no blink, no change of its shadow): only its words give way to the chapter's */
 .ws-left .ws-tabs button{transition:opacity .3s ease}
@@ -351,7 +351,7 @@ html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-ph{--phb:.86}
 .rk-sh:not(.mid) .rk-pno{opacity:0!important}
 .rk-sh .rk-pno{transition:opacity .45s ease}
 /* v277: the stack's sheets fade only once they have slipped under the writing sheet (write.js __ocStackUnder) */
-html.rk-hide .ws-left>:not(.ws-tabs){transition:opacity .22s ease .4s!important}
+html.rk-hide .ws-left>:is(.ws-rib,.ws-s,.ws-pbar,input){transition:opacity .22s ease .4s!important}
 
 /* v282: while the light changes, the middle sheet's shadow changes at the room's pace (in .3 s it darkened and lightened first: a blink) */
 html.rk-ltx .rk-sh.mid{transition:translate .25s ease,opacity .5s ease,filter .45s ease,box-shadow 2.45s cubic-bezier(.37,0,.63,1)!important}

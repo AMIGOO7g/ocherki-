@@ -3248,7 +3248,7 @@
     // Mirror of closing: the book is laid out first while nothing moves (heavy
     // work would make the motion jump), then the keys, map and sheet glide
     // away, and only then the book slides in.
-    previewModal.classList.add('open','is-preparing');
+    previewModal.classList.add('open','is-preparing');document.documentElement.classList.add('oc-bq-prep');/* v383: a class on the page instead of html:has() (re-checked at every change of the page) */
     previewModal.setAttribute('aria-hidden','false');
     previewRender();
     scaleAllPageCanvases();
@@ -3259,7 +3259,7 @@
       window.OCHERKI_PLAY_PAGE_FX?.(.72);
       setTimeout(()=>{
         scaleAllPageCanvases();
-        previewModal.classList.remove('is-preparing');
+        previewModal.classList.remove('is-preparing');document.documentElement.classList.remove('oc-bq-prep');
         previewModal.classList.remove('is-entering');void previewModal.offsetWidth;previewModal.classList.add('is-entering');
         setTimeout(()=>previewModal.classList.remove('is-entering'),1700);
       },420);
@@ -3394,7 +3394,7 @@
     // Let the original v140 return motion finish, then hard-normalize only any
     // transient inline/WAAPI state. This prevents half-returned paper/keyboard.
     window.setTimeout(()=>{
-      previewModal.classList.remove('open','is-closing');
+      previewModal.classList.remove('open','is-closing');document.documentElement.classList.remove('oc-bq-prep');
       const settle=[
         ...document.querySelectorAll('.mode-controls,.project-actions,.project-top,.power-dock,.book-map-shell,.book-design-shell,.editor-paper-wrap,.editor-keyboard-wrap')
       ];

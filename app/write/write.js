@@ -1297,3 +1297,7 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   let t=0;const later=()=>{clearTimeout(t);t=setTimeout(snap,120);};addEventListener('resize',later,{passive:true});
   document.addEventListener('transitionend',later,{passive:true,capture:true});document.addEventListener('animationend',later,{passive:true,capture:true});
   setInterval(snap,1500);setTimeout(snap,600);})();
+
+// ——— v383: in the book the left stack is out of reach — made inert as a whole (a rule on its every child restyled the whole page)
+(()=>{const H=document.documentElement;let was=null;const sync=()=>{const on=H.classList.contains('bk-on');if(on===was)return;const w=document.querySelector('.ws-left');if(!w)return;was=on;w.inert=on;};
+  new MutationObserver(sync).observe(H,{attributes:true,attributeFilter:['class']});sync();})();

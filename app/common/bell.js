@@ -230,7 +230,7 @@
       try{D()?.noteDo?.(bt.dataset.a,x.d);}catch(_){}
       if(bt.dataset.a==='keep'){if(!D()?.noteDo){const s=okSet();s.add(x.d.p);try{localStorage.setItem('ocherki_report_ok',JSON.stringify([...s]));}catch(_){}}nt.classList.add('gone');setTimeout(()=>draw(true),380);}else closeCard();});
     if(!other)unseen=0;}
-  function veil(on){let v=document.querySelector('.oc-nveil');if(!v){if(!on)return;v=document.createElement('div');v.className='oc-nveil';v.addEventListener('pointerdown',e=>{e.stopPropagation();closeCard();});document.body.appendChild(v);void v.offsetWidth;}
+  function veil(on){let v=document.querySelector('.oc-nveil');if(!v){if(!on)return;v=document.createElement('div');v.className='oc-nveil';v.addEventListener('pointerdown',e=>{e.stopPropagation();closeCard();});/* v383: before the lamp line, so that a sibling rule hides it (html:has() was re-checked at every change) */document.body.insertBefore(v,document.querySelector('body>.vt-lhint'));void v.offsetWidth;}
     v.classList.toggle('on',on);/* v365: the hanging top, lamps and curtains soften too, like under the chapters menu */document.documentElement.classList.toggle('vt-nv',on);}
   function closeCard(now){if(!card)return;veil(false);const c=card.el,tg=card.tag,wasOther=!!card.other;card=null;litId='';pgAt=0;if(!wasOther){newIds=[];unseen=0;}if(now||still()){c.remove();return;}
     // v294: it turns back over to the tag, which goes small to where it hung and fades (it only faded away)

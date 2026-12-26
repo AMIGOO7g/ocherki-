@@ -118,7 +118,7 @@ html.sh-shell.sh-is-night .bk-board .bk-th em{color:#e0c8a2}
 /* v282: hidden by opacity, not by visibility — the book's handwritten lines are always «visible» by their own rule, and under a
    hidden «Так ляжет» they stayed on the toile at its right (after a change of format too) */
 html.bk-on.bk-paneoff .wp-pane{opacity:0!important;pointer-events:none!important;transition:none!important}
-html.bk-on.bk-paneoff .wp-pane :is(.dpk-inline-handwritten,.dpk-important-line,.dpk-margin-note,.dpk-margin-note *){visibility:hidden!important}
+html.bk-on.bk-paneoff .wp-pane :is(.dpk-inline-handwritten,.dpk-important-line,.dpk-margin-note){visibility:hidden!important}
 /* the plate while the book is laid out anew: «собирается», its letters breathing */
 .bk-board .bk-k.bk-busy{pointer-events:none}
 .bk-board .bk-k.bk-busy::after{content:"собирается…";position:absolute;inset:0;display:grid;place-items:center;border-radius:13px;font:15px 'CormorantCy',serif;color:#3a2614;
@@ -182,7 +182,7 @@ html.sh-shell.sh-is-night .bk-kite img{filter:sepia(.3) brightness(1.08) blur(.6
 /* and the editor's things it had put away stay away meanwhile (shown for a frame as «Рукопись» closed, before their hiding began) */
 /* v298: from «все главы» the left plate stays hidden while the book comes */
 html.rk-allgo .ws-left .ws-tabs{opacity:0!important;transition:none!important}
-html.rk-leaving :is(.ws-ttl,.wp-keys,#writingPrompt,#editorPaperWrap .editor-paper,.ws-left>:not(.ws-tabs)){opacity:0!important}
+html.rk-leaving :is(.ws-ttl,.wp-keys,#writingPrompt,#editorPaperWrap .editor-paper,.ws-left>:is(.ws-rib,.ws-s,.ws-pbar,input)){opacity:0!important}
 .pdf-export-modal.is-making{opacity:0!important;pointer-events:none!important;transition:opacity .3s ease!important}
 
 /* v276 — the spread's other compositions: a quiet line over the book and the variants in little in place of the strip */
@@ -437,7 +437,7 @@ html body .bk-board .bk-vars.vbusy .bkv-load img{animation:bkvKite 2.6s ease-in-
 
 /* v287: from the book to «Рукопись» the editor's stack and the book's name stay hidden (the desk is put back under the book at once:
    the stack's photograph showed at the left and went under the sheet) */
-html.bk-to-rk :is(.ws-ttl,.wp-keys,.ws-left>:not(.ws-tabs)){opacity:0!important;transition:none!important}
+html.bk-to-rk :is(.ws-ttl,.wp-keys,.ws-left>:is(.ws-rib,.ws-s,.ws-pbar,input)){opacity:0!important;transition:none!important}
 
 /* v288: a changed line — a soft band across the column under its words */
 .bk-board .bk-host .bk-chg.chg-band{position:absolute;display:block;pointer-events:none;mix-blend-mode:multiply;border-radius:3px;z-index:1}

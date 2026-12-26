@@ -749,7 +749,7 @@ body.oct-book.bq-true .bq-book .bq-lamp{opacity:0!important;transition:opacity .
 body.oct-book .bq-book .el,body.oct-book .bq-book .er{width:4px!important;opacity:.7;background:repeating-linear-gradient(0deg,#ece2d0 0 1px,#dccfb9 1px 2px)!important;box-shadow:none!important}
 body.oct-book .bq-book .el{left:-4px!important}body.oct-book .bq-book .er{right:-4px!important}
 html.sh-shell.sh-is-night body.oct-book .bq-book .el,html.sh-shell.sh-is-night body.oct-book .bq-book .er{filter:brightness(.45) sepia(.3)}
-html.sh-shell.sh-is-night body.oct-book:not(.bq-true) .preview-arc>*{filter:brightness(.62) sepia(.25)}
+html.sh-shell.sh-is-night body.oct-book:not(.bq-true) .preview-arc{filter:brightness(.62) sepia(.25)}/* v383: on the arc itself (on its every child the switch of the book restyled the whole page) */
 /* the sheets of «Писать» pushed aside on the desk: a narrow stack at the left edge; a press brings «Писать» back */
 .ws-left{transition:transform .9s cubic-bezier(.3,.7,.2,1),opacity .6s ease}
 html.sh-shell.sh-is-book-preview .ws-left.ws-aside{display:block!important;pointer-events:auto;cursor:pointer;animation:none!important;transform-origin:0 50%}
@@ -770,7 +770,7 @@ html.sh-shell.sh-is-book-preview .ws-left.ws-aside{transform:translateX(calc(-10
 /* it starts the moment the desk turns to the book (the old «is-entering» came a second late — the book stood there already) */
 /* the book is laid out first (the page stands still while it is), hidden; only then it slides in — a move that is not
    interrupted by the layout half way */
-#bookPreviewModal.is-preparing .book-preview-stage,html:has(#bookPreviewModal.is-preparing) :is(.bq-book,.bq-name){opacity:0!important;animation:none!important}
+#bookPreviewModal.is-preparing .book-preview-stage,html.oc-bq-prep :is(.bq-book,.bq-name){opacity:0!important;animation:none!important}
 html.bpm-entering :is(.bq-book,.bq-name),#bookPreviewModal.is-entering .book-preview-stage{animation:bkArrive 1.35s cubic-bezier(.16,.8,.3,1) both!important}
 html.bpm-entering .bq-book{transition:opacity .15s ease!important}
 #bookPreviewModal.is-entering .preview-arc{animation:bkArriveArc 1.6s cubic-bezier(.2,.8,.3,1) both}
@@ -1391,7 +1391,7 @@ html body .wk-hint.on{opacity:1}
 html.sh-shell.sh-is-night body .wk-hint{color:#f0dcb8!important;text-shadow:none!important;background:radial-gradient(circle,#2a2622,#211f1c 60%,#191714) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box!important}
 /* v285: while the book is open the desk's stack (gone aside under the book's left plates) takes no clicks — the «формат» plate
    answered only at its left edge */
-html.bk-on .ws-left,html.bk-on .ws-left *{pointer-events:none!important}
+html.bk-on .ws-left{pointer-events:none!important}/* v383: its children are made inert by write.js (every child named here restyled the whole page at each opening of the book) */
 /* v285: in «Так ляжет» the paragraph just changed is lit for a few seconds (a warm wash and a thin bar at its left), then fades */
 .wp-host .page-canvas .wp-chg{animation:wp-chg 6s cubic-bezier(.37,0,.63,1) both;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @keyframes wp-chg{0%{background-color:rgba(255,206,110,0)}12%,55%{background-color:rgba(255,206,110,.5)}100%{background-color:rgba(255,206,110,0)}}
