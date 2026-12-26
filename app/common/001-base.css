@@ -35,7 +35,7 @@ body{min-height:100svh}
   transition:opacity 2.45s cubic-bezier(.37,0,.63,1), filter 2.45s cubic-bezier(.37,0,.63,1);
 }
 .shell.is-light-on .start-light{opacity:1}
-.shell.is-light-on.is-night .start-light{opacity:0;filter:brightness(.62) saturate(.90) sepia(.10)}
+.shell.is-light-on.is-night .start-light{filter:brightness(.62) saturate(.90) sepia(.10)}
 .screen-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);background:radial-gradient(ellipse at center,transparent 0 48%,rgba(0,0,0,.05) 64%,rgba(0,0,0,.30) 100%)}
 
 /* NIGHT WORKSHOP — based on the original shell light system */
@@ -47,8 +47,8 @@ body{min-height:100svh}
 }
 .night-base{transition:opacity 2.45s cubic-bezier(.37,0,.63,1);} 
 .night-artwork{transition:opacity 2.45s cubic-bezier(.37,0,.63,1),filter 2.45s cubic-bezier(.37,0,.63,1);} 
-.night-main{transition:opacity 2.45s cubic-bezier(.37,0,.63,1),filter 2.45s cubic-bezier(.37,0,.63,1),transform 2.45s cubic-bezier(.37,0,.63,1);transform:scale(1.06);filter:blur(78px);}
-.night-warm{transition:opacity 2.45s cubic-bezier(.37,0,.63,1),filter 2.45s cubic-bezier(.37,0,.63,1),transform 2.45s cubic-bezier(.37,0,.63,1);transform:scale(1.08);filter:blur(88px);} 
+.night-main{transition:opacity 2.45s cubic-bezier(.37,0,.63,1),filter 2.45s cubic-bezier(.37,0,.63,1),transform 2.45s cubic-bezier(.37,0,.63,1);transform:scale(1.06);}
+.night-warm{transition:opacity 2.45s cubic-bezier(.37,0,.63,1),filter 2.45s cubic-bezier(.37,0,.63,1),transform 2.45s cubic-bezier(.37,0,.63,1);transform:scale(1.08);} 
 .night-shadow{transition:opacity 2.45s cubic-bezier(.37,0,.63,1);} 
 .night-artwork-ink{transition:opacity 2.45s cubic-bezier(.37,0,.63,1),filter 2.45s cubic-bezier(.37,0,.63,1);} 
 .night-vignette{transition:opacity 2.45s cubic-bezier(.37,0,.63,1);} 
@@ -58,11 +58,11 @@ body{min-height:100svh}
 }
 .night-artwork{
   z-index:2;
-  background-image:url("../../assets/toile/desk-toile.png");
+  
   background-repeat:no-repeat;
   background-position:center center;
   background-size:cover;
-  filter:brightness(.40) contrast(2.0) saturate(.58) sepia(.24);
+  
 }
 .night-main{
   z-index:3;
@@ -114,11 +114,11 @@ body{min-height:100svh}
 }
 .night-artwork-ink{
   z-index:6;
-  background-image:url("../../assets/toile/desk-toile.png");
+  
   background-repeat:no-repeat;
   background-position:center center;
   background-size:cover;
-  filter:grayscale(.08) brightness(.92) contrast(1.40) saturate(.36) sepia(.12);
+  
   mix-blend-mode:multiply;
 }
 .night-vignette{
@@ -205,8 +205,8 @@ body{min-height:100svh}
 }
 .key::before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(145deg,var(--metal1) 0%,var(--metal2) 24%,var(--metal3) 62%,var(--metal4) 100%);box-shadow:inset 0 1px 0 rgba(255,246,228,.35),inset 0 -1px 0 rgba(63,43,29,.42),0 2px 0 rgba(62,42,29,.56),0 4px 6px rgba(0,0,0,.15)}
 .key::after{content:"";position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle at 50% 53%,rgba(255,255,255,.14) 0%,rgba(255,255,255,.05) 24%,transparent 47%),radial-gradient(circle at 50% 50%,var(--face1) 0%,var(--face2) 43%,var(--face3) 72%,var(--face4) 100%);box-shadow:inset 0 4px 5px rgba(0,0,0,.28),inset 0 1px 1px rgba(0,0,0,.34),inset 0 -1px 0 rgba(255,230,194,.10),inset 0 0 0 1px rgba(73,52,35,.34)}
-.shell.is-night .key{color:var(--ink-night)}
-.shell.is-night .key::after{background:radial-gradient(circle at 50% 53%,rgba(255,255,255,.025) 0%,rgba(255,255,255,.01) 24%,transparent 47%),radial-gradient(circle at 50% 50%,var(--night1) 0%,var(--night2) 43%,var(--night3) 72%,var(--night4) 100%);box-shadow:inset 0 4px 5px rgba(0,0,0,.46),inset 0 2px 2px rgba(0,0,0,.58),inset 0 -1px 0 rgba(255,224,184,.05),inset 0 0 0 1px rgba(24,17,13,.82)}
+.shell.is-night .key{}
+.shell.is-night .key::after{}
 .cap{position:absolute;inset:5px;z-index:3;display:grid;place-items:center;border-radius:50%}
 .cap svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .key:hover{color:var(--gold);filter:brightness(1.025) drop-shadow(0 7px 10px rgba(0,0,0,.16)) drop-shadow(0 0 10px rgba(181,110,39,.08))}
@@ -228,15 +228,12 @@ body{min-height:100svh}
   top:50%;
   z-index:30;
   transform:translate(-50%,-50%);
-  transition:
-    left 1.35s cubic-bezier(.18,.78,.24,1),
-    top 1.35s cubic-bezier(.18,.78,.24,1),
-    transform 1.35s cubic-bezier(.18,.78,.24,1);
+  
 }
 .shell.is-open .power-dock{
-  left:20px;
-  top:44px;
-  transform:translate(0,0);
+  
+  
+  
 }
 .power-swing{
   position:relative;
@@ -274,7 +271,7 @@ body{min-height:100svh}
 }
 .power-title{display:none!important}
 .power-sub{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(212,184,149,.42)}
-.shell.is-open .power-copy{opacity:0;filter:blur(4px)}
+.shell.is-open .power-copy{filter:blur(4px)}
 
 .mode-controls{position:fixed;left:146px;top:44px;z-index:24;display:flex;gap:16px;align-items:flex-start;opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .9s cubic-bezier(.18,.78,.24,1),transform .9s cubic-bezier(.18,.78,.24,1)}
 .shell.is-open .mode-controls{opacity:1;pointer-events:auto;transform:translateY(0)}
@@ -285,8 +282,8 @@ body{min-height:100svh}
 .project-key{position:relative;min-width:330px;height:54px;padding:0 28px;border:0;border-radius:18px;background:transparent;color:var(--ink);cursor:pointer;outline:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.14))}
 .project-key::before{content:"";position:absolute;inset:0;border-radius:18px;background:linear-gradient(145deg,var(--metal1),var(--metal2) 27%,var(--metal3) 68%,var(--metal4));box-shadow:inset 0 1px 0 rgba(255,246,228,.35),inset 0 -1px 0 rgba(63,43,29,.42),0 2px 0 rgba(62,42,29,.56),0 4px 7px rgba(0,0,0,.12)}
 .project-key::after{content:"";position:absolute;inset:2px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 40%),linear-gradient(180deg,var(--face1),var(--face2) 43%,var(--face3) 72%,var(--face4));box-shadow:inset 0 4px 5px rgba(0,0,0,.26),inset 0 1px 1px rgba(0,0,0,.30),inset 0 0 0 1px rgba(73,52,35,.30)}
-.shell.is-night .project-key{color:var(--ink-night)}
-.project-name{position:relative;z-index:2;display:grid;place-items:center;width:100%;height:100%;font-size:20px;letter-spacing:.02em}
+.shell.is-night .project-key{}
+.project-name{position:relative;z-index:2;display:grid;place-items:center;width:100%;height:100%;font-size:20px;}
 .project-key:hover{color:var(--gold)}
 .pages-child{margin-top:24px}
 .pages-child::before{top:-24px;height:24px}
@@ -315,7 +312,7 @@ body{min-height:100svh}
 }
 .brand-line .brand-strong{
   font-size:18px;
-  letter-spacing:.18em;
+  
 }
 .brand-line .brand-tail{
   font-size:9px;
@@ -386,32 +383,23 @@ body{min-height:100svh}
 
 /* TRUE DIMMER UI: the dark face fades in continuously instead of changing gradient abruptly */
 .key .cap::before{
-  content:"";
-  position:absolute;
-  inset:-3px;
-  z-index:-1;
-  border-radius:50%;
-  opacity:0;
-  background:radial-gradient(circle at 50% 50%,#25221e 0%,#211f1c 44%,#1d1b18 72%,#191714 100%);
-  box-shadow:
-    inset 0 4px 5px rgba(0,0,0,.42),
-    inset 0 2px 2px rgba(0,0,0,.52),
-    inset 0 0 0 1px rgba(24,17,13,.72);
-  transition:opacity 2.45s cubic-bezier(.37,0,.63,1);
-  pointer-events:none;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 }
-.shell.is-night .key .cap::before{opacity:1}
+.shell.is-night .key .cap::before{}
 
 /* keep base key face light; night comes from the fading overlay above */
 .shell.is-night .key::after{
-  background:
-    radial-gradient(circle at 50% 53%,rgba(255,255,255,.14) 0%,rgba(255,255,255,.05) 24%,transparent 47%),
-    radial-gradient(circle at 50% 50%,var(--face1) 0%,var(--face2) 43%,var(--face3) 72%,var(--face4) 100%);
-  box-shadow:
-    inset 0 4px 5px rgba(0,0,0,.28),
-    inset 0 1px 1px rgba(0,0,0,.34),
-    inset 0 -1px 0 rgba(255,230,194,.10),
-    inset 0 0 0 1px rgba(73,52,35,.34);
+  
+  
 }
 
 .shell.is-night /* symbol behavior: quiet in day, illuminated in night */
@@ -419,38 +407,31 @@ body{min-height:100svh}
   color:var(--ink);
   filter:drop-shadow(0 7px 10px rgba(0,0,0,.17));
 }
-.shell:not(.is-night) .project-key:hover{color:var(--ink)}
+.shell:not(.is-night) .project-key:hover{}
 
 .key .cap svg{
-  transition:stroke .34s ease,filter .34s ease,opacity .34s ease;
+  
 }
 .shell.is-night .key:hover{
-  color:#ffd39a;
-  filter:
-    drop-shadow(0 7px 10px rgba(0,0,0,.34))
-    drop-shadow(0 0 12px rgba(245,172,88,.18));
+  
+  
 }
 .shell.is-night .key:hover .cap svg{
-  stroke:#ffd39a;
-  filter:
-    drop-shadow(0 0 3px rgba(255,211,154,.96))
-    drop-shadow(0 0 8px rgba(239,156,65,.88))
-    drop-shadow(0 0 15px rgba(221,125,34,.46));
+  
+  
 }
 .shell.is-night .project-key:hover{
-  color:#ffd39a;
-  text-shadow:
-    0 0 4px rgba(255,211,154,.80),
-    0 0 11px rgba(239,156,65,.52);
+  
+  
 }
 
 /* make the surrounding halo stronger in night and restrained in day */
 .shell:not(.is-night) .hanging:hover::after,
 .shell:not(.is-night) .pages-child:hover::after,
-.shell:not(.is-night) .project-hanger:hover::after{opacity:.34}
+.shell:not(.is-night) .project-hanger:hover::after{}
 .shell.is-night .hanging:hover::after,
 .shell.is-night .pages-child:hover::after,
-.shell.is-night .project-hanger:hover::after{opacity:1}
+.shell.is-night .project-hanger:hover::after{}
 
 
 /* TRUE DIMMER UI — icon faces only. Project title remains as before. */
@@ -527,7 +508,7 @@ body{min-height:100svh}
 }
 .bd-page-mini:hover{ transform:translateY(-1px); }
 .bd-page-mini.is-active-page{
-  box-shadow:0 0 0 1px rgba(168,116,70,.30), 0 8px 20px rgba(73,49,30,.10);
+  
 }
 .bd-page-mini.is-active-page::after{
   content:'';

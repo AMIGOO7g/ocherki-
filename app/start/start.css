@@ -28,7 +28,7 @@ html body .shell.has-entered.has-entered:not(.is-open) .bottom-left{left:40px!im
 .shell.ui-boot.boot-menus .book-map-shell.is-positioned,.shell.ui-boot.boot-menus .book-design-shell,.shell.ui-boot.boot-paper .editor-paper-wrap,.shell.ui-boot.boot-keyboard .editor-keyboard-wrap{transform:translate3d(0,0,0) !important}
 .shell.ui-boot .book-map-shell.is-positioned,.shell.ui-boot .book-design-shell{visibility:visible !important;pointer-events:none !important}
 .shell.ui-boot.boot-menus .book-map-shell.is-positioned,.shell.ui-boot.boot-menus .book-design-shell{pointer-events:auto !important}
-.book-map-note{letter-spacing:.04em}
+.book-map-note{}
 #soundToggleBtn.is-active .cap{box-shadow:0 0 0 1px rgba(224,149,74,.38),0 10px 24px rgba(0,0,0,.18)}
 .shell.ui-boot .mode-controls,.shell.ui-boot .project-actions,.shell.ui-boot .project-top,.shell.ui-boot .power-dock,.shell.ui-boot .book-map-shell.is-positioned,.shell.ui-boot .book-design-shell,.shell.ui-boot .editor-paper-wrap,.shell.ui-boot .editor-keyboard-wrap{transition-duration:1.12s !important}
 @font-face{font-family:"Sign That S";src:url("../../assets/fonts/SignThatS.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap;}
@@ -50,7 +50,7 @@ html body .shell.has-entered.has-entered:not(.is-open) .bottom-left{left:40px!im
 .sound-panel button.off::after{content:'выкл';opacity:.32}
 .sound-panel button:hover{color:#fff}
 .shell:not(.is-night) .sound-panel{background:rgba(63,43,28,.92)}
-.book-map-note{font-family:Arial,sans-serif!important;font-style:normal!important}
+.book-map-note{}
 .project-name,#projectTitle{text-transform:none!important}
 .shell.ui-boot:not(.boot-paper) #editorPaperWrap{transition:none!important;transform:translateX(calc(100vw + 180px))!important}
 .shell.ui-boot.boot-paper #editorPaperWrap{transition:transform .82s cubic-bezier(.22,.72,.18,1)!important}

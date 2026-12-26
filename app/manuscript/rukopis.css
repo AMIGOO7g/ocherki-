@@ -15,7 +15,7 @@ html.rk-hide .ws-left{pointer-events:none!important}
 /* the plate over the stack stays (no blink, no change of its shadow): only its words give way to the chapter's */
 .ws-left .ws-tabs button{transition:opacity .3s ease}
 html.rk-on .ws-left .ws-tabs button{opacity:0!important;pointer-events:none!important}
-html.rk-on .wc [data-c="mic"],html.rk-on .wc [data-c="aa"],html.rk-on .wc [data-c="add"],html.rk-on .wc .t b .ed{visibility:hidden}
+html.rk-on .wc [data-c="mic"],html.rk-on .wc [data-c="aa"],html.rk-on .wc [data-c="add"],html.rk-on .wc .t b .ed{}
 
 /* ——— the open chapter */
 .rk-ch{position:absolute;inset:0;opacity:0;transition:opacity .3s ease}
@@ -27,7 +27,7 @@ html.rk-on .wc [data-c="mic"],html.rk-on .wc [data-c="aa"],html.rk-on .wc [data-
    size whatever the sheet's scale */
 .rk-sh{--shd:1px 2px 3px rgba(60,40,20,.35),22px 18px 30px -6px rgba(60,40,20,.34),48px 36px 60px -20px rgba(60,40,20,.22),14px 8px 22px rgba(0,0,0,.19),26px 12px 40px rgba(0,0,0,.1);
   position:absolute;left:0;top:0;width:var(--w,660px);height:var(--h,940px);box-sizing:border-box;transform-origin:0 0;box-shadow:var(--shd);cursor:pointer;pointer-events:auto;
-  filter:brightness(var(--dim,1));transition:translate .25s ease,opacity .5s ease,filter .45s ease,box-shadow 2.45s cubic-bezier(.37,0,.63,1)}
+  filter:brightness(var(--dim,1));}
 .rk-sh.past{--shd:calc(1px / var(--sc,1)) calc(2px / var(--sc,1)) calc(3px / var(--sc,1)) rgba(60,40,20,.26),calc(12px / var(--sc,1)) calc(17px / var(--sc,1)) calc(26px / var(--sc,1)) rgba(60,40,20,.19),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent}
 html.sh-shell.sh-is-night .rk-sh{--shd:0 2px 3px rgba(0,0,0,.6),0 34px 34px -6px rgba(0,0,0,.75),0 70px 70px -30px rgba(0,0,0,.55),14px 8px 22px rgba(0,0,0,.42),26px 12px 40px rgba(0,0,0,.22)}
 html.sh-shell.sh-is-night .rk-sh.past{--shd:0 calc(2px / var(--sc,1)) calc(3px / var(--sc,1)) rgba(0,0,0,.6),0 calc(30px / var(--sc,1)) calc(30px / var(--sc,1)) calc(-8px / var(--sc,1)) rgba(0,0,0,.55),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent}
@@ -45,9 +45,9 @@ html.sh-shell.sh-is-night .rk-sh.past{--shd:0 calc(2px / var(--sc,1)) calc(3px /
 .rk-txt p{margin:0 0 .72em}
 /* the photographs of the sheet lie at its left edge, as the editor's little pile does; in the same light as the sheet (by night
    dimmed under the lamp, on the pile and in the fan as dim as their sheet) */
-.rk-ph{position:absolute;left:-67px;top:22px;width:113px;height:74px;object-fit:cover;box-sizing:border-box;border:4px solid #fbf7ef;rotate:-4deg;z-index:8;pointer-events:none;
+.rk-ph{position:absolute;left:-67px;top:22px;width:113px;height:74px;object-fit:cover;box-sizing:border-box;border:4px solid #fbf7ef;rotate:-4deg;pointer-events:none;
   box-shadow:1px 2px 4px rgba(40,25,10,.3);filter:brightness(var(--phb,1));transition:filter 2.45s cubic-bezier(.37,0,.63,1)}
-html.sh-shell.sh-is-night .rk-ph{--phb:.82}
+html.sh-shell.sh-is-night .rk-ph{}
 /* v277: the print as in the editor — in its own colours (it was sepia and darker), black and white only when it is marked so */
 .rk-ph.bw{filter:grayscale(1) sepia(.08) contrast(1.04) brightness(calc(.98 * var(--phb,1)))}
 /* on the pile and in the fan the sheet's number shows large in its corner (the text is not to be read there, the sheet is known by
@@ -118,42 +118,42 @@ html.sh-shell.sh-is-night .rk-plate i{color:#ffe2b0;text-shadow:0 0 4px rgba(255
 .rk-tab::before{content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 3px 7px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 html.sh-shell.sh-is-night .rk-tab::before{opacity:1}
 .rk-tab>*{position:relative;transition:color 2.45s cubic-bezier(.37,0,.63,1),text-shadow .6s ease}
-.rk-tab b{display:block;font:500 10px 'CormorantCy',serif;letter-spacing:.12em;white-space:nowrap;text-transform:uppercase;color:#6a4a2e}
-.rk-tab b span{letter-spacing:.04em}
+.rk-tab b{display:block;font:500 10px 'CormorantCy',serif;white-space:nowrap;text-transform:uppercase;}
+.rk-tab b span{}
 .rk-tab i{display:block;font:500 17px/1.45 'CormorantCy',Georgia,serif;font-style:normal;color:#3a2614;padding:0 .1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 0 rgba(255,150,60,0)}
 .rk-tab:hover{transform:translateX(-4px)}
 .rk-tab.cur{transform:translateX(-10px)}
 .rk-tab.cur i{color:#9a4510;text-shadow:0 0 6px rgba(255,150,60,.45)}
-.rk-tab.cur b{color:#8a4a16}
+.rk-tab.cur b{}
 .rk-tab.over,.rk-tab.lit{transform:translateX(-14px) scale(1.04);box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 3px 7px rgba(70,45,25,.4),0 10px 18px rgba(40,25,10,.4)}
 .rk-tab.over i,.rk-tab.lit i{color:#9a4510;text-shadow:0 0 6px rgba(255,150,60,.45)}
 html.sh-shell.sh-is-night .rk-tab.over i,html.sh-shell.sh-is-night .rk-tab.lit i{color:#ffe2b0;text-shadow:0 0 4px rgba(255,190,110,.8)}
 .rk-tab.held{z-index:5;cursor:grabbing;transition:box-shadow .3s ease;box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 3px 7px rgba(70,45,25,.4),0 14px 24px rgba(40,25,10,.4)}
 .rk-tabs.sorting .rk-tab:not(.held){transition:box-shadow .3s ease}
-.rk-tab.rk-tabnew{background:none;border:1.5px dashed rgba(90,63,38,.5);box-shadow:none;font:15px/1.9 'CormorantCy',serif;color:#5a3f26;transition:color 2.45s cubic-bezier(.37,0,.63,1),border-color 2.45s cubic-bezier(.37,0,.63,1),transform .4s ease}
+.rk-tab.rk-tabnew{border:1.5px dashed rgba(90,63,38,.5);box-shadow:none;font:15px/1.9 'CormorantCy',serif;}
 .rk-tab.rk-tabnew::before{display:none}
 /* «все главы» heads the column: all the chapters as stacks */
 .rk-tab.rk-taball{padding:7px 14px 6px}
 .rk-tab.rk-taball b{font-size:11px;letter-spacing:.2em}
-html.sh-shell.sh-is-night .rk-tab b{color:#c9b08a}
+html.sh-shell.sh-is-night .rk-tab b{}
 html.sh-shell.sh-is-night .rk-tab i{color:#e8d2ae}
 html.sh-shell.sh-is-night .rk-tab.cur i{color:#ffe2b0;text-shadow:0 0 4px rgba(255,190,110,.8)}
 html.sh-shell.sh-is-night .rk-tab.cur b{color:#e0c8a2}
 html.sh-shell.sh-is-night .rk-tab.rk-tabnew{color:#e8cfa6;border-color:rgba(232,207,166,.45)}
 
 /* «вернуть» after every move */
-.rk-undo{position:fixed;left:50%;bottom:24px;z-index:150;display:flex;align-items:center;gap:18px;padding:12px 22px;translate:-50% 140%;transition:translate .4s cubic-bezier(.2,.8,.3,1);
+.rk-undo{position:fixed;left:50%;bottom:24px;z-index:150;display:flex;align-items:center;gap:18px;padding:12px 22px;
   background:#2f1d10;color:#f5e6cc;font:16px 'CormorantCy',serif;box-shadow:0 12px 30px rgba(20,10,4,.45);border-radius:4px;pointer-events:none}
 .rk-undo.on{translate:-50% 0;pointer-events:auto}
 .rk-undo button{color:#ffd29a;border-bottom:1px solid rgba(255,210,154,.6)}
 /* ——— all the chapters as stacks */
-.rk-all{position:absolute;top:0;display:grid;opacity:0;pointer-events:none;transition:opacity .4s ease;grid-template-columns:repeat(auto-fill,230px);gap:50px 56px;justify-content:center;
+.rk-all{position:absolute;top:0;display:grid;opacity:0;pointer-events:none;transition:opacity .4s ease;gap:50px 56px;justify-content:center;
   padding:0 0 80px;will-change:transform;clip-path:inset(-60px -60px -200px -60px)}
 .rk-all.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .12s}
 .rk-st{position:relative;width:230px;height:325px;cursor:pointer;transition:translate .3s ease}
 .rk-all .rk-st:hover{translate:0 -4px}
-.rk-ly{position:absolute;inset:0;background:linear-gradient(100deg,#f3e9d8,#e9dcc5);box-shadow:1px 2px 3px rgba(60,40,20,.25);
-  transform:translate(calc(var(--k)*3px),calc(var(--k)*3px)) rotate(calc(var(--sg)*var(--k)*.4deg));transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.rk-ly{position:absolute;inset:0;
+  transform:translate(calc(var(--k)*3px),calc(var(--k)*3px)) rotate(calc(var(--sg)*var(--k)*.4deg));}
 .rk-all .rk-st:hover .rk-ly{transform:translate(calc(var(--k)*8px),calc(var(--k)*2px)) rotate(calc(var(--sg)*var(--k)*1.3deg))}
 .rk-top{position:absolute;inset:0;box-sizing:border-box;padding:24px 18px 18px;background:linear-gradient(100deg,#fbf5ea,#f2e7d4);
   box-shadow:1px 2px 3px rgba(60,40,20,.28),10px 16px 24px -8px rgba(60,40,20,.38);display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
@@ -186,20 +186,20 @@ html.rk-on .ws-left{z-index:2147483070!important}
 /* (measured against the writing sheet: the desk's light alone gives its colour by day; at night a touch warmer and lighter) */
 /* v282: the night's paper is a layer of its own that comes in slowly with the room (the sheets' backgrounds were swapped at once: the
    fan changed its colour at a jump from evening to night) */
-.rk-board .rk-in::before{content:"";position:absolute;inset:0;pointer-events:none;background:#e9e2d8 url("../../assets/keeper/sheet-paper.jpg") center/cover;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+.rk-board .rk-in::before{content:"";position:absolute;inset:0;pointer-events:none;background:#e9e2d8 url("../../assets/keeper/sheet-paper.jpg") center/cover;opacity:0;}
 html.sh-shell.sh-is-night .rk-board .rk-sh:not(.mid) .rk-in::before{opacity:1}
 html.rk-ltx .rk-board .rk-in::before{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 /* all the chapters: the stack's own plate goes too */
 html.rk-all-on .ws-left .ws-tabs{opacity:0!important;transition:opacity .3s ease}
 /* the stacks' sheets: at night their shadow is the lamp's dark, not brown */
-html.sh-shell.sh-is-night .rk-ly{box-shadow:0 1px 3px rgba(0,0,0,.55)}
+html.sh-shell.sh-is-night .rk-ly{}
 html.sh-shell.sh-is-night .rk-sh .rk-lt{opacity:.9}
 /* at night the editor's sheet is a shade warmer under the lamp */
-.rk-sh .rk-in::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:7;mix-blend-mode:multiply;background:rgb(255,247,235);opacity:0;transition:opacity .5s ease}
+.rk-sh .rk-in::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:7;mix-blend-mode:multiply;background:rgb(255,247,235);opacity:0;}
 html.sh-shell.sh-is-night .rk-sh .rk-in::after{opacity:1}
 /* the stacks' lower sheets lie deeper, each a little darker than the one above it (as the editor's stack): no pale edges */
-.rk-ly{background-color:#e9dcc5;box-shadow:inset 0 0 0 2000px rgba(140,118,92,calc(.1 + var(--k)*.05)),1px 2px 3px rgba(60,40,20,.25)}
-html.sh-shell.sh-is-night .rk-ly{box-shadow:inset 0 0 0 2000px rgba(55,30,10,calc(.3 + var(--k)*.06)),0 1px 3px rgba(0,0,0,.55)}
+.rk-ly{background-color:#e9dcc5;}
+html.sh-shell.sh-is-night .rk-ly{}
 
 /* v244 — the sheets under a stack's top: their depth is painted in their own paper (a shade drawn inside the sheet showed its light
    edge as a white rim when the sheets fanned); at night a darker veil comes over them slowly, as everything else; in the evening
@@ -215,7 +215,7 @@ html.sh-shell.sh-is-night .rk-nk{opacity:1}
 .rk-etop{z-index:5}
 html.sh-shell.sh-is-evening:not(.sh-is-night) :is(.rk-ely,.rk-etop){opacity:1}
 html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-ly::before,html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-top::after{opacity:0}
-.rk-all .rk-st.rk-new{transition:translate .3s ease,color 2.45s cubic-bezier(.37,0,.63,1),border-color 2.45s cubic-bezier(.37,0,.63,1)}
+.rk-all .rk-st.rk-new{}
 /* v245 — «+ глава» in the evening: as at night (it was lost in the evening's dusk) */
 html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-all .rk-st.rk-new{color:#f2e0c0;border-color:rgba(242,224,192,.6)}
 /* v245 — while all the chapters lie as stacks nothing unseen takes the hand from them: the sheets of a chapter shut a moment ago
@@ -232,10 +232,10 @@ html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-all .rk-st.rk-new,html.sh-shel
 /* v256: the middle sheet lies where the writing sheet lay, under the same lamp — so it casts the very same shadow; while both lie
    there (the first moment of the change, both ways) only the writing sheet's shadow is drawn (the two together darkened, then
    lightened), and the middle sheet's shadow never fades in or out */
-html .rk-sh.mid{--shd:1px 2px 3px rgba(60,40,20,.35),22px 18px 30px -6px rgba(60,40,20,.34),48px 36px 60px -20px rgba(60,40,20,.22),14px 8px 22px rgba(0,0,0,.42),26px 12px 40px rgba(0,0,0,.22);
+html .rk-sh.mid{
   transition:translate .25s ease,opacity .5s ease,filter .45s ease,box-shadow .3s ease}
-html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-sh.mid{--shd:1px 2px 3px rgba(60,40,20,.35),22px 18px 30px -6px rgba(60,40,20,.34),48px 36px 60px -20px rgba(60,40,20,.22),14px 8px 22px rgba(0,0,0,.42),26px 12px 40px rgba(0,0,0,.22)}
-html.sh-shell.sh-is-night .rk-sh.mid{--shd:0 2px 3px rgba(0,0,0,.6),0 34px 34px -6px rgba(0,0,0,.75),0 70px 70px -30px rgba(0,0,0,.55),14px 8px 22px rgba(0,0,0,.42),26px 12px 40px rgba(0,0,0,.22)}
+html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-sh.mid{}
+html.sh-shell.sh-is-night .rk-sh.mid{}
 html.rk-on:not(.rk-hide) .rk-sh.mid{box-shadow:none!important}
 /* v256: the chapters' list fades at its foot while more plates lie below, and at its head once scrolled down */
 .rk-tabs.rk-more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 150px),rgba(0,0,0,.35) calc(100% - 50px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 150px),rgba(0,0,0,.35) calc(100% - 50px),transparent)}
@@ -269,19 +269,19 @@ html.sh-shell.sh-is-night .rk-plate .rk-del{color:#e8c39a}
    of light from above its head, near white at the top middle, warmer and dimmer to its corners and foot (it had the beam's even
    wash, more yellow and darker below); the other sheets keep the room's beam */
 .rk-lt b.rk-pool{opacity:0;background-image:radial-gradient(ellipse 78% 74% at 50% 0%,rgba(255,250,242,0) 0%,rgba(244,222,196,.16) 32%,rgba(222,186,152,.36) 66%,rgba(186,148,116,.56) 100%),linear-gradient(rgba(186,148,116,.56),rgba(186,148,116,.56));
-  background-position:0 0,0 0;background-size:100% 100%,0 0;transition:opacity .55s ease}
+  background-position:0 0,0 0;background-size:100% 100%,0 0;}
 html.sh-shell.sh-is-night .rk-sh.mid .rk-lt b.rk-pool{opacity:1}
 html.sh-shell.sh-is-night .rk-sh.mid .rk-lt b.rk-beam{opacity:0}
 /* at night a sheet coming to the middle or leaving it changes from the beam to the pool in step with its move (the beam came back over two seconds and a half: the sheet on the pile faded slowly) */
 /* v282: the light's layers change at the room's pace always; quickly only while a sheet moves into the middle (html.rk-mv) */
-html.rk-mv .rk-sh .rk-lt b,html.rk-mv .rk-board .rk-in::before,html.rk-mv .rk-sh .rk-in::after{transition:opacity .55s ease!important}
+html.rk-mv .rk-sh .rk-lt b,html.rk-mv .rk-board .rk-in::before,html.rk-mv .rk-sh .rk-in::after{}
 /* (v282: the middle sheet keeps the writing sheet's own paper by night too — its background swapped at once made it blink) */
 html.sh-shell.sh-is-night .rk-sh.mid .rk-in::after{opacity:0}
 html.sh-shell.sh-is-night .rk-sh.mid .rk-lt{opacity:1}
 
 /* the room's light inside each sheet: a picture of the whole room, laid by the opposite of the sheet's place each frame (see place in rukopis.js) */
-.rk-lt .rk-room{position:absolute;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;pointer-events:none}
-.rk-lt .rk-room b{position:absolute;inset:0;background-position:0 0!important;background-size:100% 100%!important;background-repeat:no-repeat}
+.rk-lt .rk-room{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.rk-lt .rk-room b{position:absolute;inset:0;background-repeat:no-repeat}
 
 /* v266 — «все главы» in the bar of a chapter: a small key beside the chapter's name; the first times it glows softly */
 .wc .t .rk-allk{all:unset;flex:none;pointer-events:auto;position:relative;z-index:3;display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding:3px 12px 3px 10px;border-radius:14px;cursor:pointer;
@@ -303,7 +303,7 @@ html.sh-shell.sh-is-night .wc .t .rk-allk:hover{background:rgba(255,220,170,.12)
 .rk-sh,.rk-sh *,.rk-all,.rk-all *,.ms-flyer,.ms-flyer *{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 /* v277: the plates' small words read plainly in every light (they were pale by day and the count stood past the plate's edge);
    «+ глава» is seen in the evening too */
-.rk-tab b{font-weight:600;font-size:10.5px;letter-spacing:.07em;color:#4a311c}
+.rk-tab b{font-weight:600;font-size:10.5px;color:#4a311c}
 .rk-tab b span{letter-spacing:.02em}
 .rk-tab.cur b{color:#7a3e10}
 html.sh-shell.sh-is-night .rk-tab b{color:#dcc39b}
@@ -314,8 +314,8 @@ html.sh-shell.sh-is-night .rk-tab.rk-tabnew{background:none}
 .rk-tab b{letter-spacing:.035em}
 /* v277: one sheet in the middle casts the writing sheet's own shadow only — warm and soft by day and in the evening, as in the
    editor (the two black falls of the pile under it made it much darker though the sheet lies alone) */
-html .rk-sh.mid,html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-sh.mid{--shd:1px 2px 3px rgba(60,40,20,.35),22px 18px 30px -6px rgba(60,40,20,.34),48px 36px 60px -20px rgba(60,40,20,.22),14px 8px 22px rgba(0,0,0,0),26px 12px 40px rgba(0,0,0,0)}
-html.sh-shell.sh-is-night .rk-sh.mid{--shd:0 2px 3px rgba(0,0,0,.6),0 34px 34px -6px rgba(0,0,0,.75),0 70px 70px -30px rgba(0,0,0,.55),14px 8px 22px rgba(0,0,0,0),26px 12px 40px rgba(0,0,0,0)}
+html .rk-sh.mid,html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-sh.mid{}
+html.sh-shell.sh-is-night .rk-sh.mid{}
 /* v277: the bar's keys that «Рукопись» and «Книга» do not use fade away and back (they went at a jump) */
 .wc [data-c="mic"],.wc [data-c="aa"],.wc [data-c="add"],.wc .t b .ed{transition:opacity .35s ease}
 html.rk-on .wc [data-c="mic"],html.rk-on .wc [data-c="aa"],html.rk-on .wc [data-c="add"],html.rk-on .wc .t b .ed,
@@ -324,7 +324,7 @@ html.bk-on .wc .bkc{animation:wcKeyIn .45s ease both}
 @keyframes wcKeyIn{from{opacity:0}}
 /* v277: every sheet of the fan takes the room's light at the room's own pace (the far ones changed at once, the lamp's tint on the
    sheets came in half a second — they darkened first and the room caught up) */
-.rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)!important}
+.rk-sh .rk-in::after{}
 .rk-sh .rk-lt{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 /* (while the light changes — html.rk-ltx, rukopis.js — the lamp's pool and beam too; between sheets they stay quick) */
 /* (v282: replaced below by the crossing curves) */
@@ -414,7 +414,7 @@ html.sh-shell.sh-is-night .rk-sh.rk-piling.rk-pb{--shd:0 calc(2px / var(--sc,1))
 .rk-hy .hy-left{overflow:hidden}
 .rk-hy .hy-grid{position:absolute;left:0;top:0;width:100%;transition:opacity .35s ease}
 .rk-hy.busy .hy-grid,.rk-hy.busy .hy-sp{opacity:.55;transition:opacity .25s ease}
-.rk-hy .hy-th{position:absolute;display:flex;background:#fbf7ef;box-shadow:1px 2px 5px rgba(60,40,20,.3);cursor:grab;transition:translate .25s ease,opacity .25s ease,box-shadow .25s ease}
+.rk-hy .hy-th{position:absolute;display:flex;background:#fbf7ef;box-shadow:1px 2px 5px rgba(60,40,20,.3);cursor:grab;}
 .rk-hy .hy-th .hy-p{position:relative;flex:1;height:100%;overflow:hidden}
 /* v355: a little page out of sight is not laid out (on a big book «Рукопись» laid out every page of every little spread — 8–9 thousand
    boxes — on each arrival; only the rows on the screen are now, the others as the wheel brings them) */
@@ -424,7 +424,7 @@ html.sh-shell.sh-is-night .rk-sh.rk-piling.rk-pb{--shd:0 calc(2px / var(--sc,1))
 .rk-hy .hy-th.single>.bk-lt{left:50%}
 .rk-hy .hy-th .bd-page-mini{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#fbf7ef}
 .rk-hy .hy-th .bd-page-mini .page-canvas{position:absolute;transform-origin:0 0}
-.rk-hy .hy-th.cur{outline:2px solid #c49a54;outline-offset:4px}
+.rk-hy .hy-th.cur{outline-offset:4px}
 .rk-hy .hy-th.taken{opacity:.35}
 /* where the hand rests: the page or the spread it would take */
 .rk-hy .hy-hz{position:absolute;top:-3px;bottom:-3px;pointer-events:none;border-radius:2px;opacity:0;transition:opacity .2s ease,left .2s ease,right .2s ease;box-shadow:0 0 0 2px rgba(196,154,84,.95),0 0 14px rgba(196,154,84,.45);z-index:9}
@@ -438,20 +438,20 @@ html.sh-shell.sh-is-night .rk-hy .hy-th em,html.sh-shell.sh-is-night .rk-hy .hy-
 html.sh-shell.sh-is-night .rk-hy .hy-cap{color:#ecd6b0}html.sh-shell.sh-is-night .rk-hy .hy-hint{color:#c9b08a}
 .rk-hy .hy-fly{z-index:50;pointer-events:none;cursor:grabbing;box-shadow:0 14px 30px rgba(40,25,10,.4);rotate:-1.5deg;opacity:.95}
 .rk-hy .hy-fly.half{display:block}.rk-hy .hy-fly.half.l .hy-tr,.rk-hy .hy-fly.half.r .hy-tl{display:none}.rk-hy .hy-fly.half .hy-p{width:100%}
-.rk-hy .hy-line{position:absolute;width:3px;border-radius:2px;background:#c49a54;box-shadow:0 0 10px rgba(196,154,84,.8);opacity:0;transition:opacity .15s ease;pointer-events:none;z-index:20}
+.rk-hy .hy-line{position:absolute;opacity:0;transition:opacity .15s ease;pointer-events:none;z-index:20}
 .rk-hy .hy-line.on{opacity:1}
-.rk-hy .hy-sp{position:absolute;display:flex;isolation:isolate;cursor:pointer;box-shadow:0 10px 26px rgba(40,25,10,.28);transition:opacity .25s ease}
-.rk-hy .hy-sp.single .hy-L{visibility:hidden}.rk-hy .hy-sp.single{box-shadow:none}.rk-hy .hy-sp.single .hy-R{box-shadow:0 10px 26px rgba(40,25,10,.28)}
+.rk-hy .hy-sp{position:absolute;display:flex;isolation:isolate;}
+.rk-hy .hy-sp.single .hy-L{visibility:hidden}.rk-hy .hy-sp.single{}.rk-hy .hy-sp.single .hy-R{box-shadow:0 10px 26px rgba(40,25,10,.28)}
 .rk-hy .hy-cap{position:absolute;left:0;right:0;text-align:center;font:500 15px 'CormorantCy',serif;letter-spacing:.14em;text-transform:uppercase;color:#4a3020;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
 .rk-hy .hy-cap i{text-transform:none;letter-spacing:.04em;font-size:17px}
 .rk-hy .hy-hint{position:absolute;left:0;right:0;text-align:center;font:italic 14px 'CormorantCy',serif;color:#6a4a2e;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
 /* the writing desk's left plate and its cords go with the stack (nothing of it stands over the spreads) */
 html.rk-on .ws-left{opacity:0!important;transition:opacity .45s ease!important;pointer-events:none!important}
 /* v317: the neighbours part softly; the light lies from where each little spread is, moved only by the wheel */
-.rk-hy .hy-th{transition:translate .32s cubic-bezier(.22,.7,.3,1),rotate .32s cubic-bezier(.22,.7,.3,1),opacity .25s ease,box-shadow .25s ease}
+.rk-hy .hy-th{}
 .rk-hy .hy-grid{will-change:transform}
 .rk-hy .hy-th>.bk-lt{background-position:calc(2px - var(--tx,0px)) calc(2px - var(--ty,0px) + var(--off,0px))!important}
-.rk-hy .hy-th.sw0 .hy-hz,.rk-hy .hy-th.sw1 .hy-hz{opacity:1;box-shadow:0 0 0 2px rgba(196,154,84,.95),0 0 18px rgba(196,154,84,.6)}
+.rk-hy .hy-th.sw0 .hy-hz,.rk-hy .hy-th.sw1 .hy-hz{opacity:1;}
 .rk-hy .hy-th.sw0 .hy-hz{left:-3px;right:50%}.rk-hy .hy-th.sw1 .hy-hz{left:50%;right:-3px}
 .rk-hy .hy-th.single.sw1 .hy-hz{left:50%}
 .rk-hy .hy-th.sw0 .hy-tl,.rk-hy .hy-th.sw1 .hy-tr{transform:scale(.94);transition:transform .25s ease}
@@ -468,13 +468,13 @@ html.sh-shell.sh-is-night .rk-hy .hy-empty{border-color:rgba(230,196,138,.45)}ht
 .rk-hy .hy-open:hover{background:rgba(196,154,84,.16);color:#3a2614}
 html.sh-shell.sh-is-night .rk-hy .hy-open{color:#e6c48a}html.sh-shell.sh-is-night .rk-hy .hy-open:hover{color:#f3dcb0}
 .rk-hy,.rk-hy *{-webkit-user-select:none;user-select:none}
-html.hy-carry,html.hy-carry *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
+html.hy-carry,html.hy-carry *{-webkit-user-select:none!important;user-select:none!important;}
 /* v318: the neighbours part slowly and softly; a little spread rises a little under the hand and goes down when pressed */
-.rk-hy .hy-th{transition:translate .55s cubic-bezier(.22,.75,.25,1),rotate .55s cubic-bezier(.22,.75,.25,1),scale .22s ease,opacity .3s ease,box-shadow .3s ease}
+.rk-hy .hy-th{}
 .rk-hy .hy-th[data-i]:hover{box-shadow:2px 6px 14px rgba(60,40,20,.32)}
 .rk-hy .hy-th.single[data-i]:hover{box-shadow:none}.rk-hy .hy-th.single[data-i]:hover .hy-tr{box-shadow:2px 6px 14px rgba(60,40,20,.32)}
 .rk-hy .hy-th.pressed{scale:.97;box-shadow:0 1px 3px rgba(60,40,20,.3)!important}
-.rk-hy .hy-sp{transition:opacity .25s ease,scale .22s ease,box-shadow .3s ease}
+.rk-hy .hy-sp{}
 .rk-hy .hy-sp:hover{box-shadow:0 14px 34px rgba(40,25,10,.34)}
 .rk-hy .hy-sp:active{scale:.985;box-shadow:0 6px 16px rgba(40,25,10,.3)}
 .rk-hy .hy-grid{overflow:visible}
@@ -484,7 +484,7 @@ html.hy-carry,html.hy-carry *{-webkit-user-select:none!important;user-select:non
 /* v320 — «Рукопись» is where the book is put together: at the middle, under the logo, a brass plate as high as the room under the
    bar (as far from the bar as from the screen's foot) with the keys of the top row: photo, episode, sheet, document, part, chapter;
    then to the editor and away. A key pressed puts the new thing after the chosen spread; carried between the little spreads — where it is let go */
-.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf,.hy-nice) .k{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:var(--s,44px);height:var(--s,44px);border-radius:50%;border:0;padding:0;background:none;cursor:pointer;color:var(--ink);transition:color 2.45s cubic-bezier(.37,0,.63,1),opacity .9s ease,transform 70ms ease}
+.rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf,.hy-nice) .k{width:var(--s,44px);height:var(--s,44px);border-radius:50%;border:0;padding:0;background:none;color:var(--ink);}
 .rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf,.hy-nice).is-night .k{color:var(--ink-night)}
 .rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf,.hy-nice) .k:active{translate:0 3px}
 .rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf,.hy-nice) .k::before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(145deg,var(--metal1) 0%,var(--metal2) 24%,var(--metal3) 62%,var(--metal4) 100%);box-shadow:inset 0 1px 0 rgba(255,246,228,.35),inset 0 -1px 0 rgba(63,43,29,.42),0 2px 0 rgba(62,42,29,.56),0 6px 10px rgba(0,0,0,.24)}
@@ -559,7 +559,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-fs-k{color:#d9b27a}
 html.sh-shell.sh-is-night .rk-hy .hy-fs-add{border-color:#9b7b52;color:#d9c29c;background:rgba(255,240,210,.05)}
 html.sh-shell.sh-is-night .rk-hy .hy-fc span{color:#d9c29c}
 html.sh-shell.sh-is-night .rk-hy .hy-fc.cur span{color:#f0cf8e}
-.rk-hy .hy-fs-ghost{position:fixed;z-index:60;pointer-events:none;rotate:-4deg;border:4px solid #fbf6ec;border-radius:2px;box-shadow:0 14px 28px rgba(40,25,10,.45)}
+.rk-hy .hy-fs-ghost{position:fixed;pointer-events:none;rotate:-4deg;border:4px solid #fbf6ec;border-radius:2px;box-shadow:0 14px 28px rgba(40,25,10,.45)}
 /* where a photograph of the row will lie: the page itself is outlined */
 .rk-hy .hy-th.hy-tgt::after{content:"";position:absolute;top:-3px;bottom:-3px;width:50%;border:2.5px dashed #b07a2c;border-radius:4px;background:rgba(214,170,98,.2);pointer-events:none;z-index:6}
 .rk-hy .hy-th.hy-tgt.tg0::after{left:-3px}.rk-hy .hy-th.hy-tgt.tg1::after{right:-3px}
@@ -568,7 +568,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-fc.cur span{color:#f0cf8e}
 /* the card, large, its back in plain letters */
 /* once turned, the back lies flat (a turned 3-D plane loses the pointer to the thumbnails under it) */
 /* ——— v322: «Композиции разворота» over the big spread: thin at rest, open on the press */
-.rk-hy .hy-cp{position:absolute;z-index:3;box-sizing:border-box;display:flex;align-items:center;gap:14px;border-radius:18px;padding:0 14px 0 18px;isolation:isolate;pointer-events:auto;overflow:hidden;font-family:'CormorantCy',Georgia,serif;cursor:pointer;
+.rk-hy .hy-cp{position:absolute;z-index:3;box-sizing:border-box;display:flex;gap:14px;border-radius:18px;padding:0 14px 0 18px;isolation:isolate;pointer-events:auto;overflow:hidden;font-family:'CormorantCy',Georgia,serif;cursor:pointer;
   border:3px solid transparent;background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box;
   box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 3px 7px rgba(70,45,25,.4),0 5px 10px rgba(60,40,20,.26)}
 .rk-hy .hy-cp.open{cursor:default;align-items:stretch;padding-top:8px;padding-bottom:6px}
@@ -579,9 +579,9 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp::before{opacity:1}
 .rk-hy .hy-cp-rail{flex:1;min-width:0;height:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;display:none}
 .rk-hy .hy-cp-rail::-webkit-scrollbar{display:none}
 .rk-hy .hy-cp.open .hy-cp-rail{display:block}
-.rk-hy .hy-cp-in{display:flex;gap:14px;align-items:flex-start;height:100%;padding:0 2px}
+.rk-hy .hy-cp-in{display:flex;gap:14px;height:100%;padding:0 2px}
 .rk-hy .hy-cv{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;cursor:pointer;font:inherit}
-.rk-hy .hy-cv-p{display:flex;height:var(--ch,70px);aspect-ratio:var(--sar,2/1);background:#fbf6ec;border-radius:2px;overflow:hidden;box-shadow:0 1px 1px rgba(0,0,0,.25),0 3px 8px rgba(60,40,20,.28);transition:box-shadow .3s ease,transform .3s ease}
+.rk-hy .hy-cv-p{display:flex;height:var(--ch,70px);aspect-ratio:var(--sar,2/1);background:#fbf6ec;border-radius:2px;overflow:hidden;box-shadow:0 1px 1px rgba(0,0,0,.25),0 3px 8px rgba(60,40,20,.28);}
 .rk-hy .hy-cv-p>i{position:relative;flex:1;overflow:hidden;font-style:normal}
 .rk-hy .hy-cv.single .hy-cv-p>i:first-child{visibility:hidden}
 .rk-hy .hy-cv.wait .hy-cv-p{background:repeating-linear-gradient(135deg,#f6eedf 0 8px,#efe4cf 8px 16px);opacity:.75}
@@ -618,8 +618,8 @@ html.sh-shell:is(.sh-is-night,.sh-is-evening) .rk-hy .hy-kite img{filter:sepia(.
 /* the spread's line under it now, the leaf keys at its corners; «открыть в редакторе» is a double click on the spread */
 .rk-hy .hy-open{display:none!important}
 .rk-hy .hy-sp{transition:opacity .25s ease,scale .42s cubic-bezier(.3,.7,.3,1);cursor:default}
-.rk-hy .hy-lf{position:absolute;z-index:2;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;font:300 28px/1 Georgia,serif;color:#5a3a20;cursor:pointer;padding:0 0 3px;
-  background:radial-gradient(circle at 40% 35%,#fbf1dc,#e3c99d 70%,#c9a46e);box-shadow:0 0 0 2px #a07446,0 3px 7px rgba(60,40,20,.35);transition:opacity .3s ease,transform .15s ease;pointer-events:auto}
+.rk-hy .hy-lf{position:absolute;z-index:2;border-radius:50%;border:0;display:grid;place-items:center;font:300 28px/1 Georgia,serif;color:#5a3a20;cursor:pointer;
+  background:radial-gradient(circle at 40% 35%,#fbf1dc,#e3c99d 70%,#c9a46e);box-shadow:0 0 0 2px #a07446,0 3px 7px rgba(60,40,20,.35);pointer-events:auto}
 .rk-hy .hy-lf:active{transform:scale(.93)}
 .rk-hy .hy-lf.off{opacity:.3;pointer-events:none}
 html.sh-shell.sh-is-night .rk-hy .hy-lf{background:radial-gradient(circle at 40% 35%,#4a3f33,#2c241c 70%,#1d1813);color:#e7cfa4;box-shadow:0 0 0 2px #7a5a36,0 3px 7px rgba(0,0,0,.5)}
@@ -648,7 +648,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp-no{color:#e7cfa4;border-color:rgba(217,1
 .rk-hy .hy-cp-t i{font-style:italic}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-t{color:#e2cba4}
 .rk-hy .hy-cp-in{align-items:center}
-.rk-hy .hy-cp.none .hy-cp-ask{opacity:.55}
+.rk-hy .hy-cp.none .hy-cp-ask{}
 .rk-hy .hy-lf{transition:opacity .3s ease,transform .2s ease}
 .rk-hy .hy-lf:hover{transform:scale(1.08)}
 /* v323: the cards stand in the middle of the plate — their names show over their foot on hover (they pushed the cards up) */
@@ -663,7 +663,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-cv em{background:rgba(40,30,20,.9)}
 
 /* v324: the photo card as the editor's — the photograph in a white margin, its back on the sheet's paper; the same flight and turn */
 /* v324: the very photograph a carried one will take the place of; the other one on its page steps back */
-.rk-hy img.hy-slot{outline:3px solid rgba(214,168,88,.95);outline-offset:-3px;box-shadow:0 0 0 9999px rgba(0,0,0,0);filter:brightness(1.06);transition:outline-color .15s ease,filter .15s ease}
+.rk-hy img.hy-slot{box-shadow:0 0 0 9999px rgba(0,0,0,0);transition:outline-color .15s ease,filter .15s ease}
 .rk-hy .hy-slotpg img[data-frame-photo]:not(.hy-slot){filter:brightness(.82) saturate(.8);transition:filter .2s ease}
 .rk-hy .hy-cue{position:fixed;z-index:2147483150;pointer-events:none;font:italic 15px 'CormorantCy',Georgia,serif;color:#4a2e16;background:rgba(251,245,232,.95);border:1px solid rgba(168,122,69,.6);border-radius:12px;padding:2px 11px;box-shadow:0 2px 6px rgba(40,25,10,.25);opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease}
 .rk-hy .hy-cue.on{opacity:1;transform:none}
@@ -722,7 +722,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-cap .hy-epf{color:#e8cf9f;background:rgba(4
 .rk-hy .hy-cp-t .hy-epf:hover{background:rgba(255,248,234,.95);box-shadow:0 0 0 1px rgba(150,105,55,.6)}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-t .hy-epf{color:#e8cf9f;background:rgba(40,30,20,.5);box-shadow:0 0 0 1px rgba(232,200,150,.3)}
 /* v328: the photo's own tools — a lock and a cross, where it lies */
-.rk-hy .hy-fc.locked::after,.rk-hy .hy-lkm::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#7a5634 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf6ec' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='6' y='11' width='12' height='9' rx='1.5'/%3E%3Cpath d='M9 11V8a3 3 0 0 1 6 0v3'/%3E%3C/svg%3E") center/12px no-repeat;box-shadow:0 1px 4px rgba(40,25,10,.35)}
+.rk-hy .hy-fc.locked::after,.rk-hy .hy-lkm::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#7a5634 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf6ec' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='6' y='11' width='12' height='9' rx='1.5'/%3E%3Cpath d='M9 11V8a3 3 0 0 1 6 0v3'/%3E%3C/svg%3E") center/12px no-repeat;}
 .rk-hy .hy-fc.locked::after{left:5px;top:5px}
 .rk-hy .hy-fc.locked img{outline:1.5px solid rgba(122,86,52,.75);outline-offset:-4px}
 .rk-hy .hy-lkm{position:absolute;z-index:40;pointer-events:none;outline:1.5px solid rgba(122,86,52,.7);outline-offset:-3px;animation:hyLk .4s ease both}
@@ -753,7 +753,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp-t .hy-epf{color:#e8cf9f;background:rgba(
 html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shb.t0{background:#d9b27a}html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shb.t1{background:#b9c49a}
 html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shn.t0{color:#e6c48a}html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shn.t1{color:#cdd6ae}
 .rk-hy .hy-th.hy-same>.hy-shb{opacity:1;height:4px}
-.rk-hy .hy-th.hy-same{box-shadow:0 0 0 2px rgba(196,150,86,.55),0 8px 20px rgba(60,40,20,.18)}
+.rk-hy .hy-th.hy-same{}
 /* v329: what a change touched glows a moment */
 .rk-hy .hy-th{transition:translate .55s cubic-bezier(.22,.75,.25,1),rotate .55s cubic-bezier(.22,.75,.25,1),scale .22s ease,opacity .3s ease,box-shadow .9s ease}
 .rk-hy .hy-th.hy-chg{box-shadow:0 0 0 3px rgba(222,170,86,.85),0 0 26px 6px rgba(240,196,110,.55)}
@@ -786,7 +786,7 @@ html.hy-bigon .hy-cue{opacity:0!important}
 .rk-hy .hy-phx.swing .hk{animation:hyKeySwing 1.6s cubic-bezier(.37,0,.63,1) both}
 .rk-hy .hy-phx.swing .hk.rmk{animation-delay:.08s}
 @keyframes hyKeySwing{0%{transform:translateY(-14px) rotate(0)}22%{transform:translateY(0) rotate(5deg)}44%{transform:rotate(-3.5deg)}64%{transform:rotate(2deg)}82%{transform:rotate(-.8deg)}100%{transform:rotate(0)}}
-.rk-hy .hy-phx .th{position:absolute;left:50%;top:0;width:1.5px;height:20px;margin-left:-.75px;background:linear-gradient(#5a3d22,#a7794a);opacity:.85;box-shadow:0 0 1px rgba(255,240,210,.6)}
+.rk-hy .hy-phx .th{position:absolute;left:50%;top:0;height:20px;background:linear-gradient(#5a3d22,#a7794a);box-shadow:0 0 1px rgba(255,240,210,.6)}
 .rk-hy .hy-phx .k{position:absolute;left:0;top:18px;bottom:auto;transform:none;width:40px;height:40px;--s:40px}
 .rk-hy .hy-phx .k:hover{translate:0 1px}
 .rk-hy .hy-phx .k svg{width:50%;height:50%;overflow:visible}
