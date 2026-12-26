@@ -152,7 +152,7 @@
     else if(res&&paint.cu===uid&&paint.cn>0&&res.n>paint.cn&&window.OCHERKI_PAPER){try{const r2=(window.__ocherkiPeekLocal||window.__ocherkiPeekPage)?.(uid,ratio,res.n-1,false);if(r2){res=r2;fresh=true;}}catch(_){}}
     if(res){paint.cu=uid;paint.cn=res.n||1;}
     const host=pane.querySelector('.wp-host');
-    count=res?.n||1;pg.classList.toggle('on',count>1);if(res){pick=res.k;pg.querySelector('span').textContent=`${res.k+1} из ${count}`;pg.querySelector('[data-pg="-1"]').disabled=res.k<=0;pg.querySelector('[data-pg="1"]').disabled=res.k>=count-1;}
+    count=res?.n||1;pg.classList.toggle('on',count>1);if(res){pick=res.k;pg.querySelector('span').textContent=`${res.k+1} из ${count}`;{const p0=pg.querySelector('[data-pg="-1"]'),p1=pg.querySelector('[data-pg="1"]');if(p0.disabled!==(res.k<=0))p0.disabled=res.k<=0;if(p1.disabled!==(res.k>=count-1))p1.disabled=res.k>=count-1;}}
     if(!res)kid(false);
     if(res){const key=uid+'|'+(res.pageNo||'')+'|'+res.k;/* v291: every other page shown — another sheet, the sheet scrolled onto its next page, ‹ › — comes down onto the last one; the same page laid anew («обновить») does not */if(paint.key&&key!==paint.key&&window.OCHERKI_PAPER)fresh=true;swapHost.mark=key===paint.key;paint.key=key;swapHost.turn=fresh;swapHost(res.html);swapHost.mark=false;swapHost.turn=false;shown=res.spread;pane.querySelector('.wp-cap').textContent=res.sample?'образец · так ляжет, когда напишете':`так ляжет в книге${res.pageNo?' · страница '+res.pageNo:''}`;
 }

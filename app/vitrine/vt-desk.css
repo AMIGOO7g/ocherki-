@@ -211,7 +211,7 @@ html.vt[data-vtm] .oc-chpick.oc-chpick,html.vt[data-vtm] .oc-chpick.oc-chpick.on
 .vt-mveil{position:fixed;inset:0;z-index:2147483150;pointer-events:none;background:rgba(18,28,22,.24);opacity:0;transition:opacity .45s ease}
 html.vt-menu .vt-mveil{opacity:1}
 html[data-vt="g"] .vt-mveil{background:rgba(0,0,0,.34)}
-html.vt-menu .shell>*:not(.oc-chpick):not(.vt-bkch):not(.vt-mveil),html.vt-menu body>:is(#vtTop,#vtFrame,.vt-ledo){filter:blur(3px);transition:filter .45s ease}
+html.vt-menu .shell>*:not(.oc-chpick):not(.vt-bkch):not(.vt-mveil),html.vt-menu body>:is(#vtTop,#vtFrame,.vt-ledo,.vt-ledbox){filter:blur(3px);transition:filter .45s ease}
 /* by day a cream board with the double green line, in the evening a green one with the plates' light at its rim */
 html.vt:not([data-vt="g"]) :is(.oc-chpick,.vt-bkch){--vt-pan:#FBF8F1;--vt-panb:#173A2B;--vt-panink:#173A2B;--vt-sep:rgba(23,58,43,.14)}
 html.vt:not([data-vt="g"])[data-vtm] .oc-chpick.oc-chpick,html.vt:not([data-vt="g"]) .vt-bkch.vt-bkch{box-shadow:inset 0 0 0 6px #FBF8F1,inset 0 0 0 7.5px rgba(23,58,43,.85),inset 0 0 0 10px #FBF8F1,inset 0 0 0 10.8px rgba(23,58,43,.45),0 18px 40px rgba(20,30,22,.25),0 2px 6px rgba(20,30,22,.15)!important}
@@ -570,7 +570,7 @@ html.vt:not([data-vt="g"]) body>.vt-curt::after{background:none!important}
 html.vt body>:is(#vtTop,#vtFrame){transition:filter .45s ease}
 html.vt .vt-ledo{transition:opacity .4s cubic-bezier(.37,0,.63,1),filter .45s ease}
 html.vt body>.vt-curt{transition:width .9s cubic-bezier(.45,.05,.3,1),opacity .6s ease,filter .45s ease!important}
-html.vt.vt-nv body>:is(#vtTop,#vtFrame,.vt-ledo){filter:blur(3px)}
+html.vt.vt-nv body>:is(#vtTop,#vtFrame,.vt-ledo,.vt-ledbox){filter:blur(3px)}
 html.vt:is(.vt-nv,.vt-menu) body>.vt-curt:is(.l,.r)[class]{filter:blur(3px)!important}
 /* v365: «скрыть» stands exactly under the middle of the «так ляжет» book; the page counter moves to its right */
 html.vt[data-vtm="write"] .vt-whide{left:var(--e-pcx)!important;translate:-50% 0}
@@ -870,7 +870,7 @@ html.vt:not(#q1) .oc-ncard .ocn button:hover::after{opacity:1}
 .oc-say-veil{position:fixed;inset:0;z-index:2147483199;pointer-events:none;opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1)}
 html.vt .oc-say-veil{background:rgba(20,32,25,.10)}
 /* the screen goes soft round the word the way it does round every menu */
-html.vt.vt-say .shell>*:not(.oc-chpick):not(.vt-bkch):not(.vt-mveil),html.vt.vt-say body>:is(#vtFrame,.vt-ledo),html.vt.vt-say #vtTop>*:not(.med),html.vt.vt-say #vtFrame .vt-lamp{filter:blur(3px);transition:filter .45s ease}
+html.vt.vt-say .shell>*:not(.oc-chpick):not(.vt-bkch):not(.vt-mveil),html.vt.vt-say body>:is(#vtFrame,.vt-ledo,.vt-ledbox),html.vt.vt-say #vtTop>*:not(.med),html.vt.vt-say #vtFrame .vt-lamp{filter:blur(3px);transition:filter .45s ease}
 html.vt.vt-say:not(.vt-drape-go) .vt-drape{filter:blur(3px) drop-shadow(0 0 24px rgba(0,0,0,.42))}
 html.vt .oc-say-veil.on{opacity:1;pointer-events:auto}
 html.vt:not(#q1) .oc-say.mid{bottom:auto!important;top:50%!important;translate:-50% calc(-50% + 14px)!important;padding:26px 40px!important;font-size:21px!important;text-align:center;justify-content:center}
@@ -1010,3 +1010,6 @@ html.vt.vt-cu :is(.rk-hy,.oct-book,.bk-board,.bk-wrap,.wp-pane,#v35SheetFrame,.w
 /* v378: in the evening the lamps' light on the cloth waits too — it comes up with the lamps at the end of the entry (it stood lit before the sheet came) */
 html.vt.vt-dark0[data-vt="g"] .vt-lit{opacity:0!important}
 html.vt.vt-lampup[data-vt="g"] .vt-lit{transition:opacity 2s cubic-bezier(.37,0,.63,1)!important}
+
+/* v382: one layer for the evening lights round the plates (cut where the book lies while the compositions' plate goes under it) */
+.vt-ledbox{position:fixed;inset:0;pointer-events:none;z-index:2147483106;transition:filter .45s ease}

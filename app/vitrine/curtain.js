@@ -9,7 +9,7 @@
   {let t=null;try{t=document.createElement('canvas').getContext('webgl');}catch(_){}if(!t)return;}
   const oST=window.setTimeout.bind(window),oRAF=window.requestAnimationFrame.bind(window);
   const src=document.currentScript?.src||location.href;
-  const wurl=new URL('curtain-worker.js?v=20261225-v381',src).href;
+  const wurl=new URL('curtain-worker.js?v=20261226-v382',src).href;
   let port=null;const post=(m,tr)=>{try{port&&port.postMessage(m,tr||[]);}catch(_){}};
   /* v379: between the screens the cloth moves faster. v381: the swing back as they meet is there again (v380 took it away —
      «как железные ставни»); drawn away from the page, it no longer stutters */
@@ -46,7 +46,7 @@
      close (they used to appear from nowhere) */
   let entered=false;
   function enter(){if(entered)return;size();const w=REST[mode()];anim=true;st={t0c:now(),t0o:1e9,wF:0,wT:w,wc:w};hold=false;run();
-    const t=stillAfterTo(w);oST(()=>{anim=false;entered=true;rest();try{dispatchEvent(new Event('vt-drape-in'));}catch(_){}},t*1000);}
+    /* v382: the sheet starts to come while the curtains are still settling (it waited until they had wholly stopped) */const t=stillAfterTo(w);oST(()=>{try{dispatchEvent(new Event('vt-drape-in'));}catch(_){}},t*450);const s0=st;oST(()=>{entered=true;if(st!==s0)return;/* a close came meanwhile: it owns the curtains now */anim=false;rest();},t*1000);}
   function stillAfterTo(w){let last=0;for(let t=0;t<5;t+=1/120){for(let j=0;j<=10;j++){const y=j/10,c=spring((t-0.24*Math.pow(y,1.2))/0.95,0.72+(0.62-0.72)*y);if(Math.abs(1-c)*w>0.4){last=t;break;}}}return last+1/30;}
   function run(){send({});}
   const API={ok:false,
@@ -59,7 +59,7 @@
     busy:()=>anim};
   window.OC_DRAPE=API;
   const go=()=>{ready=true;API.ok=true;H.classList.add('vt-drape-on');st={t0c:-100,t0o:-100,wF:0,wT:0,wc:0};draw(0);
-    const t0=performance.now(),wait=()=>{if((!document.getElementById('vtStart')&&H.classList.contains('oc-shown')&&!H.classList.contains('vt-full')&&!H.classList.contains('vt-clip')&&!H.classList.contains('vt-nv'))||performance.now()-t0>60000)oST(enter,600);else oST(wait,120);};wait();};
+    const t0=performance.now(),wait=()=>{if((!document.getElementById('vtStart')&&H.classList.contains('oc-shown')&&(window.__vtLampsIn||(!H.classList.contains('vt-full')&&!H.classList.contains('vt-clip')))&&!H.classList.contains('vt-nv'))||performance.now()-t0>60000)oST(enter,80);else oST(wait,120);};wait();};
   const onMsg=e=>{const m=e.data||{};if(m.ready)go();else if(m.fail)console.warn('drape',m.fail);};
   /* on the page: the same drawing, run here (a browser that cannot give a canvas to a worker) */
   const onPage=()=>{fetch(wurl).then(r=>r.text()).then(code=>{const fake={postMessage:d=>onMsg({data:d}),requestAnimationFrame:oRAF,onmessage:null};

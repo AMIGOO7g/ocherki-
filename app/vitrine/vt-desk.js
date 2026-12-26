@@ -58,7 +58,7 @@
   // the caption row mirrors «Так ляжет»'s own caption, its ‹ 1 из 2 › and its «обновить» (stale = lit)
   function syncCap(){if(!cap)return;const t=$('.wp-cap')?.textContent?.trim()||'так ляжет в книге';const ct=cap.querySelector('.vt-cap-t');if(ct.textContent!==t)ct.textContent=t;
     const pg=$('.wp-pg'),pgs=cap.querySelector('.vt-cap-pg');pgs.classList.toggle('on',!!pg?.classList.contains('on'));const n=pg?.querySelector('span')?.textContent||'';const ps=pgs.querySelector('span');if(ps.textContent!==n)ps.textContent=n;
-    pg?.querySelectorAll('[data-pg]').forEach(b=>{const m=pgs.querySelector(`[data-pg="${b.dataset.pg}"]`);if(m)m.disabled=b.disabled;});
+    pg?.querySelectorAll('[data-pg]').forEach(b=>{const m=pgs.querySelector(`[data-pg="${b.dataset.pg}"]`);if(m&&m.disabled!==b.disabled)m.disabled=b.disabled;});
     const st=!!$('.wp-item.ref')?.classList.contains('is-stale'),op=H.classList.contains('vt-wpo');ref?.classList.toggle('stale',st);/* v362: the tab breathes from the first change until the page is opened (the page refreshes itself in the background, so «stale» alone lasts only ~2 s) */if(op)unseen=false;else if(st)unseen=true;tab?.classList.toggle('vt-pulse',unseen&&!op);}
   /* v359: one sheet in the middle; «Фото листа» fixed at its left; «Так ляжет» hidden behind a tab at the right edge. The tab slides
      the sheet to the left and lays the page at its right, nearly as tall as the sheet; «скрыть» brings the sheet back to the middle */
@@ -74,7 +74,7 @@
     setv('--e-sx',sx+'px');setv('--e-cl',colL+'px');setv('--e-ct',capT+'px');setv('--e-ch',(SB-capT)+'px');
     const pd=Math.round((P/.9-P)/2);/* v365: the page keeps the book's shape — a tall format makes it narrower, centred in its place (it stayed square) */const bw=parseFloat(H.style.getPropertyValue('--book-page-w'))||1,bh=parseFloat(H.style.getPropertyValue('--book-page-h'))||1,ar=Math.min(1,bw/bh),PWd=Math.round(P/.9*ar);setv('--e-pl',Math.round(cx-PWd/2)+'px');setv('--e-pt',pT+'px');setv('--e-ps',Math.round(P/.9)+'px');setv('--e-pw',PWd+'px');/* the pane shows its page at 90 % */
     setv('--e-capx',Math.round(pl)+'px');setv('--e-capt',Math.round(pT-CAPH-14)+'px');setv('--e-reft',Math.round(pT+P+16)+'px');setv('--e-pcx',Math.round(cx)+'px');
-    setv('--e-tabt',Math.round(g.t+g.h/2)+'px');setv('--e-bb',Math.round(g.t+g.h)+'px');if(!sedge){sedge=document.createElement('i');sedge.className='vt-sedge';document.body.appendChild(sedge);}{const css=open?`left:${Math.round(pl+P-430)}px;top:${pT}px;width:300px`:`left:${Math.round(sL+sw-260)}px;top:${g.t}px;width:300px`;if(sedge._css!==css){sedge._css=css;sedge.style.cssText=css;}}
+    /* v382: written once a frame (it was written twice, two values, each a style pass of the whole page) */if(!pgH)setv('--e-tabt',Math.round(g.t+g.h/2)+'px');setv('--e-bb',Math.round(g.t+g.h)+'px');if(!sedge){sedge=document.createElement('i');sedge.className='vt-sedge';document.body.appendChild(sedge);}{const css=open?`left:${Math.round(pl+P-430)}px;top:${pT}px;width:300px`:`left:${Math.round(sL+sw-260)}px;top:${g.t}px;width:300px`;if(sedge._css!==css){sedge._css=css;sedge.style.cssText=css;}}
     /* v375: the tab is part of the page — flush on its left edge, at its middle; closed, the two stand moved together so that only the
        tab looks out from under the right curtain */{const pn=$('.shell .wp-pane'),pg=pn?.querySelector('.wp-page');if(pn&&pg&&performance.now()>=wpAnim){const A=pn.getBoundingClientRect(),B=pg.getBoundingClientRect();if(B.width>50){const cs=getComputedStyle(pn),mv=parseFloat(cs.translate)||0;/* the pane shows its page at 90 %: the page's seen edge, against the pane's own place */pgIn=(B.left-mv)-parseFloat(cs.left);pgTop=B.top-parseFloat(cs.top);pgH=B.height;}}
       const tw=tab?.offsetWidth||46,W=innerWidth,pageL=Math.round(cx-PWd/2)+pgIn,wpx=open?0:Math.round((W-246)-pageL);
@@ -103,18 +103,24 @@
   function ledWith(e,rr,dx){const o=e._vtLed;if(!o||H.dataset.vt!=='g'||Math.abs(dx)<.5)return;o.getAnimations().forEach(a=>a.cancel());
     Object.assign(o.style,{left:Math.round(rr.left)+'px',top:Math.round(rr.top)+'px',width:Math.round(rr.width)+'px',height:Math.round(rr.height)+'px'});o._k='';
     try{o.animate([{translate:dx+'px 0px'},{translate:'0px 0px'}],{duration:1100,easing:'cubic-bezier(.55,.05,.3,1)'});}catch(_){}e._ledHold=performance.now()+1120;}
+  /* v382: the lights live in one layer over the room; while the compositions' plate goes under the book (or comes out from under it),
+     the layer is cut where the book lies — its light goes under the book with it (it ran over the page) */
+  function ledBox(){let b=document.querySelector('body>.vt-ledbox');if(!b){b=document.createElement('div');b.className='vt-ledbox';b.setAttribute('aria-hidden','true');document.body.appendChild(b);}return b;}
+  function ledHole(e,on){const b=ledBox();if(!on){b.style.clipPath='';return;}const sp=e.matches('.bk-board .bk-vars')&&document.querySelector('.bk-board .bk-spread');if(!sp){b.style.clipPath='';return;}
+    const r=sp.getBoundingClientRect(),L=Math.round(r.left),T=Math.round(r.top),R=Math.round(r.right),B=Math.round(r.bottom);
+    b.style.clipPath=`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${L}px ${T}px,${R}px ${T}px,${R}px ${B}px,${L}px ${B}px,${L}px ${T}px)`;}
   function ledSlide(e,o){const tr=e.getAnimations().filter(a=>a.playState==='running'&&/^(transform|clip-path)$/.test(a.transitionProperty||''));
     if(!tr.some(a=>a.transitionProperty==='transform'))return false;if(o._mv&&tr.every(a=>o._mv.has(a)))return true;
     const cs=getComputedStyle(e),m=new DOMMatrixReadOnly(cs.transform==='none'?undefined:cs.transform),r=e.getBoundingClientRect();
-    o.getAnimations().forEach(a=>a.cancel());o._mv=new WeakSet(tr);o._k='';
+    o.getAnimations().forEach(a=>a.cancel());o._mv=new WeakSet(tr);o._k='';ledHole(e,true);
     const opT=e.getAnimations().find(a=>a.transitionProperty==='opacity'),fin=opT?+(opT.effect.getKeyframes().slice(-1)[0]?.opacity??cs.opacity):+cs.opacity,op=(e.parentElement?effOp(e.parentElement):1)*fin;
     /* its light fades as the plate fades, in the same time (it took 1.6 s: a ring stood where the plate had gone) */if(opT){const t=opT.effect.getTiming();o.style.setProperty('transition-duration',t.duration+'ms','important');o.style.setProperty('transition-delay',Math.max(0,t.delay-(opT.currentTime||0))+'ms','important');}
     Object.assign(o.style,{left:Math.round(r.left-m.m41)+'px',top:Math.round(r.top-m.m42)+'px',width:Math.round(r.width/(m.a||1))+'px',height:Math.round(r.height/(m.d||1))+'px',borderRadius:cs.borderTopLeftRadius,opacity:Math.max(0,Math.min(1,op)).toFixed(2)});
     tr.forEach(a=>{const pr=a.transitionProperty==='clip-path'?'clipPath':'transform';const kf=a.effect.getKeyframes().map(k=>({offset:k.offset,easing:k.easing,[pr]:k[pr]}));const t=a.effect.getTiming();
-      try{const b=o.animate(kf,{duration:t.duration,delay:t.delay,easing:t.easing});b.currentTime=a.currentTime;b.onfinish=()=>{o._k='';o._mv=null;o.style.removeProperty('transition-duration');o.style.removeProperty('transition-delay');dirty=true;ask();};}catch(_){}});
+      try{const b=o.animate(kf,{duration:t.duration,delay:t.delay,easing:t.easing});b.currentTime=a.currentTime;b.onfinish=()=>{o._k='';o._mv=null;ledHole(e,false);o.style.removeProperty('transition-duration');o.style.removeProperty('transition-delay');dirty=true;ask();};}catch(_){}});
     hot=Math.max(hot,performance.now()+200);return true;}
   function ledRings(){if(H.dataset.vt!=='g'){document.querySelectorAll('.vt-ledo').forEach(e=>{e.style.opacity='0';e._k='';});return;}
-    const els=[...document.querySelectorAll(LEDSEL)];els.forEach(e=>{let o=e._vtLed;if(!o){o=e._vtLed=document.createElement('i');o.className='vt-ledo';o.setAttribute('aria-hidden','true');document.body.appendChild(o);}
+    const els=[...document.querySelectorAll(LEDSEL)];els.forEach(e=>{let o=e._vtLed;if(!o){o=e._vtLed=document.createElement('i');o.className='vt-ledo';o.setAttribute('aria-hidden','true');ledBox().appendChild(o);}
       if(e._ledHold>performance.now())return;if(ledSlide(e,o))return;
       const r=e.getBoundingClientRect(),cs=getComputedStyle(e),op=effOp(e),vis=r.width>20&&r.height>20&&op>.02;
       const k=[r.left,r.top,r.width,r.height].map(Math.round).join(',')+':'+op.toFixed(2)+(hov(e)?'h':'');if(o._k===k)return;o._k=k;
