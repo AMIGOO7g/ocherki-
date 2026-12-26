@@ -2805,7 +2805,10 @@
   // v294: found by scanning (a pattern with a counted run threw «Maximum call stack size exceeded» on a photograph of 5 MB and more,
   // as a phone's are: the spread stayed without its little picture and every variant held its own copy of every photograph)
   const B64=new Uint8Array(128);'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/='.split('').forEach(ch=>{B64[ch.charCodeAt(0)]=1;});
-  function linkOf(m){const k=m.length+'|'+m.slice(0,80)+m.slice(-80);let u=photoLinks.get(k);
+  /* v388: a little spread shows the photo's screen copy; while the copy is not ready the photo stays as it is (no link is kept for it —
+     a link once made to the original held the whole picture for good: 50 MB a photo in the little spreads of the Рукопись and the Книга) */
+  function linkOf(m){if(window.OcScreen&&!window.__ocFullPhotos&&m.length>900*1024){const c=window.OcScreen.get(m);if(c)m=c;else{window.OcScreen.want(m);return m;}}
+    const k=m.length+'|'+m.slice(0,80)+m.slice(-80);let u=photoLinks.get(k);
     if(!u){try{const i=m.indexOf(','),bin=atob(m.slice(i+1)),a=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)a[j]=bin.charCodeAt(j);u=URL.createObjectURL(new Blob([a],{type:m.slice(5,m.indexOf(';'))}));/* v325: a small photo needs no little copy — it shows at once */if(a.length<600000)(window.OC_SMALL_LINKS||(window.OC_SMALL_LINKS=new Set())).add(u);}catch(_){return m;}photoLinks.set(k,u);}return u;}
   function slimPhotos(html){const s=String(html||'');if(s.indexOf('data:image/')<0)return s;let out='',at=0,i;
     try{while((i=s.indexOf('data:image/',at))>=0){const sc=s.indexOf(';base64,',i);if(sc<0||sc-i>40){out+=s.slice(at,i+11);at=i+11;continue;}

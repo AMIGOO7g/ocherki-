@@ -32,7 +32,10 @@
     make(full).catch(()=>{try{byKey.set(keyOf(full),null);}catch(_){}}).finally(()=>{queued.delete(full);busy=false;if(queue.length)idle(pump);});}
   const OcScreen={
     get(src){if(!big(src))return null;const c=byKey.get(keyOf(src));return c||null;},
-    want(src){if(!big(src)||queued.has(src)||byKey.has(keyOf(src)))return;queued.add(src);queue.push(src);idle(pump);},
+    /* v388: a copy kept from an earlier visit is taken from the browser's store at once, not in the page's free time (the book was
+       laid out with the originals on every opening, before the copies came back: 700 MB of pictures in the Книга) */
+    want(src){if(!big(src)||queued.has(src)||byKey.has(keyOf(src)))return;queued.add(src);const k=keyOf(src);
+      idbGet(k).then(kept=>{if(kept){queued.delete(src);if(!byKey.has(k))set(k,src,kept);}else{queue.push(src);idle(pump);}});},
     scan(value){(function walk(v){if(typeof v==='string'){if(big(v))OcScreen.want(v);}else if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')for(const x of Object.values(v))walk(x);})(value);},
     // a copy of a structure where each original photo stands as its screen copy (when one is ready)
     /* v325: walked as objects — a photo not yet copied stays the same string, shared, not copied (through JSON the whole book with
@@ -118,5 +121,16 @@
   function tpump(){if(tbusy||!tq.length)return;tbusy=true;const it=tq.shift(),[k,src,long]=it;
     tmake(k,src,long).catch(e=>{if(e===LATER){tq.push(it);return;}tinies.set(k,src);}).finally(()=>{tbusy=false;clearTimeout(tT);tT=setTimeout(()=>{try{window.dispatchEvent(new Event('oc-tiny'));}catch(_){}},tq.length?400:30);if(tq.length)setTimeout(tpump,tq.every(x=>(tries.get(x[0])||0)>0&&!tinies.get(x[0]))?350:0);});}
   window.addEventListener('oc-copy',()=>setTimeout(tpump,0));
+  /* v388: a page of the book already drawn with an original photo takes its screen copy as soon as the copy is ready — only the drawn
+     pages of the book (.page-canvas: the Книга, the little spreads, «Так ляжет»); the editor and the photo strips keep their originals.
+     The PDF is unaffected: it is written from the pages' HTML through OcScreen.full, which puts every original back. */
+  {let T=0;const isBig=u=>big(u),swapIn=root=>{if(window.__ocFullPhotos||!root||!root.querySelectorAll)return;
+      root.querySelectorAll('.page-canvas img').forEach(im=>{const u=im.getAttribute('src');if(!isBig(u))return;const c=OcScreen.get(u);if(c)im.setAttribute('src',c);else OcScreen.want(u);});
+      root.querySelectorAll('.page-canvas [style*="data:image/"]').forEach(el=>{const st=el.getAttribute('style');const m=st.match(/url\((["']?)(data:image\/[^"')]+)\1\)/g);if(!m)return;let out=st,ch=false;
+        m.forEach(x=>{const u=x.replace(/^url\((["']?)|["']?\)$/g,'');if(!isBig(u))return;const c=OcScreen.get(u);if(c){out=out.split(u).join(c);ch=true;}else OcScreen.want(u);});if(ch)el.setAttribute('style',out);});},
+    later=()=>{clearTimeout(T);T=setTimeout(()=>requestAnimationFrame(()=>swapIn(document)),160);};
+    window.addEventListener('oc-copy',later);
+    const go=()=>{try{new MutationObserver(ms=>{for(const m of ms)if(m.addedNodes.length){later();return;}}).observe(document.body,{childList:true,subtree:true});}catch(_){}later();};
+    if(document.body)go();else document.addEventListener('DOMContentLoaded',go);}
   window.OcScreen=OcScreen;
 })();

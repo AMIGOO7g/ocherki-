@@ -50,11 +50,13 @@
     return true;}
   // the column shows the open sheet's photographs (the same ones the sheet's card opens)
   let sig='',unseen=false;
+  {let t=0;window.addEventListener('oc-copy',()=>{clearTimeout(t);t=setTimeout(()=>{sig='';fillCol();},200);});}/* v388: a screen copy that comes later replaces the original in the column */
   function fillCol(){if(!col)return;const o=OC();let list=[];try{list=o?.sheetPhotos?.()||[];}catch(_){}
     const can=!!FD()?.getElementById('activeSheet')?.classList.contains('oc-can-photo');
     const s=(can?1:0)+'|'+list.map(r=>(r.id||'')+':'+String(r.src).slice(-24)).join(',');if(s===sig)return;sig=s;
     col.classList.toggle('no-photo',!can);
-    col.querySelector('.vt-col-list').innerHTML=list.map(r=>`<img data-id="${String(r.id||'').replace(/"/g,'&quot;')}" src="${String(r.src).replace(/"/g,'%22')}" alt="" draggable="false">`).join('');}
+    /* v388: the column shows the photo's screen copy (the original was decoded whole for a little picture); the photo is known by its id */const scr=u=>{const O=window.OcScreen;if(!O)return u;const c=O.get(u);if(c)return c;O.want(u);return u;};
+    col.querySelector('.vt-col-list').innerHTML=list.map(r=>`<img data-id="${String(r.id||'').replace(/"/g,'&quot;')}" src="${String(scr(r.src)).replace(/"/g,'%22')}" alt="" draggable="false">`).join('');}
   // the caption row mirrors «Так ляжет»'s own caption, its ‹ 1 из 2 › and its «обновить» (stale = lit)
   function syncCap(){if(!cap)return;const t=$('.wp-cap')?.textContent?.trim()||'так ляжет в книге';const ct=cap.querySelector('.vt-cap-t');if(ct.textContent!==t)ct.textContent=t;
     const pg=$('.wp-pg'),pgs=cap.querySelector('.vt-cap-pg');pgs.classList.toggle('on',!!pg?.classList.contains('on'));const n=pg?.querySelector('span')?.textContent||'';const ps=pgs.querySelector('span');if(ps.textContent!==n)ps.textContent=n;
