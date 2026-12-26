@@ -254,7 +254,7 @@
 })();
 /* v384: the PDF girl's place — on the lower edge of the window, between the left curtain and the photographs' plate */
 (function(){const H=document.documentElement;const put=()=>{const g=document.querySelector('.bk-girl');if(!g||!H.classList.contains('vt'))return;if(!g.classList.contains('pdf')){if(g.classList.contains('vt-gl'))g.classList.remove('vt-gl');g.style.removeProperty('left');g.style.removeProperty('top');return;}
-  const w=document.querySelector('#vtFrame .win'),st=document.querySelector('.bk-stripv');if(!w)return;const W=w.getBoundingClientRect(),sl=st&&st.getClientRects().length?st.getBoundingClientRect().left:W.left+W.width*.24;
+  const w=document.querySelector('#vtFrame .win');if(!w)return;const W=w.getBoundingClientRect();
   if(!g.classList.contains('vt-gl'))g.classList.add('vt-gl');const im=g.querySelector('img'),ih=im?im.getBoundingClientRect().height||200*1.54:308,gr=g.getBoundingClientRect();
-  g.style.setProperty('left',Math.round(sl-130-gr.width/2)+'px','important');g.style.setProperty('top',Math.round(W.bottom-gr.height+ih*(1-.834))+'px','important');};
+  /* v389: on the medallion's axis, above the book's name (the height as it was) */const md=document.querySelector('#vtTop .med'),M=md&&md.getClientRects().length?md.getBoundingClientRect():null,cx=M?M.left+M.width/2:W.left+W.width/2;g.style.setProperty('left',Math.round(cx-gr.width/2)+'px','important');g.style.setProperty('top',Math.round(W.bottom-gr.height+ih*(1-.834))+'px','important');};
   const go=()=>{const g=document.querySelector('.bk-girl');if(!g){setTimeout(go,500);return;}new MutationObserver(put).observe(g,{attributes:true,attributeFilter:['class']});addEventListener('resize',put);};go();})();

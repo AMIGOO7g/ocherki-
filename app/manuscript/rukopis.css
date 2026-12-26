@@ -736,7 +736,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp-t .hy-epf{color:#e8cf9f;background:rgba(
 .rk-hy .hy-cp-ar:not(.on) button{pointer-events:none}
 .rk-hy .hy-cp-ar .l{left:-17px}.rk-hy .hy-cp-ar .r{right:-17px}
 .rk-hy .hy-cp-ar button:disabled{opacity:.25;cursor:default}
-.rk-hy .hy-cp.own .hy-cp-back{position:absolute;right:18px;bottom:-34px;z-index:3}
 .rk-hy .hy-cv.ph .hy-cv-p{background:linear-gradient(90deg,rgba(251,246,236,.5),rgba(251,246,236,.85),rgba(251,246,236,.5));background-size:200% 100%;animation:hyPh 1.4s ease-in-out infinite}
 @keyframes hyPh{from{background-position:100% 0}to{background-position:-100% 0}}
 /* v328: a document without its scan says so in «Рукопись» (never in the book): drop a photo of the document onto it */

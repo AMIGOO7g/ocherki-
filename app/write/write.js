@@ -1254,7 +1254,7 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   const note=(m,ok)=>{const n=box.querySelector('.sh-fnote');if(!n)return;n.hidden=!m;n.textContent=m||'';n.classList.toggle('bad',ok===false);};
   async function exportBook(light){const id=active();note(light==='check'?'Собираю файл для проверки…':light?'Уменьшаю фото и собираю лёгкую копию…':'Собираю книгу в файл…');
     try{await document.getElementById('v35SheetFrame')?.contentWindow?.__ocherkiPersistNow?.();}catch(_){}
-    try{let rec=await S()?.load(id);if(!rec)throw 0;if(light&&window.OcScreen)rec=light==='check'?await window.OcScreen.lighten(rec,64,.6):await window.OcScreen.lighten(rec);
+    try{let rec=await S()?.load(id,{originals:true});/* v389: the file holds the originals, not the screen copies */if(!rec)throw 0;if(light&&window.OcScreen)rec=light==='check'?await window.OcScreen.lighten(rec,64,.6):await window.OcScreen.lighten(rec);
       const title=String(rec.book?.title||'книга').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'книга',d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       const blob=new Blob([JSON.stringify({ocherkiBook:1,exportedAt:Date.now(),id,record:rec})],{type:'application/json'});
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title+' '+day+(light==='check'?' проверка':light?' лёгкая':'')+'.ocherki.json';document.body.append(a);a.click();

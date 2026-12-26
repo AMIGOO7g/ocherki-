@@ -32,14 +32,22 @@
 
   // Photos are large, so the manuscript keeps only a reference
   // («ocherki-photo:<key>») and each image is written once to its own store.
-  const PHOTO_REF = 'ocherki-photo:', written = new Set();
+  const PHOTO_REF = 'ocherki-photo:';
   const photoKey = src => `${src.length}:${src.slice(22, 86)}:${src.slice(src.length >> 1, (src.length >> 1) + 64)}:${src.slice(-64)}`;
+  /* v389: the editor keeps only the screen copy of a big photograph (about 1600 px); its original is written once, under its key, in
+     the photos store and never written again. All windows of the constructor share one register: copy → the key of its original.
+     Saving puts the original's key in place of the copy, so a copy can never take the original's place; the PDF and the book file
+     take the originals from the store. The copy itself is kept beside it («screen:<key>»), so the next visit opens with copies. */
+  const REG = (() => { try { const t = root.top; if (t && t.__ocPhotoReg) return t.__ocPhotoReg; const r = { copyRef: new Map(), written: new Set() }; if (t) t.__ocPhotoReg = r; return r; } catch (_) { return { copyRef: new Map(), written: new Set() }; } })();
+  const written = REG.written, SCREEN = 'screen:';
+  const refOf = src => typeof src !== 'string' ? null : REG.copyRef.get(src) || (src.startsWith('data:image/') && src.length > 2048 ? photoKey(src) : null);
   function detachPhotos(value, found) {
     if (Array.isArray(value)) return value.map(item => detachPhotos(item, found));
     if (value && typeof value === 'object') {
       const out = {};
       for (const [key, item] of Object.entries(value)) {
-        if (typeof item === 'string' && item.startsWith('data:image/') && item.length > 2048) { const ref = photoKey(item); found.set(ref, item); out[key] = PHOTO_REF + ref; }
+        if (typeof item === 'string' && REG.copyRef.has(item)) out[key] = PHOTO_REF + REG.copyRef.get(item);
+        else if (typeof item === 'string' && item.startsWith('data:image/') && item.length > 2048) { const ref = photoKey(item); found.set(ref, item); out[key] = PHOTO_REF + ref; }
         else out[key] = detachPhotos(item, found);
       }
       return out;
@@ -80,12 +88,14 @@
   };
   const remoteReady = serverReady.then(ok => { if (ok && !remote) remote = serverAdapter; return ok; });
 
-  async function attachPhotos(value) {
+  async function attachPhotos(value, full) {
     const refs = new Set();
     (function walk(item) { if (typeof item === 'string') { if (item.startsWith(PHOTO_REF)) refs.add(item.slice(PHOTO_REF.length)); } else if (item && typeof item === 'object') Object.values(item).forEach(walk); })(value);
     const images = new Map();
     await Promise.all([...refs].map(async ref => {
       try {
+        // v389: the screen copy when there is one (the original stays in the store until the PDF or the book file needs it)
+        if (!full) { const copy = await tx('readonly', store => store.get(SCREEN + ref), PHOTOS); if (copy) { REG.copyRef.set(copy, ref); images.set(ref, copy); written.add(ref); return; } }
         let src = await tx('readonly', store => store.get(ref), PHOTOS);
         // A photo saved on another computer comes from the account and is
         // kept locally from then on.
@@ -105,6 +115,8 @@
   // and remote copies wins on load.
   async function save(id, data) {
     const found = new Map(), record = { ...detachPhotos(data, found), savedAt: Date.now() };
+    /* v389: once, before the first save of this version, the book as it was is kept aside (its text and the keys of its photos) */
+    try { const mark = 'ocherkiBackup389:' + id; if (!root.localStorage?.getItem(mark)) { const old = await tx('readonly', store => store.get(id)); if (old) await tx('readwrite', store => store.put(old, id + BACKUP)); root.localStorage?.setItem(mark, String(Date.now())); } } catch (_) {}
     const fresh = [...found].filter(([ref]) => !written.has(ref));
     if (fresh.length) await tx('readwrite', store => { for (const [ref, src] of fresh) store.put(src, ref); }, PHOTOS);
     fresh.forEach(([ref]) => written.add(ref));
@@ -114,13 +126,13 @@
     return record.savedAt;
   }
 
-  async function load(id) {
+  async function load(id, options) {
     let local = null, cloud = null;
     await remoteReady;
     try { local = await tx('readonly', store => store.get(id)); } catch (_) { local = null; }
     if (remote) { try { cloud = await remote.load(id); } catch (_) { cloud = null; } }
     const newest = cloud && (!local || Number(cloud.savedAt) > Number(local.savedAt)) ? cloud : local;
-    return newest ? attachPhotos(newest) : null;
+    return newest ? attachPhotos(newest, !!options?.originals) : null;
   }
 
   async function remove(id) {
@@ -137,7 +149,7 @@
     try {
       await open().then(db => new Promise((resolve, reject) => {
         const t = db.transaction(STORE, 'readonly'), request = t.objectStore(STORE).openCursor();
-        request.onsuccess = () => { const cursor = request.result; if (cursor) { books.set(String(cursor.key), summary(cursor.key, cursor.value)); cursor.continue(); } };
+        request.onsuccess = () => { const cursor = request.result; if (cursor) { if (String(cursor.key).endsWith(BACKUP)) { cursor.continue(); return; } books.set(String(cursor.key), summary(cursor.key, cursor.value)); cursor.continue(); } };
         t.oncomplete = resolve; t.onerror = () => reject(t.error);
       }));
     } catch (_) {}
@@ -146,8 +158,24 @@
     return [...books.values()].sort((a, b) => b.savedAt - a.savedAt);
   }
 
+  const BACKUP = '@backup-v389';
+  // v389: the original is written (once) before its copy takes its place anywhere; resolves to its key
+  async function keep(src, copy) {
+    if (typeof src !== 'string' || typeof copy !== 'string' || !src.startsWith('data:image/') || copy === src) return null;
+    const ref = photoKey(src);
+    if (!written.has(ref)) { await tx('readwrite', store => store.put(src, ref), PHOTOS); written.add(ref); }
+    await tx('readwrite', store => store.put(copy, SCREEN + ref), PHOTOS);
+    REG.copyRef.set(copy, ref); return ref;
+  }
+  // the original of a screen copy (any other text is given back as it is)
+  async function original(src) {
+    const ref = typeof src === 'string' ? REG.copyRef.get(src) : null; if (!ref) return src;
+    let out = null; try { out = await tx('readonly', store => store.get(ref), PHOTOS); } catch (_) {}
+    if (!out && remote?.photo) { try { out = await remote.photo(ref); } catch (_) {} }
+    return out || src;
+  }
   root.OcherkiStore = Object.freeze({
-    save, load, remove, list,
+    save, load, remove, list, keep, original, refOf, isCopy: src => REG.copyRef.has(src),
     // adapter: {save(id, record), load(id), photo(ref), remove(id), list()}.
     useRemote(adapter) { remote = adapter || null; },
     // Resolves to true when the book is also kept in the user's account.

@@ -998,7 +998,27 @@ const samePhoto=(a,b)=>a===b||(!!a&&!!b&&a.src===b.src);
 function inBook(p){return sections.some(s=>(s.pages||[]).some(pg=>(pg.photos||[]).some(r=>samePhoto(r,p))));}
 function dropEverywhere(p){albumPhotos=albumPhotos.filter(r=>!samePhoto(r,p));
   sections.forEach(s=>(s.pages||[]).forEach(pg=>{if(!Array.isArray(pg.photos))return;const n=pg.photos.length;pg.photos=pg.photos.filter(r=>!samePhoto(r,p));if(pg.photos.length!==n)pg.photoOffset=Math.min(pg.photoOffset||0,Math.max(0,pg.photos.length-1));}));}
-function persistSoon(){clearTimeout(persistTimer);persistTimer=setTimeout(persistNow,700);}
+function persistSoon(){clearTimeout(persistTimer);persistTimer=setTimeout(persistNow,700);try{window.__ocLightenSoon?.();}catch(_){}}
+/* v389: the editor keeps a big photo (over 900 KB) only as its screen copy, about 1600 px on the long side. In the page's free time,
+   one photo at a time: the original is written once to the photo store (and only then let go), the copy takes its place on every sheet,
+   in the stack, in the undo steps, on the screen, and in the book the constructor holds. Saving writes the original's key for the copy;
+   the PDF and the book file take the originals from the store. Each original's place in memory (and its decoding on the screen) goes */
+(function(){const MIN=900*1024;let T=0,busy=false;
+  const store=()=>window.OcherkiStore,screen=()=>{try{return window.parent!==window?window.parent.OcScreen:window.OcScreen;}catch(_){return null;}};
+  const photosOf=(secs,fn)=>(secs||[]).forEach(sec=>(sec?.pages||[]).forEach(pg=>{(pg?.photos||[]).forEach(fn);(pg?.blocks||[]).forEach(fn);}));
+  const each=fn=>{const f=r=>{if(r&&typeof r.src==='string')fn(r);};photosOf(sections,f);albumPhotos.forEach(f);const H=window.__ocHistV326;if(H)[...H.back,...H.fwd].forEach(snap=>photosOf(snap,f));};
+  async function run(){if(busy)return;busy=true;
+    try{const S=store(),O=screen();if(!S?.keep||!O?.ensure)return;
+      const todo=new Set();each(r=>{const v=r.src;if(v.length>MIN&&v.startsWith('data:image/')&&!S.isCopy(v))todo.add(v);});
+      for(const src of todo){if(projectRestoring)break;
+        let copy=null;try{copy=await O.ensure(src);}catch(_){}if(typeof copy!=='string'||copy===src||copy.length>=src.length)continue;
+        let ref=null;try{ref=await S.keep(src,copy);}catch(_){}if(!ref)continue;/* only once the original is in the store */
+        each(r=>{if(r.src===src)r.src=copy;});
+        document.querySelectorAll('img').forEach(im=>{const a=im.getAttribute('src');if(a&&a.length===src.length&&a===src)im.setAttribute('src',copy);});
+        try{window.parent?.__ocStructLight?.(ref,copy);}catch(_){}
+        await new Promise(r=>setTimeout(r,40));}
+    }finally{busy=false;}}
+  window.__ocLightenSoon=()=>{clearTimeout(T);T=setTimeout(()=>(window.requestIdleCallback||(f=>setTimeout(f,200)))(run,{timeout:4000}),1500);};})();
 // v311: a photo too small for a page is told at once, whichever way it came onto a sheet (from the archive, the stack, a file)
 const smallTold=new Set();function tellSmallPhotos(){try{const W=window.parent!==window?window.parent:window;sections.forEach(sec=>{if(sec.included===false)return;(sec.pages||[]).forEach(pg=>{if(pg.included===false)return;(pg.photos||[]).forEach(ph=>{const w=+ph.width||0,h=+ph.height||0,id=String(ph.id||ph.src||'').slice(0,80);if(!w||!h||!id||smallTold.has(id))return;smallTold.add(id);if(Math.max(w,h)>=900)return;W.dispatchEvent(new W.CustomEvent('oc-photo-in',{detail:{w,h,id,ph:String(ph.id||'')}}));});});});}catch(_){}}
 setTimeout(()=>{try{sections.forEach(sec=>(sec.pages||[]).forEach(pg=>(pg.photos||[]).forEach(ph=>smallTold.add(String(ph.id||ph.src||'').slice(0,80)))));}catch(_){}},4000); // the photos already in the book when it opens are the book's notes
@@ -1038,6 +1058,7 @@ function restoreProject(){
       render();
       try{window.__OCHERKI_EMIT_STRUCTURE?.();}catch(_){}
       showSaved(true);
+      try{window.__ocLightenSoon?.();}catch(_){}
     }
   }).catch(()=>{}).finally(()=>{projectRestoring=false;if(!restored)applyProjectSetup();});
 }

@@ -1,11 +1,11 @@
 /* v307: screen copies of photographs. The book on the screen is laid out and turned with a copy of each photo about 1600 px on
-   its long side; the originals stay in the manuscript and go to print and to the PDF (OcScreen.full puts them back). A copy is
+   its long side; the originals go to print and to the PDF (OcScreen.fullParts takes them from the photo store). A copy is
    made once, in the page's free time, and kept in the browser (IndexedDB), so the next visit has it at once. */
 (function(){
   if(window.OcScreen)return;
   const LONG=1600,Q=.86,MIN=900*1024;
   const keyOf=s=>s.length+':'+s.slice(30,94)+':'+s.slice(s.length>>1,(s.length>>1)+48)+':'+s.slice(-48);
-  const byKey=new Map(),back=new Map(),queue=[],queued=new Set();let busy=false,db=null;const tones=new Map();let toneT=0;
+  const byKey=new Map(),queue=[],queued=new Set();let busy=false,db=null;const tones=new Map();let toneT=0;
   const open=()=>db||(db=new Promise(res=>{try{const r=indexedDB.open('ocherki-screen',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(_){res(null);}}));
   const idbGet=k=>open().then(d=>d&&new Promise(res=>{try{const q=d.transaction('c').objectStore('c').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);}catch(_){res(null);}}));
   const idbPut=(k,v)=>open().then(d=>{try{d&&d.transaction('c','readwrite').objectStore('c').put(v,k);}catch(_){}});
@@ -15,7 +15,9 @@
      of the same photograph by them and are made from it (each 7000 px photo was decoded once more for every little copy) */
   const bodyOf=s=>{const c=s.indexOf(',');if(c<0)return '';let n=s.length-c-1,pad=s.endsWith('==')?2:s.endsWith('=')?1:0;return Math.floor(n*3/4)-pad+'|'+s.slice(5,s.indexOf(';'));};
   const copyByBody=new Map();
-  function set(k,full,copy){byKey.set(k,copy);back.set(copy,full);try{copyByBody.set(bodyOf(full),copy);window.dispatchEvent(new Event('oc-copy'));}catch(_){}}
+  /* v389: the copy is registered against its original's key and the original written to the photo store (it was held here in
+     memory, copy → original, for the PDF: every original stayed in memory for good) */
+  function set(k,full,copy){byKey.set(k,copy);try{window.OcherkiStore?.keep(full,copy).catch(()=>{});}catch(_){}try{copyByBody.set(bodyOf(full),copy);window.dispatchEvent(new Event('oc-copy'));}catch(_){}}
   async function make(full){
     const k=keyOf(full);
     const kept=await idbGet(k);if(kept){set(k,full,kept);return;}
@@ -45,7 +47,14 @@
         if(Array.isArray(v)){const a=new Array(v.length);for(let i=0;i<v.length;i++){const x=walk(v[i]);a[i]=x===undefined||typeof x==='function'||typeof x==='symbol'?null:x;}return a;}
         const o={};for(const k of Object.keys(v)){const x=walk(v[k]);if(x!==undefined&&typeof x!=='function'&&typeof x!=='symbol')o[k]=x;}return o;};
       return walk(value||{});},
-    full(html){html=String(html||'');for(const [copy,full] of back)if(html.includes(copy))html=html.split(copy).join(full);return html;},
+    /* v389: the pages' HTML for print as a list of pieces, each screen copy replaced by its original from the photo store. Nothing is
+       glued into one text here (each copy put back made the whole book's text again: two gigabytes for a moment, and the page stood
+       for seconds) — the pieces go straight into the file sent to print */
+    async fullParts(html){html=String(html||'');const S=window.OcherkiStore,parts=[];let at=0,i;
+      while((i=html.indexOf('data:image/',at))>=0){const sc=html.indexOf(';base64,',i);if(sc<0||sc-i>40){parts.push(html.slice(at,i+11));at=i+11;continue;}
+        let j=sc+8;const n=html.length;while(j<n){const c=html.charCodeAt(j);if(!(c>=65&&c<=90||c>=97&&c<=122||c>=48&&c<=57||c===43||c===47||c===61))break;j++;}
+        const run=html.slice(i,j);parts.push(html.slice(at,i));parts.push(S?.isCopy?.(run)?await S.original(run):run);at=j;}
+      parts.push(html.slice(at));return parts;},
     // the copy itself, made now when it is not ready (for a light copy of the book)
     async ensure(src){if(!big(src))return src;let c=OcScreen.get(src);if(!c){try{await make(src);}catch(_){}c=OcScreen.get(src);}return c||src;},
     // v308: a light copy of the book — every photo as a JPEG at most 1200 px long, sounds and films left out.
@@ -88,7 +97,7 @@
     tinyHtml(html,long){html=String(html||'');let miss=0;const out=html.replace(/(url\((?:&quot;|["'])?|src=")((?:blob:|data:image\/(?!svg))[^"')&#]+(?:&amp;[^"')&#]*)*)/g,(m,pre,u)=>{const t=OcScreen.tiny(u,long);if(t)return pre+t;miss++;
         const n=++waitN;waits.set(n,[u,long]);if(waits.size>6000)waits.delete(waits.keys().next().value);const ph=long>600?(OcScreen.tiny(u)||TRANSP):TRANSP;return pre+ph+'#ocw'+n;});return {html:out,miss};},
     upgrade(root){let left=0;if(!root)return 0;root.querySelectorAll('img[src*="#ocw"],[style*="#ocw"]').forEach(el=>{const isImg=el.tagName==='IMG';const a=isImg?el.getAttribute('src'):el.getAttribute('style');
-        const out=a.replace(/([^"'()\s]*)#ocw(\d+)/g,(m,ph,n)=>{const w=waits.get(+n);if(!w)return ph;const t=OcScreen.tiny(w[0],w[1]);if(!t){left++;return m;}return t;});
+        const out=a.replace(/([^"'()\s]*)#ocw(\d+)/g,(m,ph,n)=>{const w=waits.get(+n);if(!w)return ph;const t=OcScreen.tiny(w[0],w[1]);if(!t){left++;return m;}waits.delete(+n);/* v389: the waiting list held the original photo for good */return t;});
         if(out===a)return;const blank=a.includes(TRANSP);if(isImg)el.setAttribute('src',out);else el.setAttribute('style',out);
         if(blank)try{el.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});}catch(_){}});return left;},
     stats(){return {ready:[...byKey.values()].filter(Boolean).length,queued:queue.length,tiny:tq.length+(tbusy?1:0)};}

@@ -425,15 +425,14 @@ html.vt[data-vt="g"] .rk-hy .hy-left::after{box-shadow:inset 0 12px 16px -8px rg
    photographs): one thin rim round the whole spread — green on the light tables, white on the dark one — and a warm shade */
 html.vt .hy-th .hy-tl{box-shadow:-4px 12px 18px -6px rgba(70,45,20,.35)!important}
 html.vt .hy-th .hy-tr{box-shadow:6px 12px 18px -6px rgba(70,45,20,.35)!important}
-html.vt .rk-hy .hy-th:not(.hy-new){outline:1.5px solid rgba(23,58,43,.55);outline-offset:0}
-html.vt[data-vt="g"] .rk-hy .hy-th:not(.hy-new){outline:2px solid #EFE8D9}
+html.vt .rk-hy .hy-th:not(.hy-new){outline:3px solid var(--vt-g);outline-offset:0}/* v389: the chosen one by day — a thick green line (the others have none) */
 html.vt[data-vt="g"] .hy-th .hy-tl,html.vt[data-vt="g"] .hy-th .hy-tr{box-shadow:0 12px 20px -6px rgba(0,0,0,.55)!important}
 html.vt .hy-th em{margin-top:8px}
 /* the photographs' strip: no orange, the current one ringed green inside, the captions further from the edge */
 html.vt .hy-fs .hy-fc{outline:none!important;box-shadow:none!important;translate:0 -12px}
 html.vt .hy-fs .hy-fc img{border-color:#FBF8F1!important;box-shadow:0 1px 1px rgba(0,0,0,.2),0 3px 8px rgba(20,30,22,.25)!important;outline:none!important}
-html.vt .hy-fs .hy-fc.cur img{box-shadow:0 0 0 2.5px var(--vt-g),0 3px 8px rgba(20,30,22,.25)!important}
-html.vt[data-vt="g"] .hy-fs .hy-fc.cur img{box-shadow:0 0 0 2.5px #EFE8D9,0 3px 8px rgba(0,0,0,.4)!important}
+html.vt .hy-fs .hy-fc.cur img{box-shadow:0 0 0 3px var(--vt-g),0 3px 8px rgba(20,30,22,.25)!important}
+html.vt[data-vt="g"] .hy-fs .hy-fc.cur img{box-shadow:0 0 0 1.5px var(--vt-rc),var(--vt-rg),0 3px 8px rgba(0,0,0,.4)!important}/* v389: by night the chosen one is outlined with light — the keys' neon ring, no frame */
 html.vt .hy-fs .hy-fc.cur *{border-color:#FBF8F1!important}
 /* the compositions: their old plate at the top goes; it now opens inside the photographs' plate (rukopis.js lays it there) */
 html.vt .hy-cp{opacity:0;pointer-events:none;transition:opacity .45s ease .12s}
@@ -442,14 +441,14 @@ html.vt .hy-cp::before,html.vt .hy-cp::after{display:none!important}
 html.vt .hy-cp.open{opacity:1;pointer-events:auto}
 
 html.vt .rk-hy .hy-cp.open .hy-cp-x{display:flex;align-items:center;align-self:center;opacity:1;margin-right:18px}
-html.vt .hy-cp :is(.hy-cp-x,.hy-cp-ok,.hy-cp-no,.hy-cp-back){font:400 16px 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important;height:38px;padding:0 16px!important;border-radius:19px!important;
+html.vt .hy-cp :is(.hy-cp-x,.hy-cp-ok,.hy-cp-no,.hy-cp-back){font:400 16px 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important;height:44px;padding:0 18px!important;border-radius:23px!important;
   background:var(--vt-key)!important;border:0!important;box-shadow:0 0 0 1px var(--vt-keyb),var(--vt-sh)!important;color:var(--vt-gr)!important;-webkit-text-fill-color:var(--vt-gr)!important}
 html.vt .hy-cp .hy-cp-ok{background:var(--vt-keyon)!important;color:var(--vt-cr)!important;-webkit-text-fill-color:var(--vt-cr)!important}
 html.vt .hy-cp :is(.hy-cp-say,.hy-cp-ch){color:var(--vt-gr)!important;font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important}
 html.vt .hy-cv .hy-cv-p{background:#FBF8F1!important;box-shadow:0 2px 6px rgba(20,30,22,.25)!important;outline:none!important}
 html.vt .hy-cv.cur .hy-cv-p{box-shadow:0 0 0 3px var(--vt-g),0 2px 6px rgba(20,30,22,.25)!important}
 html.vt .hy-cv em,html.vt .hy-cv em *{color:var(--vt-gr)!important;font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important}
-html.vt[data-vt="g"] .hy-cv.cur .hy-cv-p{box-shadow:0 0 0 3px #EFE8D9,0 2px 6px rgba(0,0,0,.4)!important}
+html.vt[data-vt="g"] .hy-cv.cur .hy-cv-p{box-shadow:0 0 0 1.5px var(--vt-rc),var(--vt-rg),0 2px 6px rgba(0,0,0,.4)!important}
 html.vt[data-vt="g"] .hy-cp :is(.hy-cp-x,.hy-cp-no,.hy-cp-back){background:rgba(8,22,14,.35)!important;box-shadow:0 0 0 1px rgba(239,232,217,.4)!important;color:#EFE8D9!important;-webkit-text-fill-color:#EFE8D9!important}
 html.vt[data-vt="g"] .hy-cp .hy-cp-ok{background:#EFE8D9!important;color:#173A2B!important;-webkit-text-fill-color:#173A2B!important}
 html.vt[data-vt="g"] .hy-cp :is(.hy-cp-say,.hy-cp-ch),html.vt[data-vt="g"] .hy-cv em,html.vt[data-vt="g"] .hy-cv em *{color:#EFE8D9!important}
@@ -470,9 +469,8 @@ html.vt .bq-curl.bk-curl:not(.hy-curl){transform-origin:50% 0;translate:var(--bk
 html.vt .bk-stripv{background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;z-index:2!important}
 html.vt .bk-stripv>.bk-strip{margin-top:0!important}
 html.vt .bk-th{opacity:1!important;filter:none!important}
-html.vt .bk-th.cur{outline:none!important;box-shadow:0 0 0 2.5px var(--vt-g),0 4px 10px rgba(20,30,22,.25)!important}
+html.vt .bk-th.cur{outline:none!important;box-shadow:0 0 0 3px var(--vt-g),0 4px 10px rgba(20,30,22,.25)!important}
 html.vt .bk-th.cur *{border-color:transparent!important}
-html.vt[data-vt="g"] .bk-th.cur{box-shadow:0 0 0 2.5px #EFE8D9,0 4px 10px rgba(0,0,0,.4)!important}
 html.vt[data-vt="g"] .bk-stripv :is(span,b,em,small,i){color:rgba(239,232,217,.88)!important}
 .vt-bktray{}
 html.vt .vt-bktray{display:block;position:absolute;z-index:0;box-sizing:border-box;border-radius:18px;pointer-events:none;background:var(--vt-key);border:1.5px solid var(--vt-keyb);
@@ -577,7 +575,7 @@ html.vt #vtTop .lab{font-size:14px}
 html.vt:not([data-vt="g"]) .rk-hy .hy-sp:not(.single),html.vt:not([data-vt="g"]) .bk-board .bk-spread:not(.single){box-shadow:2px 3px 6px rgba(60,40,20,.22),14px 24px 36px -6px rgba(60,40,20,.3),30px 50px 70px -30px rgba(60,40,20,.22)!important}
 html.vt:not([data-vt="g"]) .rk-hy .hy-th:not(.single):not(.hy-empty),html.vt:not([data-vt="g"]) .bk-board .bk-th:not(.single):not(.cur){box-shadow:1px 2px 3px rgba(60,40,20,.28),6px 10px 14px -2px rgba(60,40,20,.28)!important}
 html.vt[data-vt="g"] .rk-hy .hy-sp:not(.single),html.vt[data-vt="g"] .bk-board .bk-spread:not(.single){box-shadow:0 3px 6px rgba(0,0,0,.45),0 26px 40px -6px rgba(0,0,0,.6),0 60px 80px -30px rgba(0,0,0,.45)!important}
-html.vt[data-vt="g"] .rk-hy .hy-th:not(.single):not(.hy-empty),html.vt[data-vt="g"] .bk-board .bk-th:not(.single):not(.cur){box-shadow:0 2px 3px rgba(0,0,0,.5),0 10px 16px -2px rgba(0,0,0,.5)!important}
+html.vt[data-vt="g"] .rk-hy .hy-th:not(.single):not(.hy-empty):not(.cur),html.vt[data-vt="g"] .bk-board .bk-th:not(.single):not(.cur){box-shadow:0 2px 3px rgba(0,0,0,.5),0 10px 16px -2px rgba(0,0,0,.5)!important}
 
 /* v354: the book's compositions column as the plates at the right — in Г dark and recessed, its words light — and its
    «Загрузить дополнительные развороты» as «Рукопись»'s «все варианты» (it was the old yellow button) */
@@ -587,7 +585,7 @@ html.vt .bk-vars :is(.bkv-kick,.bkv-none,.bkv-say,.bkv-cnt,.bkv-load){color:var(
 html.vt .bk-vars .bkv-kick{letter-spacing:.2em!important;opacity:.7}
 html.vt .bk-vars .bk-th em,html.vt .bk-vars .bk-th em b{color:var(--vt-g)!important;-webkit-text-fill-color:var(--vt-g)!important;font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important}
 html.vt[data-vt="g"] .bk-vars :is(.bkv-kick,.bkv-none,.bkv-say,.bkv-cnt,.bkv-load),html.vt[data-vt="g"] .bk-vars .bk-th em,html.vt[data-vt="g"] .bk-vars .bk-th em b{color:#EFE8D9!important;-webkit-text-fill-color:#EFE8D9!important}
-html.vt body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{all:unset;display:block;box-sizing:border-box;margin:14px auto 6px;width:calc(100% - 56px);padding:6px 12px;border-radius:16px;text-align:center;cursor:pointer;
+html.vt body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{all:unset;display:block;box-sizing:border-box;margin:14px auto 6px;width:160px;max-width:calc(100% - 20px);padding:6px 12px;border-radius:16px;text-align:center;cursor:pointer;
   background:var(--vt-key);box-shadow:0 0 0 1px var(--vt-keyb),inset 0 2px 5px rgba(20,40,30,.18),var(--vt-sh);font:400 14px/1.25 'OcTenor','PTSerifCy','PT Serif',sans-serif;color:var(--vt-gr);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease}
 html.vt body .bk-board .bk-vars.vask:not(.empty) .bkv-ask:hover{box-shadow:0 0 0 2px #173A2B,inset 0 2px 5px rgba(20,40,30,.18),var(--vt-sh)}
 html.vt[data-vt="g"] body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{background:transparent;box-shadow:0 0 0 1px rgba(239,232,217,.6);color:#EFE8D9}
@@ -677,7 +675,7 @@ html.vt .bk-board .bk-k b,html.vt .bk-board .bk-k span{font-family:'OcTenor','PT
 html.vt .bk-board .bk-k b{font-weight:400!important}
 html.vt .bk-board .bk-k span{}
 /* the book's compositions plate: «сохранить», «не сохранять», «вернуть как было», «✓ сохранено» as the constructor's capsules */
-html.vt body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back),html.vt body .bk-board .bk-vars .bkv-done{background:var(--vt-key)!important;background-image:none!important;border:1px solid var(--vt-keyb)!important;color:var(--vt-gr)!important;-webkit-text-fill-color:var(--vt-gr)!important;font:400 14px 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important;letter-spacing:0!important;text-decoration:none!important;text-shadow:none!important;box-shadow:inset 0 2px 5px rgba(20,40,30,.14),0 3px 6px rgba(60,40,10,.1)!important;border-radius:16px!important}
+html.vt body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back),html.vt body .bk-board .bk-vars .bkv-done{/* v389: one column, all of one size */width:160px!important;box-sizing:border-box!important;text-align:center;line-height:20px!important;background:var(--vt-key)!important;background-image:none!important;border:1px solid var(--vt-keyb)!important;color:var(--vt-gr)!important;-webkit-text-fill-color:var(--vt-gr)!important;font:400 14px 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important;letter-spacing:0!important;text-decoration:none!important;text-shadow:none!important;box-shadow:inset 0 2px 5px rgba(20,40,30,.14),0 3px 6px rgba(60,40,10,.1)!important;border-radius:16px!important}
 html.vt body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back)::before,html.vt body .bk-board .bk-vars .bkv-done::before{display:none!important}
 html.vt body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-ok,html.vt body .bk-board .bk-vars .bkv-done{background:var(--vt-keyon)!important;border-color:var(--vt-keyon)!important;color:#F6F1E7!important;-webkit-text-fill-color:#F6F1E7!important}
 html.vt[data-vt="g"] body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back){background:rgba(8,22,14,.35)!important;border-color:rgba(239,232,217,.4)!important;color:#EFE8D9!important;-webkit-text-fill-color:#EFE8D9!important}
@@ -727,11 +725,18 @@ html.vt[data-vt="g"] .rk-hy .hy-cp .hy-cp-k{color:#EFE8D9}
 html.vt .rk-hy .hy-cp .hy-cp-rail{display:block!important;flex:1;min-width:0;height:100%}
 html.vt .rk-hy .hy-cp .hy-cp-in{align-items:center!important}
 html.vt .rk-hy .hy-cp :is(.hy-cp-t,.hy-cp-x){display:none!important}
-html.vt .rk-hy .hy-cp .hy-cp-ask{display:inline-flex!important;align-items:center;flex:none;align-self:center;height:46px;padding:0 20px!important;border-radius:23px!important;border:1px solid var(--vt-keyb)!important;background:var(--vt-key)!important;color:var(--vt-gr)!important;
+html.vt .rk-hy .hy-cp .hy-cp-ask{display:inline-flex!important;align-items:center;justify-content:center;flex:none;height:44px;padding:0 18px!important;border-radius:23px!important;border:1px solid var(--vt-keyb)!important;background:var(--vt-key)!important;color:var(--vt-gr)!important;
   font:400 16px 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important;white-space:nowrap;cursor:pointer;opacity:1!important;box-shadow:var(--vt-sh);transition:box-shadow .45s ease,opacity .45s ease}
 html.vt .rk-hy .hy-cp .hy-cp-ask:is(:hover,.on){box-shadow:0 0 0 2px #173A2B,var(--vt-sh)}
 html.vt .rk-hy .hy-cp .hy-cp-ask.dim{opacity:.55!important;pointer-events:none}
 html.vt[data-vt="g"] .rk-hy .hy-cp .hy-cp-ask{background:rgba(8,22,14,.35)!important;border-color:rgba(239,232,217,.45)!important;color:#EFE8D9!important}
 html.vt[data-vt="g"] .rk-hy .hy-cp .hy-cp-ask:is(:hover,.on){box-shadow:0 0 0 1.5px #FFFDF6,0 0 3px rgba(255,253,246,.95),0 0 9px rgba(255,248,228,.6),0 0 20px rgba(255,242,214,.28)}
 html.vt .rk-hy .hy-cp.picking .hy-cp-ask{display:none!important}
-html.vt .rk-hy .hy-cp .hy-cp-k{order:0}html.vt .rk-hy .hy-cp .hy-cp-ask{order:1}html.vt .rk-hy .hy-cp .hy-cp-rail{order:2}html.vt .rk-hy .hy-cp .hy-cp-say{order:3}html.vt .rk-hy .hy-cp :is(.hy-cp-acts,.hy-cp-back){order:1}/* v386: «оставить / не надо» stand at the plate's start, by its button — at its end they were under the curtain */
+html.vt .rk-hy .hy-cp .hy-cp-k{order:0}html.vt .rk-hy .hy-cp .hy-cp-ask{order:1}html.vt .rk-hy .hy-cp .hy-cp-rail{order:2}html.vt .rk-hy .hy-cp .hy-cp-say{order:3}html.vt .rk-hy .hy-cp .hy-cp-col{order:1}/* v386: «оставить / не надо» stand at the plate's start, by its button — at its end they were under the curtain */
+/* v389: the plate's keys stand in one column, one under another, all of one size; when one set gives way to the other (a composition
+   tried: «оставить / не надо») the new keys come in softly in the same place — nothing jumps */
+html.vt .rk-hy .hy-cp .hy-cp-col{display:flex;flex-direction:column;gap:8px;align-self:center;flex:none;width:210px}
+html.vt .rk-hy .hy-cp .hy-cp-col :is(.hy-cp-ask,.hy-cp-ok,.hy-cp-no,.hy-cp-back){width:100%;box-sizing:border-box;margin:0!important;position:relative;inset:auto;justify-content:center;text-align:center;align-self:stretch;animation:hyCpIn .45s cubic-bezier(.37,0,.63,1)}
+html.vt .rk-hy .hy-cp .hy-cp-col .hy-cp-acts{gap:8px;align-self:stretch;animation:hyCpIn .45s cubic-bezier(.37,0,.63,1)}
+html.vt .rk-hy .hy-cp .hy-cp-col .hy-cp-ch{text-align:center}
+@keyframes hyCpIn{from{opacity:0}to{opacity:1}}

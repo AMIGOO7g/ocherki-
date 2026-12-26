@@ -213,6 +213,12 @@
   }
 
   let structure=null;
+  /* v389: the editor has put a photo's screen copy in place of its original; the book that every window of the constructor shares
+     (the last one the editor handed over) takes the copy in place too, so the original is held nowhere and leaves memory */
+  window.__ocStructLight=(ref,copy)=>{const S=window.OcherkiStore;if(!S?.refOf||!ref||!copy)return;const seen=new Set();
+    const walk=v=>{if(!v||typeof v!=='object'||seen.has(v))return;seen.add(v);if(Array.isArray(v)){for(let i=0;i<v.length;i++){const x=v[i];if(typeof x==='string'){if(x.length>900*1024&&S.refOf(x)===ref)v[i]=copy;}else walk(x);}return;}
+      for(const k of Object.keys(v)){const x=v[k];if(typeof x==='string'){if(x.length>900*1024&&S.refOf(x)===ref)v[k]=copy;}else walk(x);}};
+    try{walk(structure);if(window.__ocherkiLastStructure!==structure)walk(window.__ocherkiLastStructure);}catch(_){}};
   let bookPages=[];
   /* v325: a deep copy sharing the strings (photographs are not written out again) */
   const ocDeep=(v=>{const seen=new Map();const walk=v=>{if(!v||typeof v!=='object')return v;if(typeof v.toJSON==='function')return v.toJSON();if(Array.isArray(v)){const a=new Array(v.length);for(let i=0;i<v.length;i++){const x=walk(v[i]);a[i]=x===undefined||typeof x==='function'?null:x;}return a;}const o={};for(const k of Object.keys(v)){const x=walk(v[k]);if(x!==undefined&&typeof x!=='function')o[k]=x;}return o;};return walk(v);});
@@ -3303,7 +3309,12 @@
   function closePdfExport(){const el=pdfElements();el.modal?.classList.remove('open');el.modal?.setAttribute('aria-hidden','true');}
   function standalonePrintHtml(){return standalonePrintHtmlForMode(pdfExportMode);}
   /* v307: print and PDF take the original photos */
-  function standalonePrintHtmlForMode(mode=pdfExportMode){const h=standalonePrintHtmlRaw(mode);return window.OcScreen?window.OcScreen.full(h):h;}
+  /* v389: the print file in pieces, the originals taken from the photo store, sent as one file without gluing the book into one text */
+  async function standalonePrintParts(mode=pdfExportMode){const h=standalonePrintHtmlRaw(mode);return window.OcScreen?.fullParts?await window.OcScreen.fullParts(h):[h];}
+  async function standalonePrintHtmlForMode(mode=pdfExportMode){return (await standalonePrintParts(mode)).join('');}
+  async function pdfJob(mode,filename){const parts=await standalonePrintParts(mode),out=['{"filename":',JSON.stringify(filename),',"mode":',JSON.stringify(mode),',"dpi":300,"html":"'];
+    for(const p of parts)out.push(p.length>4096&&p.startsWith('data:image/')&&!/["\\\u0000-\u001f\u2028\u2029]/.test(p)?p:JSON.stringify(p).slice(1,-1));/* a photo goes in as it is (nothing in it needs escaping) */
+    out.push('"}');return new Blob(out,{type:'application/json'});}
   function standalonePrintHtmlRaw(mode=pdfExportMode){
     const size=activePdfSize();
     const printScale=Math.min(size[0],size[1])/280*1.0582677165;
@@ -3350,7 +3361,7 @@
       const raw=String(window.OCHERKI_BOOK_META?.title||'Семейная хроника').trim()||'Семейная хроника';
       const suffix=pdfExportMode==='spreads'?' — развороты':' — страницы';
       const filename=raw.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()+suffix+'.pdf';
-      const response=await fetch('/api/export-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({html:standalonePrintHtmlForMode(pdfExportMode),filename,mode:pdfExportMode,dpi:300})});
+      const response=await fetch('/api/export-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:await pdfJob(pdfExportMode,filename)});
       if(!response.ok){let detail='';try{detail=(await response.json()).error||''}catch(_){detail=await response.text()}throw new Error(detail||`Ошибка ${response.status}`);}
       const blob=await response.blob();
       const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);

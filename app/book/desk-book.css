@@ -363,7 +363,7 @@ html body .bk-board .bk-vars>.bkv-arr:not([hidden]){rotate:90deg;font:300 26px/2
 html body .bk-board .bk-vars .bkv-row{display:flex!important;flex-direction:column!important;align-items:center;gap:36px!important;padding:2px 0 26px}
 html body .bk-board .bk-vars .bkv{width:var(--tw)!important;height:var(--th)!important}
 html body .bk-board .bk-vars .bkv em{max-width:calc(var(--tw) + 16px)}
-html body .bk-board .bk-vars>.bkv-side{min-width:0!important;align-items:center!important;text-align:center;margin:auto 10px 0!important;max-width:calc(100% - 20px);box-sizing:border-box}
+html body .bk-board .bk-vars>.bkv-side{min-width:0!important;align-items:center!important;text-align:center;margin:4px 10px 0!important;max-width:calc(100% - 20px);box-sizing:border-box}
 html body .bk-board .bk-vars .bkv-side .bkv-say{text-align:center}
 html body .bk-board .bk-vars .bkv-side .bkv-acts{flex-direction:column;align-items:center;gap:4px}
 html body .bk-board .bk-vars.picking .bkv-acts{max-height:60px}
@@ -474,14 +474,14 @@ html.sh-shell.sh-is-night .bk-board .bk-vars .bkv-done{background:#c99a5e;color:
    their night face comes as a layer in the same time as the desk's, never at once */
 html body .bk-board .bk-vars{padding-top:66px!important}
 html body .bk-board .bk-vars .bkv-kick{top:12px;font:600 15px/1.3 'CormorantCy',Georgia,serif;letter-spacing:.14em;padding:0 8px}
-html body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back),html body .bk-board .bk-vars .bkv-done{all:unset;box-sizing:border-box;position:relative;isolation:isolate;cursor:pointer;
+html body .bk-board .bk-vars .bkv-side :is(.bkv-ok,.bkv-no,.bkv-back),html body .bk-board .bk-vars .bkv-done{all:unset;box-sizing:border-box;position:relative;isolation:isolate;cursor:pointer;
   min-width:134px;text-align:center;padding:6px 14px;border-radius:13px;border:2px solid transparent;
   background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box;
   box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 2px 5px rgba(70,45,25,.32),0 3px 7px rgba(60,40,20,.22);
   font:600 14px/1.25 'CormorantCy',Georgia,serif!important;letter-spacing:.04em;text-decoration:none!important;color:#3a2614!important;
   transition:translate .25s ease,color 2.45s cubic-bezier(.37,0,.63,1)}
 html body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-ok{color:#7a3e10!important}
-html body .bk-board .bk-vars .bkv-side .bkv-back{min-width:0;padding:5px 14px;margin-top:4px;font-weight:500!important}
+html body .bk-board .bk-vars .bkv-side .bkv-back{display:none;min-width:0;padding:5px 14px;margin-top:4px;font-weight:500!important}
 html body .bk-board .bk-vars .bkv-side .bkv-back::after{content:none}
 html body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back)::before,html body .bk-board .bk-vars .bkv-done::before{content:"";position:absolute;inset:0;border-radius:11px;z-index:-1;pointer-events:none;
   background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 2px 5px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
@@ -491,7 +491,10 @@ html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-ok{co
 html body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back):hover{translate:0 -2px}
 html body .bk-board .bk-vars .bkv-done{position:absolute;left:50%;bottom:22px;cursor:default;white-space:nowrap;opacity:0;translate:-50% 6px;transition:opacity .25s ease,translate .25s ease,color 2.45s cubic-bezier(.37,0,.63,1)}
 html body .bk-board .bk-vars .bkv-done.on{opacity:1;translate:-50% 0}
-html body .bk-board .bk-vars.own .bkv-back{max-height:40px}
+/* v389: «вернуть как было» only when the spread has a composition of its own and none is being tried (all:unset above showed it always,
+   and while trying it stood under «сохранить / не сохранять» and jumped down); it comes in softly */
+html body .bk-board .bk-vars.own:not(.picking) .bkv-back{display:block;max-height:40px;animation:bkvIn .45s cubic-bezier(.37,0,.63,1)}
+@keyframes bkvIn{from{opacity:0}to{opacity:1}}
 html body .bk-board .bk-vars .bkv-side .bkv-acts :is(.bkv-ok,.bkv-no),html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-side .bkv-acts :is(.bkv-ok,.bkv-no),html body .bk-board .bk-vars .bkv-side .bkv-acts :is(.bkv-ok,.bkv-no):hover{background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box}
 html body .bk-board .bk-vars .bkv-side .bkv-acts :is(.bkv-ok,.bkv-no){box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 2px 5px rgba(70,45,25,.32),0 3px 7px rgba(60,40,20,.22)}
 /* v289 — the compositions' plate's drum: what it held lies a moment in a still layer inside it and rolls down past its edge */
