@@ -604,7 +604,7 @@ html.vt[data-vt="g"] .bk-cmenu.bk-cmenu{--vt-pan:#0f271c}
 html.vt:not([data-vt="g"]) .bk-cmenu.bk-cmenu{--vt-pan:#FBF8F1;background:#FBF8F1!important;color:#22332b}
 html.vt:not(#q1).vt :is(.oc-chpick.oc-chpick,.vt-bkch.vt-bkch)::before{position:sticky;top:0;z-index:2;background-color:var(--vt-pan)!important;background-image:linear-gradient(var(--vt-panink),var(--vt-panink))!important;background-position:50% 100%!important;background-size:62% 2px!important;background-repeat:no-repeat!important;
   margin:0 -10px 18px!important;padding:18px 16px 13px!important;box-shadow:0 18px 0 var(--vt-pan)}
-html.vt:not(#q1).vt :is(.oc-chpick.oc-chpick,.vt-bkch.vt-bkch)::before,html.vt:not(#q1).vt .bk-cmenu.bk-cmenu b{font:400 36px/1.05 'OcFreehand',serif!important;letter-spacing:0!important;text-indent:0!important;text-transform:none!important}
+html.vt:not(#q1).vt :is(.oc-chpick.oc-chpick,.vt-bkch.vt-bkch)::before,html.vt:not(#q1).vt .bk-cmenu.bk-cmenu b{font:500 36px/1.1 'CormorantCy',Georgia,serif!important;letter-spacing:0!important;text-indent:0!important;text-transform:none!important}
 html.vt:not(#q1).vt .bk-cmenu.bk-cmenu b{display:block;background:linear-gradient(currentColor,currentColor) 50% 100%/62% 2px no-repeat!important;padding:18px 10px 13px!important;margin-bottom:16px!important}
 html.vt:not(#q1).vt :is(.oc-chpick,.vt-bkch) .cp-row{margin:0 4px!important}
 /* the name plate is always the colour of the mat, its letters in contrast; the name in the sign's hand, sitting in the middle */
@@ -645,7 +645,7 @@ html.vt[data-vt="g"] .rk-hy .hy-advtag{background:#0f271c!important;border-color
    each advice says why; the ticks smaller, on the middle of the little spreads (with the arrow); a ticked one stays dark, its ring lit */
 html.vt:not(#q1) .rk-hy .hy-nice::after{border-radius:13px!important}
 html.vt:not(#q1):not([data-vt="g"]) .rk-hy .hy-nice::after{border-color:rgba(23,58,43,.9)!important}
-html.vt:not(#q1) .rk-hy .hy-nice-h{font:400 36px/1.05 'OcFreehand',serif!important;letter-spacing:0!important;text-transform:none!important;text-align:center;padding:4px 0 13px;margin-bottom:12px;
+html.vt:not(#q1) .rk-hy .hy-nice-h{font:500 36px/1.1 'CormorantCy',Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;text-align:center;padding:4px 0 13px;margin-bottom:12px;
   background:linear-gradient(var(--vt-panink,#22332b),var(--vt-panink,#22332b)) 50% 100%/62% 2px no-repeat}
 html.vt[data-vt="g"]:not(#q1) .rk-hy .hy-nice-h{background-image:linear-gradient(#EFE8D9,#EFE8D9)}
 html.vt:not(#q1) .rk-hy .hy-nice-p{text-align:center;margin:0 0 12px}
@@ -672,7 +672,7 @@ html.vt:not(#q1) .pdf-export-card{background:var(--vt-pan)!important;color:var(-
   box-shadow:0 0 0 1px rgba(0,0,0,.2),0 18px 40px rgba(0,0,0,.4)!important;font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;width:min(600px,calc(100vw - 44px))!important}
 html.vt:not(#q1):not([data-vt="g"]) .pdf-export-card{box-shadow:0 0 0 1px rgba(23,58,43,.12),0 18px 40px rgba(20,30,22,.22)!important}
 html.vt:not(#q1) .pdf-export-kicker,html.vt:not(#q1) .pdf-export-rule{display:none!important}
-html.vt:not(#q1) .pdf-export-card h2{font:400 38px/1.05 'OcFreehand',serif!important;text-align:center;margin:4px 0 22px!important;padding-bottom:13px;color:var(--vt-panink)!important;
+html.vt:not(#q1) .pdf-export-card h2{font:500 38px/1.1 'CormorantCy',Georgia,serif!important;text-align:center;margin:4px 0 22px!important;padding-bottom:13px;color:var(--vt-panink)!important;
   background:linear-gradient(var(--vt-panink),var(--vt-panink)) 50% 100%/62% 2px no-repeat}
 html.vt:not(#q1) .pdf-export-close{color:var(--vt-panink)!important;opacity:.7;font-size:30px!important}
 html.vt:not(#q1) .pdf-export-close:hover{opacity:1}
@@ -774,14 +774,14 @@ html.vt .vt-full:hover .ax{filter:drop-shadow(0 0 2px var(--fc)) drop-shadow(0 0
 html.vt .vt-full .tip{position:absolute;left:calc(100% + 12px);top:50%;translate:0 -50%;white-space:nowrap;font:400 14px 'OcTenor','PTSerifCy','PT Serif',sans-serif;letter-spacing:.04em;color:var(--fc);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
 html.vt .vt-full:hover .tip{opacity:1}
 /* v367: «Заметки в книге» (and the other notes from the balloon) — the same window as the menus and «Сохранить PDF»: by day our cream with the green glowing ring,
-   in the evening green with the light one; the heading in Freehand, centred, underlined; the text in the strict sans */
+   in the evening green with the light one; the heading in Cormorant, centred, underlined; the text in the strict sans */
 html.vt:not(#q1) .oc-ncard{color:var(--vt-panink)!important}
 html.vt:not(#q1):not([data-vt="g"]) .oc-ncard{--vt-pan:#FBF8F1;--vt-panink:#173A2B;--vt-sep:rgba(23,58,43,.16)}
 html.vt:not(#q1)[data-vt="g"] .oc-ncard{--vt-pan:#0f271c;--vt-panink:#F4F0E7;--vt-sep:rgba(244,240,231,.22)}
 html.vt:not(#q1) .oc-ncard .bk{background-color:var(--vt-pan)!important;background-image:var(--vt-popring)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;border-radius:20px!important;padding:22px 30px 18px!important;
   box-shadow:0 0 0 1px rgba(0,0,0,.2),0 18px 40px rgba(0,0,0,.4)!important;font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important}
 html.vt:not(#q1):not([data-vt="g"]) .oc-ncard .bk{box-shadow:0 0 0 1px rgba(23,58,43,.12),0 18px 40px rgba(20,30,22,.22)!important}
-html.vt:not(#q1) .oc-ncard h3{font:400 36px/1.05 'OcFreehand',serif!important;letter-spacing:0!important;text-transform:none!important;text-align:center;color:var(--vt-panink)!important;margin:2px 0 16px!important;padding-bottom:13px;
+html.vt:not(#q1) .oc-ncard h3{font:500 36px/1.1 'CormorantCy',Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;text-align:center;color:var(--vt-panink)!important;margin:2px 0 16px!important;padding-bottom:13px;
   background:linear-gradient(var(--vt-panink),var(--vt-panink)) 50% 100%/62% 2px no-repeat}
 html.vt:not(#q1) .oc-ncard .x{color:var(--vt-panink)!important;opacity:.7;font-size:30px!important;right:20px!important;top:14px!important}
 html.vt:not(#q1) .oc-ncard .x:hover{opacity:1}
@@ -895,9 +895,9 @@ html.vt[data-vt="g"] .vt-drape.vt-drape{filter:blur(0px) drop-shadow(0 0 34px rg
 /* «Продолжить книгу» / «Начать новую книгу»: the constructor's own keys — a light neon ring that rises under the hand */
 #vtStart .vs-bt button{font-family:'OcTenor',sans-serif!important;font-weight:500!important}
 #vtStart .vs-bt .vs-go,#vtStart .vs-bt .vs-nw{color:#FCFDF6!important;background:transparent!important}
-/* one letter for the whole constructor (Manrope, under the old name OcTenor) + Freehand for the headings of the windows */
+/* one letter for the whole constructor (Manrope, under the old name OcTenor) + Cormorant for the headings of the windows (Freehand only on the plate) */
 html.vt:not(#q1) :is(.vt-modal,.vt-modal *:not(h3),.oc-ball-hint,.vt-modal button){font-family:'OcTenor',sans-serif!important;font-style:normal!important}
-html.vt:not(#q1) .vt-modal h3{font:400 36px/1.05 'OcFreehand',serif!important;letter-spacing:0!important;text-indent:0!important;text-transform:none!important}
+html.vt:not(#q1) .vt-modal h3{font:500 36px/1.1 'CormorantCy',Georgia,serif!important;letter-spacing:0!important;text-indent:0!important;text-transform:none!important}
 /* the brass reads as metal: catches of light and shade along the mat's edge and round the name plate (the plate's brass was
    stretched over the whole screen, so on the small plate only one orange stretch of it showed) */
 html.vt #vtFrame .vt-brass.vt-brass{background:linear-gradient(115deg,#6b4a2b 0%,#a98250 8%,#efdcae 15%,#c39b63 22%,#80603a 32%,#cfae78 44%,#fbefcf 50%,#c9a46c 57%,#86643c 69%,#c2a06e 81%,#ecd9ab 89%,#6f4e2e 100%) border-box!important}

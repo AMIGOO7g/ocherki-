@@ -3365,7 +3365,7 @@
       const raw=String(window.OCHERKI_BOOK_META?.title||'Семейная хроника').trim()||'Семейная хроника';
       const suffix=pdfExportMode==='spreads'?' — развороты':' — страницы';
       const filename=raw.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()+suffix+'.pdf';
-      const response=await fetch('/api/export-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:await pdfJob(pdfExportMode,filename)});
+      const J=(t)=>{try{window.OCHERKI_JOURNAL?.add('PDF',t);}catch(_){}},T0=performance.now();J('начало сборки');const job=await pdfJob(pdfExportMode,filename),T1=performance.now();J('файл для печати собран за '+((T1-T0)/1000).toFixed(1)+' с, '+Math.round(job.size/1048576)+' МБ');const response=await fetch('/api/export-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:job});J('печать PDF '+((performance.now()-T1)/1000).toFixed(1)+' с, всего '+((performance.now()-T0)/1000).toFixed(1)+' с');
       if(!response.ok){let detail='';try{detail=(await response.json()).error||''}catch(_){detail=await response.text()}throw new Error(detail||`Ошибка ${response.status}`);}
       const blob=await response.blob();
       const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);

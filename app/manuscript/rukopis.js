@@ -793,7 +793,10 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
           cand.forEach(([cx,cy])=>{const dd=Math.hypot(ev.clientX-cx,(ev.clientY-cy)*1.6);if(dd<bd&&gapOk(k,d.z)){bd=dd;best=k;at={x:cx,y:cy};}});}
         if(bd>geo.tw*1.1||Date.now()-(d.blockAt||0)<60)best=-1;
         /* v318: the gap stays until the hand has clearly gone to another one (it jumped to and fro at the smallest move) */if(d.gap>=0&&best!==d.gap&&d.at&&gapOk(d.gap,d.z)&&Date.now()-(d.blockAt||0)>=60){const cd=Math.hypot(ev.clientX-d.at.x,(ev.clientY-d.at.y)*1.6);if(cd<geo.tw*.95&&(best<0||bd>cd-26)){best=d.gap;at=d.at;}}}
-      {const fr=fs.getBoundingClientRect(),overFs=d.z.what==='photo'&&d.z.fromBig&&ev.clientX>fr.left&&ev.clientX<fr.right&&ev.clientY>fr.top-6&&ev.clientY<fr.bottom;const inBk=overFs&&fsList.some(x=>String(x.q.id)===String(d.z.ph[0])&&x.i!=null);d.out=inBk;fs.classList.toggle('hy-fs-out',!!d.out);if(d.out){swap=null;pgT=null;best=-1;fsPartOut(d);}else fsUnpartOut();}
+      {const fr=fs.getBoundingClientRect(),overFs=d.z.what==='photo'&&d.z.fromBig&&ev.clientX>fr.left&&ev.clientX<fr.right&&ev.clientY>fr.top-6&&ev.clientY<fr.bottom;const inBk=overFs&&fsList.some(x=>String(x.q.id)===String(d.z.ph[0])&&x.i!=null);d.out=inBk;fs.classList.toggle('hy-fs-out',!!d.out);if(d.out){swap=null;pgT=null;best=-1;fsPartOut(d);}else fsUnpartOut();
+        /* v390: a card of the strip carried along the strip — the cards part where it will go, and it takes that place in the book's order */
+        const along=d.z.what==='photo'&&d.z.strip&&!d.z.fromBig&&!d.z.hero&&ev.clientX>fr.left&&ev.clientX<fr.right&&ev.clientY>fr.top-6&&ev.clientY<fr.bottom;
+        if(along){swap=null;pgT=null;best=-1;fsPartAt(d,ev.clientX);}else if(d.reord)fsUnpartAt(d);}
       {const dk=plate.querySelector('.hy-kc[data-a="del"]'),r=dk?.getBoundingClientRect(),onDel=d.z.what!=='new'&&r&&ev.clientX>r.left-14&&ev.clientX<r.right+14&&ev.clientY>r.top-10&&ev.clientY<r.bottom+10;dk?.classList.toggle('hy-act',!!onDel);d.del=!!onDel;if(onDel){best=-1;swap=null;into=null;}}
       d.gap=best;d.at=at;
       if(d.pg?.el!==pgT?.el||d.pg?.side!==pgT?.side){d.pg?.el.classList.remove('hy-tgt','tg0','tg1');if(pgT)pgT.el.classList.add('hy-tgt','tg'+pgT.side);}d.pg=pgT;
@@ -1034,7 +1037,11 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
         /* v319: the old little spreads stay over the new ones a moment and fade — what is the same does not blink, what changed changes softly */
         const cl=grid.cloneNode(false);cl.style.pointerEvents='none';cl.classList.add('hy-was');grid.after(cl);
         build(old,cl);
-        cl.animate([{opacity:1},{opacity:0}],{duration:620,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>cl.remove();let k=cur;
+        /* v390: the old look stays whole over the new until the new one's pictures are ready, then melts away — the new little spreads
+           stand at full strength under it (both fading at once let the table show through: the neighbours blinked) */
+        const melt=[];const meltAway=()=>{const ims=[];melt.forEach(t=>t.querySelectorAll('img').forEach(i=>ims.push(i.decode?i.decode().catch(()=>{}):0)));
+          Promise.race([Promise.all(ims),new Promise(r=>setTimeout(r,260))]).then(()=>{if(!cl.isConnected)return;cl.animate([{opacity:1},{opacity:0}],{duration:460,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>cl.remove();});};
+        const leftR=[...cl.children].map(x=>x.getBoundingClientRect());let ix=-1;const nearOld=r=>{let best=-1,bd=1e9;leftR.forEach((q,j)=>{if(cl.children[j]?._went)return;const d=Math.hypot(q.left-r.left,q.top-r.top);if(d<bd){bd=d;best=j;}});return bd<Math.max(r.width,r.height)*2.6?best:-1;};const under=r=>leftR.some(q=>Math.min(q.right,r.right)-Math.max(q.left,r.left)>r.width*.4&&Math.min(q.bottom,r.bottom)-Math.max(q.top,r.top)>r.height*.4);let k=cur;
         let fresh=null;if(keep?.fresh){const nu=[];secs().forEach(x=>(x.pages||[]).forEach(p=>{const u=p.uid||p.id;if(!keep.fresh.has(u))nu.push({u,sid:x.id});}));fresh=nu[0]||null;
           if(fresh){const sp=sheetSpreads(fresh.u);const elx=sp.length?thOf(sp[0]):grid.querySelector(`.hy-blank[data-b="${CSS.escape(fresh.u)}"]`)||grid.querySelector(`.hy-empty[data-e="${CSS.escape(fresh.sid)}"]`);if(sp.length)k=sp[0];
             if(elx){elx._quiet=true;if(openNew){openNew=false;setTimeout(()=>toEditor({sectionId:fresh.sid,pageUid:fresh.u}),120);}elx.classList.add('hy-new');setTimeout(()=>elx.classList.remove('hy-new'),3200);const q=[...grid.children].indexOf(elx),sl=slotOf(q);if(sl.y-goal<0||sl.y+geo.th+40-goal>geo.bot-geo.top)scrollTo_(sl.y-geo.rh*.6);}}}
@@ -1043,9 +1050,15 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
         const chg=[];[...grid.children].forEach((t,q)=>{const o=old?.get(t._sig),r=t.getBoundingClientRect();if(!o&&t._sig&&t.dataset.i!=null&&!t.classList.contains('hy-empty'))chg.push(t);
           if(o&&!(g&&t===target)){const dx=o.x-r.left,dy=o.y-r.top;if(Math.abs(dx)+Math.abs(dy)>1)t.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:620,easing:E});}
           else if((t!==target||!g)&&!t._quiet){const oa=t._a&&old?.byA?.get(t._a);
-            if(oa){const dx=oa.x-r.left,dy=oa.y-r.top;t.animate([{transform:`translate(${dx}px,${dy}px)`,opacity:0},{transform:'none',opacity:1}],{duration:620,easing:E,fill:'backwards'});
+            if(oa){const dx=oa.x-r.left,dy=oa.y-r.top;t.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:620,easing:E});melt.push(t);
               const gh=[...cl.children].find(x=>x._a===t._a);if(gh&&!gh._went){gh._went=true;gh.animate([{transform:'none'},{transform:`translate(${-dx}px,${-dy}px)`}],{duration:620,easing:E,fill:'forwards'});}}
+            else if(under(r))melt.push(t);
+            /* v390: a changed little spread that moved to the next place: its old look glides there with it and melts off it (the old
+               one faded at its old place while the new one came up out of nothing at the next: it looked like a blink) */
+            else if((ix=nearOld(r))>=0){const q=leftR[ix],gh=cl.children[ix];gh._went=true;const dx=q.left-r.left,dy=q.top-r.top;
+              t.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:620,easing:E});gh.animate([{transform:'none'},{transform:`translate(${-dx}px,${-dy}px)`}],{duration:620,easing:E,fill:'forwards'});melt.push(t);}/* the old one at its place melts off it */
             else t.animate([{opacity:0},{opacity:1}],{duration:460,easing:'ease-in-out',fill:'backwards'});}t._quiet=false;});
+        /* the changed ones are drawn now, before the old look melts off them (they were filled a slice later: an empty frame) */melt.forEach(t=>{const i=+t.dataset.i;t.style.transition='none';if(Number.isInteger(i))fillThumb(i);t.getAnimations().forEach(a=>{if(window.CSSTransition&&a instanceof CSSTransition&&/opacity|all/.test(a.transitionProperty))a.finish();});});void grid.offsetWidth;melt.forEach(t=>{t.style.transition='';});meltAway();
         /* v329: what the change touched glows softly a moment (what only moved along does not) */if(chg.length&&chg.length<grid.children.length*.6)setTimeout(()=>{chg.forEach(t=>t.classList.add('hy-chg'));setTimeout(()=>chg.forEach(t=>t.classList.remove('hy-chg')),2300);},560);
         setTimeout(sheetMarks,700);
         if(g&&target){const r=target.getBoundingClientRect(),gr=g.getBoundingClientRect();g.getAnimations().forEach(a=>{try{a.commitStyles();}catch(_){}a.cancel();});
@@ -1218,6 +1231,11 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
     function fsPartOut(d){if(fsGapAt)return;const cs=[...fsIn.children].filter(c=>c!==d.card),k=cs.findIndex(c=>c.classList.contains('off')),w=(d.card.offsetWidth||80)+12;
       cs.forEach((c,q)=>{c.style.transition='translate .38s cubic-bezier(.22,.75,.25,1)';c.style.translate=(k>=0&&q>=k)?w+'px 0':'';});fsIn.style.paddingRight=(k<0?w:0)+4+'px';
       const ref=k>=0?cs[k]:cs[cs.length-1],x=ref?(k>=0?ref.offsetLeft:ref.offsetLeft+ref.offsetWidth+12):0;fsGapAt={x,w:w-12};fsTo(x+w/2-fsRail.clientWidth/2);}
+    function fsPartAt(d,x){const all=[...fsIn.children].filter(c=>c!==d.card),cs=all.filter(c=>c.dataset.i!=null),w=(d.card.offsetWidth||80)+12;
+      let k=cs.findIndex(c=>{const r=c.getBoundingClientRect(),t=parseFloat(c.style.translate)||0;return x<r.left-t+r.width/2;});if(k<0)k=cs.length;if(d.reord&&d.reord.k===k)return;
+      const from=k<cs.length?all.indexOf(cs[k]):(cs.length?all.indexOf(cs[cs.length-1])+1:0);
+      all.forEach((c,q)=>{c.style.transition='translate .38s cubic-bezier(.22,.75,.25,1)';c.style.translate=q>=from?w+'px 0':'';});fsIn.style.paddingRight=w+4+'px';d.reord={k,before:cs[k]||null,after:cs[k-1]||null,w};}
+    function fsUnpartAt(d,now){d.reord=null;[...fsIn.children].forEach(c=>{if(now)c.style.transition='none';c.style.translate='';if(now)requestAnimationFrame(()=>c.style.transition='');});fsIn.style.paddingRight='';}
     function fsUnpartOut(now){if(!fsGapAt&&!now)return;fsGapAt=null;[...fsIn.children].forEach(c=>{if(now)c.style.transition='none';c.style.translate='';if(now)requestAnimationFrame(()=>c.style.transition='');});fsIn.style.paddingRight='';}
     function fsGapRect(){if(!fsGapAt)return null;const r=fsIn.getBoundingClientRect(),ih=fsIn.querySelector('.hy-fc:not(.gone) img')?.getBoundingClientRect();return{left:r.left+(fsX-fsGoal)+fsGapAt.x,top:ih?ih.top:r.top,width:fsGapAt.w,height:ih?ih.height:80};}
     fsRail.addEventListener('wheel',e=>{if(!on)return;e.preventDefault();e.stopPropagation();const d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?33:1);fsTo(fsGoal+d);},{passive:false});
@@ -1279,7 +1297,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
     function carryClean(){const d=carryD;carryD=null;if(d){d.dead=true;try{d.g?.remove();}catch(_){}}
       document.querySelectorAll('.hy-fs-ghost,.hy-xfly').forEach(x=>x.remove());fsIn.querySelectorAll('.hy-fc.gone,.hy-fc.fly').forEach(x=>x.classList.remove('gone','fly'));
       spEl.querySelectorAll('img.hy-lifted').forEach(x=>x.classList.remove('hy-lifted'));document.documentElement.classList.remove('hy-carry');fs.classList.remove('hy-fs-out');
-      el.querySelectorAll('.hy-denyon').forEach(x=>x.classList.remove('hy-denyon'));el.querySelector('.hy-cue')?.classList.remove('on');try{unpart();fsUnpartOut();heroAskClose(true);}catch(_){}}
+      el.querySelectorAll('.hy-denyon').forEach(x=>x.classList.remove('hy-denyon'));el.querySelector('.hy-cue')?.classList.remove('on');try{unpart();fsUnpartOut(!!d?.reord);heroAskClose(true);}catch(_){}}
     addEventListener('blur',()=>{if(carryD&&on){const d=carryD;if(!d.z?.strip){carryClean();return;}try{dropStrip(Object.assign(d,{swap:null,pg:null,out:false,deny:null,gap:-1}),{});}catch(_){carryClean();}carryD=null;}});
     function denyShake(img){if(!img)return;const host=img.closest('figure,.dpk-x-bg,.hy-fc')||img;host.classList.remove('hy-deny');void host.offsetWidth;host.classList.add('hy-deny');setTimeout(()=>host.classList.remove('hy-deny'),1300);
       host.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'translateX(2px)'},{transform:'translateX(0)'}],{duration:420,easing:'ease-in-out'});}
@@ -1304,12 +1322,20 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       let x1,y1,w1,h1;if(to){x1=to.left;y1=to.top;w1=to.width||60;h1=to.height||45;}else{const rr=fsRail.getBoundingClientRect();let q=ci.getBoundingClientRect();if(q.left<rr.left+20||q.right>rr.right-20){fsTo(fsGoal+(q.left-rr.left)-rr.width/2+q.width/2);}
       const sh=fsGoal-fsX;x1=q.left-sh;y1=q.top;w1=q.width||60;h1=q.height||45;}
       const im=document.createElement('img');im.src=to?(srcImg?.currentSrc||srcImg?.src||ci?.src||''):(ci.currentSrc||ci.src);im.className='hy-xfly';const w=Math.min(Math.max(from.width,w1),260),h=w*h1/w1,x0=from.left+from.width/2-w/2,y0=from.top+from.height/2-h/2;
-      Object.assign(im.style,{left:'0px',top:'0px',width:w+'px',height:h+'px',transformOrigin:'0 0',transform:`translate(${x0}px,${y0}px)`,willChange:'transform'});document.body.appendChild(im);
+      Object.assign(im.style,{left:'0px',top:'0px',width:w+'px',height:h+'px',transformOrigin:'0 0',transform:`translate(${x0}px,${y0}px)`,willChange:'transform'});/* v390: it flies as the card it becomes — with the card's light border */if(!to)Object.assign(im.style,{border:'3px solid #FBF8F1',boxSizing:'border-box',borderRadius:'2px',objectFit:'cover'});document.body.appendChild(im);
       const k=w1/w,N=24,fr=[];for(let n=0;n<=N;n++){const t=n/N,e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,mx=(x0+x1)/2,my=(y0+y1)/2-Math.min(40,Math.abs(y1-y0)*.15);/* v328: a soft arc towards where it goes (it went up first) */
         const x=(1-e)*(1-e)*x0+2*(1-e)*e*mx+e*e*x1,y=(1-e)*(1-e)*y0+2*(1-e)*e*my+e*e*y1,sc=1+(k-1)*e,rot=Math.sin(Math.PI*e)*-5,lift=Math.sin(Math.PI*e);
         fr.push({transform:`translate(${x}px,${y}px) rotate(${rot}deg) scale(${sc})`,boxShadow:`0 ${4+16*lift}px ${10+26*lift}px rgba(40,25,10,${.22+.16*lift})`,offset:t});}
-      const T=to?820:1000;im.animate(fr,{duration:T,easing:'linear',fill:'forwards'}).onfinish=()=>{fsFly.delete(id);const c2=fsIn.querySelector(`.hy-fc[data-id="${CSS.escape(id)}"]`);c2?.classList.remove('fly');card?.classList.remove('fly');
-        /* it lies down and stays — nothing more happens to it */requestAnimationFrame(()=>requestAnimationFrame(()=>im.remove()));after?.();};}
+      const T=to?820:1000;im.animate(fr,{duration:T,easing:'linear',fill:'forwards'}).onfinish=()=>{const c2=fsIn.querySelector(`.hy-fc[data-id="${CSS.escape(id)}"]`),ci2=c2?.querySelector('img');
+        /* v390: it lands exactly on its card (the strip may have glided meanwhile), the card takes it in the same frame and settles
+           under it with a small press — it melted into the card before */
+        const land=()=>{fsFly.delete(id);[c2,card].forEach(c=>{const g=c?.querySelector('img');if(g)g.style.transition='none';c?.classList.remove('fly');});void c2?.offsetWidth;[c2,card].forEach(c=>{const g=c?.querySelector('img');if(g)requestAnimationFrame(()=>{g.style.transition='';});});im.remove();
+          if(!to&&c2&&!matchMedia('(prefers-reduced-motion: reduce)').matches)c2.animate([{transform:'translateY(-5px) scale(1.06)'},{transform:'translateY(1px) scale(.985)',offset:.55},{transform:'none'}],{duration:440,easing:'cubic-bezier(.22,.75,.25,1)'});after?.();};
+        if(!to&&ci2){/* it follows its card until the strip has come to rest, then lies down in it */const q1=im.getBoundingClientRect();let x=q1.left,y=q1.top,sw=q1.width,px=null;const tEnd=performance.now()+700;im.getAnimations().forEach(a=>{try{a.commitStyles();}catch(_){}a.cancel();});
+          (function chase(){const q2=ci2.getBoundingClientRect();if(!q2.width){land();return;}x+=(q2.left-x)*.38;y+=(q2.top-y)*.38;sw+=(q2.width-sw)*.38;im.style.transform=`translate(${x}px,${y}px) scale(${sw/w})`;
+            const still=px!=null&&Math.abs(q2.left-px)<.4;px=q2.left;if((still&&Math.abs(q2.left-x)+Math.abs(q2.top-y)<1.2)||performance.now()>tEnd){land();return;}requestAnimationFrame(chase);})();return;}
+        if(to){fsFly.delete(id);c2?.classList.remove('fly');card?.classList.remove('fly');/* it lies down and stays — nothing more happens to it */requestAnimationFrame(()=>requestAnimationFrame(()=>im.remove()));after?.();return;}
+        land();};}
     /* v331: dropped on the hero's portrait — the red frame stays and a plate beside it asks; «Заменить портрет» puts the photo there
        (the old portrait goes back to the strip), «Отмена» — nothing changes */
     /* v332: the hero's portrait answers right on itself — a red frame outside the photo while a photo is carried over it; let go, the
@@ -1335,6 +1361,17 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
     function dropStrip(d,ev){document.documentElement.classList.remove('hy-carry');line.classList.remove('on');d.swap?.el.classList.remove('sw0','sw1');d.swap?.img?.classList.remove('hy-slot');d.swap?.host?.classList.remove('hy-slotpg');el.querySelector('.hy-cue')?.classList.remove('on');d.pg?.el.classList.remove('hy-tgt','tg0','tg1');
       fs.classList.remove('hy-fs-out');const dn=d.deny;if(dn?.img)(dn.img.closest('figure,.dpk-x-bg')||dn.img).classList.remove('hy-denyon');if(dn?.why!=='hero'||d.swap||d.pg)heroFrame(null);
       const z=d.z,id=z.ph[0],back=()=>{unpart();const r=d.home;d.g.animate([{},{left:r.left+'px',top:r.top+'px',height:r.height+'px',opacity:.4,rotate:'0deg'}],{duration:360,easing:'cubic-bezier(.3,.1,.2,1)',fill:'forwards'}).onfinish=()=>{d.g.remove();d.card.classList.remove('gone');d.big?.img?.classList.remove('hy-lifted');};};
+      /* v390: let go among the cards of the strip — it takes that place in the book: on its neighbour's sheet, next to it */
+      if(d.reord){const R=d.reord,nb=R.before||R.after,fr0=fromOf(id),to=nb?fromOf(nb.dataset.id):null;
+        const pg=to?secs().find(x=>x.id===to.sectionId)?.pages?.find(q=>(q.uid||q.id)===to.pageUid):null,ix=pg?(pg.photos||[]).findIndex(q=>String(q?.id)===String(nb.dataset.id)):-1;
+        const same=nb&&((R.before&&R.before.previousElementSibling===d.card)||(!R.before&&R.after&&R.after.nextElementSibling===d.card));
+        if(!fr0||!to||ix<0||same){fsUnpartAt(d);back();return;}
+        const toIndex=R.before?ix:ix+1,g=d.g,cr=d.card.querySelector('img'),nr=(R.before||R.after).querySelector('img').getBoundingClientRect(),gx=R.before?nr.left-R.w:nr.right+12;
+        g.animate([{},{left:gx+'px',top:nr.top+'px',height:nr.height+'px',opacity:1,rotate:'0deg'}],{duration:380,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});fsHoldTo=performance.now()+2600;
+        const t0=performance.now(),fin=()=>{if((pend||settling)&&performance.now()-t0<5000){setTimeout(fin,100);return;}requestAnimationFrame(()=>{const q=d.card.querySelector('img')?.getBoundingClientRect(),gr=g.getBoundingClientRect();
+            const end=()=>{const ci=d.card.querySelector('img');if(ci)ci.style.transition='none';d.card.classList.remove('gone');g.remove();if(ci)requestAnimationFrame(()=>{ci.style.transition='';});d.card.animate([{transform:'translateY(-5px) scale(1.06)'},{transform:'translateY(1px) scale(.985)',offset:.55},{transform:'none'}],{duration:440,easing:'cubic-bezier(.22,.75,.25,1)'});};
+            if(q&&q.width>4&&(Math.abs(q.left-gr.left)>1.5||Math.abs(q.top-gr.top)>1.5))g.animate([{left:gr.left+'px',top:gr.top+'px',height:gr.height+'px'},{left:q.left+'px',top:q.top+'px',height:q.height+'px'}],{duration:320,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'}).onfinish=end;else end();});};setTimeout(fin,400);
+        rebuild({action:'movePhoto',fromSectionId:fr0.sectionId,fromPageUid:fr0.pageUid,toSectionId:to.sectionId,toPageUid:to.pageUid,photoId:id,toIndex,noOpen:true},{ph:id},()=>send({action:'histUndo'}));return;}
       /* v330: let go on the strip — out of the book: it lies down on its own card, the book is laid anew */
       if(d.out){unpart();/* v331: it lies down into the parted gap; the strip waits there; when the strip is laid anew it settles onto its own card */
         const g=d.g,cr=d.card.querySelector('img'),r=fsGapRect()||cr.getBoundingClientRect();fsHoldTo=performance.now()+2600;
@@ -1542,7 +1579,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
     spEl.addEventListener('wheel',e=>{if(!on)return;e.preventDefault();const now=performance.now();if(now-lastLeaf<520)return;const v=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(v)<4)return;leaf(v>0?1:-1);},{passive:false});
     // the photographs on the spread are moved and scaled in their frames as in the book; a quote changes by its pencil
     let framed=false;function frameOn(){if(framed)return;try{BKo()?.framing?.(spEl);framed=true;}catch(_){}}
-    /* v390: for measuring — the same rebuild a press or a drag makes */window.__ocRkRebuild=(cmd,keep)=>{if(!on)return false;if(cmd&&cmd.kind&&!cmd.action){addKind(cmd.kind,curAfter());return true;}rebuild(cmd,keep||{i:cur},null);return true;};
+    /* v390: for measuring — the same rebuild a press or a drag makes */window.__ocRkFly=(id,from)=>{flyOut(id,from,()=>{window.__ocRkFlown=performance.now();});return true;};window.__ocRkRebuild=(cmd,keep)=>{if(!on)return false;if(cmd&&cmd.kind&&!cmd.action){addKind(cmd.kind,curAfter());return true;}rebuild(cmd,keep||{i:cur},null);return true;};
     window.__ocRkRefresh=()=>{if(!on)return false;try{BKo()?.relayout?.();}catch(_){}const old=snapshot();build(old);choose(Math.min(cur,n-1),'after');return true;};
     // ——— v322: three quiet words the first time «Рукопись» opens — each goes once what it tells has been done
     const HINTS=[[1,'Перетащите миниатюру, чтобы поменять порядок листов',()=>left],[4,'Листайте развороты клавишами ← → или колесом мыши',()=>spEl],[2,'Перетащите фото на страницу разворота',()=>fs],[3,'Нажмите — и выберите, как ляжет разворот',()=>cp]];
