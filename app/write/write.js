@@ -1070,7 +1070,7 @@
   // v256: the things on the desk come in one after another, from the top down, once the verse has gone (the desk under them has
   // been there all along, in its own light)
   const BG=/^(start-light|screen-vignette|night-|desk-)/;
-  const things=()=>[...document.querySelectorAll('.shell>*,body>*')].filter(e=>e.id!=='ocVerse'&&!/^vt[A-Z]/.test(e.id)&&e.id!=='shell'&&!/^(SCRIPT|STYLE|LINK)$/.test(e.tagName)&&!BG.test(String(e.className||''))&&e.getClientRects().length);
+  const things=()=>[...document.querySelectorAll('.shell>*,body>*')].filter(e=>e.id!=='ocVerse'&&!/^vt[A-Z]/.test(e.id)&&e.id!=='shell'&&!/^(SCRIPT|STYLE|LINK)$/.test(e.tagName)&&!BG.test(String(e.className||''))&&/* v384: the curtains slide in by themselves (faded in here, their slide was not seen) */!/\bvt-(drape|ledbox|cublock)\b/.test(String(e.className||''))&&e.getClientRects().length);
   // the desk comes in as one piece of music, conducted: the keys drop from above one after another and swing on their cords; then
   // the plates drop on theirs; then the sheets slide down out from under the plates (the stack from under its plate, «Так ляжет»
   // from under the book's name, the writing sheet from under the bar); last the clock and the small things. Only

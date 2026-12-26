@@ -536,7 +536,7 @@
   // v292: the boy stands inside the plate at its foot (twice as big), his kite flies out past the plate's edge over the desk — he is
   // drawn outside the plate (it clips what it holds) over the room kept for him in it, and only while the compositions are laid out
   const vkite=document.createElement('div');vkite.className='bkv-kite';vkite.setAttribute('aria-hidden','true');vkite.innerHTML='<img src="assets/book/kite.webp" alt="" draggable="false">';document.body.appendChild(vkite);
-  function vkitePlace(){const on=isOpen&&!vars.hidden&&vars.classList.contains('vbusy')&&!vars.classList.contains('empty');if(!on){vkite.classList.remove('on');vkitePlace.k='';return;}
+  function vkitePlace(){const on=isOpen&&!vars.hidden&&vars.classList.contains('vbusy')&&!vars.classList.contains('empty')&&/* v384: only while a variant that can be seen is still coming (he stayed for the ones behind the arrow) */[...vrow.querySelectorAll('.bkv.wait:not(.now)')].some(e=>e.getClientRects().length);if(!on){vkite.classList.remove('on');vkitePlace.k='';return;}
     const sp=vars.querySelector('.bkv-load'),R=vars.getBoundingClientRect(),r=sp?.getBoundingClientRect();if(!r)return;
     // v299: he comes only once the plate stands still where it will stay (he was set after it as it slid in: here, there, then on it)
     const k=Math.round(R.left)+','+Math.round(R.top)+','+Math.round(r.top);if(!vkite.classList.contains('on')){if(vkitePlace.k!==k||vars.getAnimations().some(a=>a.playState==='running')){vkitePlace.k=k;cancelAnimationFrame(vkitePlace.f);vkitePlace.f=requestAnimationFrame(()=>setTimeout(vkitePlace,60));return;}}

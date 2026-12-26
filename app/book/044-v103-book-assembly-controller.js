@@ -3341,7 +3341,7 @@
     el.download.disabled=true;el.cancel.disabled=true;el.close.disabled=true;el.progress?.classList.add('show');
     if(el.error){el.error.hidden=true;el.error.textContent='';}
     // while the file is made the window steps aside and the running girl takes its place (it comes back only with an error)
-    if(el.note)el.note.textContent='Создаём печатный файл. Это может занять до минуты…';el.modal?.classList.add('is-making');window.__ocherkiGirl?.(true,'Сохраняется PDF');
+    if(el.note)el.note.textContent='Создаём печатный файл. Это может занять до минуты…';el.modal?.classList.add('is-making');window.__ocherkiGirl?.(true,'Сохраняется PDF…');/* v384: the room softens behind her while the file is made */document.documentElement.classList.add('oc-pdf-go');
     try{
       await document.fonts?.ready;
       const raw=String(window.OCHERKI_BOOK_META?.title||'Семейная хроника').trim()||'Семейная хроника';
@@ -3358,7 +3358,7 @@
       el.progress?.classList.remove('show');
       if(el.error){el.error.hidden=false;el.error.textContent=`Не удалось создать PDF: ${error.message}. Запускайте конструктор через start_windows.bat.`;}
       if(el.note)el.note.textContent='Книга и введённые данные не потеряны.';
-    }finally{window.__ocherkiGirl?.(false);el.modal?.classList.remove('is-making');el.download.disabled=false;el.cancel.disabled=false;el.close.disabled=false;}
+    }finally{window.__ocherkiGirl?.(false);document.documentElement.classList.remove('oc-pdf-go');el.modal?.classList.remove('is-making');el.download.disabled=false;el.cancel.disabled=false;el.close.disabled=false;}
   }
   async function saveBookAsPdf(){openPdfExport();}
   let previewPaging=false;

@@ -171,7 +171,7 @@
     idl(()=>{try{const B=window.__ocherkiBook;if(!B||!B.structure?.()||flying||mode()!=='write'){again();return;}if(warmN<99){warmN=99;warmPics();}if(!B.fresh())B.ready();const n=B.fresh?.()||0;if(!n){warmN=0;again();return;}let k=0;
       (function th(dl){if(flying)return;try{while(k<n&&dl.timeRemaining()>6){B.thumb?.(k);k++;}}catch(_){return;}if(k<n)idl(th,{timeout:2000});})({timeRemaining:()=>0});
     }catch(_){}},{timeout:2500});}
-  addEventListener('vt-drape-in',()=>oST(warmAll,800),{once:true});
+  /* v384: the book is laid out once the entry has wholly come (the curtains come sooner now: its work fell on the sliding sheet and tab) */addEventListener('vt-entry-done',()=>oST(warmAll,1200),{once:true});
   window.OC_CAM={raw:m=>raw?.(m),go:cam,mode,flying:()=>flying||pend>0,anims:()=>anims};
   const wrap=()=>{const f=window.OCHERKI_SET_MODE;if(!f||f._cam)return;const g=m=>cam(m,x=>f(x));g._cam=true;g._soon=true;window.OCHERKI_SET_MODE=g;raw=f;};
   wrap();setInterval(wrap,1000);

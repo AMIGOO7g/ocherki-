@@ -9,7 +9,7 @@
   {let t=null;try{t=document.createElement('canvas').getContext('webgl');}catch(_){}if(!t)return;}
   const oST=window.setTimeout.bind(window),oRAF=window.requestAnimationFrame.bind(window);
   const src=document.currentScript?.src||location.href;
-  const wurl=new URL('curtain-worker.js?v=20261226-v384',src).href;
+  const wurl=new URL('curtain-worker.js?v=20261226-v385',src).href;
   let port=null;const post=(m,tr)=>{try{port&&port.postMessage(m,tr||[]);}catch(_){}};
   /* v379: between the screens the cloth moves faster. v381: the swing back as they meet is there again (v380 took it away —
      «как железные ставни»); drawn away from the page, it no longer stutters */
@@ -59,7 +59,7 @@
     busy:()=>anim};
   window.OC_DRAPE=API;
   const go=()=>{ready=true;API.ok=true;H.classList.add('vt-drape-on');st={t0c:-100,t0o:-100,wF:0,wT:0,wc:0};draw(0);
-    const t0=performance.now(),wait=()=>{if((!document.getElementById('vtStart')&&H.classList.contains('oc-shown')&&(window.__vtLampsIn||(!H.classList.contains('vt-full')&&!H.classList.contains('vt-clip')))&&!H.classList.contains('vt-nv'))||performance.now()-t0>60000)oST(enter,80);else oST(wait,120);};wait();};
+    const t0=performance.now(),wait=()=>{if((!document.getElementById('vtStart')&&H.classList.contains('oc-shown')&&(window.__vtLampsIn||(!H.classList.contains('vt-full')&&!H.classList.contains('vt-clip')))&&!H.classList.contains('vt-nv')&&/* v384: only once the cloth can be seen — it slid out hidden and then just appeared */(cv.checkVisibility?cv.checkVisibility({visibilityProperty:true}):getComputedStyle(cv).visibility==='visible'))||performance.now()-t0>60000)oST(enter,80);else oST(wait,120);};wait();};
   const onMsg=e=>{const m=e.data||{};if(m.ready)go();else if(m.fail)console.warn('drape',m.fail);};
   /* on the page: the same drawing, run here (a browser that cannot give a canvas to a worker) */
   const onPage=()=>{fetch(wurl).then(r=>r.text()).then(code=>{const fake={postMessage:d=>onMsg({data:d}),requestAnimationFrame:oRAF,onmessage:null};

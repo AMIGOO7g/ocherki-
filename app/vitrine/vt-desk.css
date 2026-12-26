@@ -831,7 +831,7 @@ html.vt:not(#q1) .rk-hy :is(.hy-fs-k,.hy-cp-k){font-family:'OcTenor','PTSerifCy'
 /* ===== v368: the curtains drawn by the graphics card (curtain.js) take the still ones' place: the same width on each screen,
    top and hem under the mat; they close between the screens. The lamps' light lies on them, the keys, the medallion and the clock in front ===== */
 .vt-drape{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483106;opacity:0;filter:drop-shadow(0 0 24px rgba(0,0,0,.42));transition:opacity .6s ease,filter .45s ease}
-html.vt.vt-drape-on .vt-drape{opacity:1}
+html.vt.vt-drape-on .vt-drape{opacity:1;transition:filter .45s ease}/* v384: no fade-in — they begin at nothing and slide out (the fade ate the slide) */
 html.vt.vt-drape-on body>.vt-curt:is(.l.l,.r.r){display:none!important}
 html.vt.vt-drape-on .vt-lglow{z-index:2147483107}
 html.vt:is(.vt-nv,.vt-menu):not(.vt-drape-go) .vt-drape{filter:blur(3px) drop-shadow(0 0 24px rgba(0,0,0,.42))}
@@ -1013,3 +1013,14 @@ html.vt.vt-lampup[data-vt="g"] .vt-lit{transition:opacity 2s cubic-bezier(.37,0,
 
 /* v382: one layer for the evening lights round the plates (cut where the book lies while the compositions' plate goes under it) */
 .vt-ledbox{position:fixed;inset:0;pointer-events:none;z-index:2147483106;transition:filter .45s ease}
+/* v384: the curtains are not hidden with the rest during the entry — they slide out while it ends (they slid hidden and just appeared) */html.vt.vt-full body>.vt-drape.vt-drape{visibility:visible!important}
+/* v384: the boy's kite flies over the curtain in the Book (it went behind it); while the curtains close he goes */html.vt .bkv-kite.bkv-kite{z-index:2147483109}html.vt.vt-cu .bkv-kite.bkv-kite{opacity:0!important;transition:opacity .25s ease}
+/* v384: while a PDF is made the running girl comes back in the middle, with the words, and the room softens behind her (only the clock told it, and it looked hung) */
+html.vt .bk-girl.pdf.on{display:flex!important}
+html.vt .bk-girl.pdf span{display:block!important;font:500 22px/1.2 'OcTenor','Manrope',sans-serif!important;letter-spacing:.02em;color:#2c302d!important;opacity:.9!important}
+html.vt[data-vt="g"] .bk-girl.pdf span{color:#f4f1e6!important}
+html.vt.oc-pdf-go body>*:not(.bk-girl):not(.vt-drape):not(#vtTop):not(#pdfExportModal),html.vt.oc-pdf-go #vtTop>*:not(.med):not(.hm){filter:blur(3px)!important;transition:filter .45s ease}/* only this class's own toggle restyles the page, once a save */
+/* v384: the girl of the PDF stands on the mat's lower edge, bottom left, between the curtain and the photographs' plate (in the middle a dark spread hid her); the words above her; the clock runs sharp */
+html.vt .bk-girl.pdf.vt-gl{translate:none!important;flex-direction:column-reverse!important;gap:6px!important}
+html.vt .bk-girl.pdf.vt-gl img{width:200px!important}
+html.vt .bk-girl.pdf.vt-gl span{font-size:17px!important;white-space:nowrap}

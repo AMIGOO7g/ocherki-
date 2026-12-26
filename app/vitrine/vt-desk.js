@@ -250,3 +250,9 @@
   const t0=Date.now();(function wait(){if(gone)return;const shown=H.classList.contains('oc-shown')&&!document.getElementById('vtStart');
     if(shown&&(!window.OC_DRAPE||(!window.OC_DRAPE.ok&&Date.now()-t0>8000)))setTimeout(go,600);else if(Date.now()-t0<90000)setTimeout(wait,200);else go();})();
 })();
+/* v384: the PDF girl's place — on the lower edge of the window, between the left curtain and the photographs' plate */
+(function(){const H=document.documentElement;const put=()=>{const g=document.querySelector('.bk-girl');if(!g||!H.classList.contains('vt'))return;if(!g.classList.contains('pdf')){if(g.classList.contains('vt-gl'))g.classList.remove('vt-gl');g.style.removeProperty('left');g.style.removeProperty('top');return;}
+  const w=document.querySelector('#vtFrame .win'),st=document.querySelector('.bk-stripv');if(!w)return;const W=w.getBoundingClientRect(),sl=st&&st.getClientRects().length?st.getBoundingClientRect().left:W.left+W.width*.24;
+  if(!g.classList.contains('vt-gl'))g.classList.add('vt-gl');const im=g.querySelector('img'),ih=im?im.getBoundingClientRect().height||200*1.54:308,gr=g.getBoundingClientRect();
+  g.style.setProperty('left',Math.round(sl-130-gr.width/2)+'px','important');g.style.setProperty('top',Math.round(W.bottom-gr.height+ih*(1-.834))+'px','important');};
+  const go=()=>{const g=document.querySelector('.bk-girl');if(!g){setTimeout(go,500);return;}new MutationObserver(put).observe(g,{attributes:true,attributeFilter:['class']});addEventListener('resize',put);};go();})();
