@@ -594,7 +594,7 @@ html.vt[data-vt="g"] body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{backgroun
 html.vt[data-vt="g"] body .bk-board .bk-vars.vask:not(.empty) .bkv-ask:hover{box-shadow:0 0 0 2px #FFFDF6,0 0 8px 1px rgba(255,250,236,.45),0 0 22px 4px rgba(255,250,236,.14)}
 
 /* v355: a little spread is seen only once it is drawn — its empty place (and its shadow) showed on the dark table before */
-html.vt .rk-hy .hy-th:not(.hy-fill):not(.hy-empty):not(.single){opacity:0!important;box-shadow:none!important}
+html.vt .rk-hy .hy-th:not(.hy-fill):not(.hy-empty):not(.single):not(.hy-fly){opacity:0!important;box-shadow:none!important}/* v386: not the copy carried by the hand (it was invisible) */
 /* v355: the count on «собрать красиво» in the constructor's colours — by day dark green with a cream figure, in the evening cream
    with a green one (it was dark brown: not seen on the dark, a dark blot on the light) */
 html.vt .rk-hy .hy-kc .hy-n{background:var(--vt-g)!important;color:#F6F1E7!important;-webkit-text-fill-color:#F6F1E7!important;box-shadow:0 0 0 1.5px #F6F1E7,0 1px 3px rgba(0,0,0,.3)!important;font:700 12px/20px 'OcTenor','PTSerifCy','PT Serif',sans-serif!important}
@@ -734,4 +734,4 @@ html.vt .rk-hy .hy-cp .hy-cp-ask.dim{opacity:.55!important;pointer-events:none}
 html.vt[data-vt="g"] .rk-hy .hy-cp .hy-cp-ask{background:rgba(8,22,14,.35)!important;border-color:rgba(239,232,217,.45)!important;color:#EFE8D9!important}
 html.vt[data-vt="g"] .rk-hy .hy-cp .hy-cp-ask:is(:hover,.on){box-shadow:0 0 0 1.5px #FFFDF6,0 0 3px rgba(255,253,246,.95),0 0 9px rgba(255,248,228,.6),0 0 20px rgba(255,242,214,.28)}
 html.vt .rk-hy .hy-cp.picking .hy-cp-ask{display:none!important}
-html.vt .rk-hy .hy-cp .hy-cp-k{order:0}html.vt .rk-hy .hy-cp .hy-cp-ask{order:1}html.vt .rk-hy .hy-cp .hy-cp-rail{order:2}html.vt .rk-hy .hy-cp :is(.hy-cp-say,.hy-cp-acts,.hy-cp-back){order:3}
+html.vt .rk-hy .hy-cp .hy-cp-k{order:0}html.vt .rk-hy .hy-cp .hy-cp-ask{order:1}html.vt .rk-hy .hy-cp .hy-cp-rail{order:2}html.vt .rk-hy .hy-cp .hy-cp-say{order:3}html.vt .rk-hy .hy-cp :is(.hy-cp-acts,.hy-cp-back){order:1}/* v386: «оставить / не надо» stand at the plate's start, by its button — at its end they were under the curtain */

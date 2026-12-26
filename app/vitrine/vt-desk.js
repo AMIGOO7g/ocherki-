@@ -247,7 +247,7 @@
     const end=()=>{if(!H.classList.contains('vt-e1'))return;H.classList.remove('vt-e1');dispatchEvent(new Event('vt-entry-done'));};if(a)a.finished.then(end,end);else end();setTimeout(end,2300);};
   addEventListener('vt-drape-in',()=>setTimeout(go,60),{once:true});
   /* without the curtains (no graphics card, or their pictures did not come) it goes as soon as the room is shown */
-  const t0=Date.now();(function wait(){if(gone)return;const shown=H.classList.contains('oc-shown')&&!document.getElementById('vtStart');
+  /* v386: counted from leaving the start page */let t0=Date.now();(function wait(){if(gone)return;if(document.getElementById('vtStart'))t0=Date.now();const shown=H.classList.contains('oc-shown')&&!document.getElementById('vtStart');
     if(shown&&(!window.OC_DRAPE||(!window.OC_DRAPE.ok&&Date.now()-t0>8000)))setTimeout(go,600);else if(Date.now()-t0<90000)setTimeout(wait,200);else go();})();
 })();
 /* v384: the PDF girl's place — on the lower edge of the window, between the left curtain and the photographs' plate */
