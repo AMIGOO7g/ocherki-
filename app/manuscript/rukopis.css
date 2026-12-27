@@ -584,7 +584,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-hintb{background:#2c241c;color:#ecd6b0;box-
 .rk-hy .hy-cv .bd-page-mini .page-canvas{position:absolute;transform-origin:0 0}
 .rk-hy .hy-cp.open.said .hy-cp-say{position:static;font-size:14px}
 .rk-hy .hy-cp.picking:not(.said) .hy-cp-say{display:none}
-.rk-hy .hy-cp-ch{display:block;max-width:150px;text-align:center;font:italic 12px/1.2 'CormorantCy',serif;color:#7a5530}
+.rk-hy .hy-cp-ch{display:block;max-width:200px;text-align:center;font:italic 16px/1.3 'CormorantCy',serif;color:#7a5530}/* v395: larger — it was too small to read */
 html.sh-shell.sh-is-night .rk-hy .hy-cp-ch{color:#d9c29c}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-no{color:#e7cfa4;border-color:rgba(217,178,122,.55)}
 .hy-xfly{position:fixed;z-index:2147483620;pointer-events:none;object-fit:cover;border:3px solid #fbf7ef;box-shadow:0 10px 24px rgba(40,25,10,.35);border-radius:2px}
@@ -856,13 +856,13 @@ html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 /* v393: the falling star that flies from a key to the new sheet's place — one canvas over the room, drawn by rukopis.js */
 /* where it lands, the ring of a chosen miniature lights up for a moment (neon by night, green by day) and the new card grows inside */
 /* v393: «добавить» lays its five keys down the plate under it, one after another, without a frame of their own */
-.rk-hy .hy-fold{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:var(--fg,14px);transform-origin:50% 0;z-index:6;pointer-events:none;visibility:hidden;transition:visibility 0s linear .62s}
+.rk-hy .hy-fold{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:var(--fg,14px);transform-origin:50% 0;z-index:6;pointer-events:none;visibility:hidden;transition:visibility 0s linear .9s}
 .rk-hy .hy-fold.on{visibility:visible;pointer-events:auto;transition-delay:0s}
-.rk-hy .hy-fold .hy-kc{opacity:0;translate:0 -18px;scale:.92;transition:opacity .34s cubic-bezier(.37,0,.63,1),translate .42s cubic-bezier(.22,.75,.25,1),scale .42s cubic-bezier(.22,.75,.25,1)}
+.rk-hy .hy-fold .hy-kc{opacity:0;translate:0 -26px;scale:.94;transition:opacity .5s cubic-bezier(.37,0,.63,1),translate .62s cubic-bezier(.22,.75,.25,1),scale .62s cubic-bezier(.22,.75,.25,1)}/* v395: softer, each one slides a little further */
 .rk-hy .hy-fold.on .hy-kc{opacity:1;translate:0 0;scale:1}
 /* one after another, as the variants come; going, the last goes first */
-.rk-hy .hy-fold.on .hy-kc:nth-child(1){transition-delay:.14s}.rk-hy .hy-fold.on .hy-kc:nth-child(2){transition-delay:.21s}.rk-hy .hy-fold.on .hy-kc:nth-child(3){transition-delay:.28s}.rk-hy .hy-fold.on .hy-kc:nth-child(4){transition-delay:.35s}.rk-hy .hy-fold.on .hy-kc:nth-child(5){transition-delay:.42s}
+.rk-hy .hy-fold.on .hy-kc:nth-child(1){transition-delay:.08s}.rk-hy .hy-fold.on .hy-kc:nth-child(2){transition-delay:.17s}.rk-hy .hy-fold.on .hy-kc:nth-child(3){transition-delay:.26s}.rk-hy .hy-fold.on .hy-kc:nth-child(4){transition-delay:.35s}.rk-hy .hy-fold.on .hy-kc:nth-child(5){transition-delay:.44s}
 .rk-hy .hy-fold:not(.on) .hy-kc:nth-child(4){transition-delay:.05s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(3){transition-delay:.1s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(2){transition-delay:.15s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(1){transition-delay:.2s}
 /* while they lie there «назад / вперёд» and «удалить» step aside, and come back after the five are gathered */
 .rk-hy .hy-pl :is(.hy-hist,.hy-keys>.hy-kc[data-a="del"]){transition:opacity .34s cubic-bezier(.37,0,.63,1) .4s}
-.rk-hy .hy-pl.hy-folded :is(.hy-hist,.hy-keys>.hy-kc[data-a="del"]){opacity:0;pointer-events:none;transition-delay:0s}
+.rk-hy .hy-pl.hy-folded .hy-hist,.rk-hy .hy-pl.hy-folded-all .hy-keys>.hy-kc[data-a="del"]{opacity:0;pointer-events:none;transition-delay:0s}

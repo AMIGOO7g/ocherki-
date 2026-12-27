@@ -654,6 +654,8 @@
 
       document.addEventListener('visibilitychange',()=>{
         if(document.hidden){
+          /* v395: the café stops at once when the tab is hidden (its two-second fade runs on timers the hidden tab slows, so it played on) */
+          try{cafe.pause();cafe.volume=0;cafeOn=false;}catch(_){}
           if(musicTransitionTimer){
             clearTimeout(musicTransitionTimer);musicTransitionTimer=null;
             musicTransitionTimer=null;

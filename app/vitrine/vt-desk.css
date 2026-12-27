@@ -27,7 +27,7 @@ html.vt[data-vt="g"] .vt-col{background:rgba(0,0,0,.18);border-color:rgba(239,23
 .vt-col-add i{font:300 24px/1 'OcTenor','PTSerifCy','PT Serif',sans-serif;font-style:normal}
 .vt-col-add:hover{background:rgba(23,58,43,.07)}
 .vt-col.no-photo .vt-col-add{opacity:.35;pointer-events:none}
-.vt-col-list{display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden;width:100%;padding:2px 0 8px;
+.vt-col-list{display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden auto;scrollbar-width:none;max-height:380px;flex:0 1 auto;min-height:0;width:100%;padding:2px 0 8px;/* v395: four photos at most in sight, the rest scroll */
   -webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 .vt-col-list img{width:84px;height:auto;max-height:84px;object-fit:cover;display:block;border:3px solid #FBF8F1;box-shadow:0 2px 5px rgba(20,30,22,.3);cursor:pointer;transition:transform .25s,box-shadow .25s}
 .vt-col-list img:hover{transform:translateY(-2px);box-shadow:0 5px 10px rgba(20,30,22,.32)}
@@ -339,7 +339,7 @@ html.vt[data-vt="g"] .vt-ldim{background:radial-gradient(ellipse 90% 85% at 50% 
 /* top keys without threads (medallion, lamps, balloon keep theirs) */
 #vtTop .hk>.th,.vt-more .hk>.th{display:none!important}
 /* editor: the photo column as tall as what it holds (it grows as photos come) */
-html.vt .vt-col{height:auto!important;max-height:var(--e-ch)}
+html.vt .vt-col{max-height:var(--e-ch)}/* v395: its height is set by fitCol and follows the photos smoothly */
 /* book: the compositions plate as tall as what it holds */
 html.vt body .bk-board .bk-vars[style*="--vt-bkt"]{height:auto!important;max-height:var(--vt-bkh)!important}
 /* ===== m18 ===== */

@@ -56,7 +56,12 @@
     const s=(can?1:0)+'|'+list.map(r=>(r.id||'')+':'+String(r.src).slice(-24)).join(',');if(s===sig)return;sig=s;
     col.classList.toggle('no-photo',!can);
     /* v388: the column shows the photo's screen copy (the original was decoded whole for a little picture); the photo is known by its id */const scr=u=>{const O=window.OcScreen;if(!O)return u;const c=O.get(u);if(c)return c;O.want(u);return u;};
-    col.querySelector('.vt-col-list').innerHTML=list.map(r=>`<img data-id="${String(r.id||'').replace(/"/g,'&quot;')}" src="${String(scr(r.src)).replace(/"/g,'%22')}" alt="" draggable="false">`).join('');}
+    const L=col.querySelector('.vt-col-list');L.innerHTML=list.map(r=>`<img data-id="${String(r.id||'').replace(/"/g,'&quot;')}" src="${String(scr(r.src)).replace(/"/g,'%22')}" alt="" draggable="false">`).join('');
+    L.scrollTop=0;L.querySelectorAll('img').forEach(i=>{if(!i.complete)i.addEventListener('load',fitCol,{once:true});});fitCol();}
+  /* v395: the column grows and shrinks smoothly with the number of photos (it jumped from sheet to sheet); its height is measured as it
+     would stand and then eased to it (capped by the sheet's height; past four photos the list scrolls) */
+  function fitCol(){if(!col)return;const h0=col.offsetHeight;/* read where it stands mid-way, then the old easing goes */col.getAnimations().forEach(a=>{if(a.effect?.getKeyframes?.().some(k=>k.height))a.cancel();});col.style.height='auto';const h1=col.offsetHeight;col.style.height=h1+'px';
+    if(h0&&Math.abs(h1-h0)>=1)col.animate([{height:h0+'px'},{height:h1+'px'}],{duration:520,easing:'cubic-bezier(.22,.75,.25,1)'});}
   // the caption row mirrors «Так ляжет»'s own caption, its ‹ 1 из 2 › and its «обновить» (stale = lit)
   function syncCap(){if(!cap)return;const t=$('.wp-cap')?.textContent?.trim()||'так ляжет в книге';const ct=cap.querySelector('.vt-cap-t');if(ct.textContent!==t)ct.textContent=t;
     const pg=$('.wp-pg'),pgs=cap.querySelector('.vt-cap-pg');pgs.classList.toggle('on',!!pg?.classList.contains('on'));const n=pg?.querySelector('span')?.textContent||'';const ps=pgs.querySelector('span');if(ps.textContent!==n)ps.textContent=n;

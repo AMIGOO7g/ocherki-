@@ -581,10 +581,13 @@
     const foldKey=()=>plate.querySelector('.hy-kc[data-a="add"]');
     /* v393: «добавить» lays its five keys down the plate itself, one after another, under it; «назад / вперёд» and «удалить» fade while
        they lie there and come back when they are gathered up again (the little plate at the side went off over the miniatures) */
-    function foldOpen(){const a=foldKey();if(!a)return;const top=a.offsetTop+a.offsetHeight+10,room=plate.clientHeight-top-14,ks=[...fold.children],kh=ks.reduce((m,k)=>Math.max(m,k.offsetHeight),0)||60;
-      const n=ks.length,g=Math.max(10,Math.min(18,(room-n*kh)/Math.max(1,n-1))),fit=Math.min(1,room/(n*kh+(n-1)*g));fold.style.top=top+'px';fold.style.setProperty('--fg',g+'px');fold.style.scale=fit<1?String(fit):'';
-      fold.classList.add('on');plate.classList.add('hy-folded');a.classList.add('hy-on');}
-    function foldClose(){fold.classList.remove('on');plate.classList.remove('hy-folded');foldKey()?.classList.remove('hy-on');}
+    /* v395: «удалить» stays where it is when the five fit above it at full size (only «назад / вперёд» step aside); on a low screen they
+       need its place too and it steps aside as before */
+    function foldOpen(){const a=foldKey();if(!a)return;const top=a.offsetTop+a.offsetHeight+10,ks=[...fold.children],kh=ks.reduce((m,k)=>Math.max(m,k.offsetHeight),0)||60,n=ks.length,del=plate.querySelector('.hy-keys>.hy-kc[data-a="del"]');
+      const need=n*kh+(n-1)*10,above=del?del.offsetTop-top-10:0,keepDel=above>=need,room=keepDel?above:plate.clientHeight-top-14;
+      const g=Math.max(10,Math.min(18,(room-n*kh)/Math.max(1,n-1))),fit=Math.min(1,room/(n*kh+(n-1)*g));fold.style.top=top+'px';fold.style.setProperty('--fg',g+'px');fold.style.scale=fit<1?String(fit):'';
+      fold.classList.add('on');plate.classList.add('hy-folded');plate.classList.toggle('hy-folded-all',!keepDel);a.classList.add('hy-on');}
+    function foldClose(){fold.classList.remove('on');plate.classList.remove('hy-folded','hy-folded-all');foldKey()?.classList.remove('hy-on');}
     addEventListener('pointerdown',e=>{if(fold.classList.contains('on')&&!fold.contains(e.target)&&!foldKey()?.contains(e.target))foldClose();},true);
     addEventListener('keydown',e=>{if(e.key==='Escape'&&fold.classList.contains('on'))foldClose();});
     /* v330: the night look of the plate follows the page's own night mark too (the top bar is made after the Рукопись: the plate stayed white at night) */
@@ -956,11 +959,15 @@
     const pagesOfTh=i=>thOf(i)?.querySelector('em small')?.textContent?.trim()||'';
     /* v389: a mark that stays as it was is not drawn again — all were taken off and lit anew at every look (the «совет» blinked behind the
        photo card and after each change); only a new one lights up, only a gone one fades */
-    function markAdv(){const by=new Map();advList.forEach(x=>{by.set(x.i,(by.get(x.i)||0)+1);});
+    /* v395: a mark follows its little spread, not its number — after a sheet went the numbers shifted, the marks stood a moment on
+       the wrong spreads, then went out and lit again on the right ones (they jumped and blinked) */
+    function markAdv(){const bySig=new Map();[...grid.children].forEach(t=>{if(t._sig&&t.dataset.i!=null)bySig.set(t._sig,+t.dataset.i);});
+      advList.forEach(x=>{if(x.sig==null)x.sig=thOf(x.i)?._sig||'';const ni=x.sig?bySig.get(x.sig):undefined;if(ni!=null)x.i=ni;else if(x.sig)x.i=-1;});
+      const by=new Map(),wasK=new Map();advList.forEach(x=>{if(x.i>=0)by.set(x.i,(by.get(x.i)||0)+1);});
       grid.querySelectorAll('.hy-adm').forEach(m=>{const th=m.closest('.hy-th');if(th&&th.dataset.i!=null)m.dataset.i=th.dataset.i;const k=by.get(+m.dataset.i),em=thOf(+m.dataset.i)?.querySelector(':scope>em');if(k&&m.dataset.k===String(k)&&m.parentNode===em&&!m.dataset.gone)return;if(m.dataset.gone)return;m.dataset.gone='1';m.classList.remove('on');setTimeout(()=>m.remove(),520);});
       by.forEach((k,i)=>{const t=thOf(i),em=t?.querySelector(':scope>em');if(!em)return;if(em.querySelector(':scope>.hy-adm:not([data-gone])'))return;const m=document.createElement('span');m.className='hy-adm';m.dataset.i=i;m.dataset.k=k;m.innerHTML=`<b>${k}</b>${k===1?'совет':k<5?'совета':'советов'}`;
-        /* the little spreads drawn anew (after a change) carry their mark over as it stood — it does not go out and light again */if(markAdv.was?.get(i)===k){m.style.transition='none';m.classList.add('on');em.appendChild(m);void m.offsetWidth;m.style.transition='';}else{em.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));}});
-      markAdv.was=by;
+        /* the little spreads drawn anew (after a change) carry their mark over as it stood — it does not go out and light again */if(markAdv.was?.get(t._sig)===k){m.style.transition='none';m.classList.add('on');em.appendChild(m);void m.offsetWidth;m.style.transition='';}else{em.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));}});
+      by.forEach((k,i)=>{const sg=thOf(i)?._sig;if(sg)wasK.set(sg,k);});markAdv.was=wasK;
       const n=advList.filter(x=>x.kind==='shape').length,kc=plate.querySelector('.hy-kc[data-a="nice"]');if(kc){let b=kc.querySelector('.hy-n');if(n){if(!b){b=document.createElement('span');b.className='hy-n';kc.appendChild(b);}b.textContent=n;requestAnimationFrame(()=>b.classList.add('on'));}else if(b){b.classList.remove('on');}/* v395: the key is lit (a bordo ring breathing) only while it has something to offer */kc.classList.toggle('hy-has',!!n);}}
     grid.addEventListener('pointerdown',e=>{const m=e.target.closest?.('.hy-adm');if(!m)return;e.stopPropagation();e.preventDefault();const i=+m.dataset.i,x=advList.find(a=>a.i===i&&a.major)||advList.find(a=>a.i===i);if(x)advShow(x);},true);
     const advEl=document.createElement('div');advEl.className='hy-adv';advEl.innerHTML='<p></p><div class="hy-adv-k"><button type="button" class="hy-adv-do">сделать</button><button type="button" class="hy-adv-no">оставить как есть</button></div>';cp.appendChild(advEl);

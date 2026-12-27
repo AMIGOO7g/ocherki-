@@ -214,16 +214,22 @@
     // v277: the notes to the book go too (they stayed on the toile, in the old book's place, while the girl ran)
     // v287: the plates and the notes stay where they are (they went and slid in anew: they blinked); they only move, smoothly, if the
     // book's new size moves them
-    const dim=[spreadEl,$('.bk-stripv')].map(el=>el.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out',fill:'forwards'}));/* v297: in the middle of the book (she kept the place she had over «Так ляжет»: at the right, by the plates) */girl.classList.remove('side','plate','desk');girl.style.left='';girl.style.top='';girl.querySelector('span').textContent='Собирается книга';girl.classList.add('on');spreadEl.style.pointerEvents='none';
-    requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
+    /* v395: a new format is laid out behind the curtains — they close, the book is made anew behind them, they open on it ready (the whole
+       screen moved and jumped in sight) */
+    const D=window.OC_DRAPE,under=k==='format'&&!!D?.ok&&document.documentElement.classList.contains('vt');
+    const dim=under?[]:[spreadEl,$('.bk-stripv')].map(el=>el.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out',fill:'forwards'}));if(!under){/* v297: in the middle of the book (she kept the place she had over «Так ляжет»: at the right, by the plates) */girl.classList.remove('side','plate','desk');girl.style.left='';girl.style.top='';girl.querySelector('span').textContent='Собирается книга';girl.classList.add('on');}spreadEl.style.pointerEvents='none';
+    const start=f=>under?D.close('book',f):requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(f,360)));
+    start(()=>{
       try{if(k==='format')B.setFormat(key,true);else if(k==='album'){window.OCHERKI_BOOK_META.albumMode=key;try{localStorage.setItem('ocherki_album_mode',key);}catch(_){}window.__ocherkiPeekSig='';}else B.setPhotoMode(key,true);}catch(err){console.warn('book relayout',err);}
       const done=()=>{try{n=B.ready();/* v315: a format the book would not lay out in goes back to the one it had — never an empty book that neither turns nor opens */if(!n&&prevFormat&&prevFormat!==key){B.setFormat(prevFormat);n=B.ready();window.OCHERKI_SAY?.('В этом формате книга пока не сложилась — вернул прежний');J('книга','формат '+key+' не сложился — возвращён '+prevFormat,2);}const pk=keep&&window.__ocherkiPeekPage?.(keep.pageUid,-1);cur=Math.max(0,Math.min(n-1,pk?pk.spread:cur));
         var side=[vars,kl,kr,notes].filter(el=>!el.hidden).map(el=>[el,el.getBoundingClientRect()]);
         measure();buildStrip();show(cur);plates();}catch(err){console.warn('book relayout',err);}
         // v288: the plates move on the compositor (transform), and the little spreads wait until they have come to rest (they were drawn
         // under the moving plates: they moved with a brake)
-        stripCalm=performance.now()+900;busy=false;try{syncNotes();vplace();(side||[]).forEach(([el,r])=>{const q=el.getBoundingClientRect(),dx=r.left-q.left,dy=r.top-q.top;if(!el.hidden&&Math.abs(dx)+Math.abs(dy)>.5)el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0px,0px)'}],{duration:620,easing:'cubic-bezier(.3,.7,.25,1)'});});}catch(_){}setTimeout(()=>{if(!busy&&!flipping){syncNotes();syncVars();}},760);girl.classList.remove('on');spreadEl.style.pointerEvents='';dim.forEach(a=>{try{a.cancel();}catch(_){}});[spreadEl,$('.bk-stripv')].forEach(el=>el.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-out'}));};
-      if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(done));else done();},360)));}
+        stripCalm=performance.now()+900;busy=false;try{syncNotes();vplace();if(!under)(side||[]).forEach(([el,r])=>{const q=el.getBoundingClientRect(),dx=r.left-q.left,dy=r.top-q.top;if(!el.hidden&&Math.abs(dx)+Math.abs(dy)>.5)el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0px,0px)'}],{duration:620,easing:'cubic-bezier(.3,.7,.25,1)'});});}catch(_){}setTimeout(()=>{if(!busy&&!flipping){syncNotes();syncVars();}},760);girl.classList.remove('on');spreadEl.style.pointerEvents='';dim.forEach(a=>{try{a.cancel();}catch(_){}});
+        if(under){plate?.classList.remove('bk-busy');/* the strip and plates settle behind the cloth, then it parts */setTimeout(()=>{try{syncNotes();syncVars();}catch(_){}D.open('book');},900);}
+        else [spreadEl,$('.bk-stripv')].forEach(el=>el.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-out'}));};
+      if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(done));else done();});}
   // v277: a corrected quote lays the book out anew — the open spread is shown from it
   addEventListener('ocherki-book-rebuilt',()=>{if(!isOpen||busy||flipping)return;try{n=BK().ready();buildStrip();show(Math.min(cur,n-1));plates();}catch(_){}});
   const girl=document.createElement('div');girl.className='bk-girl';girl.innerHTML='<img data-late="assets/book/girl-run.webp" alt="" draggable="false"><span>Собирается книга</span>';document.body.appendChild(girl);

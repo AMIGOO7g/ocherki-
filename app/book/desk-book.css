@@ -232,7 +232,7 @@ html.bk-on body .wc .bkc{display:none!important}
 .bk-board .bkv-arr{font:300 28px/56px Georgia,serif}
 .bk-board .bkv-arr[hidden]{display:none}
 .bk-board .bkv-side{min-width:170px;gap:3px;padding-top:2px}
-.bk-board .bkv-side .bkv-say{position:static;font:italic 14px/1.25 'CormorantCy',Georgia,serif;text-align:left;color:#3a2614}
+.bk-board .bkv-side .bkv-say{position:static;font:500 16px/1.3 'CormorantCy',Georgia,serif;letter-spacing:.04em;text-align:left;color:#3a2614}/* v395: larger — it was too small to read */
 .bk-board .bkv-side .bkv-acts{display:flex;gap:14px;opacity:0;max-height:0;overflow:hidden;transition:opacity .3s ease,max-height .35s ease}
 .bk-board .bk-vars.picking .bkv-acts{opacity:1;max-height:30px}
 .bk-board .bkv-side .bkv-back{opacity:0;max-height:0;overflow:hidden;transition:opacity .3s ease,max-height .35s ease}
@@ -405,7 +405,7 @@ html.bk-to-rk :is(.ws-ttl,.wp-keys,.ws-left>:is(.ws-rib,.ws-s,.ws-pbar,input)){o
 /* v288 — the compositions' plate: the first little spread a little lower (it came close under the plate's name); the captions, the
    count, «изменится только этот разворот» and «вернуть как было» in the name's own letter and colour (not the cursive); «сохранить»
    and «не сохранять» as two plain keys that are seen; a ✓ for a second once a composition is kept */
-html body .bk-board .bk-vars :is(.bkv em,.bkv-side .bkv-say,.bkv-side .bkv-cnt,.bkv-side .bkv-back,.bkv-load){font:500 13px/1.3 'CormorantCy',Georgia,serif!important;font-style:normal!important;letter-spacing:.06em;color:#6a4a2e!important;text-shadow:none!important}
+html body .bk-board .bk-vars :is(.bkv em,.bkv-side .bkv-cnt,.bkv-side .bkv-back,.bkv-load){font:500 13px/1.3 'CormorantCy',Georgia,serif!important;font-style:normal!important;letter-spacing:.06em;color:#6a4a2e!important;text-shadow:none!important}
 html body .bk-board .bk-vars .bkv-side .bkv-say b{font-weight:700;color:#6a4a2e}
 html body .bk-board .bk-vars .bkv em{color:#2e1d0e!important}
 html body .bk-board .bk-vars .bkv.cur em{color:#3a2614!important;font-weight:600!important}

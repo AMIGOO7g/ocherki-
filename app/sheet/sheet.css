@@ -1184,6 +1184,8 @@ html body .footer #saveState{opacity:0!important;pointer-events:none}
 .paper.has-ch-head .ch-head::before{content:attr(data-label);display:block;font:italic 400 11px/1 Georgia,serif;letter-spacing:.04em;color:#a89784;opacity:.62;margin-bottom:5px;pointer-events:none}
 .host-night .paper.has-ch-head .ch-head{color:#f0dfc4}
 .paper.has-ch-head .topbar{visibility:hidden}
+/* v395: the chapter's name grows with «Аа»: the episode's line under it moves down by as much (it stayed and the name ran over it) */
+.paper.has-ch-head .episode-row{padding-top:calc(24px * (var(--fzk,1) - 1))}
 /* v260: at night the sheet is still paper under the lamp: its headings stay dark ink (they were light and could not be seen) */
 .host-night .paper.has-ch-head .ch-head,.host-night .editor-wrap.has-head .sh-head{color:#3b2a20}
 /* v261: the edges of the chapter's other sheets: by day lighter (they read as a black patch), in the evening warm amber like the
