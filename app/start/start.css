@@ -37,8 +37,6 @@ html body .shell.has-entered.has-entered:not(.is-open) .bottom-left{left:40px!im
 .shell.ui-boot:not(.boot-paper) #editorPaperWrap{visibility:visible !important;opacity:1 !important}
 .shell.ui-boot.boot-started:not(.boot-paper) #editorPaperWrap{transition:transform .82s cubic-bezier(.22,.72,.18,1) !important}
 .shell.ui-boot.boot-paper #editorPaperWrap{transform:translate3d(0,0,0) !important}
-.shell.ui-boot:not(.boot-keyboard) #editorKeyboardWrap{visibility:visible !important;opacity:1 !important}
-.shell.ui-boot.boot-keyboard #editorKeyboardWrap{transform:translate3d(0,0,0) !important}
 .writing-prompt{transform:translate3d(0,0,0) scale(1.045)}
 .writing-prompt.is-visible{transform:translate3d(0,0,0) scale(1)}
 .hanging-tip{max-width:calc(100vw - 28px) !important}
@@ -54,8 +52,6 @@ html body .shell.has-entered.has-entered:not(.is-open) .bottom-left{left:40px!im
 .project-name,#projectTitle{text-transform:none!important}
 .shell.ui-boot:not(.boot-paper) #editorPaperWrap{transition:none!important;transform:translateX(calc(100vw + 180px))!important}
 .shell.ui-boot.boot-paper #editorPaperWrap{transition:transform .82s cubic-bezier(.22,.72,.18,1)!important}
-.shell.ui-boot:not(.boot-keyboard) #editorKeyboardWrap{transition:none!important;transform:translateY(calc(100vh + 260px))!important}
-.shell.ui-boot.boot-keyboard #editorKeyboardWrap{transition:transform .95s cubic-bezier(.22,.72,.18,1)!important}
 .power-dock{transition:left 1.35s cubic-bezier(.18,.78,.24,1),
              top 1.35s cubic-bezier(.18,.78,.24,1),
              transform 1.35s cubic-bezier(.18,.78,.24,1) !important}

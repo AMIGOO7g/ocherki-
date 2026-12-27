@@ -42,7 +42,6 @@
     rgba(0,0,0,.28) 36%,
     rgba(0,0,0,.14) 58%,
     rgba(0,0,0,0) 84%)}
-.editor-keyboard{width:100%;position:relative}
 .editor-row{display:flex;justify-content:center;gap:15px;margin-top:6px;position:relative}
 .editor-row:first-child{margin-top:0}
 .editor-row.r2{transform:translateX(-12px)}
@@ -96,13 +95,11 @@
 @media(max-width:1200px){
   .editor-paper-wrap{width:min(50vw,700px);min-width:500px}
   .editor-keyboard-wrap{width:min(74vw,840px);min-width:580px}
-  .editor-keyboard{transform:scale(.74)}
 }
 @media(max-width:900px){
   .editor-stage{top:58%;gap:12px;width:min(96vw,920px)}
   .editor-paper-wrap{width:min(74vw,560px);min-width:0}
   .editor-keyboard-wrap{width:min(94vw,760px);min-width:0}
-  .editor-keyboard{transform:scale(.70)}
   .editor-row{gap:9px}
   .editor-key{--w:38px;--h:38px}
   .editor-key.wide{--w:70px}
@@ -175,24 +172,20 @@
 .editor-stage{top:53.2% !important;gap:24px !important}
 .editor-paper-wrap{width:min(52.5vw,830px) !important;min-width:670px !important}
 .editor-keyboard-wrap{width:min(86vw,1080px) !important;min-width:760px !important}
-.editor-keyboard{transform:scale(1) !important;transform-origin:center top !important}
 @media (max-width:1400px){
   .editor-stage{top:53.25% !important;gap:22px !important;}
   .editor-paper-wrap{width:min(54vw,800px) !important;min-width:620px !important;}
   .editor-keyboard-wrap{width:min(88vw,1020px) !important;min-width:700px !important;}
-  .editor-keyboard{transform:scale(.94) !important;}
 }
 @media (max-width:1200px){
   .editor-stage{top:53.55% !important;gap:20px !important;}
   .editor-paper-wrap{width:min(58vw,700px) !important;min-width:500px !important;}
   .editor-keyboard-wrap{width:min(92vw,920px) !important;min-width:0 !important;}
-  .editor-keyboard{transform:scale(.88) !important;}
 }
 @media (max-width:900px){
   .editor-stage{top:54.0% !important;gap:17px !important;}
   .editor-paper-wrap{width:min(77vw,590px) !important;min-width:0 !important;}
   .editor-keyboard-wrap{width:min(99vw,840px) !important;min-width:0 !important;}
-  .editor-keyboard{transform:scale(.80) !important;}
 }
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap');
 #bookMapBack{margin-top:14px}
@@ -239,9 +232,6 @@ html body .shell .writing-prompt.is-on-paper .writing-prompt-link{color:rgba(90,
 .writing-prompt-link{font:italic 14px Georgia,serif!important;color:rgba(255,246,232,.82)!important}
 @media(max-width:1180px){html body .writing-prompt{display:block!important}html body .shell .writing-prompt-text{font-size:24px!important}}
 @media (prefers-reduced-motion: reduce){.writing-prompt .wp-ch{animation:none!important;opacity:1;filter:none;transform:none}}
-#editorKeyboardWrap{transition-property:transform,translate,opacity!important;translate:0 0}
-html body .shell.is-keyboard-resting #editorKeyboardWrap{translate:0 calc(100% + 60px);opacity:0;pointer-events:none;transition:translate .8s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
-html body .shell:not(.is-keyboard-resting) #editorKeyboardWrap{transition:translate .55s cubic-bezier(.2,.8,.3,1),opacity .35s ease,transform 1.02s cubic-bezier(.22,.72,.18,1)!important}
 html body .shell:not(.is-night) .writing-prompt.is-beside .writing-prompt-text{color:#3e2a1b!important;text-shadow:none!important}
 html body .shell .writing-prompt .writing-prompt-text,html body .shell .writing-prompt .wp-ch{text-shadow:none!important}
 .writing-prompt-text,.writing-prompt-link,.writing-prompt-count,.writing-prompt-why{transition:color 2.45s cubic-bezier(.37,0,.63,1),opacity .8s ease!important}
@@ -346,8 +336,6 @@ html body .shell.oc-w:not(.is-book-preview) .book-design-shell.is-rail .bd-rail-
 .wk-hint.on span{opacity:1;filter:none}
 .wk-hint u{display:block;margin-top:6px;font-size:12px;opacity:0;cursor:pointer;pointer-events:auto;transition:opacity .8s 1s;width:fit-content}
 .wk-hint.on u{opacity:.6}
-html body .shell.oc-w #editorKeyboardWrap{translate:var(--wkx,0px) calc(var(--wky,0px) + 110vh)!important;scale:var(--wkb,.55)!important;transform-origin:50% 100%!important;opacity:0!important;pointer-events:none!important;transition:translate .7s cubic-bezier(.4,0,.2,1),opacity .5s ease!important;z-index:30!important}
-html body .shell.oc-w.wc-typing #editorKeyboardWrap{translate:var(--wkx,0px) var(--wky,0px)!important;opacity:1!important;pointer-events:auto!important;transition:translate .55s cubic-bezier(.2,.8,.3,1),opacity .35s ease!important}
 .oct:not(.is-night) .lbx{color:#4a3324!important;text-shadow:0 0 6px rgba(255,248,236,.85)!important}
 .oct .more .mi.mi-r{transform:translateX(-18px)}
 .oct .more.on .mi.mi-r{transform:none}
@@ -406,24 +394,8 @@ html body .shell .writing-prompt{transition-property:opacity,filter,visibility,c
 .writing-prompt.is-leaving .wp-ch{animation:wpMistOut .8s ease forwards!important;animation-delay:calc(var(--i) * 18ms)!important}
 .book-design-shell.is-rail>.bd-section.is-rail-open:not(.is-carousel){overflow-x:hidden!important}
 
-
-
-
-
-
 html body .shell.prompt-wait .writing-prompt{opacity:0!important;transition:none!important}
 html body .shell.oct-on .project-top,html body .shell.oct-on .project-actions,html body .shell.oct-on #pagesHanger{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:none!important}
-
-
-
-
-
-
-
-
-
-
-
 
 html body .shell.oc-w .bottom-left{left:auto!important;top:auto!important;bottom:auto!important;right:auto!important;transform:none!important}
 html body .shell.oc-w.oc-ready.is-open .bottom-left{opacity:1!important}
@@ -521,7 +493,6 @@ html body .shell.is-photo-card-open .writing-prompt,html body .shell.is-photo-ca
 html body .shell.oc-w.oc-ready .bottom-left .master-clock.oc-clk-in{animation:ocClkIn 1.6s cubic-bezier(.2,.8,.3,1) .5s both}
 html body .shell.oc-w.wp-on .wp-keys.k-closed .key::before,html body .shell.oc-w .bd-rail-key[data-rail="tips"].is-active::before,html body .shell.oc-w:not(.is-book-preview) .bd-rail-key[data-rail="tips"].rd-glow::before{box-shadow:inset 0 0 0 2px rgba(255,214,166,.9),0 0 0 1px rgba(255,200,140,.8),0 0 12px 2px rgba(255,150,60,.55),0 0 28px 7px rgba(255,120,40,.22)!important}
 
-
 html body .shell.oc-ktight .wp-keys.k-closed .wp-item,html body .shell.oc-ktight .book-design-shell.is-rail .bd-rail-item,html body .shell.oc-ktight .oc-add2 .it.main{position:relative}
 html body .shell.oc-ktight .wp-keys.k-closed .lab,html body .shell.oc-ktight.oc-w:not(.is-book-preview) .book-design-shell.is-rail .bd-rail-item:has([data-rail="tips"]) .oc-klab,html body .shell.oc-ktight .oc-add2 .it.main .lab{position:absolute!important;left:50%!important;top:100%!important;transform:none!important;translate:-50% 5px!important;margin:0!important;text-align:center;white-space:nowrap}
 html body .oc-add2 .it.main .key{--size:46px}
@@ -556,17 +527,10 @@ html body .shell.wp-on .master-clock,html body .shell.wp-closing .master-clock{o
    one near the right edge, a transom across; the toile well muted.
    At night no light from above: the beam starts at the bar's own ends and goes down nearly straight, strong at the top and
    fading on the way down; the rest of the desk is dark. On the way in the lamp lights up last (.oc-lit, set by write.js). */
-.desk-day,.desk-shade,.desk-cone{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
+.desk-day{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 .desk-day{z-index:8;background:#e4d3b6}/* v206: the old frame lines are gone; the one window is drawn below (--ws-sun) */
-.desk-shade{z-index:8;background:rgba(10,5,2,.3)}
-.desk-cone{z-index:9;mix-blend-mode:screen;filter:blur(30px)}
-.desk-cone i{position:absolute;inset:0;clip-path:polygon(28.6% 15%,71.4% 15%,87% 104%,13% 104%);/* the shape follows the bar (write.js) */
-  background:linear-gradient(180deg,rgba(255,205,135,.8) 0%,rgba(255,185,105,.42) 30%,rgba(255,165,85,.16) 65%,rgba(255,150,70,.05) 100%)}
 /* «Писать» and (v185) «Рукопись» share it */
 .shell.oc-w:not(.is-manuscript):not(.is-book-preview):not(.is-night) .desk-day,.shell.is-manuscript:not(.is-night) .desk-day{opacity:1}
-.shell.oc-w.is-night:not(.is-manuscript):not(.is-book-preview) .desk-shade,.shell.is-manuscript.is-night .desk-shade,
-.shell.oc-w.oc-lit.is-night:not(.is-manuscript):not(.is-book-preview) .desk-cone,.shell.oc-lit.is-manuscript.is-night .desk-cone{opacity:1}
-.shell:not(.oc-lit) .desk-cone{transition:none}
 .shell.oc-w.is-night:not(.is-manuscript):not(.is-book-preview) .night-main,.shell.is-manuscript.is-night .night-main,
 .shell.oc-w.is-night:not(.is-manuscript):not(.is-book-preview) .night-warm,.shell.is-manuscript.is-night .night-warm{opacity:0!important}
 /* the Keeper's word in the corner reads on either desk */
@@ -586,9 +550,6 @@ html body .shell:not(.is-night) .bottom-left .brand-line .brand-strong{text-shad
 html body .shell.oc-w:not(.is-night) .bottom-left .brand-wrap{opacity:.55!important}
 
 /* «Как ляжет в книге» at night: the page under the lamp; «дневной свет» lifts it */
-.wp-lamp{position:absolute;inset:0;z-index:5;pointer-events:none;mix-blend-mode:multiply;opacity:0;
-  background:radial-gradient(ellipse 95% 105% at 35% -4%,rgba(240,225,200,.1) 0%,rgba(215,185,145,.28) 40%,rgba(150,108,68,.5) 80%,rgba(110,76,46,.62) 100%)}
-html.sh-shell.sh-is-night .wp-pane:not(.show-day) .wp-lamp{opacity:1}
 .wp-day{position:absolute;left:50%;top:calc(100% + 150px);transform:translateX(-50%);width:170px;padding:7px 0;border-radius:16px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .5s ease;
   font:15px Georgia,serif;color:#e8d2ae;background:rgba(30,22,16,.85);border:1px solid #8a6a3e}
 html.sh-shell.sh-is-night .wp-pane .wp-day{opacity:1;pointer-events:auto}
@@ -623,11 +584,9 @@ html body .shell.oc-w.oc-w:not(.is-night) .master-clock .clock-pivot{box-shadow:
 /* v194: the bar's shadow changes with day and night at the desk's pace, not at once */
 html body .wc.wc-w{transition:opacity .15s,box-shadow 2.45s cubic-bezier(.37,0,.63,1)!important}
 /* v195: the page «так ляжет в книге» takes the lamp's light and loses it at the desk's pace (it went dark first and lit first) */
-.wp-lamp{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)!important}
 .wp-page{transition:box-shadow 2.45s cubic-bezier(.37,0,.63,1)}
 .wp-cap{transition:padding .3s,color 2.45s cubic-bezier(.37,0,.63,1)!important}
 /* «дневной свет» pressed in at night: the true colours come at once, that is a switch of the hand, not of the day */
-.wp-pane.show-day .wp-lamp{transition:opacity .5s ease!important}
 
 /* ——— v195 — the desk of three sheets ——— */
 .ws-left{position:fixed;z-index:2147483090;display:none;pointer-events:none}
@@ -654,11 +613,6 @@ html body .shell.oc-ws~.ws-left,html.sh-shell.sh-oc-ws .ws-left{display:block;po
 .ws-flyer.ws-back{transition:transform .4s cubic-bezier(.2,.8,.3,1)}
 .shell.ws-over~* #editorPaperWrap,.shell.ws-over #editorPaperWrap{outline:2px dashed rgba(200,146,79,.7);outline-offset:6px}
 /* the light on the clean sheets: by day the window's sun (and its frame's shade) falls on them; at night they lie in the lamp's half-light */
-.ws-lt{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:3;mix-blend-mode:multiply}
-.ws-lt::before,.ws-lt::after{content:"";position:absolute;inset:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
-.ws-lt::after{opacity:0}
-html.sh-shell.sh-is-night .ws-lt::before{opacity:0}
-html.sh-shell.sh-is-night .ws-lt::after{opacity:1}
 html.sh-shell.sh-is-night .ws-s{box-shadow:0 2px 3px rgba(0,0,0,.6),0 30px 30px -8px rgba(0,0,0,.65)}
 
 /* in the desk of three sheets the question is on the clean sheet; the chapter's heading is on the bar */
@@ -680,10 +634,6 @@ html.sh-shell.sh-oc-w:not(.sh-is-night) .wp-page::after{opacity:1}
 
 /* by day: the window's sun on the desk (panes of light, the frame's shade between them), the room beyond it calmer */
 /* v394: the toile desk only outside the vitrine (there it is covered, and was fetched at every start) */
-html:not(.vt) body .shell .desk-day{background:var(--ws-sun) 0 0/100% 100% no-repeat,
-  linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 55%,rgba(90,60,30,.12) 100%),
-  linear-gradient(rgba(214,198,172,.80),rgba(214,198,172,.80)),url("../../assets/toile/desk-toile.png") center/cover no-repeat,#e4d3b6!important;
-  background-blend-mode:screen,normal,normal,normal!important}
 
 /* v195 — under the sheets the lamp's light does not pass: a shade on the desk beneath them */
 html.sh-shell.sh-is-night .wp-page{box-shadow:0 2px 3px rgba(0,0,0,.6),0 34px 34px -6px rgba(0,0,0,.72),0 70px 70px -30px rgba(0,0,0,.55)!important}
@@ -698,7 +648,6 @@ html.sh-shell:not(.sh-is-night) .wk canvas{filter:brightness(.34) sepia(.45) con
 html body .shell.oc-ws .bottom-left .brand-wrap{transition:opacity 1.4s ease}
 /* (mirrored to the left: the vertical line reads the same way, from the foot up) */
 /* at night the lamp's light reaches the clean sheets from the side of the bar: their corner nearest the lamp lit, the far one in the dusk */
-.ws-lt::after{background:var(--ws-nbg,linear-gradient(235deg,rgba(240,225,200,.06) 0%,rgba(215,185,145,.22) 35%,rgba(160,120,80,.45) 70%,rgba(110,76,46,.62) 100%))!important}
 /* the clean stack keeps the screen's proportions on a small screen: its words shrink with it */
 .ws-nav,.ws-hint{font-size:clamp(10px,calc(var(--ws-w,320px)*.045),16px)}
 /* v197 — the kinds of a clean sheet: a small brass bar over the stack, of the same make as the big bar (paper face by day,
@@ -727,7 +676,6 @@ html.sh-shell.sh-is-night .ws-left .ws-tabs button.on{color:#ffd29a}html.sh-shel
 /* ——— v199 — «Книга» on the same desk ——— */
 /* the desk, its window by day and its lamp at night, are under the book too */
 .shell.is-book-preview:not(.is-night) .desk-day{opacity:1}
-.shell.is-book-preview.is-night .desk-shade,.shell.oc-lit.is-book-preview.is-night .desk-cone{opacity:1}
 .shell.is-book-preview.is-night .night-main,.shell.is-book-preview.is-night .night-warm{opacity:0!important}
 body.oct-book #bookPreviewModal,body.oct-book #bookPreviewModal .preview-catcher,body.oct-book .book-preview-stage,body.oct-book #bookPreviewModal::before,body.oct-book #bookPreviewModal::after{background:transparent!important}
 /* the same bar, in the same place and of the same size as in «Писать» */
@@ -793,7 +741,7 @@ html body .shell.is-open.ws-off:not(.is-book-preview) #editorPaperWrap,html body
 html.sh-shell.sh-ws-off .ws-left{transform-origin:0 50%!important;transform:translateX(calc(-100% + 90px)) rotate(-2.5deg) scale(.82)!important;transition:transform 1.05s cubic-bezier(.62,.02,.32,1)!important;animation:none!important}
 html body .shell.ws-off .writing-prompt{opacity:0!important;transition:opacity .4s ease!important}
 /* v202: the light layers are kept on their own layers, so a leaf turning under them is not repainted with them each frame */
-.bq-book .bq-lamp,.desk-cone,.desk-day,.desk-shade{will-change:opacity;contain:strict}
+.bq-book .bq-lamp,.desk-day{will-change:opacity;contain:strict}
 .bq-book.is-curling .bq-lamp{transition:none!important}
 
 /* ——— v203 ——— */
@@ -820,7 +768,6 @@ html.sh-shell:not(.sh-is-night) .wp-item .lab{color:#3b2a1c!important;text-shado
 html.sh-shell:not(.sh-is-night) .oct .lb,html.sh-shell:not(.sh-is-night) .oct .lbx,html.sh-shell:not(.sh-is-night) .oct .lbx *{color:#2f1f14!important;text-shadow:0 0 8px rgba(255,248,236,.95),0 1px 0 rgba(255,250,240,.8)!important}
 html.sh-shell:not(.sh-is-night) #bookPreviewModal .preview-arc :is(.pa-tip,.pa-tip *,small,b){color:#3b2a1c!important;text-shadow:0 0 8px rgba(255,248,236,.95)!important}
 
-
 /* v203: the book's page is always on the desk — no key to put it away */
 html body .shell.oc-ws .wp-keys.k-open .wp-item.back{display:none!important}
 /* the workshop's signature: vertical, on the left, in the middle of the screen's height */
@@ -830,9 +777,7 @@ html body .shell.oc-ws .bottom-left .brand-wrap{left:22px!important;right:auto!i
 html body .shell.oc-ws .bottom-left .master-clock{transition:opacity .6s ease!important}
 /* v203: the window's shade on the clean sheets is the very picture on the desk (a «fixed» background inside a turned sheet
    does not stay fixed — it is laid from the screen's corner by hand instead) */
-.ws-lt::before{background:var(--ws-shade) var(--ox,0) var(--oy,0)/100vw 100vh no-repeat scroll!important}
 /* v203: the beam reaches the foot of the screen again */
-html body .desk-shade{background:linear-gradient(rgba(60,26,4,.4),rgba(60,26,4,.4)),radial-gradient(ellipse 72% 130% at 50% 30%,rgba(10,5,2,0) 0%,rgba(10,5,2,.25) 55%,rgba(5,2,0,.78) 100%)}
 /* v203 — leaving the book: it slides off to the right and stays gone while the desk turns back to the sheets */
 @keyframes bkGone{0%{translate:0 0;rotate:0deg}15%{translate:-.4vw 0;rotate:-.1deg}100%{translate:70vw 0;rotate:2deg}}
 html.bk-out :is(.bq-book,.bq-name),html.bk-out #bookPreviewModal .book-preview-stage{animation:bkGone .85s cubic-bezier(.6,0,.75,.35) forwards!important;opacity:1!important}
@@ -846,15 +791,12 @@ html.sh-shell.sh-is-night .ws-flyer{filter:none!important}
 /* ——— v204 ——— */
 /* the book's name stands in the top right corner over the page from the start (no stop in the middle on the way) */
 
-
 /* the old question beside the sheet never shows on the wide desk (it is written on the clean sheet) */
 @media (min-width:1200px){html body .shell.oc-w #writingPrompt,html body .shell.oc-w .writing-prompt-restore{opacity:0!important;pointer-events:none!important;transition:none!important}}
 /* «обновить» right under the page's middle: the pager takes no room when there is one page only */
 .wp-keys .wp-pg:not(.on){display:none!important}
 /* the night's light: bright under the bar, fading to dusk at the desk's foot; the toile reads in it */
 /* the toile shows through the light: a little contrast in it */
-html body .shell .desk-shade{filter:contrast(1.15)}
-html body .desk-cone{mix-blend-mode:screen!important;filter:blur(30px)!important}
 /* under the clean stack the lamp lays its own warm pool, as under the open sheet */
 .ws-left::before{content:"";position:absolute;left:-30%;right:-30%;top:-18%;bottom:-12%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);
   background:radial-gradient(ellipse 50% 55% at 50% 30%,rgba(255,170,80,.42) 0%,rgba(230,130,50,.18) 55%,rgba(200,100,30,0) 100%);filter:blur(12px)}
@@ -878,12 +820,6 @@ html.sh-shell.sh-is-night .ws-ttl .nf{opacity:1}
 html.sh-shell.sh-is-night .ws-ttl b,html.sh-shell.sh-is-night .ws-ttl span{color:#e8d2ae}
 /* v205 — the night's light shows the desk itself: under the beam the toile is seen, warm, strongest under the bar and fading
    to dusk at the foot of the screen (its shape is the beam's, softened — write.js lamp()); the glow over it is gentler */
-html:not(.vt) .desk-lit{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);
-  background:linear-gradient(rgb(166,104,50),rgb(166,104,50)),url("../../assets/toile/desk-toile.png") center/cover no-repeat,#ead9bc;background-blend-mode:multiply;will-change:opacity;
-  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.shell.oc-w.oc-lit.is-night:not(.is-manuscript):not(.is-book-preview) .desk-lit,.shell.oc-lit.is-manuscript.is-night .desk-lit{opacity:1}
-.shell:not(.oc-lit) .desk-lit{transition:none}
-html body .desk-cone i{background:linear-gradient(180deg,rgba(255,180,86,.85) 0%,rgba(250,152,58,.5) 20%,rgba(232,128,44,.26) 48%,rgba(205,105,30,.1) 75%,rgba(170,85,20,0) 100%)!important}
 /* v206: the stack and the page are lit by the beam's edge again (the pools under them are gone) */
 /* v205 — a sheet coming down onto the desk goes under the bar (the bar is above the desk), never over it */
 /* v205 — the question lives on the clean stack: the old prompt over the sheet never shows on a wide screen, not in passing
@@ -921,7 +857,6 @@ html body .wp-pane:not(.is-busy) .wp-wait span,html body .wp-note:not(.on) i{ani
 /* v207 — the dusk before the lamp is lit (night only) and the lamp lighting up slowly over it */
 .oc-dusk{position:fixed;inset:0;z-index:2147483100;pointer-events:none;background:#0d0704;opacity:0;transition:opacity 3.2s cubic-bezier(.4,0,.2,1)}
 .oc-dusk.on{opacity:.78;transition:none}
-html body .shell.oc-lit .desk-cone,html body .shell.oc-lit .desk-lit{transition:opacity 3.2s cubic-bezier(.4,0,.2,1)}
 /* v207 — the big title is not used on the desk any more (the plate says the book's name); the clock shows once it hangs in
    its place under the stack */
 
@@ -1107,14 +1042,6 @@ html body .shell.oc-w:not(.oc-ws) .bottom-left .master-clock{opacity:0!important
 /* v243 — the evening: a day with the low sun. Its light lies over the day's in layers of its own and fades in and out at the
    desk's pace (2.45 s): on the desk (the panes drawn long, the room outside them dimmer and warmer), on the clean stack, on the
    sheets of «Рукопись», on the book and its turning leaf, on the things of the archive. Shadows grow longer away from the window */
-html:not(.vt) .desk-eve{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);will-change:opacity;contain:strict;
-  background:var(--ws-veil-e) 0 0/100% 100% no-repeat,var(--ws-sun-e) 0 0/100% 100% no-repeat,linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 50%,rgba(90,60,30,.18) 100%),
-    linear-gradient(rgba(214,198,172,.80),rgba(214,198,172,.80)),url("../../assets/toile/desk-toile.png") center/cover no-repeat,#e4d3b6;
-  background-blend-mode:multiply,screen,normal,normal,normal}
-.shell.is-evening.oc-w:not(.is-manuscript):not(.is-book-preview):not(.is-night) .desk-eve,.shell.is-evening.is-manuscript:not(.is-night) .desk-eve,.shell.is-evening.is-book-preview:not(.is-night) .desk-eve{opacity:1}
-.ws-lt .ws-e{position:absolute;inset:0;background:var(--ws-shade-e) var(--ox,0) var(--oy,0)/100vw 100vh no-repeat scroll;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
-html.sh-shell.sh-is-evening:not(.sh-is-night) .ws-lt::before{opacity:0}
-html.sh-shell.sh-is-evening:not(.sh-is-night) .ws-lt .ws-e{opacity:1}
 :is(.rk-eve,.bk-eve,.ar-eve){background-image:var(--ws-shade-e);opacity:0}
 html.sh-shell.sh-is-evening:not(.sh-is-night) :is(.rk-sun,.bk-sun,.ar-sun){opacity:0}
 html.sh-shell.sh-is-evening:not(.sh-is-night) :is(.rk-eve,.bk-eve,.ar-eve){opacity:1}
@@ -1189,9 +1116,7 @@ html.oc-nokeeper .okh-dot{display:none!important}
 .wp-pane.wp-blank .wp-host:not(.wp-next){opacity:0;transition:opacity .45s ease}
 /* v261: the lamp's beam is drawn at a quarter of the screen's size and stretched four times: it is blurred anyway, so it looks the
    same, and the screen blurs a sixteenth of what it did (a 30px blur over the whole 4K screen, every time the bar moved) */
-html body .shell .desk-cone{inset:auto;left:0;top:0;width:25vw;height:25vh;transform:scale(4);transform-origin:0 0;filter:blur(7.5px)!important}
 /* v261: the beam's soft mask is drawn at a quarter size and stretched over the screen */
-html body .shell .desk-lit{-webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 
 /* v264 — while the page of the next sheet is on its way longer than a moment, the caption says so and breathes, and «обновить»
    turns slowly (the old page stays meanwhile) */
@@ -1430,7 +1355,6 @@ html body .shell.ws-prep :is(#editorPaperWrap,.editor-paper-wrap,.wp-pane),html 
 .ph.to-pile .ph-front{display:flex!important;align-items:center}
 .ph.to-pile .ph-front img{height:var(--band,100%)!important;flex:none;transition:height .9s cubic-bezier(.25,.6,.2,1)}
 
-
 /* v287: the drum — the bar's still copy over it while it changes (its words only: no plate, no cords) */
 .wc.drum-ghost{background:none!important;border-color:transparent!important;box-shadow:none!important;pointer-events:none!important;z-index:2147483151!important;opacity:1!important;animation:none!important;transition:none!important}
 .wc.drum-ghost::before,.wc.drum-ghost::after,.wc.drum-ghost .nf{display:none!important}
@@ -1444,9 +1368,6 @@ html.rk-on.rk-out2 body .ws-left .ws-tabs button{opacity:1!important;pointer-eve
 html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}
 
 /* v287: the light of the stack on the card coming home (sheet.js): drawn for where it will lie, in the stack's scale */
-.ph .ws-lt.ph-lt{z-index:6;border-radius:0}
-.ph .ws-lt.ph-lt::before{background:var(--ws-shade) var(--ox,0) var(--oy,0)/var(--sw,100vw) var(--sh,100vh) no-repeat scroll!important}
-.ph .ws-lt.ph-lt .ws-e{background-size:var(--sw,100vw) var(--sh,100vh)!important}
 .ph .ph-front.ph-lit::after{opacity:0!important;transition:opacity .9s ease-in!important}
 
 /* v288: a changed line — a soft band across the column under its words */
@@ -1546,10 +1467,9 @@ html body .oc-barcat .oc-catw.alert .ck-t{animation:ckTailF .9s ease-in-out}
 html:not(.oc-shown) body .shell .bottom-left.bottom-left.bottom-left.bottom-left .master-clock.master-clock{opacity:0!important}
 html:not(.oc-shown) body .shell .bottom-left .master-clock.oc-clk-in{animation:none!important}
 /* v297: the flying print's light is there at once (a copy's light came in over two and a half seconds: it went clean) */
-.ws-left .ws-pkfly2 .ws-lt::before,.ws-left .ws-pkfly2 .ws-lt::after,.ws-left .ws-pkfly2 .ws-lt .ws-e{transition:none!important}
 /* v300: no light rim round the photographs in the stack at night (the paper under them and their own ground showed at the edge) */
 html.sh-shell.sh-is-night .ws-pk{background-color:#2b2219}
-html body .ws-left .ws-pk,html body .ws-left .ws-pk~.ws-lt,html body .ws-left.ph-sheet .ws-lt{inset:-1px}
+html body .ws-left .ws-pk{inset:-1px}
 html.sh-shell.sh-is-night .ws-left.ph-sheet .ws-s,html.sh-shell.sh-is-night .ws-left .ws-pkfly2{background-color:#2b2219!important;background-image:none!important}
 
 /* v306: the book as a file — save and open, beside the shelf's name */

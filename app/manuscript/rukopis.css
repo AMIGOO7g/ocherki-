@@ -54,14 +54,10 @@ html.sh-shell.sh-is-night .rk-sh.past{--shd:0 calc(2px / var(--sc,1)) calc(3px /
 .rk-sh:not(.mid) .rk-big{opacity:.8}
 /* an episode's first sheet: the silk ribbon (the constructor's own) hangs from the sheet's upper edge in the left margin, clear of the
    text; it grows and shrinks with the sheet */
-.rk-rib{position:absolute;left:calc(var(--w,660px)*.03);top:0;width:calc(var(--w,660px)*.036);height:calc(var(--h,940px)*.16);z-index:7;pointer-events:none;
-  background:url("../../assets/keeper/ribbon-red.webp") center bottom/100% auto no-repeat;filter:drop-shadow(1px 2px 1.5px rgba(40,15,5,.4))}
 .rk-sh.rk-carried{transition:none;z-index:200!important;opacity:1!important}
 /* the light: the desk's picture of light (the window's by day, the lamp's at night) laid on the sheet from where the sheet lies, in a
    layer the sheet's own size; the picture slides inside it by the same time and curve as the sheet moves (only the sheet's area is
    drawn again — the whole screen never is, and day and night pass without the screen blinking) */
-.rk-lt{position:absolute;inset:-2px;pointer-events:none;z-index:5;mix-blend-mode:multiply;overflow:hidden}
-.rk-lt b{position:absolute;inset:0;background-position:inherit;background-size:inherit;background-repeat:no-repeat;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 .rk-sun{background-image:var(--ws-shade)}
 .rk-beam{background-image:var(--rk-beam);opacity:0}
 html.sh-shell.sh-is-night .rk-sun{opacity:0}
@@ -90,7 +86,6 @@ html.sh-shell.sh-is-night .rk-ly::after,html.sh-shell.sh-is-night .rk-lamp{opaci
   transition:translate .3s cubic-bezier(.2,.8,.3,1),background .3s ease,border-color 2.45s cubic-bezier(.37,0,.63,1)}
 .rk-blank button span{font:calc(var(--h,940px)*.034) 'CormorantCy',serif;color:#5a3f26;white-space:nowrap;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
 .rk-blank button:hover{translate:0 calc(-14px / var(--sc,1));background:rgba(255,250,240,.38)!important}
-.rk-blank .rk-rib{left:auto;right:calc(var(--w,660px)*.06)}
 html.sh-shell.sh-is-night .rk-blank button{border-color:rgba(232,207,166,.42)!important;background:rgba(255,220,170,.04)!important}
 html.sh-shell.sh-is-night .rk-blank button:hover{background:rgba(255,220,170,.12)!important}
 html.sh-shell.sh-is-night .rk-blank button span{color:#e8cfa6}
@@ -187,7 +182,6 @@ html.rk-ltx .rk-board .rk-in::before{transition:opacity 2.45s cubic-bezier(.37,0
 /* all the chapters: the stack's own plate goes too */
 html.rk-all-on .ws-left .ws-tabs{opacity:0!important;transition:opacity .3s ease}
 /* the stacks' sheets: at night their shadow is the lamp's dark, not brown */
-html.sh-shell.sh-is-night .rk-sh .rk-lt{opacity:.9}
 /* at night the editor's sheet is a shade warmer under the lamp */
 .rk-sh .rk-in::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:7;mix-blend-mode:multiply;background:rgb(255,247,235);opacity:0;}
 html.sh-shell.sh-is-night .rk-sh .rk-in::after{opacity:1}
@@ -239,8 +233,6 @@ html.rk-on:not(.rk-hide) .rk-sh.mid{box-shadow:none!important}
 html.rk-phcard .rk-sh.mid .rk-ph{opacity:0;transition:opacity .25s ease}
 /* v257: × on the plate takes the middle sheet away; the basket at the desk's foot shows while a sheet is carried */
 
-
-
 .rk-trash{position:fixed;left:50%;bottom:22px;z-index:60;translate:-50% 30px;display:flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;pointer-events:none;
   background:rgba(60,40,24,.62);color:#f4e4c8;font:16px 'CormorantCy',Georgia,serif;box-shadow:0 8px 24px rgba(30,18,8,.35);opacity:0;transition:opacity .3s ease,translate .35s cubic-bezier(.2,.8,.3,1),background .2s ease,scale .2s ease}
 .rk-trash svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -258,19 +250,12 @@ html.rk-phcard .rk-sh.mid .rk-ph{opacity:0;transition:opacity .25s ease}
 /* v263 — at night the open sheet in the middle lies under the lamp as the editor's sheet does (the same place on the desk): the pool
    of light from above its head, near white at the top middle, warmer and dimmer to its corners and foot (it had the beam's even
    wash, more yellow and darker below); the other sheets keep the room's beam */
-.rk-lt b.rk-pool{opacity:0;background-image:radial-gradient(ellipse 78% 74% at 50% 0%,rgba(255,250,242,0) 0%,rgba(244,222,196,.16) 32%,rgba(222,186,152,.36) 66%,rgba(186,148,116,.56) 100%),linear-gradient(rgba(186,148,116,.56),rgba(186,148,116,.56));
-  background-position:0 0,0 0;background-size:100% 100%,0 0;}
-html.sh-shell.sh-is-night .rk-sh.mid .rk-lt b.rk-pool{opacity:1}
-html.sh-shell.sh-is-night .rk-sh.mid .rk-lt b.rk-beam{opacity:0}
 /* at night a sheet coming to the middle or leaving it changes from the beam to the pool in step with its move (the beam came back over two seconds and a half: the sheet on the pile faded slowly) */
 /* v282: the light's layers change at the room's pace always; quickly only while a sheet moves into the middle (html.rk-mv) */
 /* (v282: the middle sheet keeps the writing sheet's own paper by night too — its background swapped at once made it blink) */
 html.sh-shell.sh-is-night .rk-sh.mid .rk-in::after{opacity:0}
-html.sh-shell.sh-is-night .rk-sh.mid .rk-lt{opacity:1}
 
 /* the room's light inside each sheet: a picture of the whole room, laid by the opposite of the sheet's place each frame (see place in rukopis.js) */
-.rk-lt .rk-room{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
-.rk-lt .rk-room b{position:absolute;inset:0;background-repeat:no-repeat}
 
 /* v266 — «все главы» in the bar of a chapter: a small key beside the chapter's name; the first times it glows softly */
 .wc .t .rk-allk{all:unset;flex:none;pointer-events:auto;position:relative;z-index:3;display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding:3px 12px 3px 10px;border-radius:14px;cursor:pointer;
@@ -283,9 +268,6 @@ html.sh-shell.sh-is-night .wc .t .rk-allk:hover{background:rgba(255,220,170,.12)
 @keyframes rkAllHint{0%,100%{box-shadow:0 0 0 0 rgba(255,190,110,0)}50%{box-shadow:0 0 0 5px rgba(255,190,110,.35)}}
 
 /* the episodes of a chapter: red ribbons put between the stack's sheets, their forked ends hanging out under the stack */
-.rk-st .rk-ribs{position:absolute;left:0;right:0;bottom:0;height:0;z-index:0;pointer-events:none}
-.rk-st .rk-ribs b{position:absolute;top:0;width:13px;height:calc(24px + var(--d,0px));background:url("../../assets/keeper/ribbon-red.webp") center bottom/100% auto no-repeat;
-  filter:drop-shadow(1px 2px 1px rgba(40,15,5,.3))}
 /* v277: the sheets' words are smoothed one way always. On a Mac the browser smooths text in colour while a sheet lies still and in
    grey while it or its light moves: a sheet coming to the middle went darker and lighter several times as its shadow, light and
    dimming came to rest one after another */
@@ -311,7 +293,6 @@ html.bk-on .wc .bkc{animation:wcKeyIn .45s ease both}
 @keyframes wcKeyIn{from{opacity:0}}
 /* v277: every sheet of the fan takes the room's light at the room's own pace (the far ones changed at once, the lamp's tint on the
    sheets came in half a second — they darkened first and the room caught up) */
-.rk-sh .rk-lt{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 /* (while the light changes — html.rk-ltx, rukopis.js — the lamp's pool and beam too; between sheets they stay quick) */
 /* (v282: replaced below by the crossing curves) */
 /* v277: on the way into «Рукопись» the writing sheet and the middle sheet (the same sheet, the same shadow) change places in one
@@ -324,8 +305,6 @@ html.rk-on:not(.rk-ltx) .rk-sh.mid{transition:translate .25s ease,opacity .5s ea
 .wc .t .ch-pick:not([hidden]),.wc .t .rk-allk{animation:wcKeyIn .45s ease both}
 .rk-tab.rk-tabnew{transition:color 2.45s cubic-bezier(.37,0,.63,1),border-color 2.45s cubic-bezier(.37,0,.63,1),background-color 2.45s cubic-bezier(.37,0,.63,1),transform .4s ease}
 /* v277: the room's light of a sheet is a window the sheet's size onto the room's picture (see apply in rukopis.js) */
-.rk-lt .rk-room{width:auto;height:auto}
-.rk-lt .rk-room b{background-position:var(--rbx,0px) var(--rby,0px)!important;background-size:100vw 100vh!important}
 /* v277: the writing sheet under «Рукопись» is not drawn while the middle sheet lies over it (its own light went on changing unseen) */
 html.rk-on.rk-hide #editorPaperWrap .editor-paper{visibility:hidden!important}
 /* v277: a sheet's print lies under the sheet (its edge out at the left), never over the sheet or its ribbon; at night it is in the
@@ -343,11 +322,9 @@ html.rk-hide .ws-left>:is(.ws-rib,.ws-s,.ws-pbar,input){transition:opacity .22s 
 html.rk-ltx .rk-sh.mid{transition:translate .25s ease,opacity .5s ease,filter .45s ease,box-shadow 2.45s cubic-bezier(.37,0,.63,1)!important}
 /* v282: day and night light layers cross so that the sheet never gets lighter in between (both half-faded, it shone for a moment:
    the middle sheet «blinked» light): the layer that comes starts quickly, the one that goes starts slowly */
-.rk-lt b.rk-sun,.rk-lt b.rk-eve{transition:opacity 2.45s cubic-bezier(.2,.6,.35,1)}
-.rk-lt b.rk-pool,.rk-lt b.rk-beam,.rk-board .rk-in::before,.rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.65,0,.8,.4)!important}
-html.sh-shell.sh-is-night .rk-lt b.rk-sun,html.sh-shell.sh-is-night .rk-lt b.rk-eve{transition:opacity 2.45s cubic-bezier(.65,0,.8,.4)}
-html.sh-shell.sh-is-night .rk-lt b.rk-pool,html.sh-shell.sh-is-night .rk-lt b.rk-beam,html.sh-shell.sh-is-night .rk-board .rk-in::before,html.sh-shell.sh-is-night .rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.2,.6,.35,1)!important}
-html.rk-mv .rk-sh .rk-lt b,html.rk-mv .rk-board .rk-in::before,html.rk-mv .rk-sh .rk-in::after{transition:opacity .55s ease!important}
+.rk-board .rk-in::before,.rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.65,0,.8,.4)!important}
+html.sh-shell.sh-is-night .rk-board .rk-in::before,html.sh-shell.sh-is-night .rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.2,.6,.35,1)!important}
+html.rk-mv .rk-board .rk-in::before,html.rk-mv .rk-sh .rk-in::after{transition:opacity .55s ease!important}
 /* v288 — the middle sheet carries the same long shadow the editor's sheet carries when its sheets lie folded under it (lighter by
    day, whole at night): at the change of room the shadow under the middle sheet stays one and the same (it lost its long part) */
 html .rk-sh.mid,html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-sh.mid{--shd:1px 2px 3px rgba(60,40,20,.35),22px 18px 30px -6px rgba(60,40,20,.34),48px 36px 60px -20px rgba(60,40,20,.22),14px 8px 22px rgba(0,0,0,.19),26px 12px 40px rgba(0,0,0,.1)}
@@ -407,7 +384,6 @@ html.sh-shell.sh-is-night .rk-sh.rk-piling.rk-pb{--shd:0 calc(2px / var(--sc,1))
 .rk-hy .hy-th .hy-p{content-visibility:auto;contain-intrinsic-size:auto 120px auto 160px}
 .rk-hy .hy-th .hy-tl{box-shadow:inset -6px 0 8px -6px rgba(40,25,10,.35)}.rk-hy .hy-th .hy-tr{box-shadow:inset 6px 0 8px -6px rgba(40,25,10,.35)}
 .rk-hy .hy-th.single .hy-tl{visibility:hidden}.rk-hy .hy-th.single{background:none;box-shadow:none}.rk-hy .hy-th.single .hy-tr{box-shadow:1px 2px 5px rgba(60,40,20,.3)}
-.rk-hy .hy-th.single>.bk-lt{left:50%}
 .rk-hy .hy-th .bd-page-mini{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#fbf7ef}
 .rk-hy .hy-th .bd-page-mini .page-canvas{position:absolute;transform-origin:0 0}
 .rk-hy .hy-th.cur{outline-offset:4px}
@@ -435,7 +411,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-cap{color:#ecd6b0}html.sh-shell.sh-is-night
 html.rk-on .ws-left{opacity:0!important;transition:opacity .45s ease!important;pointer-events:none!important}
 /* v317: the neighbours part softly; the light lies from where each little spread is, moved only by the wheel */
 .rk-hy .hy-grid{will-change:transform}
-.rk-hy .hy-th>.bk-lt{background-position:calc(2px - var(--tx,0px)) calc(2px - var(--ty,0px) + var(--off,0px))!important}
 .rk-hy .hy-th.sw0 .hy-hz,.rk-hy .hy-th.sw1 .hy-hz{opacity:1;}
 .rk-hy .hy-th.sw0 .hy-hz{left:-3px;right:50%}.rk-hy .hy-th.sw1 .hy-hz{left:50%;right:-3px}
 .rk-hy .hy-th.single.sw1 .hy-hz{left:50%}
