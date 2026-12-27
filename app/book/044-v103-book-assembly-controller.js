@@ -2685,7 +2685,8 @@
         const ex=window.OcherkiLayoutPagination.build({sections:[one]},Object.assign({},window.OCHERKI_BOOK_META||{},{format:activeFormat}));
         let hit=null;const all=[];(ex?.spreads||[]).forEach((sp,i)=>[[sp?.left,'left'],[sp?.right,'right']].forEach(([pg,side])=>{if(pg&&pg.sectionId===one.id)all.push({pg,side,i});}));hit=all.find(x=>x.pg.layout==='chapter-intro')||all[0]||null;
         peekEmpty.set(key,hit);if(peekEmpty.size>40)peekEmpty.delete(peekEmpty.keys().next().value);}
-      const hit=peekEmpty.get(key);if(hit){hit.pg.chapterNo=chapterNoOf(sec);const [w,h]=currentPageSize();return {html:pageCanvasHost(hit.pg,hit.side,'preview',true),w,h,pageNo:'',spread:-1,side:hit.side,n:1,k:0,empty:true};}}catch(_){}
+      const hit=peekEmpty.get(key);if(hit){hit.pg.chapterNo=chapterNoOf(sec);const [w,h]=currentPageSize();/* v399: where it will stand in the book — the last spread of the chapter before it (the book opened on its cover) */let near=-1;{const ss=structure?.sections||[],at=ss.indexOf(sec);for(let q=at-1;q>=0&&near<0;q--){const id=ss[q].id;bookSpreads.forEach((sp,i)=>{if(sp?.left?.sectionId===id||sp?.right?.sectionId===id)near=i;});}if(near<0)for(let q=at+1;q<ss.length&&near<0;q++){const id=ss[q].id;near=bookSpreads.findIndex(sp=>sp?.left?.sectionId===id||sp?.right?.sectionId===id);}}
+        return {html:pageCanvasHost(hit.pg,hit.side,'preview',true),w,h,pageNo:'',spread:-1,near,side:hit.side,n:1,k:0,empty:true};}}catch(_){}
       return null;}
     else{const i=uid?spreadIndexForUid(uid):-1;if(i<0)return null;const sp=bookSpreads[i],side=window.__ocherkiSpreadSide||(sp.right?'right':'left');const pg=(side==='left'?sp.left:sp.right)||sp.right||sp.left;if(!pg)return null;list.push({pg,side,i});}
     const it=list[k],[w,h]=currentPageSize();
@@ -2811,7 +2812,7 @@
   const variantCache=new Map(),lookCache=new Map();
   /* v291: a variant's little and full spreads keep each photograph as a short link to one shared copy (each held the whole picture
      inline, again for every variant, and memory ran out after a few spreads of compositions) */
-  const photoLinks=new Map();const liteOf={book:null,m:new Map()};const liteIds=new WeakMap();let liteN=0;const liteId=o=>{if(!o||typeof o!=='object')return '-';let k=liteIds.get(o);if(!k){k=++liteN;liteIds.set(o,k);}return k;};const liteKey=sp=>liteId(sp)+'.'+liteId(sp.left)+'.'+liteId(sp.right)+'.'+(sp.left?.variant||sp.left?.layout||'')+'.'+(sp.right?.variant||sp.right?.layout||'')+'.'+(window.__ocherkiFormat||'');
+  const photoLinks=new Map();const liteOf={book:null,m:new Map()};const liteIds=new WeakMap();let liteN=0;const liteId=o=>{if(!o||typeof o!=='object')return '-';let k=liteIds.get(o);if(!k){k=++liteN;liteIds.set(o,k);}return k;};const liteKey=sp=>liteId(sp)+'.'+liteId(sp.left)+'.'+liteId(sp.right)+'.'+(sp.left?.variant||sp.left?.layout||'')+'.'+(sp.right?.variant||sp.right?.layout||'')+'.'+(window.__ocherkiFormat||'')+liteFr(sp.left)+liteFr(sp.right);/* v399: a photo framed anew (zoomed, shifted) is a new little page — the Рукопись kept the old one */const liteFr=pg=>{let o='';for(const q of pg?.source?.photos||[])if(q&&(q.frameX!=null||q.frameY!=null||q.frameZoom!=null))o+='|'+q.id+':'+q.frameX+','+q.frameY+','+q.frameZoom;return o;};
   // v294: found by scanning (a pattern with a counted run threw «Maximum call stack size exceeded» on a photograph of 5 MB and more,
   // as a phone's are: the spread stayed without its little picture and every variant held its own copy of every photograph)
   const B64=new Uint8Array(128);'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/='.split('').forEach(ch=>{B64[ch.charCodeAt(0)]=1;});

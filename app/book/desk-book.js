@@ -382,7 +382,7 @@
     const fromMs=H.classList.contains('rk-on');busy=true;isOpen=true;/* v353: the little spreads hidden from the very start (they showed a moment before they came down) */if(document.documentElement.classList.contains('vt')){strip.getAnimations().forEach(a=>{try{a.cancel();}catch(_){}});strip.style.opacity='0';}
     // the spread of the sheet being written — or of the one in the middle of «Рукопись» (and on which side its page lies)
     let uid='';try{uid=(fromMs&&window.OCHERKI_MANUSCRIPT?.centerUid?.())||frame()?.contentWindow?.currentPage?.()?.uid||'';}catch(_){}
-    openUid=uid;let side='right';cur=0;try{const pk=window.__ocherkiPeekPage?.(uid,fromMs?-1:(window.__ocherkiEditorRatio?.()??-1));if(pk){cur=Math.max(0,Math.min(n-1,pk.spread));side=pk.side;}}catch(_){}
+    openUid=uid;let side='right';cur=0;try{const pk=window.__ocherkiPeekPage?.(uid,fromMs?-1:(window.__ocherkiEditorRatio?.()??-1));if(pk){cur=Math.max(0,Math.min(n-1,pk.spread>=0?pk.spread:pk.near>=0?pk.near:0));side=pk.side;}}catch(_){}
     /* v316: from «Рукопись» the book opens on the spread chosen there */if(fromMs){const k=window.OCHERKI_MANUSCRIPT?.spread?.();if(Number.isInteger(k)&&k>=0&&k<n)cur=k;}
     const from=fromMs?null:paneRect();
     /* v344: brought by the camera the book is already open on its spread (it came closed and turned a leaf as the camera landed) */camIn0=!!window.__ocCam&&H.classList.contains('vt');
