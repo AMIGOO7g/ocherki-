@@ -49,11 +49,9 @@
     const l=mk('span','lab',lab,g);l.dataset.k=k;keyEls[k]=b;}
   // the medallion hangs from a small ring on its own thread
   {const g=hang('50%','hm');thr(g,13);mk('i','ring',null,g);
-   const R=46.5,M=56;const arc=id=>`<svg width="112" height="112"><defs><path id="${id}" d="M${M-R},${M} A${R},${R} 0 0 0 ${M+R},${M}"/></defs><text text-anchor="middle"><textPath href="#${id}" startOffset="50%">ОЧЕРКИ ЖИЗНИ</textPath></text></svg>`;
-   const m=mk('div','med',`<div class="f fl"><div class="rg"></div><img alt="" src="assets/vitrine/logo-green.svg">${arc('vtArcL')}</div>`
-     +`<div class="f fd"><div class="gloss"></div><div class="rg"></div><img alt="" src="assets/vitrine/logo-white.svg">${arc('vtArcD')}</div>`,g);
-   m.setAttribute('role','button');m.setAttribute('aria-label','Очерки жизни — к листу');
-   m.querySelector('.fl text').setAttribute('fill','#173A2B');m.querySelector('.fd text').setAttribute('fill','#FBF6EA');}
+   /* v395: the author's sign whole (thick ring, the girl touching it top and bottom) on a glazed porcelain disc — white by day, bottle-green at night */
+   const m=mk('div','med','<div class="f fl"><img alt="" src="assets/vitrine/logo-ring.svg"></div><div class="f fd"><img alt="" src="assets/vitrine/logo-ring.svg"></div>',g);
+   m.setAttribute('role','button');m.setAttribute('aria-label','Очерки жизни — к листу');}
   // two tags beside it: the sheet before, and the chapters
   const gL=hang('calc(50% - 140px)','ht'),gR=hang('calc(50% + 140px)','ht');thr(gL,61);thr(gR,61);
   const tagL=mk('div','tag','<span class="ar">‹</span><span class="tx">лист</span>',gL);tagL.dataset.t='back';

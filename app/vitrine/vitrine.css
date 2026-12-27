@@ -93,19 +93,13 @@ html.vt[data-vt="g"] #vtFrame .hole{box-shadow:0 0 0 4000px var(--vt-mat),inset 
 html.vt[data-vt="g"] #vtTop .ring{border-color:#EFE8D9}
 #vtTop .med{position:absolute;left:0;top:22px;width:112px;height:112px;margin-left:-56px;border-radius:50%;pointer-events:auto;cursor:pointer}
 #vtTop .med .f{position:absolute;inset:0;border-radius:50%;transition:opacity .8s var(--vt-ease)}
-#vtTop .med .fl{background:#E6DECE;box-shadow:0 16px 26px rgba(40,30,15,.34),0 5px 9px rgba(40,30,15,.24),inset 0 2px 1px rgba(255,255,255,.75),inset 0 -4px 8px rgba(0,0,0,.10)}
-#vtTop .med .fd{opacity:0;background:radial-gradient(circle at 34% 26%,#2E5E48 0%,#1A4231 38%,#0F2C1F 78%,#0A2017 100%);
+#vtTop .med .fl{background:url(../../assets/vitrine/med-day.webp) center/100% 100% no-repeat;box-shadow:0 14px 24px rgba(40,30,15,.30),0 4px 8px rgba(40,30,15,.22)}
+#vtTop .med .fd{opacity:0;background:url(../../assets/vitrine/med-night.webp) center/100% 100% no-repeat;
   box-shadow:0 16px 26px rgba(0,0,0,.6),0 0 0 1.5px rgba(255,251,240,.95),0 0 6px 1px rgba(255,248,230,.6),0 0 16px 2px rgba(255,244,214,.22),inset 0 0 4px rgba(255,248,230,.35),inset 0 -5px 10px rgba(0,0,0,.5)}
 html.vt[data-vt="g"] #vtTop .med .fd{opacity:1}
-#vtTop .med .gloss{position:absolute;left:15%;top:5%;width:70%;height:42%;border-radius:50%;background:linear-gradient(to bottom,rgba(255,255,255,.10),rgba(255,255,255,0))}
-#vtTop .med .rg{position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(23,58,43,.8)}
-#vtTop .med img{position:absolute;left:50%;top:15px;translate:-50% 0;height:53px}
-/* v356: the dark face (seen only in Г) is lit as the sign: white letters with a small halo, a lit white contour at the rim */
+#vtTop .med img{position:absolute;left:50%;top:50%;translate:-50% -50%;width:88%;height:88%}
+/* the dark face: the sign lit white with a small halo */
 #vtTop .med .fd img{filter:brightness(0) invert(1) drop-shadow(0 0 1px rgba(255,252,240,.95)) drop-shadow(0 0 4px rgba(255,246,222,.6)) drop-shadow(0 0 10px rgba(255,240,210,.3))}
-#vtTop .med svg{position:absolute;inset:0;overflow:visible}
-#vtTop .med text{font:500 8px 'VtPlayfair',serif;letter-spacing:1.3px}
-#vtTop .med .fd text{fill:#FFFDF6;filter:drop-shadow(0 0 1px rgba(255,252,240,.9)) drop-shadow(0 0 4px rgba(255,246,222,.5))}
-#vtTop .med .fd .rg{border-color:rgba(255,251,240,.9);box-shadow:0 0 4px rgba(255,248,230,.55),inset 0 0 4px rgba(255,248,230,.4)}
 
 /* ——— the clock in the corner; its pendulum crosses the frame ——— */
 /* the clock: the old clock's size and height (its geometry at scale 1; vitrine.js scales and places it at the pivot) */

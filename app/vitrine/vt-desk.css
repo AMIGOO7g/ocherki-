@@ -484,7 +484,7 @@ html.vt .bk-board .bk-keys .bk-k{opacity:1!important}
 /* ===== v364 ===== */
 /* the medallion has the buttons' ring: always lit in the evening, lit under the hand by day */
 #vtTop .med::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--vt-rc);box-shadow:var(--vt-rg);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none;z-index:4}
-html.vt[data-vt="g"] #vtTop .med::after,html.vt #vtTop .med:hover::after{opacity:1}
+html.vt:not([data-vt="g"]) #vtTop .med:hover::after{opacity:1}/* v395: at night the sign's own ring glows — no second ring */
 /* the menus' glow is no longer cut by their opening clip (it stopped at the rim and looked thin); the evening glow is the buttons' ring glow */
 html.vt[data-vtm="write"] .oc-chpick.on,html.vt.vt .oc-chpick.oc-chpick.on,html.vt .vt-bkch.vt-bkch.on{clip-path:inset(-80px -80px -80px -80px round 18px)!important}
 html.vt[data-vt="g"].vt .oc-chpick.oc-chpick,html.vt[data-vt="g"] .vt-bkch.vt-bkch{
