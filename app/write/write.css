@@ -679,7 +679,8 @@ html body .shell.oc-w .wp-day{display:none!important}
 html.sh-shell.sh-oc-w:not(.sh-is-night) .wp-page::after{opacity:1}
 
 /* by day: the window's sun on the desk (panes of light, the frame's shade between them), the room beyond it calmer */
-html body .shell .desk-day{background:var(--ws-sun) 0 0/100% 100% no-repeat,
+/* v394: the toile desk only outside the vitrine (there it is covered, and was fetched at every start) */
+html:not(.vt) body .shell .desk-day{background:var(--ws-sun) 0 0/100% 100% no-repeat,
   linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 55%,rgba(90,60,30,.12) 100%),
   linear-gradient(rgba(214,198,172,.80),rgba(214,198,172,.80)),url("../../assets/toile/desk-toile.png") center/cover no-repeat,#e4d3b6!important;
   background-blend-mode:screen,normal,normal,normal!important}
@@ -877,7 +878,7 @@ html.sh-shell.sh-is-night .ws-ttl .nf{opacity:1}
 html.sh-shell.sh-is-night .ws-ttl b,html.sh-shell.sh-is-night .ws-ttl span{color:#e8d2ae}
 /* v205 — the night's light shows the desk itself: under the beam the toile is seen, warm, strongest under the bar and fading
    to dusk at the foot of the screen (its shape is the beam's, softened — write.js lamp()); the glow over it is gentler */
-.desk-lit{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);
+html:not(.vt) .desk-lit{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);
   background:linear-gradient(rgb(166,104,50),rgb(166,104,50)),url("../../assets/toile/desk-toile.png") center/cover no-repeat,#ead9bc;background-blend-mode:multiply;will-change:opacity;
   -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .shell.oc-w.oc-lit.is-night:not(.is-manuscript):not(.is-book-preview) .desk-lit,.shell.oc-lit.is-manuscript.is-night .desk-lit{opacity:1}
@@ -1106,7 +1107,7 @@ html body .shell.oc-w:not(.oc-ws) .bottom-left .master-clock{opacity:0!important
 /* v243 — the evening: a day with the low sun. Its light lies over the day's in layers of its own and fades in and out at the
    desk's pace (2.45 s): on the desk (the panes drawn long, the room outside them dimmer and warmer), on the clean stack, on the
    sheets of «Рукопись», on the book and its turning leaf, on the things of the archive. Shadows grow longer away from the window */
-.desk-eve{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);will-change:opacity;contain:strict;
+html:not(.vt) .desk-eve{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);will-change:opacity;contain:strict;
   background:var(--ws-veil-e) 0 0/100% 100% no-repeat,var(--ws-sun-e) 0 0/100% 100% no-repeat,linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 50%,rgba(90,60,30,.18) 100%),
     linear-gradient(rgba(214,198,172,.80),rgba(214,198,172,.80)),url("../../assets/toile/desk-toile.png") center/cover no-repeat,#e4d3b6;
   background-blend-mode:multiply,screen,normal,normal,normal}

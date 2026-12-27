@@ -226,7 +226,7 @@
       if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(done));else done();},360)));}
   // v277: a corrected quote lays the book out anew — the open spread is shown from it
   addEventListener('ocherki-book-rebuilt',()=>{if(!isOpen||busy||flipping)return;try{n=BK().ready();buildStrip();show(Math.min(cur,n-1));plates();}catch(_){}});
-  const girl=document.createElement('div');girl.className='bk-girl';girl.innerHTML='<img src="assets/book/girl-run.webp" alt="" draggable="false"><span>Собирается книга</span>';document.body.appendChild(girl);
+  const girl=document.createElement('div');girl.className='bk-girl';girl.innerHTML='<img data-late="assets/book/girl-run.webp" alt="" draggable="false"><span>Собирается книга</span>';document.body.appendChild(girl);
   // v264: the running girl also while the PDF is being made (the constructor thinking about a file)
   window.__ocherkiGirl=(v,text)=>{if(v||girl.classList.contains('pdf'))girl.querySelector('span').textContent=v&&text||'Собирается книга';girl.classList.toggle('pdf',!!v&&!!text);girl.classList.toggle('on',!!v);};
 
@@ -302,9 +302,9 @@
   // v250: the book is laid out only now, when it is opened. When it is not up to date the boy with the kite comes first («Собирается
   // книга») — and only once he is on the screen is the book laid out; then he goes and the book comes in
   const kite=document.createElement('div');kite.className='bk-kite';kite.setAttribute('aria-live','polite');
-  kite.innerHTML='<img src="assets/book/kite.webp" alt="" draggable="false"><span>Собирается книга</span>';document.body.appendChild(kite);
+  kite.innerHTML='<img data-late="assets/book/kite.webp" alt="" draggable="false"><span>Собирается книга</span>';document.body.appendChild(kite);
   // v286: the boy's picture is ready before he is ever needed (the first time the words stood there alone while it was loading)
-  try{const im=kite.querySelector('img');im.decoding='sync';im.decode?.().catch(()=>{});}catch(_){}
+  try{kite.querySelector('img').decoding='sync';}catch(_){}/* v394: fetched and decoded after the start (shell: ocLate) */
   // the boy means «the constructor is thinking: the book is being made» — from «Писать» he stands over «Так ляжет» (the book comes
   // from there), from anywhere else in the middle of the desk
   // the boy for any thinking of the constructor that is not the book's (another book being opened)
@@ -535,7 +535,7 @@
   vars.querySelector('.bkv-ask').addEventListener('click',e=>{e.stopPropagation();vAsk();});
   // v292: the boy stands inside the plate at its foot (twice as big), his kite flies out past the plate's edge over the desk — he is
   // drawn outside the plate (it clips what it holds) over the room kept for him in it, and only while the compositions are laid out
-  const vkite=document.createElement('div');vkite.className='bkv-kite';vkite.setAttribute('aria-hidden','true');vkite.innerHTML='<img src="assets/book/kite.webp" alt="" draggable="false">';document.body.appendChild(vkite);
+  const vkite=document.createElement('div');vkite.className='bkv-kite';vkite.setAttribute('aria-hidden','true');vkite.innerHTML='<img data-late="assets/book/kite.webp" alt="" draggable="false">';document.body.appendChild(vkite);
   function vkitePlace(){const on=isOpen&&!vars.hidden&&vars.classList.contains('vbusy')&&!vars.classList.contains('empty')&&/* v384: only while a variant that can be seen is still coming (he stayed for the ones behind the arrow); v389: seen = inside the plate and on the screen (a box past the plate's edge still had a rect, so he stayed) */(()=>{const P=vars.getBoundingClientRect();return [...vrow.querySelectorAll('.bkv.wait:not(.now)')].some(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>Math.max(P.left,0)+8&&r.left<Math.min(P.right,innerWidth)-8&&r.bottom>Math.max(P.top,0)&&r.top<Math.min(P.bottom,innerHeight);});})();if(!on){vkite.classList.remove('on');vkitePlace.k='';return;}
     const sp=vars.querySelector('.bkv-load'),R=vars.getBoundingClientRect(),r=sp?.getBoundingClientRect();if(!r)return;
     // v299: he comes only once the plate stands still where it will stay (he was set after it as it slid in: here, there, then on it)

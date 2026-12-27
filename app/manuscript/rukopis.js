@@ -604,7 +604,7 @@
     /* v340: in the vitrine the compositions are chosen under the spread — «‹ вариант i из n ›» and «все варианты»; the variants come up
        inside the photographs' plate while the photographs sink (the plate itself stays where it is) */
     const VT=()=>H.classList.contains('vt');
-    const kite=document.createElement('div');kite.className='hy-kite';kite.setAttribute('aria-hidden','true');kite.innerHTML='<img src="assets/book/kite.webp" alt="" draggable="false">';el.appendChild(kite);
+    const kite=document.createElement('div');kite.className='hy-kite';kite.setAttribute('aria-hidden','true');kite.innerHTML='<img data-late="assets/book/kite.webp" alt="" draggable="false">';el.appendChild(kite);window.ocLate?.(kite);
     // v322: the spread is leafed like the book — ‹ › at its foot with its line between them (the wheel over it leafs too)
     const lfL=document.createElement('button'),lfR=document.createElement('button');[[lfL,-1,'‹','Предыдущий разворот'],[lfR,1,'›','Следующий разворот']].forEach(([b,d,t,a])=>{b.type='button';b.className='hy-lf';b.dataset.d=d;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+(d<0?'M14.5 6 8.5 12l6 6':'M9.5 6l6 6-6 6')+'"/></svg>';b.setAttribute('aria-label',a);right.appendChild(b);});
     spEl.title='Двойной щелчок — открыть в редакторе';

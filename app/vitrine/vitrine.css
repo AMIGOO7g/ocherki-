@@ -23,7 +23,7 @@ html.vt[data-vt="g"][data-vtd]{--vt-mat:#173A2B;--vt-rule:#EFE8D9;--vt-legink:#F
 
 /* ——— the old room goes: desk light, window, kite, girl, cat, old clock, old brand ——— */
 html.vt body .shell .desk-day{background-image:none!important;background-color:var(--vt-in)!important;transition:background-color .8s var(--vt-ease)}
-html.vt .desk-day>*:not(.vt-vig),html.vt .start-light,html.vt .screen-vignette,html.vt .desk-shade,html.vt .desk-cone,html.vt .desk-lit,html.vt .night-artwork,html.vt .night-artwork-ink{opacity:0!important;visibility:hidden!important}
+html.vt .desk-day>*:not(.vt-vig),html.vt .start-light,html.vt .screen-vignette,html.vt .desk-shade,html.vt .desk-cone,html.vt .desk-lit,html.vt .night-artwork,html.vt .night-artwork-ink,html.vt .desk-eve{display:none!important}
 html.vt .vt-vig{position:absolute;inset:60px 60px 96px;border-radius:30px;pointer-events:none;box-shadow:inset 0 0 70px var(--vt-vig);transition:box-shadow .8s var(--vt-ease)}
 html.vt :is(.bottom-left,.bottom-left *,.brand-wrap,.brand-line,.master-clock,.logo-bob,.oc-cat,.oc-barcat,.oc-dusk){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 /* the strings the old plates hung on */

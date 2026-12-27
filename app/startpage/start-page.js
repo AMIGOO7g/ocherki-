@@ -282,10 +282,11 @@
         "assets/audio/playlist/ambient-3.mp3",
         "assets/audio/playlist/ambient-4.mp3"
       ];
-      const musicPlaylist = musicPlaylistSources.map(src => new Audio(src));
       // v267: each visit begins with the next melody after the one heard last (it was always the first)
       let musicTrackIndex = 0;
       try{const last=JSON.parse(localStorage.getItem('ocherki_audio_preferences_v1')||'{}').track;if(Number.isInteger(last))musicTrackIndex=(last+1)%musicPlaylistSources.length;}catch(_){}
+      /* v394: only the melody that will play is fetched at the start; the other ten (about 10 MB) come when chosen */
+      const musicPlaylist = musicPlaylistSources.map((src,i) => {const a=new Audio();a.preload=i===musicTrackIndex?'auto':'none';a.src=src;return a;});
       const TRACK_NAMES=musicPlaylistSources.map(src=>{const f=src.split('/').pop().replace('.mp3','');const m=f.match(/^([a-z]+)-(\d+)$/);
         if(!m)return 'Главная тема';return ({blues:'Блюз',jazz:'Джаз',ambient:'Тишина'}[m[1]]||m[1])+' '+m[2];});
       const audioTracks = {

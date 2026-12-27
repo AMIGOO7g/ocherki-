@@ -142,12 +142,14 @@
     const ow=sp.offsetWidth,oh=sp.offsetHeight;if(ow<100||oh<60)return;
     /* v365: 40 between the book, its side plates and the strip; the plates stay 40 clear of the curtains (250 deep in «Книга») */const aw=Math.min(z.R-z.L,z.W-2*CU)-2*(SW+G),ah=B-T-G-TH;const k=Math.min(1.8,aw/ow,ah/oh);/* m15: it may grow past its own size where the screen allows */const bw=Math.round(ow*k),bh=Math.round(oh*k);
     T+=Math.max(0,Math.round(((B-T)-(bh+G+TH))/2));/* a wide screen: the group stands in the middle of the height */
-    const sl=Math.round(z.W/2-bw/2);const o=sp.offsetParent?sp.offsetParent.getBoundingClientRect():{left:0,top:0};
-    setv('--bk-s',k.toFixed(4));setv('--bk-tx',Math.round(sl-(o.left+sp.offsetLeft)-(ow-bw)/2)+'px');setv('--bk-ty',Math.round(T-(o.top+sp.offsetTop))+'px');
-    const so=st.offsetParent?st.offsetParent.getBoundingClientRect():{left:0,top:0};
-    setv('--bk-sty',Math.round(T+bh+G-(so.top+st.offsetTop))+'px');/* v377: the strip stands exactly under the spread as it is seen — the spread is scaled, the strip kept its unscaled width (in the upright format it fell short of both edges) */st.style.setProperty('left',Math.round(sl-so.left)+'px','important');st.style.setProperty('width',bw+'px','important');setv('--bk-sth',TH+'px');
+    /* v394: every size is read first and only then written — reading after each write made the browser lay the whole book out again
+       several times a frame (the longest stall of the change to «Книга» on a slow computer) */
+    const sl=Math.round(z.W/2-bw/2);const o=sp.offsetParent?sp.offsetParent.getBoundingClientRect():{left:0,top:0},spL=sp.offsetLeft,spT=sp.offsetTop;
+    const so=st.offsetParent?st.offsetParent.getBoundingClientRect():{left:0,top:0},stT=st.offsetTop,klH=kl?kl.offsetHeight:0;
+    setv('--bk-s',k.toFixed(4));setv('--bk-tx',Math.round(sl-(o.left+spL)-(ow-bw)/2)+'px');setv('--bk-ty',Math.round(T-(o.top+spT))+'px');
+    setv('--bk-sty',Math.round(T+bh+G-(so.top+stT))+'px');/* v377: the strip stands exactly under the spread as it is seen — the spread is scaled, the strip kept its unscaled width (in the upright format it fell short of both edges) */st.style.setProperty('left',Math.round(sl-so.left)+'px','important');st.style.setProperty('width',bw+'px','important');setv('--bk-sth',TH+'px');
     setv('--bk-vl',(sl-G-SW)+'px');setv('--bk-kl',(sl+bw+G)+'px');setv('--bk-klt',T+'px');
-    if(kl)setv('--bk-krt',(T+kl.offsetHeight+14)+'px');}
+    if(kl)setv('--bk-krt',(T+klH+14)+'px');}
 
   /* m19: the evening light as in the old constructor — not a white veil but the table's own cloth, brighter, seen only where the
      light falls (a soft, heavily blurred mask): pools under the lamps and the scallops of the hidden spots behind the mat's top edge */

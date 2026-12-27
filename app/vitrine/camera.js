@@ -143,6 +143,12 @@
           /* v369: they open only on a quiet screen — four smooth frames in a row (late work under an opening curtain made it stutter) */quiet(()=>{tl('quiet');/* v379: the journal gets each phase of the change, to measure it on the author's own computer */try{const g=k=>(TL.find(x=>x[0]===k)||[0,0])[1],f=x=>(x/1000).toFixed(1);window.OCHERKI_JOURNAL?.add('переход','→ '+({write:'Писать',manuscript:'Рукопись',book:'Книга'}[to]||to)+': до открытия штор '+f(performance.now()-t0+tClose)+' с (шторы '+f(tClose)+', новый экран '+f(g('at'))+', фото и место '+f(g('settled')-g('at'))+', тишина '+f(g('calm')-g('settled'))+', ровные кадры '+f(g('quiet')-g('calm'))+')',0);}catch(_){}window.__ocDrapeShut=false;H.classList.remove('vt-cu');D.open(to,()=>{flying=false;calmOff();unlight();const q=queued;queued=null;if(q)whenCalm(q);});});})();});});}
   // the book is laid out before the camera goes up to it (a book being laid out under a flying camera froze the flight); if that
   // takes longer than a moment the girl runs in the middle meanwhile
+  /* v394: the book is laid out once, quietly, soon after the entry (in the pauses between frames), so the first «Книга» does not
+     wait for it — on a slow computer that wait was the longest of all the changes */
+  {let warmed=false;const H0=document.documentElement;const tick=()=>{if(warmed)return;
+    if(document.getElementById('vtStart')||!H0.classList.contains('oc-barready')||flying||H0.classList.contains('vt-cu')){oST(tick,1500);return;}
+    warmed=true;oST(()=>{(window.requestIdleCallback||(f=>oST(f,60)))(()=>{if(flying)return;let fresh=0;try{fresh=window.__ocherkiBook?.fresh?.()||0;}catch(_){}const steps=window.__ocherkiBookInSteps;
+      if(fresh||!steps)return;try{steps(()=>{},null,true);}catch(_){}},{timeout:4000});},2500);};oST(tick,3000);}
   function prep(go){let fresh=0;try{fresh=window.__ocherkiBook?.fresh?.()||0;}catch(_){}const steps=window.__ocherkiBookInSteps;
     if(fresh||!steps)return go();
     flying=true;light('book');let shown=false;const t=oST(()=>{shown=true;window.__ocherkiGirl?.(true);},1200);

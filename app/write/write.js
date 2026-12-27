@@ -1062,7 +1062,7 @@
 
 // v212 — the desk comes into view when it lies in its place: the stack, the page and the clock laid out (or after 6 s at most)
 (()=>{const H=document.documentElement,sh=document.querySelector('.shell');let t0=performance.now();
-  {let img=false;const im=new Image();im.onload=im.onerror=()=>{img=true;};im.src='assets/toile/desk-toile.png';const t1=performance.now();
+  {/* v394: in the vitrine the old toile is never seen — it is not fetched and the desk does not wait for it (up to 2.5 s) */let img=H.classList.contains('vt');if(!img){const im=new Image();im.onload=im.onerror=()=>{img=true;};im.src='assets/toile/desk-toile.png';}const t1=performance.now();
     const veil=()=>{if(H.classList.contains('oc-desk'))return;if(img||performance.now()-t1>2500){H.classList.add('oc-desk');return;}requestAnimationFrame(veil);};veil();}
   // the bar stands in its place once it has not moved for four looks in a row (the night's lamp is lit from it, under the verse)
   {let last='',same=0;const look=()=>{if(H.classList.contains('oc-barready'))return;const b=document.querySelector('.wc.wc-w:not(.bq-car)'),r=b?.getBoundingClientRect();
