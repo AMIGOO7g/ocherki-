@@ -1185,24 +1185,33 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       const a=after||firstSheet();if(!a){window.OCHERKI_SAY?.('Сначала нужна глава');return;}
       if(!after&&kind!=='chapter')window.OCHERKI_SAY?.('Выбран разворот не из главы — новое встанет в начало первой главы');
       rebuild({action:'addAfter',kind,sectionId:a.sectionId,pageUid:a.pageUid},{fresh},null);sparkGo(kind,a.pageUid);}
-    /* v392: a press on «эпизод», «лист»… sends a little spark from the key to where the new sheet will stand (a light at night, a dark green
-       point by day, a short soft tail, no flashes); it lands as the neighbours part — once, onto the real place — and the new card grows out of it.
-       (A stand-in card made room at once before; the real sheet came at another place and every neighbour moved twice.) */
+    /* v393: a press on «эпизод», «лист»… sends a falling star from the key to where the new sheet will stand: a bright glowing head and a
+       long tail that melts behind it (warm light at night, dark green by day), drawn on one canvas so it stays smooth; it lands as the
+       neighbours part — once, onto the real place — and the new card grows out of it. */
     let spark=null,lastKey=null;
     function sparkGo(kind,uid){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const src=(lastKey&&lastKey.isConnected&&lastKey.getBoundingClientRect().width?lastKey:plate).getBoundingClientRect();
       const sp=uid?info.filter(x=>x.pg.some(q=>q&&q.owner?.pageUid===uid)).map(x=>x.i):[];const at=sp.length?thOf(Math.max(...sp)):thOf(cur);const g=at?.getBoundingClientRect();if(!g)return;
-      sparkOff();const night=document.documentElement.dataset.vt==='g',x0=src.left+src.width/2,y0=src.top+src.height/2;
-      const dots=[1,.72,.5,.34].map((k,n)=>{const d=document.createElement('i');d.className='hy-spark'+(night?' n':'');d.style.opacity=n?String(.6-n*.16):'1';document.body.appendChild(d);return {d,k,n};});
-      spark={dots,t0:performance.now(),ms:640,x0,y0,landed:false};sparkFly(x0,y0,g.right+6,g.top+g.height/2,640);}
-    function sparkPath(x0,y0,x1,y1){const cx=(x0+x1)/2,cy=Math.min(y0,y1)-Math.max(60,Math.abs(x1-x0)*.22),f=[];for(let q=0;q<=16;q++){const t=q/16,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,u=1-e;f.push({x:u*u*x0+2*u*e*cx+e*e*x1,y:u*u*y0+2*u*e*cy+e*e*y1});}return f;}
-    function sparkFly(x0,y0,x1,y1,ms){const S=spark;if(!S)return;const f=sparkPath(x0,y0,x1,y1);S.x1=x1;S.y1=y1;S.tEnd=performance.now()+ms;
-      S.dots.forEach(({d,k,n})=>{d.getAnimations().forEach(a=>a.cancel());d.animate(f.map(p=>({transform:`translate(${p.x-5}px,${p.y-5}px) scale(${k})`})),{duration:ms,delay:n*42,easing:'linear',fill:'both'});});}
-    function sparkOff(){if(!spark)return;const S=spark;spark=null;S.dots.forEach(({d})=>{const a=d.animate([{opacity:getComputedStyle(d).opacity},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'});a.onfinish=()=>d.remove();});}
+      sparkOff(true);const night=document.documentElement.dataset.vt==='g',dpr=Math.min(2,devicePixelRatio||1),cv=document.createElement('canvas');cv.className='hy-spark';
+      cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);document.body.appendChild(cv);const cx=cv.getContext('2d');cx.scale(dpr,dpr);
+      const x0=src.left+src.width/2,y0=src.top+src.height/2;spark={cv,cx,night,trail:[],hx:x0,hy:y0,a:1,fly:null,raf:0,off:0,x1:x0,y1:y0,tEnd:0};sparkFly(x0,y0,g.right+6,g.top+g.height/2,700);}
+    function sparkFly(x0,y0,x1,y1,ms){const S=spark;if(!S)return;const t0=performance.now(),cx=(x0+x1)/2,cy=Math.min(y0,y1)-Math.max(60,Math.abs(x1-x0)*.22);
+      S.x1=x1;S.y1=y1;S.tEnd=t0+ms;S.fly=now=>{const t=Math.min(1,(now-t0)/ms),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,u=1-e;S.hx=u*u*x0+2*u*e*cx+e*e*x1;S.hy=u*u*y0+2*u*e*cy+e*e*y1;};
+      if(!S.raf)S.raf=requestAnimationFrame(sparkDraw);}
+    function sparkDraw(now){const S=spark||sparkDraw.last;if(!S)return;const {cx,night}=S;S.fly?.(now);if(S.off)S.a=Math.max(0,1-(now-S.off)/260);
+      if(S.a>0)S.trail.push({x:S.hx,y:S.hy,t:now});const LIFE=360;while(S.trail.length&&now-S.trail[0].t>LIFE)S.trail.shift();
+      cx.clearRect(0,0,innerWidth,innerHeight);const rgb=night?'255,226,166':'23,58,43',T=S.trail;cx.lineCap='round';
+      for(let i=1;i<T.length;i++){const q=1-(now-T[i].t)/LIFE;if(q<=0)continue;cx.strokeStyle=`rgba(${rgb},${(night?.9:.8)*q*q})`;cx.lineWidth=1+7*q*q;cx.beginPath();cx.moveTo(T[i-1].x,T[i-1].y);cx.lineTo(T[i].x,T[i].y);cx.stroke();}
+      if(S.a>0){const h=cx.createRadialGradient(S.hx,S.hy,0,S.hx,S.hy,night?22:18);
+        if(night){h.addColorStop(0,`rgba(255,255,255,${S.a})`);h.addColorStop(.18,`rgba(255,240,205,${S.a})`);h.addColorStop(.42,`rgba(255,214,140,${.45*S.a})`);h.addColorStop(1,'rgba(255,214,140,0)');}
+        else{h.addColorStop(0,`rgba(255,253,244,${S.a})`);h.addColorStop(.16,`rgba(255,253,244,${S.a})`);h.addColorStop(.3,`rgba(23,58,43,${S.a})`);h.addColorStop(.55,`rgba(23,58,43,${.28*S.a})`);h.addColorStop(1,'rgba(23,58,43,0)');}
+        cx.fillStyle=h;cx.beginPath();cx.arc(S.hx,S.hy,night?22:18,0,7);cx.fill();}
+      if(S.a<=0&&!T.length){cancelAnimationFrame(S.raf);S.cv.remove();if(sparkDraw.last===S)sparkDraw.last=null;return;}S.raf=requestAnimationFrame(sparkDraw);}
+    function sparkOff(now){if(!spark)return;const S=spark;spark=null;if(now){cancelAnimationFrame(S.raf);S.cv.remove();return;}S.off=performance.now();S.fly=null;sparkDraw.last=S;}
     function sparkLand(t){const r=t.getBoundingClientRect(),S=spark,grow=delay=>t.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'none'}],{duration:440,delay,easing:'cubic-bezier(.22,.75,.25,1)',fill:'backwards'});
       if(!S||!r.width){t.animate([{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.22,.75,.25,1)'});return;}
       const cx=r.left+r.width/2,cy=r.top+r.height/2,left=Math.max(0,S.tEnd-performance.now());
-      if(Math.hypot(cx-S.x1,cy-S.y1)>6){const p=S.dots[0].d.getBoundingClientRect();sparkFly(p.left+p.width/2,p.top+p.height/2,cx,cy,Math.max(300,left));}
-      const at=Math.max(300,left);grow(at-60);setTimeout(sparkOff,at+60);}
+      if(Math.hypot(cx-S.x1,cy-S.y1)>6)sparkFly(S.hx,S.hy,cx,cy,Math.max(300,left));
+      const at=Math.max(300,left);grow(at-60);setTimeout(()=>{if(spark===S)sparkOff();},at+60);}
     function delZone(z){const f=z?info[z.i]:info[cur];if(!z){const o=f?.tx;z=o?{what:'sheet',uid:o.pageUid,sec:o.sectionId}:f?.ch?{what:'photo',ph:[...new Set(f.pg.filter(p=>p&&p.phId&&p.t!=='still').map(p=>p.phId))]}:null;}
       if(!z||z.what==='still'||z.what==='open'||z.what==='section'&&!z.sec){window.OCHERKI_SAY?.(z?.what==='open'?'Начало главы убирается вместе с главой — в «Ещё» → корзина':'Эти страницы раскладываются сами — их не нужно убирать');return false;}
       if(z.what==='section'){rebuild({action:'deleteSection',sectionId:z.sec},null,()=>send({action:'undoDelete'}));return true;}

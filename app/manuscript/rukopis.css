@@ -920,9 +920,8 @@ html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 
 .rk-hy .hy-nice-r:not(.on) .hy-nice-ck .k .c{opacity:0!important}
 .rk-hy .hy-nice-k{margin-top:12px;justify-content:flex-end}
-/* v392: the spark that flies from a key to the new sheet's place — a dark green point by day, a soft light at night; no flashes */
-.hy-spark{position:fixed;left:0;top:0;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:2147483000;background:#173A2B;box-shadow:0 0 0 2px rgba(23,58,43,.12);will-change:transform}
-.hy-spark.n{background:radial-gradient(circle,#fffaf0 0 30%,#ffe2a8 70%);box-shadow:0 0 10px 4px rgba(255,214,140,.55),0 0 22px 8px rgba(255,214,140,.18)}
+/* v393: the falling star that flies from a key to the new sheet's place — one canvas over the room, drawn by rukopis.js */
+.hy-spark{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483100}
 /* v392: the little plate «добавить» opens beside its key: the five kinds in a row, the same keys as the column; it slides out softly and goes the same way */
 .rk-hy .hy-fold{position:absolute;left:calc(100% + 14px);top:0;display:flex;gap:16px;padding:12px 18px 10px;border-radius:18px;z-index:40;box-shadow:0 12px 28px rgba(20,30,24,.2),0 2px 4px rgba(20,30,24,.12);
   opacity:0;visibility:hidden;translate:-10px 0;pointer-events:none;transition:opacity .3s cubic-bezier(.37,0,.63,1) .28s,translate .3s cubic-bezier(.22,.75,.25,1) .28s,visibility 0s linear .58s}
