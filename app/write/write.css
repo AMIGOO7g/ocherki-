@@ -1019,12 +1019,11 @@ html body .shell.oc-w:not(.oc-ws) .bottom-left .master-clock{opacity:0!important
 /* v243 — the evening: a day with the low sun. Its light lies over the day's in layers of its own and fades in and out at the
    desk's pace (2.45 s): on the desk (the panes drawn long, the room outside them dimmer and warmer), on the clean stack, on the
    sheets of «Рукопись», on the book and its turning leaf, on the things of the archive. Shadows grow longer away from the window */
-:is(.rk-eve,.bk-eve,.ar-eve){background-image:var(--ws-shade-e);opacity:0}
-html.sh-shell.sh-is-evening:not(.sh-is-night) :is(.rk-sun,.bk-sun,.ar-sun){opacity:0}
-html.sh-shell.sh-is-evening:not(.sh-is-night) :is(.rk-eve,.bk-eve,.ar-eve){opacity:1}
+:is(.bk-eve,.ar-eve){background-image:var(--ws-shade-e);opacity:0}
+html.sh-shell.sh-is-evening:not(.sh-is-night) :is(.bk-sun,.ar-sun){opacity:0}
+html.sh-shell.sh-is-evening:not(.sh-is-night) :is(.bk-eve,.ar-eve){opacity:1}
 /* longer shadows in the evening */
 html.sh-shell.sh-is-evening:not(.sh-is-night) .bk-shd{box-shadow:1px 2px 3px rgba(60,40,20,.35),40px 26px 36px -6px rgba(60,40,20,.32),96px 60px 76px -22px rgba(60,40,20,.22)}
-html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-sh{--shd:1px 2px 3px rgba(60,40,20,.35),40px 26px 36px -6px rgba(60,40,20,.32),96px 60px 76px -22px rgba(60,40,20,.22)}
 .ar-vis>img,.ar-spin>img,.ar-flap>img:first-child{transition:filter 2.45s cubic-bezier(.37,0,.63,1)}
 html.sh-shell.sh-is-evening:not(.sh-is-night) :is(.ar-vis>img,.ar-spin>img,.ar-flap>img:first-child):not(.ar-shine):not(.ar-seal){filter:drop-shadow(2px 4px 4px rgba(60,40,20,.32)) drop-shadow(34px 26px 26px rgba(60,40,20,.26))}
 /* the clock's cat in the evening: up on the weight, stretching */
@@ -1149,43 +1148,65 @@ html.sh-shell.sh-is-night .oc-tune{background:linear-gradient(180deg,#2b2119,#22
 html.sh-shell.sh-is-night .oc-tune b{color:#e8d2ae}html.sh-shell.sh-is-night .oc-tune i{color:#c9a679}html.sh-shell.sh-is-night .oc-tune button{color:#e8cfa6}
 html.sh-shell.sh-is-night .oc-tune button:hover{background:rgba(255,220,170,.12)}
 
-/* v267 — «Мои книги»: a shelf over the desk */
-.oc-shelf-veil{position:fixed;inset:0;z-index:2147483240;background:rgba(40,26,14,.32);opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
-.oc-shelf-veil.on{opacity:1;visibility:visible;transition:opacity .4s ease,visibility 0s}
-.oc-shelf{position:fixed;left:50%;top:50%;z-index:2147483250;translate:-50% -46%;width:min(1040px,calc(100vw - 80px));max-height:78vh;overflow:auto;padding:22px 28px 30px;border-radius:20px;
-  background:linear-gradient(180deg,#f6ecdc,#ecdcc2);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 30px 70px rgba(40,25,10,.4),0 4px 12px rgba(40,25,10,.2);
-  opacity:0;visibility:hidden;transition:opacity .4s ease,translate .5s cubic-bezier(.2,.8,.3,1),visibility 0s linear .5s}
-.oc-shelf.on{opacity:1;visibility:visible;translate:-50% -50%;transition:opacity .4s ease,translate .5s cubic-bezier(.2,.8,.3,1),visibility 0s}
-.oc-shelf.leaving{opacity:0}
-.oc-shelf .sh-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.oc-shelf .sh-h b{font:italic 30px 'CormorantCy',Georgia,serif;color:#3b2a1c;font-weight:500}
-.oc-shelf .sh-x{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font:26px/1 Georgia,serif;color:#6e4a22}.oc-shelf .sh-x:hover{background:rgba(160,110,60,.15)}
-.oc-shelf .sh-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px 22px;padding:8px 4px 18px;border-bottom:10px solid #b48a5c;box-shadow:0 12px 14px -10px rgba(60,40,20,.4)}
-.oc-shelf .sh-bk{display:flex;flex-direction:column;align-items:center;gap:8px;transition:opacity .4s ease,scale .4s ease}
-.oc-shelf .sh-bk.gone{opacity:0;scale:.9}
-.oc-shelf .sh-cov{all:unset;cursor:pointer;box-sizing:border-box;width:150px;aspect-ratio:7/10;border-radius:3px 6px 6px 3px;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px 14px;
-  background:linear-gradient(90deg,rgba(0,0,0,.25) 0 6px,rgba(255,255,255,.08) 6px 8px,transparent 8px),linear-gradient(160deg,#6b2f2a,#4a1f1c);box-shadow:2px 4px 8px rgba(40,20,10,.35),10px 16px 24px -10px rgba(40,20,10,.4);
-  transition:translate .3s cubic-bezier(.2,.8,.3,1),box-shadow .3s ease}
-.oc-shelf .sh-bk:nth-child(3n) .sh-cov{background:linear-gradient(90deg,rgba(0,0,0,.25) 0 6px,rgba(255,255,255,.08) 6px 8px,transparent 8px),linear-gradient(160deg,#2f3b52,#1f2738)}
-.oc-shelf .sh-cov:hover{translate:0 -6px}
-.oc-shelf .sh-cov strong{font:600 17px/1.25 'CormorantCy',Georgia,serif;letter-spacing:.04em;color:#f1dcb2;text-shadow:0 1px 1px rgba(0,0,0,.4)}
-.oc-shelf .sh-new .sh-cov{background:none!important;box-shadow:none;border:2px dashed rgba(110,74,34,.45);flex-direction:column;gap:6px;color:#6e4a22}
-.oc-shelf .sh-new .sh-cov span{font:40px/1 'CormorantCy',Georgia,serif}.oc-shelf .sh-new .sh-cov em{font:italic 18px 'CormorantCy',Georgia,serif}
-.oc-shelf .sh-new .sh-cov[hidden]{display:none}
-.oc-shelf .sh-ask{width:150px;aspect-ratio:7/10;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px;border:2px dashed rgba(110,74,34,.45);border-radius:6px}
-.oc-shelf .sh-ask[hidden]{display:none}
-.oc-shelf .sh-ask input{all:unset;border-bottom:1px solid rgba(110,74,34,.5);font:italic 17px 'CormorantCy',Georgia,serif;color:#3b2a1c;padding:4px 2px}
-.oc-shelf .sh-ask div{display:flex;flex-wrap:wrap;gap:6px}
-.oc-shelf .sh-tag{font:13px/1.3 'CormorantCy',Georgia,serif;color:#7a5a38;text-align:center}.oc-shelf .sh-tag em{color:#9a3b2a}
-.oc-shelf .sh-bk.cur .sh-cov{outline:2px solid rgba(255,190,110,.8);outline-offset:4px}
-.oc-shelf .sh-ops{display:flex;gap:6px}
-.oc-shelf .op{all:unset;cursor:pointer;padding:3px 10px;border-radius:10px;border:1px solid rgba(110,74,34,.38);font:italic 14px 'CormorantCy',Georgia,serif;color:#6e4a22}
-.oc-shelf .op:hover{background:rgba(255,236,200,.6)}.oc-shelf .op.del{color:#8a2d16;border-color:rgba(138,45,22,.35)}
-.oc-shelf .sh-sure{font:13px/1.4 'CormorantCy',Georgia,serif;color:#5a3f26;text-align:center;max-width:170px}.oc-shelf .sh-sure[hidden]{display:none}
-html.sh-shell.sh-is-night .oc-shelf{background:linear-gradient(180deg,#2b2119,#201812);box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 0 1px rgba(232,207,166,.16) inset}
-html.sh-shell.sh-is-night .oc-shelf .sh-h b,html.sh-shell.sh-is-night .oc-shelf .sh-ask input{color:#ecd8b6}
-html.sh-shell.sh-is-night .oc-shelf .sh-tag,html.sh-shell.sh-is-night .oc-shelf .op,html.sh-shell.sh-is-night .oc-shelf .sh-x,html.sh-shell.sh-is-night .oc-shelf .sh-new .sh-cov,html.sh-shell.sh-is-night .oc-shelf .sh-sure{color:#d9bf94}
-html.sh-shell.sh-is-night .oc-shelf .sh-row{border-bottom-color:#5a4028}
+/* v397 — «Мои книги» and «Служебное»: windows of the workshop (its paper, its dark green, its neon); the rest goes soft behind */
+.oc-shelf-veil{position:fixed;inset:0;z-index:2147483240;visibility:hidden}
+.oc-shelf-veil.on{visibility:visible}
+.oc-shelf{--sh-pan:#F7F3EB;--sh-ink:#2A2A26;--sh-head:#173A2B;--sh-line:rgba(23,58,43,.22);position:fixed;left:50%;top:50%;z-index:2147483250;translate:-50% calc(-50% + 14px);box-sizing:border-box;width:min(1120px,calc(100vw - 160px));padding:22px 70px 34px;border-radius:18px;
+  background:var(--sh-pan);border:1px solid #173A2B;box-shadow:0 0 0 1px rgba(23,58,43,.12),0 18px 40px rgba(20,30,22,.22);color:var(--sh-ink);font:400 15px/1.35 'OcTenor','PTSerifCy','PT Serif',sans-serif;
+  opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.37,0,.63,1),translate .55s cubic-bezier(.22,.75,.25,1),visibility 0s linear .55s}
+.oc-shelf.on{opacity:1;visibility:visible;translate:-50% -50%;transition:opacity .45s cubic-bezier(.37,0,.63,1),translate .55s cubic-bezier(.22,.75,.25,1),visibility 0s}
+html[data-vt="g"] .oc-shelf{--sh-pan:#0f271c;--sh-ink:#EFE8D9;--sh-head:#EFE8D9;--sh-line:rgba(255,252,240,.25);border:2px solid rgba(255,252,240,.9);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.oc-shelf h3{margin:0 0 18px;text-align:center;font:500 36px/1.1 'CormorantCy',Georgia,serif;color:var(--sh-head)}
+.oc-shelf h3::after{content:"";display:block;width:180px;height:2px;margin:10px auto 0;background:var(--sh-head);opacity:.9}
+.oc-shelf .sh-x{all:unset;cursor:pointer;position:absolute;right:18px;top:18px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--sh-ink)}
+.oc-shelf .sh-x svg,.oc-shelf .sh-ar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.oc-shelf :is(.sh-x,.sh-ar,.sh-del)::after,.oc-shelf .sh-cov::after,.oc-shelf .op::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--vt-rc,#173A2B);box-shadow:var(--vt-rg,none);opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.37,0,.63,1)}
+.oc-shelf :is(.sh-x,.sh-ar,.sh-del,.op):hover::after,.oc-shelf .sh-cov:hover::after,.oc-shelf .sh-bk.cur .sh-cov::after{opacity:1}
+/* the row: as many books as the window holds; the arrows come when there are more */
+.oc-shelf .sh-win{overflow:hidden;margin:0 -12px;padding:14px 12px 6px}
+.oc-shelf .sh-row{display:flex;gap:28px;width:max-content;min-width:100%;justify-content:center}
+.oc-shelf .sh-ar{all:unset;cursor:pointer;position:absolute;top:calc(50% + 10px);translate:0 -50%;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--sh-ink);box-shadow:inset 0 0 0 1px var(--sh-line);opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.37,0,.63,1)}
+.oc-shelf .sh-ar.l{left:12px}.oc-shelf .sh-ar.r{right:12px}
+.oc-shelf .sh-ar.on{opacity:1;pointer-events:auto}
+.oc-shelf .sh-bk{flex:none;width:170px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .42s ease,scale .42s ease}
+.oc-shelf .sh-bk.gone{opacity:0;scale:.92}
+/* a book: its cover as it is, always in the light; a soft shadow under it and the spine's fold at the left */
+.oc-shelf .sh-cov{all:unset;position:relative;cursor:pointer;box-sizing:border-box;width:150px;height:212px;border-radius:3px 5px 5px 3px;background:#FBF8F1;
+  box-shadow:inset 3px 0 0 rgba(0,0,0,.06),0 1px 2px rgba(20,30,22,.22),0 10px 18px -6px rgba(20,30,22,.3);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;
+  transition:translate .45s cubic-bezier(.22,.75,.25,1)}
+.oc-shelf .sh-cov::after{inset:-7px;border-radius:9px}
+.oc-shelf .sh-cov:hover{translate:0 -4px}
+.oc-shelf .sh-cov strong{font:500 21px/1.2 'CormorantCy',Georgia,serif;color:#2A2A26}
+.oc-shelf .sh-cv{position:absolute;inset:0;overflow:hidden;border-radius:inherit;container-type:inline-size;pointer-events:none}
+.oc-shelf .sh-cv>.bd-page-mini{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;overflow:hidden}
+.oc-shelf .sh-cv .page-canvas{transform-origin:0 0}
+.oc-shelf .sh-row{align-items:flex-start}
+.oc-shelf .sh-t{margin-top:8px;max-width:170px;text-align:center;font:500 19px/1.2 'CormorantCy',Georgia,serif;color:var(--sh-ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.oc-shelf .sh-d{font-size:13px;opacity:.7}
+.oc-shelf .sh-bk.cur .sh-d{opacity:1;color:var(--sh-head)}
+/* «+ новая книга»: a dashed place for a book */
+.oc-shelf .sh-new .sh-cov{background:none;box-shadow:inset 0 0 0 1.5px var(--sh-line);flex-direction:column;gap:6px;color:var(--sh-ink)}
+.oc-shelf .sh-new .sh-cov span{font:300 46px/1 'CormorantCy',Georgia,serif}
+.oc-shelf .sh-new .sh-cov em{font:400 16px/1.2 'OcTenor','PTSerifCy',sans-serif;font-style:normal}
+.oc-shelf .sh-new .sh-cov[hidden],.oc-shelf .sh-ask[hidden],.oc-shelf .sh-sure[hidden]{display:none}
+.oc-shelf .sh-ask{width:150px;height:212px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--sh-line)}
+.oc-shelf .sh-ask input{all:unset;border-bottom:1px solid var(--sh-line);padding:4px 0;font:400 16px 'OcTenor','PTSerifCy',sans-serif;color:var(--sh-ink)}
+/* the key «убрать» hangs on its thread under the book, and sways a little under the hand */
+.oc-shelf .sh-hk{display:flex;flex-direction:column;align-items:center;margin-top:2px;transform-origin:50% 0}
+.oc-shelf .sh-hk .th{width:1px;height:16px;background:var(--sh-ink);opacity:.45}
+.oc-shelf .sh-del{all:unset;position:relative;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--sh-ink);color:var(--sh-ink)}
+.oc-shelf .sh-del svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.oc-shelf .sh-hk span{margin-top:4px;font-size:14px}
+.oc-shelf .sh-hk:has(.sh-del:hover){animation:shSway 1.6s cubic-bezier(.37,0,.63,1)}
+@keyframes shSway{0%{rotate:0deg}25%{rotate:3deg}55%{rotate:-2deg}80%{rotate:1deg}100%{rotate:0deg}}
+.oc-shelf .sh-bk.asking .sh-hk{display:none}
+.oc-shelf .sh-sure{text-align:center;font-size:14px}.oc-shelf .sh-sure p{margin:6px 0 8px}
+.oc-shelf .op{all:unset;position:relative;cursor:pointer;display:inline-block;margin:3px;padding:7px 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--sh-line);font:400 15px/1.2 'OcTenor','PTSerifCy',sans-serif;color:var(--sh-ink)}
+/* «Служебное»: the file's keys in one column */
+.oc-svc{width:min(520px,calc(100vw - 160px));padding:22px 40px 30px}
+.oc-svc .sh-file{display:flex;flex-direction:column;align-items:center;gap:6px}
+.oc-svc .sh-fnote{margin:14px 0 0;text-align:center;font-size:14px;opacity:.85}
+.oc-svc .sh-fnote.bad{opacity:1}
 
 /* v271 — five kinds on the plate (the fifth: «пояснение»); the plate reaches a little past the stack so the words keep their size */
 html body .ws-left .ws-tabs{left:-22px;right:-22px;padding:0 10px;justify-content:space-between}
@@ -1216,23 +1237,21 @@ html.sh-shell.sh-is-night .ws-fn-tag,html.sh-shell.sh-is-night .ws-fn-fly{backgr
 html.sh-shell.sh-is-night .ws-fn-tag::before,html.sh-shell.sh-is-night .ws-fn-fly::before{background:#6b5842}
 html.sh-shell.sh-is-night .ws-fn-slot{border-color:rgba(40,24,10,.4)}
 /* v277: the long plates hang on two cords, one at each end, as the keys hang on theirs (they drop on them when the desk comes) */
-.wc.wc-w::before,.wc.wc-w::after,.ws-ttl::before,.ws-ttl::after,.ws-left .ws-tabs::before,.ws-left .ws-tabs::after,.rk-plate::before,.rk-plate::after{
+.wc.wc-w::before,.wc.wc-w::after,.ws-ttl::before,.ws-ttl::after,.ws-left .ws-tabs::before,.ws-left .ws-tabs::after{
   content:"";position:absolute;bottom:calc(100% + 3px);width:1px;height:100vh;pointer-events:none;z-index:-1;
   background:linear-gradient(to bottom,rgba(87,65,47,.22),rgba(87,65,47,.6));transition:background 2.45s cubic-bezier(.37,0,.63,1)}
-.wc.wc-w::before,.ws-ttl::before,.ws-left .ws-tabs::before,.rk-plate::before{left:28px}
-.wc.wc-w::after,.ws-ttl::after,.ws-left .ws-tabs::after,.rk-plate::after{right:28px}
-html.sh-shell.sh-is-night .wc.wc-w::before,html.sh-shell.sh-is-night .wc.wc-w::after,html.sh-shell.sh-is-night .ws-ttl::before,html.sh-shell.sh-is-night .ws-ttl::after,
-html.sh-shell.sh-is-night .ws-left .ws-tabs::before,html.sh-shell.sh-is-night .ws-left .ws-tabs::after,html.sh-shell.sh-is-night .rk-plate::before,html.sh-shell.sh-is-night .rk-plate::after{background:linear-gradient(to bottom,rgba(245,225,198,.1),rgba(245,225,198,.34))}
+.wc.wc-w::before,.ws-ttl::before,.ws-left .ws-tabs::before{left:28px}
+.wc.wc-w::after,.ws-ttl::after,.ws-left .ws-tabs::after{right:28px}
+html.sh-shell.sh-is-night .wc.wc-w::before,html.sh-shell.sh-is-night .wc.wc-w::after,html.sh-shell.sh-is-night .ws-ttl::before,html.sh-shell.sh-is-night .ws-ttl::after,html.sh-shell.sh-is-night .ws-left .ws-tabs::before,html.sh-shell.sh-is-night .ws-left .ws-tabs::after{background:linear-gradient(to bottom,rgba(245,225,198,.1),rgba(245,225,198,.34))}
 .ws-ttl{overflow:visible}
 .ws-ttl>b,.ws-ttl>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* v277: the cords' colours pass from day to night slowly with the room (a gradient changed at once): two registered colours */
 @property --oc-th1{syntax:'<color>';inherits:false;initial-value:rgba(87,65,47,.22)}
 @property --oc-th2{syntax:'<color>';inherits:false;initial-value:rgba(87,65,47,.6)}
-.wc.wc-w::before,.wc.wc-w::after,.ws-ttl::before,.ws-ttl::after,.ws-left .ws-tabs::before,.ws-left .ws-tabs::after,.rk-plate::before,.rk-plate::after{
+.wc.wc-w::before,.wc.wc-w::after,.ws-ttl::before,.ws-ttl::after,.ws-left .ws-tabs::before,.ws-left .ws-tabs::after{
   --oc-th1:rgba(87,65,47,.22);--oc-th2:rgba(87,65,47,.6);background:linear-gradient(to bottom,var(--oc-th1),var(--oc-th2))!important;
   transition:--oc-th1 2.45s cubic-bezier(.37,0,.63,1),--oc-th2 2.45s cubic-bezier(.37,0,.63,1)!important}
-html.sh-shell.sh-is-night .wc.wc-w::before,html.sh-shell.sh-is-night .wc.wc-w::after,html.sh-shell.sh-is-night .ws-ttl::before,html.sh-shell.sh-is-night .ws-ttl::after,
-html.sh-shell.sh-is-night .ws-left .ws-tabs::before,html.sh-shell.sh-is-night .ws-left .ws-tabs::after,html.sh-shell.sh-is-night .rk-plate::before,html.sh-shell.sh-is-night .rk-plate::after{--oc-th1:rgba(245,225,198,.1);--oc-th2:rgba(245,225,198,.34)}
+html.sh-shell.sh-is-night .wc.wc-w::before,html.sh-shell.sh-is-night .wc.wc-w::after,html.sh-shell.sh-is-night .ws-ttl::before,html.sh-shell.sh-is-night .ws-ttl::after,html.sh-shell.sh-is-night .ws-left .ws-tabs::before,html.sh-shell.sh-is-night .ws-left .ws-tabs::after{--oc-th1:rgba(245,225,198,.1);--oc-th2:rgba(245,225,198,.34)}
 /* v282 — the open sheet's photographs in the stack: sheet-shaped prints, the picture to the edges (no white margins); the sheet's
    light (sun, evening, the lamp at night) lies over them as over the clean sheets */
 .ws-pk{display:none;position:absolute;inset:0;border-radius:inherit;background:#cdbfa8 center/cover no-repeat;z-index:1;pointer-events:none}
@@ -1335,12 +1354,8 @@ html body .shell.ws-prep :is(#editorPaperWrap,.editor-paper-wrap,.wp-pane),html 
 .wc.drum-ghost::before,.wc.drum-ghost::after,.wc.drum-ghost .nf{display:none!important}
 .wc.drum-ghost [data-tip]::after,.wc.drum-ghost [data-tip]::before{display:none!important}
 .wc.drum-in>*:not(.nf){visibility:hidden!important}
-.rk-plate.drum-ghost{background:none!important;border-color:transparent!important;box-shadow:none!important;z-index:3}
-.rk-plate.drum-ghost::before,.rk-plate.drum-ghost::after{display:none!important}
-.rk-plate.drum-in>*{visibility:hidden!important}
 /* v287: on the way out of «Рукопись» the editor's kinds of sheet come back at once, the chapter's plate rolling away */
 html.rk-on.rk-out2 body .ws-left .ws-tabs button{opacity:1!important;pointer-events:auto!important}
-html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}
 
 /* v287: the light of the stack on the card coming home (sheet.js): drawn for where it will lie, in the stack's scale */
 .ph .ph-front.ph-lit::after{opacity:0!important;transition:opacity .9s ease-in!important}
@@ -1366,9 +1381,9 @@ html.rk-out body .rk-plate>*{opacity:0;transition:opacity .3s ease}
 /* v288 — the cords: each lies on a whole pixel of the screen and as thin as one (a plate centred on half a pixel drew its cord
    blurred, a pair of one plate in two shades), and each reaches from the screen's top edge to its plate, so all of them pass from the
    same faint top to the same colour at their plates */
-.wc.wc-w::before,.ws-ttl::before,.ws-left .ws-tabs::before,.rk-plate::before{left:calc(28px + var(--oc-thl,0px))}
-.wc.wc-w::after,.ws-ttl::after,.ws-left .ws-tabs::after,.rk-plate::after{right:calc(28px - var(--oc-thr,0px))}
-.wc.wc-w::before,.wc.wc-w::after,.ws-ttl::before,.ws-ttl::after,.ws-left .ws-tabs::before,.ws-left .ws-tabs::after,.rk-plate::before,.rk-plate::after{width:var(--oc-thw,1px);height:calc(100vh + var(--oc-thh,100vh));
+.wc.wc-w::before,.ws-ttl::before,.ws-left .ws-tabs::before{left:calc(28px + var(--oc-thl,0px))}
+.wc.wc-w::after,.ws-ttl::after,.ws-left .ws-tabs::after{right:calc(28px - var(--oc-thr,0px))}
+.wc.wc-w::before,.wc.wc-w::after,.ws-ttl::before,.ws-ttl::after,.ws-left .ws-tabs::before,.ws-left .ws-tabs::after{width:var(--oc-thw,1px);height:calc(100vh + var(--oc-thh,100vh));
   background:linear-gradient(to bottom,var(--oc-th1) 100vh,var(--oc-th2) calc(100vh + 230px))!important}
 /* v289: under the boy (or the book coming) «Так ляжет» is already in the dusk — the old page is not dimmed a second time (two dusks) */
 html:is(.oc-kite-keep,.oc-kite-over) .shell .wp-pane .wp-host.wp-old-dim{opacity:1!important}
@@ -1448,10 +1463,6 @@ html body .ws-left .ws-pk{inset:-1px}
 html.sh-shell.sh-is-night .ws-left.ph-sheet .ws-s,html.sh-shell.sh-is-night .ws-left .ws-pkfly2{background-color:#2b2219!important;background-image:none!important}
 
 /* v306: the book as a file — save and open, beside the shelf's name */
-.oc-shelf .sh-file{display:inline-flex;gap:8px;margin-left:auto;margin-right:14px;flex-wrap:wrap}
-.oc-shelf .sh-file .op{font:13px Georgia,serif}
-.oc-shelf .sh-fnote{margin:6px 0 2px;font:italic 13px Georgia,serif;color:#6d5640;text-align:right}
-.oc-shelf .sh-fnote.bad{color:#9a4a32}
 
 /* v307: the place of the top photo in the book — under the plank of the stack */
 /* v308: the order plank — under «разложить все», the same brass plank and the same night colour */

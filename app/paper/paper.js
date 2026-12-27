@@ -124,7 +124,7 @@ function photoTex(img,w,h,edge){const c=document.createElement('canvas'),k=Math.
 // a sheet of the manuscript drawn from what is written on it: its paper, its title, its lines (as it is seen in the fan, small)
 function sheetTex(el,w,h){const c=document.createElement('canvas'),k=Math.min(2,Math.max(.6,700/Math.max(w,h)));c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d'),CW=c.width,CH=c.height;
   const gr=g.createLinearGradient(0,0,CW,CH);gr.addColorStop(0,'#fbf6ec');gr.addColorStop(.6,'#f6eddd');gr.addColorStop(1,'#efe2cb');g.fillStyle=gr;g.fillRect(0,0,CW,CH);
-  const ttl=(el?.querySelector?.('.rk-epr,h1,h2,h3')?.textContent||'').trim(),txt=((el?.querySelector?.('.rk-txt')||el)?.textContent||'').replace(/\s+/g,' ').trim(),fs=CW*.021,lh=fs*1.55,x0=CW*.12,x1=CW*.88;
+  const ttl=(el?.querySelector?.('h1,h2,h3')?.textContent||'').trim(),txt=(el?.textContent||'').replace(/\s+/g,' ').trim(),fs=CW*.021,lh=fs*1.55,x0=CW*.12,x1=CW*.88;
   g.fillStyle='#3a2a1c';let y=CH*.12;if(ttl){g.font=`600 ${fs*1.25}px CormorantCy,Georgia,serif`;g.textAlign='center';g.fillText(ttl.slice(0,48),CW/2,y);y+=lh*1.6;}
   g.textAlign='left';g.font=`${fs}px CormorantCy,Georgia,serif`;g.globalAlpha=.85;const words=txt.slice(0,1600).split(' ');let line='';
   for(const wd of words){const t=line?line+' '+wd:wd;if(g.measureText(t).width>x1-x0){g.fillText(line,x0,y);y+=lh;line=wd;if(y>CH*.9)break;}else line=t;}if(line&&y<=CH*.9)g.fillText(line,x0,y);

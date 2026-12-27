@@ -176,7 +176,6 @@ html.sh-shell.sh-is-night .bk-kite img{filter:sepia(.3) brightness(1.08) blur(.6
 /* v287: «Рукопись» no longer fades out whole on the way to the book (rukopis.js gather / slideAway) */
 /* and the editor's things it had put away stay away meanwhile (shown for a frame as «Рукопись» closed, before their hiding began) */
 /* v298: from «все главы» the left plate stays hidden while the book comes */
-html.rk-allgo .ws-left .ws-tabs{opacity:0!important;transition:none!important}
 html.rk-leaving :is(.ws-ttl,.wp-keys,#writingPrompt,#editorPaperWrap .editor-paper,.ws-left>:is(.ws-rib,.ws-s,.ws-pbar,input)){opacity:0!important}
 .pdf-export-modal.is-making{opacity:0!important;pointer-events:none!important;transition:opacity .3s ease!important}
 
@@ -511,13 +510,7 @@ html.sh-shell.sh-is-evening:not(.sh-is-night) .bk-girl.desk:not(.plate) img{filt
 html.sh-shell.sh-is-evening:not(.sh-is-night) .bk-girl.desk:not(.plate) span{color:#4a3018}
 
 /* v299: «Собирается книга» on «Рукопись»'s plate too */
-.rk-plate .oc-bt{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font:italic 500 19px/1.3 'CormorantCy',Georgia,serif;color:#3a2614;letter-spacing:.02em;opacity:0;pointer-events:none;transition:opacity .5s ease}
-html.sh-shell.sh-is-night .rk-plate .oc-bt{color:#e8d2ae}
-.rk-plate.oc-busy .oc-bt{opacity:1;animation:bkKiteT 1.8s ease-in-out .5s infinite}
-.rk-plate.oc-busy>:not(.oc-bt){opacity:0!important;transition:opacity .5s ease}
-html.rk-on .rk-plate.oc-busy{opacity:1!important;visibility:visible!important}
 html.rk-on .ws-left .ws-tabs.oc-busy{opacity:1!important;visibility:visible!important}
-html.sh-shell body .rk-plate>.oc-bt{position:absolute;inset:0}
 /* v300: «Загрузить другие варианты» — a brass button in the middle of the plate; the empty frames wait behind it, unseen */
 html body .bk-board .bk-vars.vask:not(.empty) .bkv-ask{display:block;margin:18px auto 8px;padding:9px 16px;border-radius:999px;border:1px solid rgba(120,80,40,.45);cursor:pointer;
   background:linear-gradient(#f6e7c8,#e2c99c);box-shadow:0 2px 0 rgba(255,255,255,.55) inset,0 -2px 0 rgba(120,80,40,.18) inset,0 3px 8px rgba(60,35,15,.22);

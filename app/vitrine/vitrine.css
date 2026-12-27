@@ -405,7 +405,7 @@ html.vt .rk-hy .hy-th.hy-here::before{opacity:1;transition-duration:.35s}
 html.vt[data-vt="g"] .hy-th .hy-tl,html.vt[data-vt="g"] .hy-th .hy-tr{box-shadow:0 12px 20px -6px rgba(0,0,0,.55)!important}
 html.vt .hy-th em{margin-top:8px}
 /* the photographs' strip: no orange, the current one ringed green inside, the captions further from the edge */
-html.vt .hy-fs .hy-fc{outline:none!important;box-shadow:none!important;translate:0 -12px}
+html.vt .hy-fs .hy-fc{outline:none!important;box-shadow:none!important;--fc-y:-12px;translate:0 var(--fc-y)}
 html.vt .hy-fs .hy-fc img{border-color:#FBF8F1!important;box-shadow:0 1px 1px rgba(0,0,0,.2),0 3px 8px rgba(20,30,22,.25)!important;outline:none!important}
 html.vt .hy-fs .hy-fc.cur img{box-shadow:0 0 0 3px var(--vt-g),0 3px 8px rgba(20,30,22,.25)!important}
 html.vt[data-vt="g"] .hy-fs .hy-fc.cur img{box-shadow:0 0 0 1.5px var(--vt-rc),var(--vt-rg),0 3px 8px rgba(0,0,0,.4)!important}/* v389: by night the chosen one is outlined with light — the keys' neon ring, no frame */
@@ -433,10 +433,6 @@ html.vt .hy-fs>:not(.hy-fs-k){transition:translate .55s cubic-bezier(.45,.05,.3,
 html.vt .rk-hy.hy-vopen .hy-fs>:not(.hy-fs-k){translate:0 170px;opacity:0;pointer-events:none}
 /* the row under the spread: «‹ вариант i из n ›» and «все варианты» */
 /* «все главы»: the stacks larger and in the middle, cream paper, no ribbons, the names in a plain face */
-html.vt .rk-all.on{transform-origin:50% 0;transform:translateY(560px) scale(1.55)!important}
-html.vt .rk-st :is(.rk-top,.rk-ly,.rk-nk,.rk-ely,.rk-etop){filter:saturate(.35) brightness(1.06)}
-html.vt :is(.rk-st .rk-ribs,.rk-st .rk-ribs b,.rk-rib){display:none!important}
-html.vt .rk-st .rk-top h3{font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important;font-weight:400!important;font-size:.62em!important;line-height:1.2!important;letter-spacing:.01em!important}
 /* the book: the spread a little higher; the strip of little spreads on its own recessed tray (vitrine.js lays the tray behind it) */
 html.vt .bk-spread{transform-origin:50% 0;translate:0 -50px;scale:.96}
 /* v342: the turning leaf is drawn over the spread's own box — it takes the same lift and size, or the book fell and rose at each turn */
@@ -488,7 +484,7 @@ html.cam-fly::view-transition-group(cam-hero){animation:none;transform-origin:0 
 html.cam-fly::view-transition-old(cam-hero){animation:none;opacity:1}
 /* v345: one clean light in the room — the window's, in the frame, standing still. The warm (yellow) light that lay on each spread
    and page of «Книга» and «Рукопись» goes: it was not the constructor's cream, and it travelled with the table in flight */
-html.vt :is(.bk-lt,.rk-lt){display:none!important}
+html.vt :is(.bk-lt){display:none!important}
 /* v344: after the flight «Так ляжет» and its keys stand at once where they belong (they slid there a moment after landing) */
 html.cam-calm .shell.wp-on .wp-pane{transition:transform 1.15s cubic-bezier(.55,.05,.3,1),opacity .6s ease!important}
 html.cam-calm .wp-keys{transition-property:opacity!important}

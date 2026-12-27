@@ -17,119 +17,37 @@ html.rk-hide .ws-left{pointer-events:none!important}
 html.rk-on .ws-left .ws-tabs button{opacity:0!important;pointer-events:none!important}
 
 /* ——— the open chapter */
-.rk-ch{position:absolute;inset:0;opacity:0;transition:opacity .3s ease}
-.rk-ch.on{opacity:1}
-.rk-ch.on>*{pointer-events:auto}
-.rk-fan{position:absolute;inset:0;pointer-events:none!important;clip-path:inset(calc(var(--rk-top,0px)) 0 0 0)}
 /* a sheet: the writing sheet's own shadows (by day the brown fall and the long pile shadow, at night the black ones), the same
    number of them always, so day and night pass into each other smoothly; on the pile the stack's own shadows, kept to the screen's
    size whatever the sheet's scale */
-.rk-sh{--shd:1px 2px 3px rgba(60,40,20,.35),22px 18px 30px -6px rgba(60,40,20,.34),48px 36px 60px -20px rgba(60,40,20,.22),14px 8px 22px rgba(0,0,0,.19),26px 12px 40px rgba(0,0,0,.1);
-  position:absolute;left:0;top:0;width:var(--w,660px);height:var(--h,940px);box-sizing:border-box;transform-origin:0 0;box-shadow:var(--shd);cursor:pointer;pointer-events:auto;
-  filter:brightness(var(--dim,1));}
-.rk-sh.past{--shd:calc(1px / var(--sc,1)) calc(2px / var(--sc,1)) calc(3px / var(--sc,1)) rgba(60,40,20,.26),calc(12px / var(--sc,1)) calc(17px / var(--sc,1)) calc(26px / var(--sc,1)) rgba(60,40,20,.19),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent}
-html.sh-shell.sh-is-night .rk-sh{--shd:0 2px 3px rgba(0,0,0,.6),0 34px 34px -6px rgba(0,0,0,.75),0 70px 70px -30px rgba(0,0,0,.55),14px 8px 22px rgba(0,0,0,.42),26px 12px 40px rgba(0,0,0,.22)}
-html.sh-shell.sh-is-night .rk-sh.past{--shd:0 calc(2px / var(--sc,1)) calc(3px / var(--sc,1)) rgba(0,0,0,.6),0 calc(30px / var(--sc,1)) calc(30px / var(--sc,1)) calc(-8px / var(--sc,1)) rgba(0,0,0,.55),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent}
 /* the sheet itself is the writing sheet: its paper, its episode line, its text, its little number — all as the editor has them
    (measured on the editor's own sheet when «Рукопись» opens, rukopis.js, #rkLook); what is drawn here is only the fallback */
 /* v282: the writing sheet's own paper as the base (the night started from another gradient and swapped it a second later) */
-.rk-in{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 18% 6%,rgba(255,255,255,.68),rgba(0,0,0,0) 44%),linear-gradient(100deg,#f7efe2 0%,#f8efe2 68%,#efe0ca 100%)}
-.rk-paper{position:absolute;inset:1px;pointer-events:none}
-.rk-pno{position:absolute;right:2.6%;top:1%;font:12px Georgia,serif;color:#6a4a2e}
-.rk-epr{position:absolute;left:8.85%;top:6.7%;width:82.3%;display:flex;align-items:center;justify-content:center;gap:18px;font:14px Georgia,serif;color:#2f2118}
-.rk-epr::before,.rk-epr::after{content:"";height:1px;flex:1;max-width:160px;background:var(--rk-line,rgba(110,80,50,.3))}
-.rk-epr span{white-space:nowrap}
-.rk-txt{position:absolute;left:8.85%;top:11.55%;width:82.3%;bottom:9.5%;overflow:hidden;hyphens:auto;font:14px/19.88px Georgia,serif;color:#3b2a20}
-.rk-sh.doc .rk-in::after{content:"";position:absolute;inset:0;background:rgba(150,110,60,.07);pointer-events:none;opacity:1!important;mix-blend-mode:normal}
-.rk-txt p{margin:0 0 .72em}
 /* the photographs of the sheet lie at its left edge, as the editor's little pile does; in the same light as the sheet (by night
    dimmed under the lamp, on the pile and in the fan as dim as their sheet) */
-.rk-ph{position:absolute;left:-67px;top:22px;width:113px;height:74px;object-fit:cover;box-sizing:border-box;border:4px solid #fbf7ef;rotate:-4deg;pointer-events:none;
-  box-shadow:1px 2px 4px rgba(40,25,10,.3);filter:brightness(var(--phb,1));transition:filter 2.45s cubic-bezier(.37,0,.63,1)}
 /* v277: the print as in the editor — in its own colours (it was sepia and darker), black and white only when it is marked so */
-.rk-ph.bw{filter:grayscale(1) sepia(.08) contrast(1.04) brightness(calc(.98 * var(--phb,1)))}
 /* on the pile and in the fan the sheet's number shows large in its corner (the text is not to be read there, the sheet is known by
    its number, its photographs and its ribbon) */
-.rk-big{position:absolute;right:7%;bottom:4%;font:calc(var(--h,940px)*.05)/1 'CormorantCy',Georgia,serif;color:#6a4a2e;opacity:0;transition:opacity .45s ease;z-index:6;pointer-events:none}
-.rk-sh:not(.mid) .rk-big{opacity:.8}
 /* an episode's first sheet: the silk ribbon (the constructor's own) hangs from the sheet's upper edge in the left margin, clear of the
    text; it grows and shrinks with the sheet */
-.rk-sh.rk-carried{transition:none;z-index:200!important;opacity:1!important}
 /* the light: the desk's picture of light (the window's by day, the lamp's at night) laid on the sheet from where the sheet lies, in a
    layer the sheet's own size; the picture slides inside it by the same time and curve as the sheet moves (only the sheet's area is
    drawn again — the whole screen never is, and day and night pass without the screen blinking) */
-.rk-sun{background-image:var(--ws-shade)}
 .rk-beam{background-image:var(--rk-beam);opacity:0}
-html.sh-shell.sh-is-night .rk-sun{opacity:0}
 html.sh-shell.sh-is-night .rk-beam{opacity:1}
 /* a sheet of the fan rises a little under the hand */
-.rk-sh:not(.mid):not(.past):not(.rk-carried):hover{translate:0 -18px}
 /* the stacks of all the chapters: the window's picture and the lamp's beam laid by their place (they move little) */
-.rk-top::after{content:"";position:absolute;inset:-2px;pointer-events:none;z-index:5;mix-blend-mode:multiply;
-  background-image:var(--ws-shade);background-position:calc(var(--ox,0px) + 2px) calc(var(--oy,0px) + 2px);background-size:100vw 100vh;background-repeat:no-repeat;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
-.rk-lamp,.rk-ly::after{position:absolute;inset:-2px;pointer-events:none;z-index:6;mix-blend-mode:multiply;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);
-  /* (the beam is three pictures; position and size set apart apply to all three, as one shorthand would not) */
-  background-image:var(--rk-beam);background-position:calc(var(--ox,0px) + 2px) calc(var(--oy,0px) + 2px);background-size:100vw 100vh;background-repeat:no-repeat}
 /* the sheets under a stack's top lie in the same light */
-.rk-ly::before{content:"";position:absolute;inset:-2px;pointer-events:none;mix-blend-mode:multiply;
-  background-image:var(--ws-shade);background-position:calc(var(--ox,0px) + 2px) calc(var(--oy,0px) + 2px);background-size:100vw 100vh;background-repeat:no-repeat;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
-.rk-ly::after{content:""}
-html.sh-shell.sh-is-night .rk-ly::before,html.sh-shell.sh-is-night .rk-top::after{opacity:0}
-html.sh-shell.sh-is-night .rk-ly::after,html.sh-shell.sh-is-night .rk-lamp{opacity:1}
 
 /* after the chapter's last sheet: two empty sheets' frames one above the other — «+ лист», «+ эпизод» (with its ribbon); each rises
    a little under the hand */
-.rk-blank{position:absolute;left:0;top:0;width:var(--w,660px);height:var(--h,940px);box-sizing:border-box;transform-origin:0 0;display:flex;flex-direction:column;gap:calc(var(--h,940px)*.03);
-  opacity:0;pointer-events:auto;transition:transform .55s cubic-bezier(.2,.8,.3,1),opacity .5s ease}
-.rk-blank button{position:relative;flex:1;display:flex!important;align-items:center;justify-content:flex-end;box-sizing:border-box;padding-right:calc(var(--w,660px)*.045)!important;
-  border:calc(2px / var(--sc,1)) dashed rgba(90,63,38,.5)!important;background:rgba(255,250,240,.16)!important;cursor:pointer;
-  transition:translate .3s cubic-bezier(.2,.8,.3,1),background .3s ease,border-color 2.45s cubic-bezier(.37,0,.63,1)}
-.rk-blank button span{font:calc(var(--h,940px)*.034) 'CormorantCy',serif;color:#5a3f26;white-space:nowrap;transition:color 2.45s cubic-bezier(.37,0,.63,1)}
-.rk-blank button:hover{translate:0 calc(-14px / var(--sc,1));background:rgba(255,250,240,.38)!important}
-html.sh-shell.sh-is-night .rk-blank button{border-color:rgba(232,207,166,.42)!important;background:rgba(255,220,170,.04)!important}
-html.sh-shell.sh-is-night .rk-blank button:hover{background:rgba(255,220,170,.12)!important}
-html.sh-shell.sh-is-night .rk-blank button span{color:#e8cfa6}
 
 /* the plate over the pile: the chapter and where we are in it (a press shows all the chapters). The name is written in the script,
    with room above and below for its tall letters */
-.rk-plate{position:absolute;display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;cursor:pointer;border-radius:999px;border:3px solid transparent;
-  background:none;white-space:nowrap;overflow:hidden;padding:0 16px}
-html.sh-shell.sh-is-night .rk-plate>*{position:relative;transition:color 2.45s cubic-bezier(.37,0,.63,1),text-shadow 2.45s cubic-bezier(.37,0,.63,1)}
-.rk-plate b{font:500 12px 'CormorantCy',serif;letter-spacing:.18em;text-transform:uppercase;color:#6a4a2e;flex:none}
-.rk-plate i{font:500 19px/1.6 'CormorantCy',Georgia,serif;font-style:normal;color:#2f1d10;padding:0 .2em;min-width:0;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 0 rgba(255,190,110,0)}
-.rk-plate span{font:14px 'CormorantCy',serif;color:#6a4a2e;flex:none}
-html.sh-shell.sh-is-night .rk-plate b,html.sh-shell.sh-is-night .rk-plate span{color:#e0c8a2}
-html.sh-shell.sh-is-night .rk-plate i{color:#ffe2b0;text-shadow:0 0 4px rgba(255,190,110,.8)}
 
 /* the chapters' plates along the right edge: brass, as the plate over the stack; the open chapter's name glows. A plate is carried
    up or down to put its chapter there; a sheet held over one opens that chapter, let go on it goes into it */
-.rk-tabs{position:absolute;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 170px);overflow:auto;scrollbar-width:none;padding:6px 4px 6px 30px;margin-left:-26px}
-.rk-tab{position:relative;flex:none;box-sizing:border-box;padding:5px 14px 3px;text-align:center;cursor:pointer;touch-action:none;user-select:none;border-radius:16px;border:3px solid transparent;
-  background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box;
-  box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 3px 7px rgba(70,45,25,.4),0 5px 10px rgba(60,40,20,.26);
-  transition:transform .4s cubic-bezier(.2,.8,.3,1),box-shadow .5s ease}
-.rk-tab::before{content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 3px 7px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
-html.sh-shell.sh-is-night .rk-tab::before{opacity:1}
-.rk-tab>*{position:relative;transition:color 2.45s cubic-bezier(.37,0,.63,1),text-shadow .6s ease}
-.rk-tab b{display:block;font:500 10px 'CormorantCy',serif;white-space:nowrap;text-transform:uppercase;}
-.rk-tab i{display:block;font:500 17px/1.45 'CormorantCy',Georgia,serif;font-style:normal;color:#3a2614;padding:0 .1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 0 rgba(255,150,60,0)}
-.rk-tab:hover{transform:translateX(-4px)}
-.rk-tab.cur{transform:translateX(-10px)}
-.rk-tab.cur i{color:#9a4510;text-shadow:0 0 6px rgba(255,150,60,.45)}
-.rk-tab.over,.rk-tab.lit{transform:translateX(-14px) scale(1.04);box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 3px 7px rgba(70,45,25,.4),0 10px 18px rgba(40,25,10,.4)}
-.rk-tab.over i,.rk-tab.lit i{color:#9a4510;text-shadow:0 0 6px rgba(255,150,60,.45)}
-html.sh-shell.sh-is-night .rk-tab.over i,html.sh-shell.sh-is-night .rk-tab.lit i{color:#ffe2b0;text-shadow:0 0 4px rgba(255,190,110,.8)}
-.rk-tab.held{z-index:5;cursor:grabbing;transition:box-shadow .3s ease;box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 3px 7px rgba(70,45,25,.4),0 14px 24px rgba(40,25,10,.4)}
-.rk-tabs.sorting .rk-tab:not(.held){transition:box-shadow .3s ease}
-.rk-tab.rk-tabnew{border:1.5px dashed rgba(90,63,38,.5);box-shadow:none;font:15px/1.9 'CormorantCy',serif;}
-.rk-tab.rk-tabnew::before{display:none}
 /* «все главы» heads the column: all the chapters as stacks */
-.rk-tab.rk-taball{padding:7px 14px 6px}
-.rk-tab.rk-taball b{font-size:11px;letter-spacing:.2em}
-html.sh-shell.sh-is-night .rk-tab i{color:#e8d2ae}
-html.sh-shell.sh-is-night .rk-tab.cur i{color:#ffe2b0;text-shadow:0 0 4px rgba(255,190,110,.8)}
-html.sh-shell.sh-is-night .rk-tab.cur b{color:#e0c8a2}
-html.sh-shell.sh-is-night .rk-tab.rk-tabnew{color:#e8cfa6;border-color:rgba(232,207,166,.45)}
 
 /* «вернуть» after every move */
 .rk-undo{position:fixed;left:50%;bottom:24px;z-index:150;display:flex;align-items:center;gap:18px;padding:12px 22px;
@@ -137,114 +55,41 @@ html.sh-shell.sh-is-night .rk-tab.rk-tabnew{color:#e8cfa6;border-color:rgba(232,
 .rk-undo.on{translate:-50% 0;pointer-events:auto}
 .rk-undo button{color:#ffd29a;border-bottom:1px solid rgba(255,210,154,.6)}
 /* ——— all the chapters as stacks */
-.rk-all{position:absolute;top:0;display:grid;opacity:0;pointer-events:none;transition:opacity .4s ease;gap:50px 56px;justify-content:center;
-  padding:0 0 80px;will-change:transform;clip-path:inset(-60px -60px -200px -60px)}
-.rk-all.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .12s}
-.rk-st{position:relative;width:230px;height:325px;cursor:pointer;transition:translate .3s ease}
-.rk-all .rk-st:hover{translate:0 -4px}
-.rk-ly{position:absolute;inset:0;
-  transform:translate(calc(var(--k)*3px),calc(var(--k)*3px)) rotate(calc(var(--sg)*var(--k)*.4deg));}
-.rk-all .rk-st:hover .rk-ly{transform:translate(calc(var(--k)*8px),calc(var(--k)*2px)) rotate(calc(var(--sg)*var(--k)*1.3deg))}
-.rk-top{position:absolute;inset:0;box-sizing:border-box;padding:24px 18px 18px;background:linear-gradient(100deg,#fbf5ea,#f2e7d4);
-  box-shadow:1px 2px 3px rgba(60,40,20,.28),10px 16px 24px -8px rgba(60,40,20,.38);display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
-.rk-top::before{content:"";position:absolute;inset:9px;border:1px solid rgba(110,80,50,.28);pointer-events:none}
-.rk-top b{font:500 12px 'CormorantCy',Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#6a4a2e}
-.rk-top h3{margin:14px 0 2px;padding:0 6px 6px;font:400 30px/1.1 'SignThatS','CormorantCy',serif;color:#2f1d10;font-weight:400}
-.rk-orn{display:block;width:110px;height:1px;background:linear-gradient(90deg,transparent,rgba(110,80,50,.5),transparent);margin:6px 0 12px;flex:none}
-.rk-phs{position:relative;flex:1;width:100%;margin:2px 0 10px}
-.rk-phs img{position:absolute;width:110px;height:82px;object-fit:cover;border:5px solid #fbf7ef;border-bottom-width:13px;box-shadow:1px 2px 4px rgba(40,25,10,.3);filter:sepia(.55) saturate(.75) contrast(.96) brightness(1.02)}
-.rk-first{flex:1;display:flex;align-items:center;justify-content:center;font:italic 14px/1.35 'CormorantCy',serif;color:#8a6a4a;padding:0 10px}
-.rk-top>span{font:13px 'CormorantCy',serif;color:#6a4a2e;flex:none}
-.rk-all .rk-st.rk-new{display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:1.5px dashed rgba(90,63,38,.5);font:19px 'CormorantCy',serif;color:#5a3f26}
-html.sh-shell.sh-is-night .rk-all .rk-st.rk-new{color:#e8cfa6;border-color:rgba(232,207,166,.45)}
-.rk-fly{position:fixed;z-index:300;margin:0;pointer-events:none;transition:none;box-shadow:0 30px 50px -10px rgba(60,40,20,.45)}
-.rk-st.rk-place>*{visibility:hidden}.rk-st.rk-place{outline:1.5px dashed rgba(90,63,38,.5);outline-offset:-1px;translate:none!important}
 
 /* the paper that flies between the screens (from the book into the editor) */
 .ms-flyer{position:fixed;z-index:2147483150;pointer-events:none;border-radius:2px;background:linear-gradient(160deg,#fffaf1 0,#f6ecdc 55%,#eddcc2 100%);box-shadow:0 30px 60px rgba(40,22,8,.35);overflow:hidden}
 html.oc-to-room .ms-flyer{display:none!important}
 
 /* a stack waits unseen while its chapter's sheets fold into it (or grow out of it) */
-.rk-st.rk-wait{visibility:hidden}
 /* folding back to all the chapters: the sheets stay seen on their way to the stack, the plates go */
-.rk-ch.folding{opacity:1}
-.rk-ch.folding>:not(.rk-fan),.rk-ch:not(.on)>:not(.rk-fan){opacity:0;transition:opacity .3s ease}
-.rk-all.flipping .rk-st{transition:translate .3s ease,--ox .32s cubic-bezier(.2,.8,.3,1),--oy .32s cubic-bezier(.2,.8,.3,1)}
 /* the stack's own plate lies under «Рукопись»'s board, so the chapter's name on it is seen */
 html.rk-on .ws-left{z-index:2147483070!important}
 
 /* (measured against the writing sheet: the desk's light alone gives its colour by day; at night a touch warmer and lighter) */
 /* v282: the night's paper is a layer of its own that comes in slowly with the room (the sheets' backgrounds were swapped at once: the
    fan changed its colour at a jump from evening to night) */
-.rk-board .rk-in::before{content:"";position:absolute;inset:0;pointer-events:none;background:#e9e2d8 url("../../assets/keeper/sheet-paper.jpg") center/cover;opacity:0;}
-html.sh-shell.sh-is-night .rk-board .rk-sh:not(.mid) .rk-in::before{opacity:1}
-html.rk-ltx .rk-board .rk-in::before{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 /* all the chapters: the stack's own plate goes too */
-html.rk-all-on .ws-left .ws-tabs{opacity:0!important;transition:opacity .3s ease}
 /* the stacks' sheets: at night their shadow is the lamp's dark, not brown */
 /* at night the editor's sheet is a shade warmer under the lamp */
-.rk-sh .rk-in::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:7;mix-blend-mode:multiply;background:rgb(255,247,235);opacity:0;}
-html.sh-shell.sh-is-night .rk-sh .rk-in::after{opacity:1}
 /* the stacks' lower sheets lie deeper, each a little darker than the one above it (as the editor's stack): no pale edges */
 
 /* v244 — the sheets under a stack's top: their depth is painted in their own paper (a shade drawn inside the sheet showed its light
    edge as a white rim when the sheets fanned); at night a darker veil comes over them slowly, as everything else; in the evening
    the low sun's light lies on them and on the top sheet (over the day's, fading in) */
-.rk-ly{background:linear-gradient(rgba(140,118,92,calc(.1 + var(--k)*.05)),rgba(140,118,92,calc(.1 + var(--k)*.05))),linear-gradient(100deg,#f3e9d8,#e9dcc5)!important;
-  box-shadow:1px 2px 3px rgba(60,40,20,.25)!important;transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow 2.45s cubic-bezier(.37,0,.63,1)!important}
-html.sh-shell.sh-is-night .rk-ly{box-shadow:0 1px 3px rgba(0,0,0,.55)!important}
-.rk-ly>b{position:absolute;inset:0;pointer-events:none;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
-.rk-nk{background:rgba(55,30,10,calc(.24 + var(--k)*.05));opacity:0}
-html.sh-shell.sh-is-night .rk-nk{opacity:1}
-.rk-ely,.rk-etop{position:absolute;inset:-2px;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1);
-  background-image:var(--ws-shade-e);background-position:calc(var(--ox,0px) + 2px) calc(var(--oy,0px) + 2px);background-size:100vw 100vh;background-repeat:no-repeat}
-.rk-etop{z-index:5}
-html.sh-shell.sh-is-evening:not(.sh-is-night) :is(.rk-ely,.rk-etop){opacity:1}
-html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-ly::before,html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-top::after{opacity:0}
 /* v245 — «+ глава» in the evening: as at night (it was lost in the evening's dusk) */
-html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-all .rk-st.rk-new{color:#f2e0c0;border-color:rgba(242,224,192,.6)}
 /* v245 — while all the chapters lie as stacks nothing unseen takes the hand from them: the sheets of a chapter shut a moment ago
    (still fading), and the clean stack's album at the left (its photographs could stay pressable under the stacks) */
-.rk-ch:not(.on) *{pointer-events:none!important}
-html.rk-all-on .ws-left *{pointer-events:none!important}
 /* v247 — «+ глава» seen on any part of the desk: a pale paper card with a dashed brass edge by day; in the evening and at night a
    dark veil under it (on a light place of the desk the light dashes were lost) */
-.rk-all .rk-st.rk-new{background:rgba(250,244,232,.62);box-shadow:0 1px 3px rgba(60,40,20,.18);border-color:rgba(110,78,46,.65)!important}
-html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-all .rk-st.rk-new,html.sh-shell.sh-is-night .rk-all .rk-st.rk-new{background:rgba(32,18,8,.26);box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.rk-all .rk-st.rk-new{transition:translate .3s ease,color 2.45s cubic-bezier(.37,0,.63,1),border-color 2.45s cubic-bezier(.37,0,.63,1),background-color 2.45s cubic-bezier(.37,0,.63,1)}
-.rk-all .rk-st.rk-far>*{visibility:hidden}
-.rk-all .rk-st.rk-far{box-shadow:none}
 /* v256: the middle sheet lies where the writing sheet lay, under the same lamp — so it casts the very same shadow; while both lie
    there (the first moment of the change, both ways) only the writing sheet's shadow is drawn (the two together darkened, then
    lightened), and the middle sheet's shadow never fades in or out */
-html .rk-sh.mid{
-  transition:translate .25s ease,opacity .5s ease,filter .45s ease,box-shadow .3s ease}
-html.rk-on:not(.rk-hide) .rk-sh.mid{box-shadow:none!important}
 /* v256: the chapters' list fades at its foot while more plates lie below, and at its head once scrolled down */
-.rk-tabs.rk-more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 150px),rgba(0,0,0,.35) calc(100% - 50px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 150px),rgba(0,0,0,.35) calc(100% - 50px),transparent)}
-.rk-tabs.rk-up{-webkit-mask-image:linear-gradient(180deg,transparent,#000 60px);mask-image:linear-gradient(180deg,transparent,#000 60px)}
-.rk-tabs.rk-up.rk-more{-webkit-mask-image:linear-gradient(180deg,transparent,#000 60px,#000 calc(100% - 150px),rgba(0,0,0,.35) calc(100% - 50px),transparent);mask-image:linear-gradient(180deg,transparent,#000 60px,#000 calc(100% - 150px),rgba(0,0,0,.35) calc(100% - 50px),transparent)}
 /* v256: ‹ › by the sheet's number — the middle sheet one place earlier or later */
-.rk-plate .rk-mv{display:inline-flex;align-items:center;gap:6px}
-.rk-plate .rk-mv button{all:unset;cursor:pointer;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;font:20px/1 'CormorantCy',Georgia,serif;color:inherit;transition:background .2s ease,opacity .2s ease}
-.rk-plate .rk-mv button:hover{background:rgba(120,80,40,.14)}
-.rk-plate .rk-mv button:disabled{opacity:.25;cursor:default;background:none}
-html.rk-phcard .rk-sh.mid .rk-ph{opacity:0;transition:opacity .25s ease}
 /* v257: × on the plate takes the middle sheet away; the basket at the desk's foot shows while a sheet is carried */
 
-.rk-trash{position:fixed;left:50%;bottom:22px;z-index:60;translate:-50% 30px;display:flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;pointer-events:none;
-  background:rgba(60,40,24,.62);color:#f4e4c8;font:16px 'CormorantCy',Georgia,serif;box-shadow:0 8px 24px rgba(30,18,8,.35);opacity:0;transition:opacity .3s ease,translate .35s cubic-bezier(.2,.8,.3,1),background .2s ease,scale .2s ease}
-.rk-trash svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.rk-trash.on{opacity:1;translate:-50% 0}
-.rk-trash.over{background:rgba(140,50,30,.82);scale:1.08}
 /* v258: the basket is out of sight altogether until a sheet is carried (its edge stayed at the screen's foot) */
-.rk-board .rk-trash:not(.on){visibility:hidden;opacity:0!important;translate:-50% 140%!important;transition:opacity .25s ease,translate .3s ease,visibility 0s linear .3s}
-.rk-board .rk-trash.on{visibility:visible;transition:opacity .3s ease,translate .35s cubic-bezier(.2,.8,.3,1),background .2s ease,scale .2s ease,visibility 0s}
-.rk-board .rk-trash.on{animation:rkTrashSway 1.6s ease-in-out infinite}
-@keyframes rkTrashSway{0%,100%{rotate:0deg}50%{rotate:-2deg}}
-.rk-board .rk-trash.over{scale:1.14;animation:none}
 /* v258: while the chapter folds back into its stack the plates are not faded wholesale — they fold one by one */
-.rk-ch.folding>.rk-tabs{opacity:1!important}
 
 /* v263 — at night the open sheet in the middle lies under the lamp as the editor's sheet does (the same place on the desk): the pool
    of light from above its head, near white at the top middle, warmer and dimmer to its corners and foot (it had the beam's even
@@ -252,36 +97,18 @@ html.rk-phcard .rk-sh.mid .rk-ph{opacity:0;transition:opacity .25s ease}
 /* at night a sheet coming to the middle or leaving it changes from the beam to the pool in step with its move (the beam came back over two seconds and a half: the sheet on the pile faded slowly) */
 /* v282: the light's layers change at the room's pace always; quickly only while a sheet moves into the middle (html.rk-mv) */
 /* (v282: the middle sheet keeps the writing sheet's own paper by night too — its background swapped at once made it blink) */
-html.sh-shell.sh-is-night .rk-sh.mid .rk-in::after{opacity:0}
 
 /* the room's light inside each sheet: a picture of the whole room, laid by the opposite of the sheet's place each frame (see place in rukopis.js) */
 
 /* v266 — «все главы» in the bar of a chapter: a small key beside the chapter's name; the first times it glows softly */
-.wc .t .rk-allk{all:unset;flex:none;pointer-events:auto;position:relative;z-index:3;display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding:3px 12px 3px 10px;border-radius:14px;cursor:pointer;
-  font:italic 17px/1.3 'CormorantCy',Georgia,serif;letter-spacing:0;text-transform:none;color:#6e4a22;border:1px solid rgba(110,74,34,.38);vertical-align:middle;transition:background .25s ease,border-color .25s ease}
-.wc .t .rk-allk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
-.wc .t .rk-allk:hover{background:rgba(255,236,200,.5);border-color:rgba(110,74,34,.7)}
-html.sh-shell.sh-is-night .wc .t .rk-allk{color:#e8cfa6;border-color:rgba(232,207,166,.4)}
-html.sh-shell.sh-is-night .wc .t .rk-allk:hover{background:rgba(255,220,170,.12)}
-.wc .t .rk-allk.rk-hint{animation:rkAllHint 2.4s ease-in-out 3}
-@keyframes rkAllHint{0%,100%{box-shadow:0 0 0 0 rgba(255,190,110,0)}50%{box-shadow:0 0 0 5px rgba(255,190,110,.35)}}
 
 /* the episodes of a chapter: red ribbons put between the stack's sheets, their forked ends hanging out under the stack */
 /* v277: the sheets' words are smoothed one way always. On a Mac the browser smooths text in colour while a sheet lies still and in
    grey while it or its light moves: a sheet coming to the middle went darker and lighter several times as its shadow, light and
    dimming came to rest one after another */
-.rk-sh,.rk-sh *,.rk-all,.rk-all *,.ms-flyer,.ms-flyer *{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.ms-flyer,.ms-flyer *{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 /* v277: the plates' small words read plainly in every light (they were pale by day and the count stood past the plate's edge);
    «+ глава» is seen in the evening too */
-.rk-tab b{font-weight:600;font-size:10.5px;color:#4a311c}
-.rk-tab b span{letter-spacing:.02em}
-.rk-tab.cur b{color:#7a3e10}
-html.sh-shell.sh-is-night .rk-tab b{color:#dcc39b}
-.rk-tab.rk-tabnew{color:#3e2a17;border-color:rgba(62,42,23,.6);background:rgba(250,242,226,.42)}
-html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-tab.rk-tabnew{color:#2e1d0e;border-color:rgba(46,29,14,.6);background:rgba(250,240,222,.55)}
-html.sh-shell.sh-is-night .rk-tab.rk-tabnew{background:none}
-.rk-tab{padding-left:8px;padding-right:8px}
-.rk-tab b{letter-spacing:.035em}
 /* v277: one sheet in the middle casts the writing sheet's own shadow only — warm and soft by day and in the evening, as in the
    editor (the two black falls of the pile under it made it much darker though the sheet lies alone) */
 /* v277: the bar's keys that «Рукопись» and «Книга» do not use fade away and back (they went at a jump) */
@@ -297,79 +124,38 @@ html.bk-on .wc .bkc{animation:wcKeyIn .45s ease both}
 /* v277: on the way into «Рукопись» the writing sheet and the middle sheet (the same sheet, the same shadow) change places in one
    frame: the writing sheet's shadow fading while the middle one's came in made the shadow darken and lighten (a blink) */
 html.rk-on.rk-hide #editorPaperWrap .editor-paper{transition:none!important}
-html.rk-on:not(.rk-ltx) .rk-sh.mid{transition:translate .25s ease,opacity .5s ease,filter .45s ease!important}
 /* the small sheets of the stack keep one smoothing of their words too (see .rk-sh above) */
 .ws-left,.ws-left *{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 /* v277: «главы» and «все главы» beside the bar's name come in softly (they appeared at once) */
-.wc .t .ch-pick:not([hidden]),.wc .t .rk-allk{animation:wcKeyIn .45s ease both}
-.rk-tab.rk-tabnew{transition:color 2.45s cubic-bezier(.37,0,.63,1),border-color 2.45s cubic-bezier(.37,0,.63,1),background-color 2.45s cubic-bezier(.37,0,.63,1),transform .4s ease}
+.wc .t .ch-pick:not([hidden]){animation:wcKeyIn .45s ease both}
 /* v277: the room's light of a sheet is a window the sheet's size onto the room's picture (see apply in rukopis.js) */
 /* v277: the writing sheet under «Рукопись» is not drawn while the middle sheet lies over it (its own light went on changing unseen) */
 html.rk-on.rk-hide #editorPaperWrap .editor-paper{visibility:hidden!important}
 /* v277: a sheet's print lies under the sheet (its edge out at the left), never over the sheet or its ribbon; at night it is in the
    sheet's own dim light, not bright */
-.rk-ph{z-index:-1!important}
-html.sh-shell.sh-is-night .rk-ph{--phb:.56}
-html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-ph{--phb:.86}
 /* v277: one number on a sheet of the fan and of the pile — the large one at its foot (the small one at its top doubled it) */
-.rk-sh:not(.mid) .rk-pno{opacity:0!important}
-.rk-sh .rk-pno{transition:opacity .45s ease}
 /* v277: the stack's sheets fade only once they have slipped under the writing sheet (write.js __ocStackUnder) */
 html.rk-hide .ws-left>:is(.ws-rib,.ws-s,.ws-pbar,input){transition:opacity .22s ease .4s!important}
 
 /* v282: while the light changes, the middle sheet's shadow changes at the room's pace (in .3 s it darkened and lightened first: a blink) */
-html.rk-ltx .rk-sh.mid{transition:translate .25s ease,opacity .5s ease,filter .45s ease,box-shadow 2.45s cubic-bezier(.37,0,.63,1)!important}
 /* v282: day and night light layers cross so that the sheet never gets lighter in between (both half-faded, it shone for a moment:
    the middle sheet «blinked» light): the layer that comes starts quickly, the one that goes starts slowly */
-.rk-board .rk-in::before,.rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.65,0,.8,.4)!important}
-html.sh-shell.sh-is-night .rk-board .rk-in::before,html.sh-shell.sh-is-night .rk-sh .rk-in::after{transition:opacity 2.45s cubic-bezier(.2,.6,.35,1)!important}
-html.rk-mv .rk-board .rk-in::before,html.rk-mv .rk-sh .rk-in::after{transition:opacity .55s ease!important}
 /* v288 — the middle sheet carries the same long shadow the editor's sheet carries when its sheets lie folded under it (lighter by
    day, whole at night): at the change of room the shadow under the middle sheet stays one and the same (it lost its long part) */
-html .rk-sh.mid,html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-sh.mid{--shd:1px 2px 3px rgba(60,40,20,.35),22px 18px 30px -6px rgba(60,40,20,.34),48px 36px 60px -20px rgba(60,40,20,.22),14px 8px 22px rgba(0,0,0,.19),26px 12px 40px rgba(0,0,0,.1)}
-html.sh-shell.sh-is-night .rk-sh.mid{--shd:0 2px 3px rgba(0,0,0,.6),0 34px 34px -6px rgba(0,0,0,.75),0 70px 70px -30px rgba(0,0,0,.55),14px 8px 22px rgba(0,0,0,.42),26px 12px 40px rgba(0,0,0,.22)}
 /* v289 — at night the fan goes into the shade little by little, each sheet a step deeper than the one before it (v288 laid one
    dark veil on all of them: three sheets went near black, the lamp's edge no longer reached the next sheet, the left sheet went dark);
    the lamp's own light on the sheets is kept as in v287. The step comes and goes with the room and with a sheet's move */
-html.sh-shell.sh-is-night .rk-board .rk-sh:not(.mid) .rk-in>.rk-nshade{opacity:min(.62,calc(var(--dep,1) * .11))}
-.rk-board .rk-sh .rk-in>.rk-nshade{position:absolute;inset:0;z-index:8;pointer-events:none;background:#000;opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
-html.rk-mv .rk-board .rk-sh .rk-in>.rk-nshade{transition:opacity .55s ease}
 
 /* v290: the pile in the left corner — one soft shadow under its lowest sheet; the sheets over it only a paper's edge (each
    with its own shadow, the shadows stepped black at the pile's foot) */
-.rk-sh.past:not(.pbot){--shd:0 0 calc(1px / var(--sc,1)) rgba(60,40,20,.22),calc(1px / var(--sc,1)) calc(1px / var(--sc,1)) calc(2px / var(--sc,1)) rgba(60,40,20,.12),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent}
-html.sh-shell.sh-is-night .rk-sh.past:not(.pbot){--shd:0 0 calc(1px / var(--sc,1)) rgba(0,0,0,.4),0 calc(1px / var(--sc,1)) calc(2px / var(--sc,1)) rgba(0,0,0,.22),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent}
-.rk-sh.past.pbot{--shd:calc(1px / var(--sc,1)) calc(2px / var(--sc,1)) calc(3px / var(--sc,1)) rgba(60,40,20,.2),calc(10px / var(--sc,1)) calc(14px / var(--sc,1)) calc(30px / var(--sc,1)) rgba(60,40,20,.2),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent}
-html.sh-shell.sh-is-night .rk-sh.past.pbot{--shd:0 calc(2px / var(--sc,1)) calc(3px / var(--sc,1)) rgba(0,0,0,.45),0 calc(16px / var(--sc,1)) calc(36px / var(--sc,1)) rgba(0,0,0,.4),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent}
 /* v291: sheets going into their chapter's stack: a hairline each, one soft shadow under the pile (no slow shadow change) */
-.rk-sh.rk-piling{--shd:0 0 calc(1px / var(--sc,1)) rgba(60,40,20,.22),calc(1px / var(--sc,1)) calc(1px / var(--sc,1)) calc(2px / var(--sc,1)) rgba(60,40,20,.12),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent!important}
-html.sh-shell.sh-is-night .rk-sh.rk-piling{--shd:0 0 calc(1px / var(--sc,1)) rgba(0,0,0,.4),0 calc(1px / var(--sc,1)) calc(2px / var(--sc,1)) rgba(0,0,0,.22),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent!important}
-.rk-sh.rk-piling.rk-pb{--shd:calc(1px / var(--sc,1)) calc(2px / var(--sc,1)) calc(3px / var(--sc,1)) rgba(60,40,20,.2),calc(10px / var(--sc,1)) calc(14px / var(--sc,1)) calc(30px / var(--sc,1)) rgba(60,40,20,.2),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent!important}
-html.sh-shell.sh-is-night .rk-sh.rk-piling.rk-pb{--shd:0 calc(2px / var(--sc,1)) calc(3px / var(--sc,1)) rgba(0,0,0,.45),0 calc(16px / var(--sc,1)) calc(36px / var(--sc,1)) rgba(0,0,0,.4),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent!important}
 /* v297: the stacks gathering for the book are copies made at that moment: their evening light (and the night's veil) came in over
    two and a half seconds like a change of the hour — they flashed bright just before they went. A copy has its light at once */
-.rk-gcl,.rk-gcl *{transition:none!important}
 /* v309: few chapters stand in the middle of the desk (empty places of the grid kept them at its left edge; they then gathered and
    flew away under «Рукопись», not under the bar) */
-.rk-all{grid-template-columns:repeat(auto-fit,230px)}
 /* v315: the chapter as a solitaire — every sheet on the desk; the photographs at a sheet's foot, to be carried */
-.rk-board .rk-ph{display:none}
-.rk-sh .rk-phs{position:absolute;left:7%;right:7%;bottom:6%;top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;z-index:9;pointer-events:auto}
-.rk-sh:has(.rk-phs) .rk-txt{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - var(--phsh,46%) - 40px),transparent calc(100% - var(--phsh,46%)));mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - var(--phsh,46%) - 40px),transparent calc(100% - var(--phsh,46%)))}
-.rk-sh .rk-phs img{position:static!important;inset:auto!important;height:auto!important;max-width:none!important;rotate:0deg!important;opacity:1;width:100%!important;aspect-ratio:4/3;object-fit:cover;box-sizing:border-box;border:9px solid #fbf7ef;box-shadow:0 3px 8px rgba(60,40,20,.32);cursor:grab;transition:transform .25s ease,box-shadow .25s ease,opacity .2s ease}
-.rk-sh .rk-phs img.bw{filter:grayscale(1)}
-.rk-sh .rk-phs img.hero{border-color:#e9d7ad}
-.rk-sh .rk-phs img:hover{transform:translateY(-8px) rotate(-1.5deg);box-shadow:0 12px 22px rgba(60,40,20,.38)}
-.rk-sh .rk-phs img.rk-phaway{opacity:.25}
-.rk-sh .rk-phs img.rk-phat{transform:translateX(-14px);box-shadow:-10px 0 0 #b8955b}
-.rk-sh .rk-phmore{display:flex;align-items:center;justify-content:center;font:italic 54px/1 'Cormorant Garamond',Georgia,serif;color:#7a6650;border:3px dashed rgba(122,102,80,.4)}
-.rk-phfly{position:fixed;z-index:2147483600;pointer-events:none;object-fit:cover;border:3px solid #fbf7ef;box-shadow:0 14px 30px rgba(40,25,10,.45);transform-origin:50% 50%}
-.rk-sh{transition:translate .28s ease}
-.rk-sh:not(.rk-carried):not(.gone):hover{translate:0 -10px}
-.rk-sh.rk-phover .rk-in{outline:6px solid rgba(184,149,91,.85);outline-offset:-6px}
 
 /* v316: «Рукопись» — the book's spreads in little at the left, the chosen one large at the right (the fan and the solitaire are gone) */
-.rk-board .rk-ch{display:none!important}
 .rk-hy{position:absolute;inset:0;pointer-events:none;display:none}
 .rk-hy.on{display:block}
 .rk-hy .hy-left,.rk-hy .hy-right{position:absolute;pointer-events:auto}

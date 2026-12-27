@@ -230,7 +230,7 @@ html body .wp-item.tog.is-busy .cap svg{animation:none!important}
 .hanging .tooltip,.key .tooltip{max-width:180px;white-space:nowrap}
 .hanging:first-child .tooltip{transform:translateX(10px)}
 .hanging:last-child .tooltip{transform:translateX(-10px)}
-.previewing .left-panel,.previewing .right-panel,.previewing .top-tools,.previewing .page-editor,.previewing .rk-machine{transition-duration:1.5s !important;transition-timing-function:cubic-bezier(.22,.61,.36,1)!important}
+.previewing .left-panel,.previewing .right-panel,.previewing .top-tools,.previewing .page-editor{transition-duration:1.5s !important;transition-timing-function:cubic-bezier(.22,.61,.36,1)!important}
 .preview-entering .preview-spread{animation:previewSpreadIn 1.15s cubic-bezier(.22,.61,.36,1) forwards}
 .preview-leaving .preview-spread{animation:previewSpreadOut 1.15s cubic-bezier(.22,.61,.36,1) forwards}
 @keyframes previewSpreadIn{

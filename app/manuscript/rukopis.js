@@ -1,146 +1,35 @@
-// «Рукопись» (v236) — the chapter's sheets on the same desk, as little changed as can be.
-// The writing sheet stays where it is: the sheet in the middle IS it (its size, its place, its shadow). The clean stack at the left
-// becomes the pile of the sheets already passed (the one just before on top); its plate names the chapter — «Глава 1 · Карс · 3 из 9»
-// (a press on it shows all the chapters). «Так ляжет» goes off to the right and the sheets still to come fan out there from under the
-// middle one, each smaller and lying deeper than the one before; after the last one lies a dashed empty sheet: «+ лист», «+ эпизод».
-// The chapters stand as brass plates along the right edge; a plate is carried up or down to put its chapter elsewhere.
-// The wheel (or the arrows) moves one sheet: the middle one goes onto the pile, the next comes to the middle. A press on a sheet in
-// the fan brings it to the middle; a press on the middle one opens it for writing (the desk simply comes back round it).
-// Everything is moved by the hand, nothing by lists: a sheet is carried — the neighbours part where it would go; held over the pile
-// or the fan's far end, the sheets turn under it; held over a chapter's plate the chapter opens under the hand; let go on a plate,
-// the sheet flies into that chapter's end. Every move can be taken back («вернуть») for a few seconds.
-// By day the window's picture lies on every sheet as on the desk, the deeper sheets darker; at night the lamp's beam — the same
-// edges and tones as on «Так ляжет» — lights them by where they lie. Everything comes and goes by fading, never at once.
-// All is done by the sheet's own commands (OCHERKI_STRUCTURE_COMMAND).
+// «Рукопись» — the book's own spreads on the desk (HY below): at the left every spread in little, at the right the chosen one large.
+// This outer part only opens and closes it on the editor's desk, keeps the desk's measures and the lamp's beam for the book, and
+// offers «вернуть». All is done by the sheet's own commands (OCHERKI_STRUCTURE_COMMAND).
 (()=>{const shell=document.querySelector('.shell');if(!shell)return;
   const H=document.documentElement;
   const frame=()=>document.getElementById('v35SheetFrame');
   const send=cmd=>{try{frame()?.contentWindow?.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',...cmd},'*');}catch(_){}};
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c;};
-  const sheetsWord=n=>`${n} ${plural(n,'лист','листа','листов')}`;
-  const sel=u=>`.rk-sh[data-u="${CSS.escape(u)}"]`;
   const rustle=()=>{try{window.OCHERKI_PLAY_PAGE_FX?.(.45);}catch(_){}};
-  const words=t=>String(t||'').replace(/\s+/g,' ').trim();
-  let st=null,isOpen=false,busy=false,activeUid='',view=null,drag=null,tabDrag=null,lit='',litTab='',desk=null,scroll=0,want=0;
+  let st=null,isOpen=false,busy=false,activeUid='',desk=null;
   addEventListener('message',e=>{const d=e.data||{};
-    if(d.type==='OCHERKI_STRUCTURE_STATE'){st=d.payload||st;if(isOpen&&!drag&&!tabDrag&&!busy)render();}
+    if(d.type==='OCHERKI_STRUCTURE_STATE')st=d.payload||st;
     if(d.type==='OCHERKI_ACTIVE_STATE'&&d.payload?.pageUid)activeUid=d.payload.pageUid;});
 
   const board=document.createElement('div');board.className='rk-board';
-  board.innerHTML='<div class="rk-all"></div><div class="rk-ch"><div class="rk-plate" role="button"></div><div class="rk-fan"></div><div class="rk-tabs"></div></div>'+
-    '<div class="rk-undo"><span></span><button type="button">вернуть</button></div>';
+  board.innerHTML='<div class="rk-undo"><span></span><button type="button">вернуть</button></div>';
   document.body.append(board);
-  const $=s=>board.querySelector(s);
-  const all=$('.rk-all'),chEl=$('.rk-ch'),fan=$('.rk-fan'),plate=$('.rk-plate'),tabs=$('.rk-tabs'),undoEl=$('.rk-undo');
-  // the empty sheet after the chapter's last one
-  const blank=document.createElement('div');blank.className='rk-blank';
-  blank.innerHTML='<button type="button" data-a="page"><span>+ лист</span></button><button type="button" data-a="episode"><i class="rk-rib"></i><span>+ эпизод</span></button>';
+  const undoEl=board.querySelector('.rk-undo');
 
-  // ——— the book in groups: «Начало книги», each chapter, «Конец книги»
-  const groups=()=>{const S=(st?.sections||[]).filter(s=>s.included!==false);const first=S.findIndex(s=>s.type==='chapter');let last=-1;S.forEach((s,i)=>{if(s.type==='chapter')last=i;});
-    const sheets=list=>list.flatMap(s=>(s.pages||[]).filter(p=>p.included!==false).map(p=>({s,p})));
-    const out=[],before=first<0?S:S.slice(0,first),after=last<0?[]:S.slice(last+1);let n=0;
-    if(before.length)out.push({key:'begin',kind:'part',word:'Начало книги',name:'',note:before.map(s=>s.title).join(' · '),sheets:sheets(before)});
-    S.forEach(s=>{if(s.type!=='chapter')return;n++;out.push({key:s.id,kind:'chapter',sec:s,word:`Глава ${n}`,name:String(s.title||'').replace(/^Глава\s*\d+\.?\s*/i,''),sheets:sheets([s])});});
-    if(after.length)out.push({key:'end',kind:'part',word:'Конец книги',name:'',note:after.map(s=>s.title).join(' · '),sheets:sheets(after)});
-    out.forEach(g=>{g.photos=g.sheets.flatMap(x=>(x.p.photos||[]).filter(q=>q&&q.src&&!q.isDocument)).slice(0,3);g.nph=g.sheets.reduce((a,x)=>a+(x.p.photos||[]).filter(q=>q&&q.src).length,0);
-      g.first=words(g.sheets.find(x=>words(x.p.text))?.p.text).slice(0,110);});
-    return out;};
-  const gOf=uid=>groups().find(g=>g.sheets.some(x=>x.p.uid===uid));
-
-  // ——— the desk's places, measured on the desk itself (the same on every screen). The middle sheet is the writing sheet as it is
-  // seen: the editor's own sheet inside its frame (the frame's box is taller and starts higher)
+  // ——— the desk's places, measured on the desk itself: the writing sheet as it is seen (the editor's own sheet inside its frame)
+  // and the top bar
   const bar=()=>document.querySelector('.wc.wc-w:not(.bq-car)');
   function measureDesk(){const w=document.getElementById('editorPaperWrap');const sh=w?parseFloat(getComputedStyle(w).translate)||0:0;
     let r=null;try{const f=frame(),a=f?.contentDocument?.getElementById('activeSheet');if(a){const q=a.getBoundingClientRect(),fr=f.getBoundingClientRect();if(q.width)r={left:fr.left+q.left,top:fr.top+q.top,width:q.width,height:q.height};}}catch(_){}
     if(!r){const q=w?.querySelector('.editor-paper')?.getBoundingClientRect();if(q&&q.width)r={left:q.left,top:q.top,width:q.width,height:q.height};}
-    const L=document.querySelector('.ws-left'),T=document.querySelector('.ws-tabs'),b=bar()?.getBoundingClientRect();
-    const box=el=>{if(!el)return null;const q=el.getBoundingClientRect(),t=parseFloat(getComputedStyle(el).translate)||0;return q.width?{left:q.left-t,top:q.top,width:q.width,height:q.height}:null;};
+    const b=bar()?.getBoundingClientRect();
     desk={paper:r?{left:r.left-sh,top:r.top,width:r.width,height:r.height}:{left:innerWidth/2-330,top:110,width:660,height:900},
-      pile:box(L),plate:box(T),bar:b&&b.width?{left:b.left,right:b.right,top:b.top,bottom:b.bottom,height:b.height,width:b.width}:null};
-    const P=desk.paper;if(!desk.pile){const w=P.width*.52;desk.pile={left:P.left-w-108,top:P.top+P.height*.22,width:w,height:w/.707};}
-    if(!desk.plate){const pl=desk.pile;desk.plate={left:pl.left-10,top:pl.top-62,width:pl.width+20,height:46};}
-    try{if(!lookEl.textContent)lookEl.textContent=localStorage.getItem(lookKey())||'';}catch(_){}readLook();
-    // the plates' column at the right edge, and how much of the fan fits before it
-    const tw=Math.round(Math.max(130,Math.min(190,innerWidth*.09)));desk.tabs={left:innerWidth-tw-18,width:tw};
-    // the sheets go under the bar's lower edge, as the writing sheet does
-    board.style.setProperty('--rk-top',Math.round(desk.bar?desk.bar.bottom-14:0)+'px');
-    // the lamp's beam is one picture of the whole screen, laid under every sheet from where it lies (as the window's picture is),
-    // so a sheet moving carries its light with it frame by frame
-    board.style.setProperty('--rk-beam',beamOf({x:0,y:0,w:innerWidth,h:innerHeight},{x:P.left,y:P.top,w:P.width,h:P.height}));return desk;}
+      bar:b&&b.width?{left:b.left,right:b.right,top:b.top,bottom:b.bottom,height:b.height,width:b.width}:null};
+    return desk;}
 
-  // the writing sheet's own look (its paper, episode line, text, number, its photographs' place), read off the editor's sheet and
-  // given to the sheets here, so that the middle sheet is the writing sheet to the pixel, on any screen
-  const lookEl=document.createElement('style');lookEl.id='rkLook';document.head.appendChild(lookEl);
-  // (kept for this screen's size, so it is there before a chapter's sheet has been open this time)
-  const lookKey=()=>'ocherkiRkLook:'+innerWidth+'x'+innerHeight;try{lookEl.textContent=localStorage.getItem(lookKey())||'';}catch(_){}
-  // it is read off a chapter's sheet only (a cover or a title sheet is set otherwise), and kept till the next one
-  function readLook(){try{const d=frame()?.contentDocument,a=d?.getElementById('activeSheet');if(!a)return;const W=d.defaultView,cs=e=>W.getComputedStyle(e),R=a.getBoundingClientRect();
-    const sec=W.currentSection?.(),pg=W.currentPage?.();if(!sec||sec.type!=='chapter'||pg?.type==='document'||pg?.bookRole==='document')return;
-    const rel=e=>{const r=e?.getBoundingClientRect();return r&&r.width?{l:r.left-R.left,t:r.top-R.top,w:r.width,h:r.height}:null;};
-    const font=c=>`font-family:${c.fontFamily};font-size:${c.fontSize};line-height:${c.lineHeight};font-weight:${c.fontWeight};color:${c.color};letter-spacing:${c.letterSpacing};word-spacing:${c.wordSpacing};text-align:${c.textAlign};text-indent:${c.textIndent};hyphens:${c.hyphens}`;
-    const S=cs(a),pa=a.querySelector('.paper'),ed=a.querySelector('.editor'),ep=a.querySelector('.episode-row'),en=a.querySelector('.episode'),pn=a.querySelector('.page-no');let css='';
-    // v282: the sheets' paper is the writing sheet's by day and night alike (it is the same; read only by day, kept at night)
-    if(!document.querySelector('.shell')?.classList.contains('is-night'))css+=`.rk-board .rk-in{background-image:${S.backgroundImage};background-color:${S.backgroundColor}}`;
-    else{const k=lookEl.textContent.match(/\.rk-board \.rk-in\{[^}]*\}/);if(k)css+=k[0];}
-    if(pa){const c=cs(pa),r=rel(pa);if(r)css+=`.rk-board .rk-paper{left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px;inset:auto;background-image:${c.backgroundImage};background-color:${c.backgroundColor};border:${c.border};box-shadow:${c.boxShadow}}`;}
-    {const r=rel(ed);if(r)css+=`.rk-board .rk-txt{left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px;bottom:auto;${font(cs(ed))}}`;
-      const pp=ed?.querySelector('p');if(pp){const c=cs(pp);css+=`.rk-board .rk-txt p{margin:${c.marginTop} 0 ${c.marginBottom};text-indent:${c.textIndent}}`;}}
-    {const r=rel(ep);if(r&&en){const lc=W.getComputedStyle(ep,'::before');css+=`.rk-board .rk-epr{left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px;gap:${cs(ep).columnGap};${font(cs(en))};text-align:center}.rk-board .rk-epr::before,.rk-board .rk-epr::after{background:${lc.backgroundColor};max-width:${lc.width}}`;}}
-    {const r=rel(pn);if(r)css+=`.rk-board .rk-pno{left:${r.l}px;top:${r.t}px;right:auto;${font(cs(pn))}}`;}
-    // v256: the print as the writing sheet shows it — the whole card with its white margins (only the picture was measured: the
-    // print in the manuscript came out smaller)
-    {const pc=d.querySelector('.photo-stack .photo-card'),r=rel(pc);if(r&&pc.offsetWidth){const w=pc.offsetWidth,h=pc.offsetHeight,cs0=cs(pc);
-      css+=`.rk-board .rk-ph{left:${(r.l+r.w/2-w/2).toFixed(1)}px;top:${(r.t+r.h/2-h/2).toFixed(1)}px;width:${w}px;height:${h}px;border-width:${cs0.paddingTop} ${cs0.paddingRight} ${cs0.paddingBottom} ${cs0.paddingLeft}}`;}}
-    if(lookEl.textContent!==css){lookEl.textContent=css;try{localStorage.setItem(lookKey(),css);}catch(_){}}}catch(_){}}
-
-  // ——— a sheet's place: d steps from the middle (0 the middle; below 0 — on the pile; above — the fan, each smaller and deeper)
-  const SC=[1,.86,.75,.66,.58,.52],VIS=[0,.225,.177,.138,.108,.09],PILE=[[0,0,-.5],[-12,9,-2.2],[7,4,1.5]];
-  let fanN=4;
-  const slot=d=>{const P=desk.paper;
-    if(d===0)return{x:P.left,y:P.top,s:1,r:0,z:50,o:1};
-    // the pile lies as the desk's clean stack did: the top sheet, one under it turned left, one turned right (each about its middle)
-    if(d<0){const L=desk.pile,a=-d,s=L.width/P.width,[ox,oy,r]=PILE[Math.min(a,3)-1],q=r*Math.PI/180,w=P.width*s/2,h=P.height*s/2;
-      return{x:L.left+ox+w-(Math.cos(q)*w-Math.sin(q)*h),y:L.top+oy+h-(Math.sin(q)*w+Math.cos(q)*h),s,r,z:30-Math.min(a,9),o:a>3?0:1};}
-    const a=Math.min(d,fanN+1);let edge=P.left+P.width,x=0,y=0,s=1;
-    for(let k=1;k<=a;k++){s=SC[Math.min(k,5)];const w=P.width*s,h=P.height*s;x=edge+P.width*VIS[Math.min(k,5)]-w;y=P.top+(P.height-h)*.45+k*10*(P.height/944);edge=x+w;}
-    return{x,y,s,r:Math.min(d,fanN)*1.2,z:50-d,o:d>fanN?0:1,depth:d};};
-  const tr=p=>`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.r}deg) scale(${p.s})`;
-  /* v315: the chapter is laid out on the desk as a solitaire — every sheet of it at once, in rows, in its order (the fan showed a few
-     and hid the rest). The sheets are the same paper, light and shadow; a sheet is carried to another place, a photo to another sheet */
-  let gridOff=0,gridMax=0;
-  function gridGeom(n){const P=desk.paper,top=(desk.bar?desk.bar.bottom:110)+34,left=Math.max(70,innerWidth*.055,desk.plate?desk.plate.left+desk.plate.width+28:0),right=desk.tabs.left-30,bottom=innerHeight-34,W=right-left,Hh=bottom-top,gap=Math.max(18,W*.018);
-    let best=null;for(let cols=1;cols<=Math.max(1,n);cols++){const rows=Math.ceil(n/cols),s=Math.min((W-gap*(cols-1))/cols/P.width,(Hh-gap*(rows-1))/rows/P.height,.46);if(!best||s>best.s+1e-4)best={cols,rows,s};}
-    if(best.s<.2){const s=.2,cols=Math.max(1,Math.floor((W+gap)/(P.width*s+gap)));best={cols,rows:Math.ceil(n/cols),s};}
-    const cw=P.width*best.s,ch=P.height*best.s,used=best.cols*cw+(best.cols-1)*gap,full=best.rows*ch+(best.rows-1)*gap;
-    gridMax=Math.max(0,full-Hh);gridOff=Math.max(0,Math.min(gridMax,gridOff));
-    return {...best,cw,ch,gap,x0:left+(W-used)/2,y0:top+(full<Hh?(Hh-full)*.38:0)};}
-  function gslot(k,n){const g=gridGeom(n),c=k%g.cols,r=Math.floor(k/g.cols),tilt=[-.6,.4,-.2,.7,-.5,.3][k%6];
-    return {x:g.x0+c*(g.cw+g.gap),y:g.y0+r*(g.ch+g.gap)-gridOff,s:g.s,r:tilt,z:20+k,o:1,depth:0};}
-  const gridN=ids=>(typeof ids==='number'?ids:ids.length)+(G?.kind==='chapter'?1:0);
-  // a sheet as the editor draws it: its paper, the episode line (in a chapter), the text with its own line breaks, the little number;
-  // its first photograph at its left edge; the large number for the pile and the fan; the light as a layer of its own
-  const sheetHtml=(x,k)=>{const p=x.p,doc=p.type==='document'||p.bookRole==='document',ph=(p.photos||[]).find(q=>q&&q.src);
-    // over the text: the episode's name in a chapter; elsewhere the sheet's own name (Обложка, От автора…), so each is known
-    const ep=x.s.type==='chapter'?String(p.episode||'').trim():String(p.title||x.s.title||'').trim();
-    return `${p.isEpisodeStart||doc?'<i class="rk-rib"></i>':''}<div class="rk-in"><i class="rk-paper"></i><i class="rk-nshade"></i><div class="rk-pno">${k+1}</div>${ep?`<div class="rk-epr"><span>${esc(ep)}</span></div>`:''}`+
-      `<div class="rk-txt">${textHtml(p)}</div>${phStrip(p)}<i class="rk-lt"><i class="rk-room"><b class="rk-sun"></b><b class="rk-eve"></b><b class="rk-beam"></b></i><b class="rk-pool"></b></i><b class="rk-big">${k+1}</b></div>${ph?`<img class="rk-ph${ph.photoMode==='bw'||ph.photoMode==='grayscale'?' bw':''}" src="${esc(ph.src)}" alt="">`:''}`;};
-  // the sheet's text as the editor sets it: its own marked-up text when it has one, else paragraph by paragraph (an empty line
-  // between them), the editor's space after each
-  /* v315: the sheet's photographs at its foot, large enough to take with the hand: to another sheet, or another place among them */
-  const phStrip=p=>{const ph=(p.photos||[]).filter(q=>q&&q.src);if(!ph.length)return '';const max=6,more=ph.length-max;
-    return `<div class="rk-phs">${ph.slice(0,more>0?max-1:max).map((q,i)=>`<img data-ph="${esc(q.id||'')}" data-i="${i}" class="${q.portraitHero?'hero':''}${q.photoMode==='bw'||q.photoMode==='grayscale'?' bw':''}" src="${esc(q.src)}" alt="" draggable="false">`).join('')}${more>0?`<span class="rk-phmore">+${more+1}</span>`:''}</div>`;};
-  const textHtml=p=>{if(p.semanticHtml)return String(p.semanticHtml).replace(/\scontenteditable="[^"]*"/g,'');
-    const parts=String(p.text||'').split(/\n{2,}/).map(x=>x.trim()).filter(Boolean).slice(0,40);return parts.map(t=>`<p>${esc(t)}</p>`).join('');};
-  // a sheet that is no longer of the view fades where it lies, then goes
-  const retire=el=>{el.dataset.u='';el.classList.add('gone');el.style.opacity=0;el.style.pointerEvents='none';setTimeout(()=>el.remove(),520);};
-  const live=()=>[...fan.children].filter(el=>el.dataset.u);
-
-  // ——— the light. By day the window's picture laid from where the sheet lies (scaled back with it) and the deeper sheets darker;
-  // at night the lamp's beam: its edges run from the bar's ends down and out, as on «Так ляжет» and the stack
-  // r — the box the picture is drawn for; ref — the box whose size sets how soft the beam's edges are (the writing sheet's, as on «Так
-  // ляжет» and the stack); without ref, the box itself
+  // ——— the lamp's beam: its edges run from the bar's ends down and out, as on «Так ляжет» and the stack
+  // r — the box the picture is drawn for; ref — the box whose size sets how soft the beam's edges are (the writing sheet's)
   function beamOf(r,ref){const b=desk.bar;if(!b)return'';ref=ref||r;const x0=b.left+44,x1=b.right-44,y=b.top+b.height*.9,sp=b.width*.3,Hh=innerHeight*1.04;
     const edge=(ex,dxs)=>{let dx=dxs,dy=Hh-y;const l=Math.hypot(dx,dy);dx/=l;dy/=l;const nx=dxs>0?dy:-dy,ny=dxs>0?-dx:dx,A=Math.atan2(nx,-ny),
       L=Math.abs(r.w*Math.sin(A))+Math.abs(r.h*Math.cos(A)),Lr=Math.abs(ref.w*Math.sin(A))+Math.abs(ref.h*Math.cos(A)),k=Lr/L,t=50+((ex-(r.x+r.w/2))*nx+(y-(r.y+r.h/2))*ny)/L*100;
@@ -148,416 +37,61 @@
     // the lamp's falling off downwards, from the writing sheet's top to its foot
     const v=q=>((ref.y+ref.h*q-r.y)/r.h*100).toFixed(2)+'%';
     return edge(x1,sp)+','+edge(x0,-sp)+`,linear-gradient(180deg,rgba(160,105,50,.04) ${v(0)},rgba(140,90,42,.2) ${v(.55)},rgba(95,60,28,.46) ${v(1)})`;}
-  // v268 — one mover for the sheets: each frame it lays the sheet where it is on its way and, inside it, the room's picture of light
-  // by the very opposite of that place — the same numbers, the same frame — so the light stays in the room while the sheets move
-  // (the sheet's own transition and the light's were two clocks: the light shook and lagged)
-  const tweens=new Map();let twRaf=0;
-  const easeOut=t=>1-Math.pow(1-t,3),easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-  const lerp=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,r:a.r+(b.r-a.r)*k,s:a.s+(b.s-a.s)*k});
-  // v277: the room's light inside a sheet is drawn only over the sheet's own place on the screen (it was the whole screen's picture
-  // in every sheet: a dozen screen-sized layers changed together at a change of light, and the screen blinked white)
-  function apply(el,q){el._pc=q;el.style.transform=tr(q);const room=el.querySelector('.rk-room');
-    if(room){room.style.transform=`translate(2px,2px) scale(${(1/q.s).toFixed(5)}) rotate(${-q.r}deg) translate(${(-q.x).toFixed(1)}px,${(-q.y).toFixed(1)}px)`;
-      const W=(desk?.paper?.width||660)*q.s,Hh=(desk?.paper?.height||940)*q.s,a=Math.abs(q.r||0)*Math.PI/180,pad=Math.ceil(Math.max(W,Hh)*Math.sin(a))+8;
-      const L=Math.round(q.x-pad),T=Math.round(q.y-pad);
-      Object.assign(room.style,{left:L+'px',top:T+'px',width:Math.round(W+2*pad)+'px',height:Math.round(Hh+2*pad)+'px',transformOrigin:`${-L}px ${-T}px`});room.style.setProperty('--rbx',(-L)+'px');room.style.setProperty('--rby',(-T)+'px');}}
-  // while a sheet moves, it and its light (the sheet's size) are layers of their own: the graphics side moves the drawn sheet (its
-  // words drawn once — drawn anew at every step they shimmered) and only the light is drawn anew; at rest all is drawn sharp again
-  const layer=(el,on)=>{const v=on?'transform':'';el.style.willChange=v;const lt=el.querySelector('.rk-lt');if(lt)lt.style.willChange=v;};
-  function twStep(now){twRaf=0;tweens.forEach((t,el)=>{if(!el.isConnected){tweens.delete(el);return;}const k=Math.max(0,Math.min(1,(now-t.t0)/t.dur));
-      if(now<t.t0)return;apply(el,k>=1?t.to:lerp(t.from,t.to,t.ease(k)));if(k>=1){tweens.delete(el);layer(el,false);}});if(tweens.size)twRaf=requestAnimationFrame(twStep);}
-  function place(el,p,o={}){el.style.setProperty('--sc',p.s);el.style.setProperty('--dim',p.depth?Math.max(.8,1-.05*p.depth).toFixed(3):1);el.style.setProperty('--dep',String(p.depth||0));
-    if(o.now||!el._pc||matchMedia('(prefers-reduced-motion: reduce)').matches){tweens.delete(el);apply(el,p);return;}
-    const cur=tweens.get(el),from=el._pc;if(cur&&cur.to.x===p.x&&cur.to.y===p.y&&cur.to.s===p.s&&cur.to.r===p.r)return;
-    if(!cur&&from.x===p.x&&from.y===p.y&&from.s===p.s&&from.r===p.r)return;
-    layer(el,true);tweens.set(el,{from,to:p,t0:performance.now()+(o.delay||0),dur:o.dur||550,ease:o.ease||easeOut});if(!twRaf)twRaf=requestAnimationFrame(twStep);}
 
-  // ——— the open chapter
-  let G=null,center=0,order=[];
-  function renderFan(keepCenter,fromMiddle,instant,from){const gs=groups();G=gs.find(g=>g.key===view.key)||null;if(!G){view=null;return renderAll();}
-    /* v316: the book's spreads instead of the fan */order=G.sheets.map(x=>x.p.uid);if(!HY.isOn()||view.focus)HY.show(view.focus||'',view.from||undefined);view.focus=null;view.from=null;setBarTitle();return;
-    const n=G.sheets.length;order=G.sheets.map(x=>x.p.uid);
-    {const i=view.focus?order.indexOf(view.focus):-1;if(i>=0){center=i;view.focus=null;}else if(!keepCenter){const j=order.indexOf(activeUid);center=j>=0?j:0;}}center=Math.max(0,Math.min(n-1,center));
-    // how many sheets of the fan fit before the plates
-    {const P=desk.paper;let edge=P.left+P.width;fanN=0;for(let k=1;k<=5;k++){edge+=P.width*VIS[k];if(edge>desk.tabs.left-16)break;fanN=k;}fanN=Math.max(1,fanN);}
-    fan.style.setProperty('--w',desk.paper.width+'px');fan.style.setProperty('--h',desk.paper.height+'px');
-    const have=new Map(live().map(el=>[el.dataset.u,el]));let fresh=false;
-    G.sheets.forEach((x,k)=>{let el=have.get(x.p.uid);have.delete(x.p.uid);
-      if(!el){el=document.createElement('div');el.className='rk-sh'+(k===center&&!keepCenter?' mid':'');el.dataset.u=x.p.uid;fan.appendChild(el);fresh=true;
-        // new sheets come out from under the middle sheet (or in from the right edge), fading in; only on the way in from the
-        // editor is the middle one there at once (it lies over the writing sheet)
-        // (from all the chapters they come out of the chapter's stack, its top sheet growing into the middle one)
-        const p0=from||(fromMiddle?slot(0):gslot(k,gridN(G.sheets.map(x=>x.p.uid))));el.style.opacity=(instant||from)&&k===center?1:0;el._p0=p0;}
-      el.dataset.s=x.s.id;el.dataset.k=k;el.classList.toggle('doc',x.p.type==='document'||x.p.bookRole==='document');el.classList.toggle('rib',k>0&&G.kind==='chapter'&&x.p.isEpisodeStart===true);
-      const html=sheetHtml(x,k);if(el._h!==html){el._h=html;el.innerHTML=html;if(el._pc)apply(el,el._pc);}if(el._p0){place(el,el._p0,{now:true});el._p0=null;}});
-    have.forEach(retire);
-    if(blank.parentNode!==fan){blank.style.transform=tr(slot(0));blank.style.opacity=0;fan.appendChild(blank);fresh=true;}
-    if(fresh)fan.getBoundingClientRect();
-    layFan();renderPlate();renderTabs();setBarTitle();}
-  let fanHold=false;
-  function layFan(){if(HY.isOn())return;if(fanHold){renderPlate();return;}const ids=drag?.fan||order,c=drag?.fan?drag.c:center;
-    const gn=gridN(ids.filter(u=>u!=='__gap').length+(drag?.fan?1:0));
-    ids.forEach((u,k)=>{if(u==='__gap')return;const el=fan.querySelector(sel(u));if(!el||el===drag?.el)return;const p=gslot(k,gn);
-      el._p=p;el.style.zIndex=p.z;el.style.opacity=p.o;el.style.pointerEvents=p.o?'':'none';el.classList.toggle('mid',k===c);el.classList.toggle('near',false);el.classList.toggle('past',false);place(el,p);});
-    // v290: in the pile only its lowest sheet in sight casts the soft shadow — each casting its own, they stepped darker and darker
-    {let lo=null;ids.forEach((u,k)=>{if(u==='__gap'||true)return;const el=fan.querySelector(sel(u));if(el&&el!==drag?.el&&+el.style.opacity>0&&!lo)lo=el;});fan.querySelectorAll('.rk-sh.pbot').forEach(e=>{if(e!==lo)e.classList.remove('pbot');});if(lo)lo.classList.add('pbot');}
-    // the empty sheet lies after the last one (only in a chapter, and only once the fan reaches it)
-    const p=gslot(ids.length,gn),on=G?.kind==='chapter'&&!drag&&p.o;
-    blank.style.transform=tr(p);blank.style.zIndex=p.z;blank.style.opacity=on?1:0;blank.style.pointerEvents=on?'':'none';blank.style.setProperty('--sc',p.s);
-    renderPlate();}
-  function go(to){if(!G)return;to=Math.max(0,Math.min(order.length-1,to));if(to===center)return;center=to;H.classList.add('rk-mv');clearTimeout(go.t);go.t=setTimeout(()=>H.classList.remove('rk-mv'),900);rustle();layFan();}
-  // the plate over the pile: the chapter, where we are in it; a press shows all the chapters
-  function renderPlate(){if(!G)return;const pl=desk.plate;Object.assign(plate.style,{left:pl.left+'px',top:pl.top+'px',width:pl.width+'px',height:pl.height+'px'});
-    /* v315: in the solitaire the plate names the chapter and how many sheets it has (‹ › and × were for the fan's middle sheet) */
-    const h=`<b>${esc(G.word)}</b>${G.name?`<i>${esc(G.name)}</i>`:''}<span class="rk-mv">${order.length} ${plural(order.length,'лист','листа','листов')}</span>`;if(plate._h!==h){plate._h=h;plate.innerHTML=h;}}
-  function renderTabs(){const gs=groups();{const tp=desk.bar?desk.bar.bottom+24:140;Object.assign(tabs.style,{left:desk.tabs.left+'px',width:desk.tabs.width+'px',top:tp+'px',maxHeight:Math.max(200,innerHeight-tp-36)+'px'});}
-    /* v297: from chapter to chapter the plates stay where they are — only the lit one changes, smoothly (they were laid anew and
-       cascaded in again: they went away with the middle sheet) */
-    const base=gs.map(g=>g.key+'|'+g.kind+'|'+g.word+'|'+g.sheets.length+'|'+(g.name||'')).join('\n');
-    if(!tabsCascade&&tabs._base===base&&tabs.children.length===gs.length+2){[...tabs.querySelectorAll('.rk-tab[data-g]')].forEach(t=>{t.classList.toggle('cur',t.dataset.g===G?.key);t.classList.toggle('lit',t.dataset.g===litTab);});}
-    else{tabs._base=base;
-    tabs.innerHTML='<div class="rk-tab rk-taball" role="button"><b>все главы</b></div>'+gs.map(g=>`<div class="rk-tab${g.key===G?.key?' cur':''}${g.kind==='chapter'?' ch':''}${g.key===litTab?' lit':''}" data-g="${esc(g.key)}"><b>${esc(g.word)}<span> · ${g.sheets.length}</span></b>${g.name?`<i>${esc(g.name)}</i>`:''}</div>`).join('')+'<div class="rk-tab rk-tabnew" role="button">+ глава</div>';}fadeTabs();if(tabsCascade){tabsCascade=false;cascadeTabs();}}
-  // v256: the chapters' plates unfold one under another when the manuscript opens; the list fades out at its foot (and at its head
-  // once scrolled) so that the plates below the screen's edge are seen to go on, not cut
-  let tabsCascade=false;
-  // v258: the plates fold away one after another from the lowest in sight up — leaving for «Писать» and going back to all the
-  // chapters alike (back to the chapters they vanished at once, and a new unfolding could start over a folding: they blinked)
-  function foldTabs(){tabs.getAnimations({subtree:true}).forEach(a=>{try{a.finish();}catch(_){}});const tb=tabs.getBoundingClientRect(),vis=[...tabs.querySelectorAll('.rk-tab')].filter(t=>{const r=t.getBoundingClientRect();return r.bottom>tb.top&&r.top<tb.bottom;}).reverse();
-    vis.forEach((t,i)=>{try{t.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -14px'}],{duration:260,delay:Math.min(i,12)*28,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});}catch(_){}});
-    return 260+Math.min(vis.length,12)*28;}
-  function cascadeTabs(){tabs.getAnimations({subtree:true}).forEach(a=>{try{a.cancel();}catch(_){}});[...tabs.querySelectorAll('.rk-tab')].forEach((t,i)=>{try{t.animate([{opacity:0,translate:'0 -16px'},{opacity:1,translate:'0 0'}],{duration:520,delay:180+Math.min(i,14)*60,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'});}catch(_){}});}
-  function fadeTabs(){const more=tabs.scrollHeight-tabs.clientHeight-tabs.scrollTop>4,up=tabs.scrollTop>4;tabs.classList.toggle('rk-more',more);tabs.classList.toggle('rk-up',up);}
-  tabs.addEventListener('scroll',fadeTabs,{passive:true});
-
-  // ——— all the chapters as stacks (the bar's back key, or the plate)
-  const PH=[[16,6,-5],[92,12,4],[50,44,-2]];
-  const stackHtml=(g,cur)=>{const nEp=g.kind==='chapter'?g.sheets.filter((x,i)=>i>0&&x.p?.isEpisodeStart===true&&x.p?.type!=='document').length:0,n=g.sheets.length,layers=Math.max(1,Math.min(6,1+Math.ceil(n/3)));let h='';
-    for(let k=layers;k>0;k--)h+=`<i class="rk-ly" style="--k:${k};--sg:${k%2?1:-1}"><b class="rk-nk"></b><b class="rk-ely"></b></i>`;
-    h+=`<div class="rk-top"><i class="rk-etop"></i><b>${esc(g.word)}</b>${g.name?`<h3>${esc(g.name)}</h3>`:''}<i class="rk-orn"></i>`+
-      (g.photos.length?`<div class="rk-phs">${g.photos.map((q,k)=>`<img src="${esc(q.src)}" alt="" style="left:${PH[k][0]}px;top:${PH[k][1]}px;transform:rotate(${PH[k][2]}deg)">`).join('')}</div>`
-        :`<div class="rk-first">${esc(g.kind==='part'?g.note:(g.first?`«${g.first}…»`:'пока пусто'))}</div>`)+`<span>${sheetsWord(n)}${nEp?` · ${nEp} ${epWord(nEp)}`:''}${g.nph?` · ${g.nph} фото`:''}</span><i class="rk-lamp"></i></div>`;
-    // v266: a chapter's episodes show on its stack — a red ribbon for each, put in between the sheets as bookmarks, and in the count
-    if(nEp)h+=`<i class="rk-ribs">${Array.from({length:Math.min(nEp,5)},(_,k)=>`<b style="left:${(62+k*7)}%;--d:${k%2?6:0}px"></b>`).join('')}</i>`;
-    return `<div class="rk-st${cur?' cur':''}${g.kind==='chapter'?' ch':''}" data-g="${esc(g.key)}">${h}</div>`;};
-  const epWord=n=>n%10===1&&n%100!==11?'эпизод':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'эпизода':'эпизодов';
-  function renderAll(){const gs=groups(),curKey=gOf(activeUid)?.key;
-    // the stacks stand in the middle of the whole desk
-    Object.assign(all.style,{left:'40px',right:'40px'});
-    all.innerHTML=gs.map(g=>stackHtml(g,g.key===curKey)).join('')+'<div class="rk-st rk-new" role="button">+ глава</div>';glideAll(true);lightAll();watchFar();setBarTitle();
-    // a chapter just added comes into its place from «+ глава», growing out of it (it appeared at once)
-    if(newFrom){const from=all.querySelector('.rk-new')?.getBoundingClientRect();all.querySelectorAll('.rk-st[data-g]').forEach(st=>{if(newFrom.has(st.dataset.g))return;const r=st.getBoundingClientRect();
-        const dx=from?from.left+from.width/2-(r.left+r.width/2):0,dy=from?from.top+from.height/2-(r.top+r.height/2):0;
-        try{st.animate([{scale:.55,translate:`${dx.toFixed(0)}px ${dy.toFixed(0)}px`},{scale:1,translate:'0px 0px'}],{duration:760,easing:'cubic-bezier(.2,.8,.3,1)',composite:'add'});st.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out'});}catch(_){}});newFrom=null;}}
-  let newFrom=null;
-  // v247: the stacks' view glides by one number (its translate); the room's light on every stack follows from it in the style itself
-  // (each stack keeps its place within the view, measured once) — nothing is measured while it glides. (It measured all the stacks
-  // every frame: with forty chapters the page stuck and the stacks moved in steps.)
-  let baseTop=0,ty=0;
-  function glideAll(now){const t=desk.bar?desk.bar.bottom:120,max=Math.max(0,all.scrollHeight-(innerHeight-t-60));want=Math.max(0,Math.min(max,want));if(now)scroll=want;
-    ty=Math.round(t+34-scroll);all.style.transform=`translateY(${ty}px)`;all.style.setProperty('--ay',(baseTop+ty)+'px');}
-  let gl=0;const glide=()=>{if(gl)return;const step=()=>{const d=want-scroll;if(Math.abs(d)<.5){scroll=want;gl=0;glideAll();return;}scroll+=d*.18;glideAll();gl=requestAnimationFrame(step);};gl=requestAnimationFrame(step);};
-  // v247: a stack out of sight is not drawn (forty stacks with their light layers made every frame of the glide heavy)
-  const farIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('rk-far',!e.isIntersecting)),{rootMargin:'240px 0px'}):null;
-  const watchFar=()=>{if(!farIO)return;farIO.disconnect();all.querySelectorAll('.rk-st').forEach(el=>farIO.observe(el));};
-  function lightAll(){const r0=all.getBoundingClientRect();baseTop=r0.top-ty;all.style.setProperty('--ax',r0.left+'px');all.style.setProperty('--ay',(baseTop+ty)+'px');
-    const els=[...all.querySelectorAll('.rk-st:not(.rk-new)')],rs=els.map(el=>[el,el.getBoundingClientRect(),parseFloat(el.style.translate?.split(' ')[1])||0]);
-    rs.forEach(([el,r,t])=>{if(!r.width)return;const bx=(r.left-r0.left).toFixed(1),by=(r.top-t-r0.top).toFixed(1);
-      el.style.setProperty('--ox',`calc(-1 * (var(--ax) + ${bx}px))`);el.style.setProperty('--oy',`calc(-1 * (var(--ay) + ${by}px))`);el.style.setProperty('--sc',1);});}
-  // the day turning to night (and back): the light crosses over slowly, as on the desk
-  let wasNight=shell.classList.contains('is-night')+'|'+shell.classList.contains('is-evening'),ltxT=0;
-  new MutationObserver(()=>{const nt=shell.classList.contains('is-night')+'|'+shell.classList.contains('is-evening');if(nt!==wasNight){wasNight=nt;H.classList.add('rk-ltx');clearTimeout(ltxT);ltxT=setTimeout(()=>H.classList.remove('rk-ltx'),2700);}if(isOpen&&G)layFan();}).observe(shell,{attributes:true,attributeFilter:['class']});
-  // v286: the page's own night mark may turn a moment before or after the shell's — either one starts the slow crossing (the middle
-  // sheet's shadow changed at once when the page's mark came first)
-  {let was=H.classList.contains('sh-is-night')+'|'+H.classList.contains('sh-is-evening');new MutationObserver(()=>{const nt=H.classList.contains('sh-is-night')+'|'+H.classList.contains('sh-is-evening');if(nt===was)return;was=nt;H.classList.add('rk-ltx');clearTimeout(ltxT);ltxT=setTimeout(()=>H.classList.remove('rk-ltx'),2700);}).observe(H,{attributes:true,attributeFilter:['class']});}
-
-  setInterval(()=>H.classList.toggle('rk-all-on',isOpen&&!view),250);
-  function render(){if(view?.key==='__newch'){const gs=groups().filter(g=>g.kind==='chapter');const g=gs[gs.length-1];view=g?{key:g.key}:null;}
-    if(view?.focus==='__last'){const g=groups().find(x=>x.key===view.key);if(g){view.focus=g.sheets[g.sheets.length-1]?.p.uid;lit=view.focus;}}
-    if(!view){chEl.classList.remove('on');all.classList.add('on');renderAll();}else{all.classList.remove('on');chEl.classList.add('on');renderFan(true);}
-    if(lit)fan.querySelector(sel(lit))?.classList.add('lit');}
-  // into a chapter: the sheets of the one before fade where they lie, the new ones come out from under the middle and fade in;
-  // back to all chapters: they go back under the middle and fade, and the stacks come
-  // a stack's place as a sheet's place (the stack is a small sheet)
-  const stackSlot=q=>({x:q.left,y:q.top,s:q.width/desk.paper.width,r:0,z:60,o:1});
-  // v317: the chapters' stacks, where they lie — the little spreads fly into them and out of them
-  const stackRects=()=>{const m={};all.querySelectorAll('.rk-st[data-g]').forEach(s=>{m[s.dataset.g]=s.getBoundingClientRect();});return (sid,i)=>m[sid]||((i==null||i<HY.firstCh())?m.begin:m.end)||null;};
-  function openChapter(key,focus){tabsCascade=!chEl.classList.contains('on');const st=all.querySelector(`.rk-st[data-g="${CSS.escape(key)}"]`),q=all.classList.contains('on')&&st?st.getBoundingClientRect():null;
-    view={key,focus,from:q?stackRects():null};
-    if(!q){all.classList.remove('on');chEl.classList.add('on');renderFan(false,true);rustle();return;}
-    // from all the chapters: the stack's top sheet grows into the middle sheet, the others come out from under it
-    busy=true;st.classList.add('rk-wait');all.classList.remove('on');chEl.classList.add('on');renderFan(false,false,false,stackSlot(q));rustle();
-    setTimeout(()=>{st.classList.remove('rk-wait');busy=false;},600);}
-  function back(){if(!isOpen||busy)return false;if(!view)return false;
-    /* v316: the spreads fade and the chapters' stacks come */if(HY.isOn()){busy=true;view=null;G=null;all.classList.add('on');renderAll();all.style.opacity=0;const f=stackRects();HY.toStacks(f,680);HY.hide(760);/* v317: the little spreads fly into their chapters' stacks, which then come up under them */setTimeout(()=>{chEl.classList.remove('on');all.style.opacity='';try{all.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});}catch(_){}setBarTitle();busy=false;},420);return true;}
-    busy=true;const key=G?.key;
-    // the sheets lie down on the pile one after another, the pile goes to its chapter's place among the stacks and becomes its stack
-    // (the middle sheet is the one that becomes the stack's top: it stays seen all the way, and the stack is shown under it before it goes)
-    const els=live(),c=center,midEl=els.find(el=>+el.dataset.k===c);/* v291: on their way into the stack the sheets keep a hairline each and the lowest seen one soft shadow under them all (each its own deep shadow, stacked, made the pile very dark — at night most) */els.forEach(el=>{el.style.transition='opacity .5s ease,filter .45s ease';el.classList.add('rk-piling');el.classList.remove('rk-pb');});{const lo=els.filter(el=>+el.style.opacity!==0).sort((a,b)=>Math.abs(+b.dataset.k-c)-Math.abs(+a.dataset.k-c))[0];lo?.classList.add('rk-pb');}els.forEach(el=>{el.classList.remove('mid');const k=+el.dataset.k;el.style.transitionDelay=Math.min(Math.abs(k-c),6)*25+'ms';const p=slot(Math.min(-1,k-c-1));el.style.opacity=p.o;el.style.zIndex=30-Math.abs(k-c);place(el,p,{delay:Math.min(Math.abs(k-c),6)*35,dur:560,ease:easeInOut});});
-    blank.style.opacity=0;foldTabs();chEl.classList.add('folding');rustle();
-    setTimeout(()=>{view=null;G=null;renderAll();const st=all.querySelector(`.rk-st[data-g="${CSS.escape(key||'')}"]`);
-      if(st){glideTo(st);st.classList.add('rk-wait');}
-      const q=st?.getBoundingClientRect();chEl.classList.remove('on');all.classList.add('on');
-      const E='.85s cubic-bezier(.45,0,.2,1)';
-      els.forEach(el=>el.classList.toggle('rk-pb',el===midEl));
-      els.forEach(el=>{el.style.transitionDelay='';el.style.transition='opacity .5s ease .55s';if(q)place(el,stackSlot(q),{dur:1050,ease:t=>(1-Math.cos(Math.PI*t))/2});/* v311: a sine glide — half the peak speed of the cubic one */el.style.opacity=q&&el===midEl?1:0;});
-      setTimeout(()=>{st?.classList.remove('rk-wait');
-        // the sheet that came down becomes the stack's top: the top's own face comes over it softly (no blink as one is swapped for the other)
-        const top=st?.querySelector('.rk-top');if(top&&midEl){top.animate([{opacity:0},{opacity:1}],{duration:340,easing:'ease-out'});midEl.style.transition='opacity .34s ease-out';midEl.style.opacity=0;}
-        setTimeout(()=>{els.forEach(el=>el.remove());chEl.classList.remove('folding');busy=false;},top&&midEl?360:30);},1070);},580+Math.min(els.length,7)*35);return true;}/* v310: ~1.5× slower than v300, a soft ease — between the old slow one and the abrupt one */
-  // (the pile is gathered whole first — every sheet down on it — and only then the pile goes to its stack: the last sheets were still on
-  // their way when it left)
-  // the stacks' view scrolls (at once) so that the chapter's stack stands in sight
-  function glideTo(st){const t=desk.bar?desk.bar.bottom:120,r=st.getBoundingClientRect(),y=r.top-(t+34);if(r.bottom>innerHeight-40||r.top<t){want=scroll+y-40;glideAll(true);}}
-
-  // ——— the wheel: one sheet at a time — while a sheet is still on its way the wheel's further notches are let go (a quick flick of
-  // several notches turns one sheet); in all the chapters it glides
-  let acc=0,lastTurn=0;
-  board.addEventListener('wheel',e=>{if(!isOpen)return;if(e.target.closest('.rk-tabs'))return;e.preventDefault();const dy=e.deltaMode===1?e.deltaY*33:e.deltaY;
-    if(!view){want+=dy;glide();return;}
-    /* v315: the solitaire scrolls when the chapter has more sheets than the desk holds */
-    if(gridMax>0&&!drag){gridOff=Math.max(0,Math.min(gridMax,gridOff+dy));layFan();}},{passive:false});
-  addEventListener('keydown',e=>{if(!isOpen||!view||drag||tabDrag)return;if(e.key==='ArrowRight'||e.key==='ArrowDown')go(center+1);else if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(center-1);else if(e.key==='Escape')back();});
-  addEventListener('resize',()=>{if(isOpen){const wasOn=H.classList.contains('rk-on');H.classList.remove('rk-hide');measureDesk();if(wasOn)H.classList.add('rk-hide');render();}});
-  // v256: ‹ › by the sheet's number lay the middle sheet one place earlier or later (moving a sheet was found only by carrying it and
-  // holding it over the pile)
-  plate.addEventListener('click',e=>{if(e.target.closest?.('[data-del]')){e.stopPropagation();if(!G||drag)return;const uid=order[center];if(uid)removeSheet(uid,fan.querySelector(sel(uid)));return;}const mv=e.target.closest?.('[data-mv]');if(mv){e.stopPropagation();if(mv.disabled||!G||drag)return;const uid=order[center],to=center+(+mv.dataset.mv);if(!uid||to<0||to>=order.length)return;
-    const ids=order.slice();ids.splice(center,1);ids.splice(to,0,uid);rustle();commitOrder(ids,uid);renderPlate();return;}back();});
+  // the day turning to night (and back): the light crosses over slowly. The page's own night mark may turn a moment before or after
+  // the shell's — either one starts the slow crossing
+  {let ltxT=0;const cross=()=>{H.classList.add('rk-ltx');clearTimeout(ltxT);ltxT=setTimeout(()=>H.classList.remove('rk-ltx'),2700);};
+    const watch=(el,a,b)=>{let was=el.classList.contains(a)+'|'+el.classList.contains(b);new MutationObserver(()=>{const nt=el.classList.contains(a)+'|'+el.classList.contains(b);if(nt!==was){was=nt;cross();}}).observe(el,{attributes:true,attributeFilter:['class']});};
+    watch(shell,'is-night','is-evening');watch(H,'sh-is-night','sh-is-evening');}
 
   // ——— «вернуть»: every move can be taken back for a few seconds
   let undoFn=null,undoT=0;
   function offerUndo(text,fn,ms){undoFn=fn;undoEl.querySelector('span').textContent=text;undoEl.classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>{undoEl.classList.remove('on');undoFn=null;},ms||7000);}
   undoEl.querySelector('button').addEventListener('click',()=>{const f=undoFn;undoFn=null;undoEl.classList.remove('on');f?.();});
-  // v257: a sheet taken away — by × on the plate, or let fall into the basket at the desk's foot while carried; it goes down and
-  // fades, the others close up, and «вернуть» brings it back for a few seconds
-  function removeSheet(uid,el){const sec=G?.sec;if(!sec||!uid)return;
-    // v292: it dissolves into dust where it lies (it folded and went into the basket); «вернуть лист» by it gathers the dust back
-    const PP=window.OCHERKI_PAPER;let dusted=false;
-    if(el&&PP?.dust&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=el.getBoundingClientRect(),pc=el._pc;let tx=null;try{tx=PP.sheetTex(el,el.offsetWidth||r.width,el.offsetHeight||r.height);}catch(_){}
-      const th=Math.abs((pc?.r||0)*Math.PI/180),W0=el.offsetWidth||r.width,H0=el.offsetHeight||r.height,k=r.width/Math.max(1,W0*Math.cos(th)+H0*Math.sin(th)),w=W0*k,h=H0*k;dusted=true;
-      el.dataset.u='';el.classList.add('gone');el.style.transition='none';el.style.opacity=0;setTimeout(()=>el.remove(),60);
-      PP.dust({label:'вернуть лист',hold:120,tex:tx,rect:{left:r.left+r.width/2-w/2,top:r.top+r.height/2-h/2,width:w,height:h},rot:pc?.r||0,
-        undo:()=>{view={key:G?.key||view?.key,focus:uid};send({action:'undoDelete'});}});}
-    else if(el){el.dataset.u='';el.classList.add('gone');el.style.transition='transform .5s cubic-bezier(.4,0,.2,1),opacity .45s ease';
-      const r=el.getBoundingClientRect(),pc=el._pc;if(pc)place(el,{x:pc.x,y:pc.y+60,r:pc.r,s:pc.s*.92},{dur:500});el.style.opacity=0;setTimeout(()=>el.remove(),520);}
-    send({action:'deletePage',sectionId:sec.id,pageUid:uid});order=order.filter(u=>u!==uid);center=Math.min(center,Math.max(0,order.length-1));layFan();renderPlate();
-    if(!dusted)offerUndo('Лист убран',()=>{view={key:G?.key||view?.key,focus:uid};send({action:'undoDelete'});});}
-  const trash=document.createElement('div');trash.className='rk-trash';trash.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg><span>убрать лист</span>';board.appendChild(trash);
-  function commitOrder(ids,uid){const prev=order.slice(),sec=G.sec;if(!sec)return;order=ids;center=ids.indexOf(uid);layFan();send({action:'reorderPages',sectionId:sec.id,ids});
-    shine(uid);offerUndo('Лист переставлен',()=>{view.focus=uid;send({action:'reorderPages',sectionId:sec.id,ids:prev});});}
-  // a sheet into another chapter: «follow» — the view goes with it (it was laid among that chapter's sheets); otherwise the view
-  // stays and the chapter's plate lights up (it was dropped on the plate)
-  function carryOver(uid,fromG,toG,at,follow){const was=fromG.sheets.findIndex(x=>x.p.uid===uid);
-    send({action:'movePage',sectionId:fromG.sec.id,toSectionId:toG.sec.id,pageUid:uid,...(at>=0?{toIndex:at}:{})});
-    if(follow){view={key:toG.key,focus:uid};shine(uid);}else{view={key:fromG.key};center=Math.min(center,Math.max(0,fromG.sheets.length-2));litTab=toG.key;setTimeout(()=>{if(litTab===toG.key){litTab='';tabs.querySelector('.rk-tab.lit')?.classList.remove('lit');}},1800);}
-    offerUndo(`Лист перенесён в «${toG.word}${toG.name?' · '+toG.name:''}»`,()=>{view={key:fromG.key,focus:uid};lit=uid;send({action:'movePage',sectionId:toG.sec.id,toSectionId:fromG.sec.id,pageUid:uid,toIndex:was});});}
-  const shine=uid=>{lit=uid;setTimeout(()=>{if(lit===uid){lit='';fan.querySelector(sel(uid))?.classList.remove('lit');}},1800);requestAnimationFrame(()=>fan.querySelector(sel(uid))?.classList.add('lit'));};
 
-  // ——— presses and carrying
-  blank.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G?.sec)return;view.focus='__last';
-    if(b.dataset.a==='page')send({action:'addPageAt',sectionId:G.sec.id});else send({action:'addEpisode',sectionId:G.sec.id,atEnd:true});});
-  all.addEventListener('click',e=>{if(e.target.closest('.rk-new')){newFrom=new Set(groups().map(g=>g.key));send({action:'addChapter'});want=1e9;}});
-  board.addEventListener('pointerdown',e=>{if(e.button!==0||busy)return;
-    {const im=e.target.closest?.('.rk-sh:not(.gone) .rk-phs img');if(im&&G){e.preventDefault();e.stopPropagation();photoDrag(e,im);return;}}
-    const sh=e.target.closest('.rk-sh:not(.gone)'),stack=e.target.closest('.rk-all .rk-st:not(.rk-new)');if(!sh&&!stack)return;e.preventDefault();const el=sh||stack;
-    drag={el,sheet:!!sh,x0:e.clientX,y0:e.clientY,r:el.getBoundingClientRect(),moved:false};
-    const mv=ev=>{const d=drag;if(!d)return;if(!d.moved&&Math.hypot(ev.clientX-d.x0,ev.clientY-d.y0)<7)return;
-      if(!d.moved){d.moved=true;if(d.sheet?(G?.kind!=='chapter'||+el.dataset.k===0):!el.classList.contains('ch')){d.dead=true;if(d.sheet&&+el.dataset.k===0)window.OCHERKI_SAY?.('Начало главы всегда стоит первым');return;}startCarry();}
-      if(!d.dead){d.ev=ev;if(!d.raf)d.raf=requestAnimationFrame(()=>{d.raf=0;if(drag===d)carry(d.ev);});}};
-    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);const d=drag;
-      if(!d.moved){drag=null;if(ev.type!=='pointerup')return;if(d.sheet){openSheet(el);}else openChapter(el.dataset.g);return;}
-      if(d.dead){drag=null;return;}drop(ev);};
-    addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);});
-  function startCarry(){const d=drag;
-    if(d.sheet){d.el.classList.add('rk-carried');trash.classList.add('on');d.uid=d.el.dataset.u;d.fromKey=G.key;d.was=order.indexOf(d.uid);d.fan=order.filter(u=>u!==d.uid);d.c=0;d.at=Math.max(G?.kind==='chapter'?1:0,d.was);d.fan.splice(d.at,0,'__gap');layFan();tabs.classList.add('drop');
-      // held over the pile or the fan's far end, the sheets turn under the hand, one at a time
-      d.turn=setInterval(()=>{if(true)return;const ids=d.fan.filter(u=>u!=='__gap');
-        if(d.zone==='pile'&&d.c>0){d.c--;rustle();carry(d.ev);}else if(d.zone==='far'&&ids.length-d.c>fanN){d.c++;rustle();carry(d.ev);}},520);}
-    else{d.keys=[...all.querySelectorAll('.rk-st.ch')].map(x=>x.dataset.g);d.fly=d.el.cloneNode(true);d.fly.classList.add('rk-fly');Object.assign(d.fly.style,{left:d.r.left+'px',top:d.r.top+'px',width:d.r.width+'px',height:d.r.height+'px'});
-      board.appendChild(d.fly);d.el.classList.add('rk-place');d.rects=null;}}
-  function carry(ev){const d=drag,dx=ev.clientX-d.x0,dy=ev.clientY-d.y0;if(d.sheet){const tr=trash.getBoundingClientRect();trash.classList.toggle('over',ev.clientX>=tr.left-20&&ev.clientX<=tr.right+20&&ev.clientY>=tr.top-30&&ev.clientY<=tr.bottom+20);}
-    if(!d.sheet){d.fly.style.transform=`translate(${dx}px,${dy}px) rotate(2deg) scale(1.04)`;d.fly.style.setProperty('--ox',(-(d.r.left+dx)).toFixed(1)+'px');d.fly.style.setProperty('--oy',(-(d.r.top+dy)).toFixed(1)+'px');
-      // the stacks' places are measured once per change, not on every move (it lagged)
-      if(!d.rects)d.rects=[...all.querySelectorAll('.rk-st.ch')].filter(x=>x!==d.el).map(x=>({x,r:x.getBoundingClientRect()}));
-      const t=d.rects.find(o=>ev.clientX>=o.r.left&&ev.clientX<=o.r.right&&ev.clientY>=o.r.top&&ev.clientY<=o.r.bottom);if(!t)return;
-      const after=ev.clientX>t.r.left+t.r.width/2,ref=after?t.x.nextSibling:t.x;if(ref===d.el||ref===d.el.nextSibling)return;flip([...all.querySelectorAll('.rk-st')],()=>all.insertBefore(d.el,ref));d.rects=null;return;}
-    const s=d.r.width/desk.paper.width*1.04;d.el.style.transformOrigin='0 0';place(d.el,{x:d.r.left+dx,y:d.r.top+dy,r:3,s},{now:true});
-    const tab=document.elementsFromPoint(ev.clientX,ev.clientY).find(x=>x.classList?.contains('rk-tab'));tabs.querySelectorAll('.rk-tab.over').forEach(x=>{if(x!==tab)x.classList.remove('over');});
-    d.overTab=!!tab;if(tab){d.zone='';if(tab.classList.contains('ch')&&tab.dataset.g!==G.key&&!tab.classList.contains('over')){tab.classList.add('over');clearTimeout(d.dwell);d.dwell=setTimeout(()=>switchUnderHand(tab.dataset.g),650);}return;}
-    clearTimeout(d.dwell);
-    const ids=d.fan.filter(u=>u!=='__gap'),P=desk.paper;let best=d.at,bd=1e9;d.zone='';
-    /* v315: the nearest place in the solitaire (the chapter's opening stays first) */
-    const gn=gridN(ids.length+1);for(let k=G?.kind==='chapter'?1:0;k<=ids.length;k++){const p=gslot(k,gn),cx=p.x+P.width*p.s/2,cy=p.y+P.height*p.s/2,dd=Math.hypot(cx-ev.clientX,(cy-ev.clientY)*1.2);if(dd<bd){bd=dd;best=k;}}
-    if(best!==d.at||d.fan.indexOf('__gap')!==best){d.at=best;ids.splice(best,0,'__gap');d.fan=ids;layFan();}}
-  function switchUnderHand(key){const d=drag;if(!d)return;const g=groups().find(x=>x.key===key);if(!g)return;rustle();
-    live().forEach(el=>{if(el!==d.el)retire(el);});view={key};G=g;order=g.sheets.map(x=>x.p.uid);
-    g.sheets.forEach((x,k)=>{const el=document.createElement('div');el.className='rk-sh';el.dataset.u=x.p.uid;el.dataset.s=x.s.id;el.dataset.k=k;el.innerHTML=sheetHtml(x,k);el.style.opacity=0;fan.appendChild(el);place(el,slot(fanN+1),{now:true});});
-    fan.getBoundingClientRect();d.fan=[...order,'__gap'];d.at=order.length;d.c=Math.max(0,order.length-1);renderTabs();setBarTitle();layFan();}
-  function drop(ev){const d=drag;clearTimeout(d.dwell);clearInterval(d.turn);tabs.classList.remove('drop');trash.classList.remove('on','over');
-    if(d.sheet&&G&&G.key===d.fromKey){const tr=trash.getBoundingClientRect();if(ev.clientX>=tr.left-20&&ev.clientX<=tr.right+20&&ev.clientY>=tr.top-30&&ev.clientY<=tr.bottom+20){drag=null;d.el.classList.remove('rk-carried');d.el.style.transformOrigin='';
-      order=d.fan.filter(u=>u!=='__gap');order.splice(Math.max(0,d.fan.indexOf('__gap')),0,d.uid);removeSheet(d.uid,d.el);return;}}
-    if(!d.sheet){const r=d.el.getBoundingClientRect();d.fly.style.transition='transform .32s cubic-bezier(.2,.8,.3,1)';d.fly.style.transform=`translate(${r.left-d.r.left}px,${r.top-d.r.top}px)`;
-      setTimeout(()=>{d.fly.remove();d.el.classList.remove('rk-place');lightAll();drag=null;const keys=[...all.querySelectorAll('.rk-st.ch')].map(x=>x.dataset.g);
-        if(keys.join()!==d.keys.join())reorderChapters(keys,d.keys);},330);return;}
-    const tab=document.elementsFromPoint(ev.clientX,ev.clientY).find(x=>x.classList?.contains('rk-tab')&&x.classList.contains('ch'));
-    const fromG=groups().find(g=>g.key===d.fromKey),uid=d.uid;let at=d.fan.indexOf('__gap');drag=null;d.el.classList.remove('rk-carried');
-    if(tab&&tab.dataset.g!==G.key){
-      // let go on a chapter's plate: the sheet flies into it, small, and fades
-      const q=tab.getBoundingClientRect(),el=d.el,toG=groups().find(g=>g.key===tab.dataset.g);tab.classList.remove('over');
-      // v292: no folding (v290 folded it in two and in two again): it goes small into the plate and fades
-      const PP=null;if(PP){const r=el.getBoundingClientRect();let tx=null;try{tx=PP.sheetTex(el,r.width,r.height);}catch(_){}
-        el.dataset.u='';el.classList.add('gone');el.style.transition='none';el.style.opacity=0;setTimeout(()=>el.remove(),60);
-        PP.fold({tex:tx,rect:{left:r.left,top:r.top,width:r.width,height:r.height},to:q,bump:tab});}
-      else{el.dataset.u='';el.classList.add('gone');el.style.transition='transform .45s cubic-bezier(.4,0,.2,1),opacity .45s ease';
-        place(el,{x:q.left+q.width*.2,y:q.top+4,r:0,s:.06},{dur:460});el.style.opacity=0;setTimeout(()=>el.remove(),480);}
-      carryOver(uid,fromG,toG,-1,false);order=order.filter(u=>u!==uid);center=Math.min(center,Math.max(0,order.length-1));layFan();return;}
-    d.el.style.transformOrigin='';
-    if(G.key===d.fromKey){const ids=d.fan.filter(u=>u!=='__gap');ids.splice(at,0,uid);if(ids.join()===order.join()){layFan();return;}commitOrder(ids,uid);}
-    else carryOver(uid,fromG,G,at,true);}
-  const flip=(els,fn)=>{const r0=new Map(els.map(x=>[x,x.getBoundingClientRect()]));fn();if(els[0]?.classList.contains('rk-st')){all.classList.add('flipping');lightAll();clearTimeout(flip.t);flip.t=setTimeout(()=>all.classList.remove('flipping'),340);}
-    els.forEach(x=>{const a=r0.get(x),b=x.getBoundingClientRect();if(!a)return;const dx=a.left-b.left,dy=a.top-b.top;if(!dx&&!dy)return;x.animate([{translate:`${dx}px ${dy}px`},{translate:'0px 0px'}],{duration:320,easing:'cubic-bezier(.2,.8,.3,1)',composite:'add'});});};
-  function reorderChapters(keys,prev){send({action:'reorderChapters',ids:keys});offerUndo('Главы переставлены',()=>send({action:'reorderChapters',ids:prev}));}
-
-  // ——— the chapters' plates: a press opens the chapter; a plate carried up or down puts its chapter there
-  tabs.addEventListener('pointerdown',e=>{if(e.button!==0||busy||drag)return;const t=e.target.closest('.rk-tab');if(!t)return;e.preventDefault();
-    if(t.classList.contains('rk-tabnew')){view={key:'__newch'};send({action:'addChapter'});return;}
-    if(t.classList.contains('rk-taball')){back();return;}
-    tabDrag={t,y0:e.clientY,grab:e.clientY-t.getBoundingClientRect().top,moved:false,keys:[...tabs.querySelectorAll('.rk-tab.ch')].map(x=>x.dataset.g)};
-    const mv=ev=>{const d=tabDrag;if(!d||d.dead)return;if(!d.moved){if(Math.abs(ev.clientY-d.y0)<6)return;if(!t.classList.contains('ch')){d.dead=true;return;}d.moved=true;t.classList.add('held');tabs.classList.add('sorting');}
-      d.ev=ev;if(!d.raf)d.raf=requestAnimationFrame(()=>{d.raf=0;if(tabDrag===d)sortTab(d.ev);});};
-    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);const d=tabDrag;tabDrag=null;if(!d)return;
-      if(!d.moved){if(ev.type==='pointerup'&&!d.dead&&t.dataset.g!==G?.key)openChapter(t.dataset.g);return;}
-      // the plate settles into its new place
-      const now=parseFloat(String(t.style.translate).split(' ')[1])||0;t.style.translate='';t.classList.remove('held');tabs.classList.remove('sorting');
-      t.animate([{translate:`0px ${now}px`},{translate:'0px 0px'}],{duration:280,easing:'cubic-bezier(.2,.8,.3,1)'});
-      const keys=[...tabs.querySelectorAll('.rk-tab.ch')].map(x=>x.dataset.g);
-      if(keys.join()!==d.keys.join()){reorderChapters(keys,d.keys);const k=t.dataset.g;litTab=k;t.classList.add('lit');setTimeout(()=>{if(litTab===k){litTab='';tabs.querySelector('.rk-tab.lit')?.classList.remove('lit');}},1400);}};
-    addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);});
-  function sortTab(ev){const d=tabDrag,t=d.t,box=tabs.getBoundingClientRect(),y=ev.clientY-d.grab;
-    // past the middle of which plate the carried one's middle has gone, it goes there; the others make way
-    const others=[...tabs.querySelectorAll('.rk-tab.ch')].filter(x=>x!==t);let ref=null;
-    for(const x of others){const r=x.getBoundingClientRect();if(y+t.offsetHeight/2<r.top+r.height/2){ref=x;break;}}
-    if(!ref)ref=others.length?others[others.length-1].nextElementSibling:null;
-    if(ref!==t&&ref!==t.nextElementSibling)flip(others,()=>tabs.insertBefore(t,ref));
-    t.style.translate=`0px ${(y-(box.top+t.offsetTop-tabs.scrollTop)).toFixed(1)}px`;}
-  // a press on the middle sheet: it is the writing sheet — the desk comes back round it
-  /* v315: a photo carried: let go over another sheet it goes there (at its end, or before the photo it is let go on); over a photo of
-     its own sheet it takes that place */
-  function photoDrag(e,im){const from=im.closest('.rk-sh'),r=im.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;let fly=null,over=null,overIm=null;
-    const mv=ev=>{if(!fly){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;fly=im.cloneNode();fly.className='rk-phfly';Object.assign(fly.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(fly);im.classList.add('rk-phaway');rustle();}
-      fly.style.transform=`translate(${ev.clientX-x0}px,${ev.clientY-y0}px) rotate(3deg) scale(1.6)`;
-      const hit=document.elementsFromPoint(ev.clientX,ev.clientY);const sh=hit.find(x=>x.classList?.contains('rk-sh')&&!x.classList.contains('gone'));const oi=hit.find(x=>x.tagName==='IMG'&&x.closest?.('.rk-phs')&&x!==im);
-      if(over!==sh){over?.classList.remove('rk-phover');over=sh||null;if(over&&over!==from)over.classList.add('rk-phover');}
-      if(overIm!==oi){overIm?.classList.remove('rk-phat');overIm=oi||null;overIm?.classList.add('rk-phat');}};
-    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);over?.classList.remove('rk-phover');overIm?.classList.remove('rk-phat');im.classList.remove('rk-phaway');
-      if(!fly){openSheet(from);return;}fly.remove();if(ev.type!=='pointerup'||!over)return;
-      const toIndex=overIm&&overIm.closest('.rk-sh')===over?+overIm.dataset.i:undefined;
-      if(over===from&&toIndex==null)return;
-      send({action:'movePhoto',fromPageUid:from.dataset.u,toPageUid:over.dataset.u,photoId:im.dataset.ph,...(toIndex!=null?{toIndex}:{})});shine(over.dataset.u);};
-    addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);}
-  function openSheet(el){activeUid=el.dataset.u;send({action:'select',sectionId:el.dataset.s,pageUid:el.dataset.u});setTimeout(()=>window.OCHERKI_SET_MODE?.('write'),60);}
-
-  // ——— coming and going, with as little change as can be: the writing sheet stays (the middle sheet is laid over it), the clean
-  // stack turns into the pile, «Так ляжет» and its keys go off to the right, the clock and the signature stay
-  // v256: one long soft glide, fading as it goes (it went in steps: an animation «added» to the element's own place cannot run on
-  // the graphics side, so every busy moment of the page stopped it); only the keys, which hold a place of their own, still add
-  // v277: the book's name plate rises up on its cords (it went off to the right) and comes down again on the way back
+  // ——— coming and going: «Так ляжет» and its keys go off to the right, the book's name plate rises up on its cords, and they come
+  // back the same way; one long soft glide, fading as it goes (only the keys, which hold a place of their own, add)
   const away=[['.wp-pane',1,false],['.wp-keys',1,true],['.ws-ttl','up',false]];let anims=[];
   function aside(on,ms){anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];
     away.forEach(([s,dx,add])=>document.querySelectorAll(s).forEach(el=>{const to=dx==='up'?'0px -190px':`${dx*42}vw 0px`,o=Math.min(1,+getComputedStyle(el).opacity||0);const kf=on?[{translate:'0px 0px',opacity:o},{translate:to,opacity:0}]:[{translate:to,opacity:0},{translate:'0px 0px',opacity:o}];
       try{anims.push(el.animate(kf,{duration:ms,easing:on?'cubic-bezier(.4,0,.6,1)':'cubic-bezier(.22,.7,.3,1)',fill:on?'forwards':'none',...(add?{composite:'add'}:{})}));}catch(_){}
-      // v296: the evening window's light on «Так ляжет» stays where it is in the room as the sheet goes and comes (it went with the
-      // sheet, and showed a white edge as it came): the same move backwards, on the compositor, and its follower rests meanwhile
+      // the evening window's light on «Так ляжет» stays where it is in the room as the sheet goes and comes: the same move backwards,
+      // on the compositor, and its follower rests meanwhile
       if(s==='.wp-pane'){const pg=el.querySelector('.wp-page');if(pg){const x=parseFloat(pg.style.getPropertyValue('--wpx'))||0,y=parseFloat(pg.style.getPropertyValue('--wpy'))||0,D=dx*.42*innerWidth,a0=`${x}px ${y}px`,a1=`${x-D}px ${y}px`;
         try{anims.push(pg.animate(on?[{backgroundPosition:a0},{backgroundPosition:a1}]:[{backgroundPosition:a1},{backgroundPosition:a0}],{duration:ms,easing:on?'cubic-bezier(.4,0,.6,1)':'cubic-bezier(.22,.7,.3,1)',fill:on?'forwards':'none',pseudoElement:'::before'}));}catch(_){}
-        /* it rests all the while the sheet is away, so it is where it was when the sheet comes back */H.classList.add('oc-wp-still');clearTimeout(aside.t);if(!on)aside.t=setTimeout(()=>H.classList.remove('oc-wp-still'),ms+60);}}}));}
-  function setBarTitle(){const t=bar()?.querySelector('.t b');if(!t)return;t._h='';
-    // short, so it stands whole in the bar's middle (the plate over the pile says where we are in the chapter)
-    // v266: in a chapter the bar also offers the way up to all the chapters, plainly (it was found only by «‹» or the plate): a key
-    // of its own beside the name (inside the name it was cut off with it)
-    const h=HY.isOn()?`<span class="up">Рукопись</span>`:view&&G?`<span class="up">Рукопись</span> · <i>${esc(G.kind==='chapter'?`${G.word} · ${G.name}`:G.word)}</i>`:`<span class="up">Рукопись</span> · <i>все главы</i>`;if(window.__ocFadeHtml)window.__ocFadeHtml(t,h);else if(t.innerHTML!==h)t.innerHTML=h;
-    const box=t.parentElement;let k=box.querySelector(':scope>.rk-allk');
-    if(view&&G){if(!k){k=document.createElement('button');k.type='button';k.className='rk-allk';k.title='Все главы рукописи стопками';
-        k.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1"/><rect x="13.5" y="4" width="7" height="7" rx="1"/><rect x="3.5" y="14" width="7" height="7" rx="1"/><rect x="13.5" y="14" width="7" height="7" rx="1"/></svg>все главы';box.appendChild(k);
-        let seen=false;try{seen=localStorage.getItem('ocherkiAllSeen')==='1';}catch(_){}if(!seen)k.classList.add('rk-hint');}}
-    else k?.remove();}
-  // the key «все главы» in the bar (pressed — the chapter goes into its stack among all the others)
-  document.addEventListener('click',e=>{const k=e.target.closest?.('.rk-allk');if(!k||!isOpen)return;e.preventDefault();e.stopPropagation();try{localStorage.setItem('ocherkiAllSeen','1');}catch(_){}back();},true);
-  function open(){if(isOpen||busy)return;busy=true;isOpen=true;fanHold=false;want=0;scroll=0;measureDesk();
+        H.classList.add('oc-wp-still');clearTimeout(aside.t);if(!on)aside.t=setTimeout(()=>H.classList.remove('oc-wp-still'),ms+60);}}}));}
+  function setBarTitle(){const t=bar()?.querySelector('.t b');if(!t)return;t._h='';const h='<span class="up">Рукопись</span>';if(window.__ocFadeHtml)window.__ocFadeHtml(t,h);else if(t.innerHTML!==h)t.innerHTML=h;}
+  function open(){if(isOpen||busy)return;busy=true;isOpen=true;measureDesk();
     send({action:'flush'});send({action:'requestState'});
-    // the sheet being written is asked of the editor itself (the message about it may not have come yet)
+    // the sheet being written is asked of the editor itself (the message about it may not have come yet), or the sheet the book was
+    // open on, given just before
     try{const u=frame()?.contentWindow?.currentPage?.()?.uid;if(u)activeUid=u;}catch(_){}
-    // (or the sheet the book was open on, given just before)
     if(preset){activeUid=preset;preset='';}
-    const g=gOf(activeUid);view=g?{key:g.key,focus:activeUid}:null;
-    // v288: the editor's sheets fanned at the right of its sheet fold back under it as «Рукопись» opens (they vanished at once)
-    try{const W=frame()?.contentWindow;W?.foldSectionStack?.(()=>{});}catch(_){}
-    tabsCascade=true;document.querySelectorAll('#editorPaperWrap .editor-paper').forEach(pp=>{try{pp.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'}).onfinish=a=>setTimeout(()=>{try{a.target?.cancel?.();}catch(_){}},400);}catch(_){}});H.classList.add('rk-on');aside(true,950);window.__ocStackUnder?.(true,620);
-    // v277: on the stack's plate (it stays) the chapter's words come in softly as the stack's words go
-    try{plate.animate([{opacity:0},{opacity:1}],{duration:520,delay:180,easing:'ease-out',fill:'backwards'});}catch(_){}
-    
-    if(view){chEl.classList.add('on');all.classList.remove('on');fanHold=true;renderFan(false,true,true);setTimeout(()=>{fanHold=false;if(isOpen&&G)layFan();},620);}else{chEl.classList.remove('on');all.classList.add('on');renderAll();}
-    H.classList.add('rk-shown');
-    // the desk's own sheet and stack are put away once the middle sheet and the pile lie over them
+    // the editor's sheets fanned at the right of its sheet fold back under it
+    try{frame()?.contentWindow?.foldSectionStack?.(()=>{});}catch(_){}
+    document.querySelectorAll('#editorPaperWrap .editor-paper').forEach(pp=>{try{pp.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'}).onfinish=a=>setTimeout(()=>{try{a.target?.cancel?.();}catch(_){}},400);}catch(_){}});
+    H.classList.add('rk-on');aside(true,950);window.__ocStackUnder?.(true,620);
+    HY.show(activeUid||'');setBarTitle();H.classList.add('rk-shown');
+    // the desk's own sheet and stack are put away once the spreads lie over them
     setTimeout(()=>{H.classList.add('rk-hide');shell.classList.add('is-manuscript');busy=false;},380);}
-  // v277: closed for the book (toBook), the desk's things stay away — the book takes them on (they came back for a moment and went
-  // again: the left plate lingered, the move jerked)
-  // v287: on the way to the book the fan gathers under the middle sheet and the chapters' plates fold away first; the middle sheet
-  // stays, and goes off to the left as the book comes in (close(true) then) — as the editor's desk does (it faded out whole, its
-  // middle sheet blinking)
-  // v290: from all the chapters to the book: the stacks come together in the middle, one under another, as a book is gathered —
-  // each a moment after the one before — and the pile goes up under the bar; the book then comes in from the right as it does.
-  // It returns how long that takes (the book waits for it)
-  let allGone=[];
-  // v291: the stacks of all the chapters seen are lifted out of their scrolling place (it cut them off at its edge) into a layer of
-  // their own over the desk; they come together in the middle of where they lay, one after another, rest there a moment as one pile,
-  // and go up slowly under the bar
-  let gLayer=null;
-  function gatherAll(){const AR=all.getBoundingClientRect(),st=[...all.querySelectorAll('.rk-st')].filter(el=>{const r=el.getBoundingClientRect();return r.width&&r.bottom>Math.max(0,AR.top)&&r.top<Math.min(innerHeight,AR.bottom);});if(!st.length)return 0;
-    const t=desk.bar?desk.bar.bottom:120,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const R=st.map(el=>el.getBoundingClientRect()),x0=Math.min(...R.map(r=>r.left)),x1=Math.max(...R.map(r=>r.right)),y0=Math.min(...R.map(r=>r.top)),y1=Math.max(...R.map(r=>r.bottom));
-    const cx=(x0+x1)/2,cy=Math.max(t+R[0].height*.45+30,(y0+y1)/2);
-    gLayer?.remove();gLayer=document.createElement('div');gLayer.className='rk-glayer';gLayer.setAttribute('aria-hidden','true');
-    gLayer.style.cssText=`position:fixed;inset:0;pointer-events:none;z-index:2147483000;-webkit-mask-image:linear-gradient(to bottom,transparent ${t-6}px,#000 ${t+14}px);mask-image:linear-gradient(to bottom,transparent ${t-6}px,#000 ${t+14}px)`;
-    document.body.appendChild(gLayer);
-    const T1=still?0:430,gap=still?0:30,hold=still?0:220,T2=still?0:640;/* v300: about half as long (it went on for up to three seconds) */let k=0;const items=[];
-    st.forEach((el,n)=>{if(el.classList.contains('rk-new'))return;const r=R[n],c=el.cloneNode(true);c.classList.add('rk-gcl');
-      Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0',transform:'none',translate:'none',zIndex:String(200-k)});/* v297: its evening light read from where it lay (the copy is out of the stacks' room: it took the screen's corner, bright) */{const cs=getComputedStyle(el);/* v301: and the night lamp's picture, which the stacks' room gives them (without it the copy came up bright at night) */['--ox','--oy','--ax','--ay','--rk-beam','--ws-shade'].forEach(v=>{const x=cs.getPropertyValue(v);if(x)c.style.setProperty(v,x.trim());});}gLayer.appendChild(c);items.push([c,r,k++]);el.style.visibility='hidden';});
-    try{allGone.push(all.animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-in',fill:'forwards'}));}catch(_){}
-    const n=items.length,T=T1+gap*Math.max(0,n-1)+hold+T2;
-    items.forEach(([c,r,i])=>{const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),rot=((i*37)%7-3)*.7,ey=t-r.height*.5-60-(r.top+r.height/2);
-      const a0=i*gap/T,a1=(i*gap+T1)/T,b0=(T-T2)/T,mid=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot}deg) scale(.8)`;
-      try{c.animate([{transform:'none',offset:0},{transform:'none',offset:a0,easing:'cubic-bezier(.45,.05,.3,1)'},{transform:mid,offset:a1},{transform:mid,offset:b0,easing:'cubic-bezier(.5,0,.4,1)'},
-        {transform:`translate(${dx.toFixed(1)}px,${ey.toFixed(1)}px) rotate(${(rot*.3).toFixed(2)}deg) scale(.72)`,offset:1}],{duration:T,fill:'forwards'});}catch(_){}
-      /* v302: the room's light stays in the room as the stack flies (it carried the light of where it lay: the front one from the dark
-         corner came to the lamp still dark) */
-      try{const cs=getComputedStyle(c),ox=parseFloat(cs.getPropertyValue('--ox'))||0,oy=parseFloat(cs.getPropertyValue('--oy'))||0,O=(x,y)=>({'--ox':(ox-x).toFixed(1)+'px','--oy':(oy-y).toFixed(1)+'px'});
-        c.animate([{...O(0,0),offset:0},{...O(0,0),offset:a0,easing:'cubic-bezier(.45,.05,.3,1)'},{...O(dx,dy),offset:a1},{...O(dx,dy),offset:b0,easing:'cubic-bezier(.5,0,.4,1)'},{...O(dx,ey),offset:1}],{duration:T,fill:'forwards'});}catch(_){}});
-    return T+60;}
-  function ungatherAll(){allGone.forEach(a=>{try{a.cancel();}catch(_){}});allGone=[];gLayer?.remove();gLayer=null;all.querySelectorAll('.rk-st').forEach(el=>{el.style.visibility='';el.style.zIndex='';el.style.transformOrigin='';});all.style.removeProperty('mask-image');all.style.removeProperty('-webkit-mask-image');}
-  function gather(){if(!isOpen)return 0;let gd=HY.gather()||0;if(!view&&all.classList.contains('on'))gd=gatherAll();fanHold=true;live().forEach(el=>{if(!el.classList.contains('mid')){place(el,slot(0));el.style.opacity=0;}});blank.style.opacity=0;
-    {const tb=tabs.getBoundingClientRect(),vis=[...tabs.querySelectorAll('.rk-tab')].filter(t=>{const r=t.getBoundingClientRect();return r.bottom>tb.top&&r.top<tb.bottom;}).reverse();
-      vis.forEach((t,i)=>{try{t.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -14px'}],{duration:260,delay:Math.min(i,12)*28,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});}catch(_){}});}
-    try{plate.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'});}catch(_){}return gd;}
-  function ungather(){if(!isOpen)return;ungatherAll();fanHold=false;[...tabs.querySelectorAll('.rk-tab'),plate].forEach(t=>t.getAnimations().forEach(x=>{try{x.cancel();}catch(_){}}));live().forEach(el=>{el.style.opacity='';});blank.style.opacity='';layFan();}
-  // and the middle sheet goes off to the left (the book coming in from the right meanwhile)
-  function slideAway(ms){HY.slide(ms);try{const a=fan.animate([{translate:'0px 0px'},{translate:'-100vw 0px'}],{duration:ms||760,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards',composite:'add'});setTimeout(()=>{try{a.cancel();}catch(_){}},(ms||760)+1400);}catch(_){}}
+  function gather(){return isOpen?HY.gather()||0:0;}
+  function ungather(){}
+  // the spreads go off to the left (the book coming in from the right meanwhile)
+  function slideAway(ms){HY.slide(ms);}
   /* v325: a sheet opened by name (an empty episode, a blank) is the one the editor shows — not the spread chosen at the right */
   let pickAt=0;
-  function close(toBook){window.__msFlying=false;if(!isOpen)return;isOpen=false;/* v317: the spread chosen in «Рукопись» is the editor's sheet */if(toBook!==true&&HY.isOn()&&HY.moved()&&performance.now()-presetAt>4000&&performance.now()-pickAt>3000){/* v346: only when another spread was chosen here (a part's spread gave the editor the chapter's sheet beside it) */const o=HY.sheet();if(o?.pageUid&&o.pageUid!==activeUid){activeUid=o.pageUid;send({action:'select',sectionId:o.sectionId,pageUid:o.pageUid});}}let hgD=0;(()=>{/* v318: to the editor too the little spreads gather into one pile and go up *//* v379: behind the shut curtains nothing is played — the little spreads are not gathered (it measured every one of them, unseen) */const hg=toBook===true||window.__ocDrapeShut?0:HY.gather();hgD=Math.max(0,(hg||0)-300);HY.hide(toBook===true?1150:Math.max(420,hg+80));})();const gone=fanHold&&toBook===true;/* v287: gathered already (gather): its plates are not shown again to fade */document.querySelectorAll('.rk-allk').forEach(k=>{try{const a=k.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});a.onfinish=()=>k.remove();}catch(_){k.remove();}});undoEl.classList.remove('on');
-    if(!view&&all.classList.contains('on')&&!gone){all.animate([{opacity:1,translate:'0px 0px',scale:1},{opacity:0,translate:'0px 40px',scale:.97}],{duration:520,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards'});
-      setTimeout(()=>all.getAnimations().forEach(a=>a.cancel()),1100);}
-    // the fan goes back under the middle sheet, the desk's sheet and stack come back under the middle sheet and the pile, then
-    // these fade, and «Так ляжет» comes back from the right
-    live().forEach(el=>{if(!el.classList.contains('mid')){place(el,slot(0));el.style.opacity=0;}});blank.style.opacity=0;
-    // v291: on the way to the book the writing desk stays hidden until the book has taken the screen (its sheet and its left plate
-    // stood there a moment as the book came in)
-    shell.classList.remove('is-manuscript');if(toBook===true){const t0=performance.now();const unhide=()=>{if(isOpen)return;const D=window.OCHERKI_DESKBOOK;let up=false;try{up=D?.isOpen?.()&&!D.state?.().busy;}catch(_){}if(!up&&H.classList.contains('bk-on')&&performance.now()-t0<30000){setTimeout(unhide,250);return;}setTimeout(()=>{if(!isOpen)H.classList.remove('rk-hide');},1300);};setTimeout(unhide,400);}else{/* v320: the writing sheet comes only once all has gone in under the plate */const pps=[...document.querySelectorAll('#editorPaperWrap .editor-paper')];pps.forEach(pp=>{try{pp.animate([{opacity:0,translate:'0 -40px'},{opacity:1,translate:'0 0'}],{duration:620,delay:hgD+120,easing:'cubic-bezier(.22,.75,.25,1)',fill:'backwards'});}catch(_){}});H.classList.remove('rk-hide');}
-    // v256: the chapters' plates fold away as they came, one after another, from the lowest seen up
-    if(!gone){const tb=tabs.getBoundingClientRect(),vis=[...tabs.querySelectorAll('.rk-tab')].filter(t=>{const r=t.getBoundingClientRect();return r.bottom>tb.top&&r.top<tb.bottom;}).reverse();
-      vis.forEach((t,i)=>{try{t.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -14px'}],{duration:260,delay:Math.min(i,12)*28,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});}catch(_){}});}
-      {setTimeout(()=>tabs.querySelectorAll('.rk-tab').forEach(t=>t.getAnimations().forEach(a=>a.cancel())),1400);}
-    if(gone)setTimeout(()=>{try{plate.getAnimations().forEach(x=>x.cancel());}catch(_){}},1700);else try{plate.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>{setTimeout(()=>{try{plate.getAnimations().forEach(x=>x.cancel());}catch(_){}},1400);};}catch(_){}
-    setTimeout(()=>{H.classList.remove('rk-shown');if(toBook!==true){aside(false,950);window.__ocStackBack?.();window.__ocStackUnder?.(false,900);/* v288: and come out again as they went */setTimeout(()=>{try{frame()?.contentWindow?.revealSectionStackCascade?.();}catch(_){}},380);}setTimeout(()=>{if(toBook===true){anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];/* v288: the editor's sheets are back in their fan under the book (unseen) */setTimeout(()=>{try{frame()?.contentWindow?.revealSectionStackCascade?.();}catch(_){}},900);}H.classList.remove('rk-on');live().forEach(el=>el.remove());view=null;G=null;setTimeout(ungatherAll,700);},520);},420+hgD);}
+  function close(toBook){window.__msFlying=false;if(!isOpen)return;isOpen=false;
+    /* v317: the spread chosen in «Рукопись» is the editor's sheet — v346: only when another spread was chosen here */
+    if(toBook!==true&&HY.isOn()&&HY.moved()&&performance.now()-presetAt>4000&&performance.now()-pickAt>3000){const o=HY.sheet();if(o?.pageUid&&o.pageUid!==activeUid){activeUid=o.pageUid;send({action:'select',sectionId:o.sectionId,pageUid:o.pageUid});}}
+    /* v318: to the editor the little spreads gather into one pile and go up; v379: behind the shut curtains nothing is played */
+    const hg=toBook===true||window.__ocDrapeShut?0:HY.gather(),hgD=Math.max(0,(hg||0)-300);HY.hide(toBook===true?1150:Math.max(420,hg+80));undoEl.classList.remove('on');
+    shell.classList.remove('is-manuscript');
+    // v291: on the way to the book the writing desk stays hidden until the book has taken the screen
+    if(toBook===true){const t0=performance.now();const unhide=()=>{if(isOpen)return;const D=window.OCHERKI_DESKBOOK;let up=false;try{up=D?.isOpen?.()&&!D.state?.().busy;}catch(_){}if(!up&&H.classList.contains('bk-on')&&performance.now()-t0<30000){setTimeout(unhide,250);return;}setTimeout(()=>{if(!isOpen)H.classList.remove('rk-hide');},1300);};setTimeout(unhide,400);}
+    else{/* v320: the writing sheet comes only once all has gone in under the plate */document.querySelectorAll('#editorPaperWrap .editor-paper').forEach(pp=>{try{pp.animate([{opacity:0,translate:'0 -40px'},{opacity:1,translate:'0 0'}],{duration:620,delay:hgD+120,easing:'cubic-bezier(.22,.75,.25,1)',fill:'backwards'});}catch(_){}});H.classList.remove('rk-hide');}
+    setTimeout(()=>{H.classList.remove('rk-shown');
+      if(toBook!==true){aside(false,950);window.__ocStackBack?.();window.__ocStackUnder?.(false,900);setTimeout(()=>{try{frame()?.contentWindow?.revealSectionStackCascade?.();}catch(_){}},380);}
+      setTimeout(()=>{if(toBook===true){anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];/* v288: the editor's sheets are back in their fan under the book (unseen) */setTimeout(()=>{try{frame()?.contentWindow?.revealSectionStackCascade?.();}catch(_){}},900);}H.classList.remove('rk-on');},520);},420+hgD);}
   // ——— v316/v317: «Рукопись» as the book's own pages (the fan and the solitaire are gone). At the left every spread of the book in
   // little, three or four in a row, scrolled by the wheel (no bar: the edge that has more fades by as much as is hidden there); at the
   // right the chosen spread, large, as the book lays it. Over a little spread the hand chooses by where it rests: its left third — the
@@ -1131,7 +665,7 @@
     function show(focusUid,how){clearTimeout(hide.gc);const was=on;on=true;/* v347: the column of little spreads keeps to its frame again (going into all the chapters left it open: the rows ran out over the mats until another way back closed it) */if(!arrKids){left.style.overflow='';left.style.clipPath='';}if(!was)[cap,openB,lfL,lfR].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));/* v321: nothing of it is seen before it comes (the plate showed, went, and came again; the rows stood up by the keys) */if(!was)[plate,grid,fs,cp,spEl,cap,openB,lfL,lfR].forEach(x=>x.style.visibility='hidden');el.classList.add('on');measure();
       const early=!was&&typeof how!=='function'&&!(H.classList.contains('bk-on')||H.classList.contains('bk-closing')||how==='book');if(early)comeEarly();
       const fromBook=!was&&(H.classList.contains('bk-on')||H.classList.contains('bk-closing')||how==='book');
-      const go=()=>{if(!on)return;build();/* v329: the book not laid out yet (its fonts still coming) — try again shortly (the Рукопись stayed empty, «пока пусто») */if(!n&&secs().some(x=>x.type==='chapter'&&(x.pages||[]).some(q=>String(q.text||'').trim()||(q.photos||[]).length))&&(go.t=(go.t||0)+1)<25){setTimeout(go,600);return;}go.t=0;let k=0;if(focusUid){const s=sheetSpreads(focusUid);if(s.length)k=s[0];else{/* v324: any sheet — the title, the dedication, a part — is found too (from the title page the Рукопись opened on the cover) */const sec=secs().find(x=>(x.pages||[]).some(q=>(q.uid||q.id)===focusUid));const f=info.find(x=>x.pg.some(p=>p&&p.owner?.pageUid===focusUid))||(sec?info.find(x=>x.pg.some(p=>p&&p.sid===sec.id&&p.kind===sec.type)):null)||info.find(x=>x.pg.some(p=>p&&p.any?.pageUid===focusUid))||(sec?info.find(x=>x.pg.some(p=>p&&p.sid===sec.id)):null);if(f)k=f.i;/* v346: the sheet not in the laid-out book yet (it was just chosen in the editor) — look again shortly, not open on the cover */else if((go.f=(go.f||0)+1)<8){setTimeout(go,250);return;}}}else if(view?.key){const f=info.find(x=>x.sid===view.key);if(f)k=f.i;}go.f=0;
+      const go=()=>{if(!on)return;build();/* v329: the book not laid out yet (its fonts still coming) — try again shortly (the Рукопись stayed empty, «пока пусто») */if(!n&&secs().some(x=>x.type==='chapter'&&(x.pages||[]).some(q=>String(q.text||'').trim()||(q.photos||[]).length))&&(go.t=(go.t||0)+1)<25){setTimeout(go,600);return;}go.t=0;let k=0;if(focusUid){const s=sheetSpreads(focusUid);if(s.length)k=s[0];else{/* v324: any sheet — the title, the dedication, a part — is found too (from the title page the Рукопись opened on the cover) */const sec=secs().find(x=>(x.pages||[]).some(q=>(q.uid||q.id)===focusUid));const f=info.find(x=>x.pg.some(p=>p&&p.owner?.pageUid===focusUid))||(sec?info.find(x=>x.pg.some(p=>p&&p.sid===sec.id&&p.kind===sec.type)):null)||info.find(x=>x.pg.some(p=>p&&p.any?.pageUid===focusUid))||(sec?info.find(x=>x.pg.some(p=>p&&p.sid===sec.id)):null);if(f)k=f.i;/* v346: the sheet not in the laid-out book yet (it was just chosen in the editor) — look again shortly, not open on the cover */else if((go.f=(go.f||0)+1)<8){setTimeout(go,250);return;}}}go.f=0;
         /* v329: back from the book — the spread the book was open at (it opened the sheet's first spread, an old one) */if(fromBook&&Number.isInteger(window.__ocherkiBookAt)&&window.__ocherkiBookAt<n){k=window.__ocherkiBookAt;}window.__ocherkiBookAt=null;
         if(typeof how==='number')k=how;choose(k,false);shownK=k;const s=slotOf(kOf[k]??0);off=goal=Math.max(0,Math.min(offMax,s.y-geo.rh));paintScroll();
         if(!was)arrive(fromBook,typeof how==='function'?how:null);
@@ -1165,12 +699,6 @@
       return Math.min(up+420,1100);}
     // v320: to the book the same way as to the editor — everything goes in under the plate, and the plate up under the bar
     function slide(ms){el.classList.remove('hy-tron','hy-vron');if(!on||gathered)return 0;sliding=true;return gather();}
-    // into all the chapters: each little spread flies into its chapter's stack (the stacks' places are given)
-    function toStacks(rectOf,ms){el.classList.remove('hy-tron','hy-vron');if(!on)return;gathered=true;const kids=[...grid.children],L=left.getBoundingClientRect();
-      kids.forEach((t,k)=>{const it=items[k],x=it?.t==='sp'?info[it.i]:null,g=rectOf(x?.sid||(it?.sec?.id)||'',x?.i),r=t.getBoundingClientRect();if(!g||r.bottom<L.top-20||r.top>L.bottom+20){t.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'});return;}
-        const dx=g.left+g.width/2-(r.left+r.width/2),dy=g.top+g.height/2-(r.top+r.height/2),s=Math.min(1,g.width/r.width);
-        t.animate([{transform:'none',opacity:1},{opacity:1,offset:.75},{transform:`translate(${dx}px,${dy}px) scale(${s})`,opacity:0}],{duration:ms||680,delay:Math.min(k,24)*14,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'});});
-      left.style.webkitMaskImage='none';left.style.maskImage='none';left.style.overflow='visible';right.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});plate.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});fs.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});cp.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'});kite.classList.remove('on');if(hintEl)hintEl.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'});}
     addEventListener('message',e=>{const d=e.data||{};if(d.type==='OCHERKI_STRUCTURE_STATE'&&pend){clearTimeout(relaid.t);relaid.t=setTimeout(relaid,80);}});
     addEventListener('resize',()=>{if(on){measure();layout();lightBig();}});
     addEventListener('keydown',e=>{if(!on||carryD||pc||/^(INPUT|TEXTAREA)$/.test(e.target?.tagName||''))return;if(e.key==='ArrowRight')leaf(1);else if(e.key==='ArrowLeft')leaf(-1);else if(e.key==='Enter')toEditor();});
@@ -1259,7 +787,7 @@
     function fsPartAt(d,x){const all=[...fsIn.children].filter(c=>c!==d.card),cs=all.filter(c=>c.dataset.i!=null),w=(d.card.offsetWidth||80)+12;
       let k=cs.findIndex(c=>{const r=c.getBoundingClientRect(),t=parseFloat(c.style.translate)||0;return x<r.left-t+r.width/2;});if(k<0)k=cs.length;if(d.reord&&d.reord.k===k)return;
       const from=k<cs.length?all.indexOf(cs[k]):(cs.length?all.indexOf(cs[cs.length-1])+1:0);
-      all.forEach((c,q)=>{c.style.transition='translate .38s cubic-bezier(.22,.75,.25,1)';c.style.translate=q>=from?w+'px 0':'';});fsIn.style.paddingRight=w+4+'px';d.reord={k,before:cs[k]||null,after:cs[k-1]||null,w};}
+      all.forEach((c,q)=>{c.style.transition='translate .38s cubic-bezier(.22,.75,.25,1)';c.style.translate=q>=from?w+'px var(--fc-y,0px)':'';/* v397: the card keeps its own height in the row as it makes way (in the vitrine it dropped 12px) */});fsIn.style.paddingRight=w+4+'px';d.reord={k,before:cs[k]||null,after:cs[k-1]||null,w};}
     function fsUnpartAt(d,now){d.reord=null;[...fsIn.children].forEach(c=>{if(now)c.style.transition='none';c.style.translate='';if(now)requestAnimationFrame(()=>c.style.transition='');});fsIn.style.paddingRight='';}
     function fsUnpartOut(now){if(!fsGapAt&&!now)return;fsGapAt=null;[...fsIn.children].forEach(c=>{if(now)c.style.transition='none';c.style.translate='';if(now)requestAnimationFrame(()=>c.style.transition='');});fsIn.style.paddingRight='';}
     function fsGapRect(){if(!fsGapAt)return null;const r=fsIn.getBoundingClientRect(),ih=fsIn.querySelector('.hy-fc:not(.gone) img')?.getBoundingClientRect();return{left:r.left+(fsX-fsGoal)+fsGapAt.x,top:ih?ih.top:r.top,width:fsGapAt.w,height:ih?ih.height:80};}
@@ -1457,7 +985,12 @@
     /* v396: where the keys stand on the big spread — from the photo's upper corner; a photo narrower than the two keys has them under it, in the middle (they hung out past its edge, over the next page) */
     function phxAt(r,R,zs){const w=phx.offsetWidth,pw=r.width/zs;if(pw<w+20)return {under:true,L:Math.round((r.left-R.left)/zs+pw/2-w/2)+'px',T:Math.round((r.bottom-R.top)/zs+8)+'px'};
       return {under:false,L:Math.round((r.right-R.left)/zs-w-10)+'px',T:Math.round((r.top-R.top)/zs)+'px'};}
-    function phxShow(img,id,inBook){clearTimeout(phxT);const r=img.getBoundingClientRect(),R=el.getBoundingClientRect();if(!(r.width>24))return;const q=phRec(id);phxOn={img,id:String(id),inBook};
+    /* v397: a photograph cropped on its page reaches past the page's edge — the keys keep to the part of it that is seen (they hung in
+       the air above the spread, at the hidden edge) */
+    function seenRect(img){const r=img.getBoundingClientRect();let L=r.left,T=r.top,Rt=r.right,B=r.bottom;
+      for(const c of [img.closest('.page-canvas-host,.bd-page-mini'),img.closest('.hy-sp,.hy-big')||spEl]){if(!c)continue;const q=c.getBoundingClientRect();if(!q.width)continue;L=Math.max(L,q.left);T=Math.max(T,q.top);Rt=Math.min(Rt,q.right);B=Math.min(B,q.bottom);}
+      return Rt>L&&B>T?{left:L,top:T,right:Rt,bottom:B,width:Rt-L,height:B-T}:r;}
+    function phxShow(img,id,inBook){clearTimeout(phxT);const r=seenRect(img),R=el.getBoundingClientRect();if(!(r.width>24))return;const q=phRec(id);phxOn={img,id:String(id),inBook};
       phx.classList.toggle('locked',!!q?.locked);phx.classList.toggle('off',!inBook);phx.classList.toggle('is-night',plate.classList.contains('is-night'));phx.querySelector('.lk').title=q?.locked?'Открыть замочек':'Закрепить фото на этом листе';phx.querySelector('.rm').title=inBook?'Убрать из книги':'Удалить фото совсем';
       /* v329: on a card of the strip the two buttons ride on the card itself (they stood still while the card rose); on the big spread they sit at the photo's lower corner, clear of the «потяните» hint */
        const card=img.closest('.hy-fc');const was=phx.classList.contains('on')&&phxOn0===String(id);
@@ -1466,7 +999,7 @@
        if(!was){phx.classList.remove('on','swing');void phx.offsetWidth;phx.classList.add('on','swing');}phxOn0=String(id);
       /* v366: on the big spread the keys follow the photo every frame while they are seen (the spread could still move or grow after they came — they stayed hanging in the air above it) */
       if(!card||!fsIn.contains(card)){cancelAnimationFrame(phxShow.f);const track=()=>{if(!phxOn||phxOn.img!==img||!phx.classList.contains('on')||phx.classList.contains('in-card'))return;if(!img.isConnected){phxHide(true);return;}
-        const r2=img.getBoundingClientRect(),R2=el.getBoundingClientRect(),z2=(R2.width/el.offsetWidth)||1,{L,T}=phxAt(r2,R2,z2);if(phx.style.left!==L)phx.style.left=L;if(phx.style.top!==T)phx.style.top=T;phxShow.f=requestAnimationFrame(track);};phxShow.f=requestAnimationFrame(track);}}
+        const r2=seenRect(img),R2=el.getBoundingClientRect(),z2=(R2.width/el.offsetWidth)||1,{L,T}=phxAt(r2,R2,z2);if(phx.style.left!==L)phx.style.left=L;if(phx.style.top!==T)phx.style.top=T;phxShow.f=requestAnimationFrame(track);};phxShow.f=requestAnimationFrame(track);}}
     function phxHide(now){clearTimeout(phxT);phxT=setTimeout(()=>{phx.classList.remove('on','swing');phxOn=null;phxOn0='';},now?0:320);}
     el.addEventListener('pointerover',e=>{if(!on||carryD||pend||turning)return;if(e.target.closest('.hy-phx')){clearTimeout(phxT);return;}
       const c=e.target.closest('.hy-fc');if(c&&fsIn.contains(c)){const im=c.querySelector('img');if(im)return phxShow(im,c.dataset.id,c.dataset.i!=null);}
@@ -1639,15 +1172,13 @@
     function chAt(){const st=[];for(let i=0;i<n;i++){if(thOf(i)?.querySelector('.hy-chn')?.textContent.trim())st.push(i);}let k=-1;st.forEach((v,q)=>{if(v<=cur)k=q;});if(k>=0&&k===st.length-1&&cur>st[k]&&!info[cur]?.ch)k=st.length;return {st,k};}
     function chNow(){if(!on)return null;const {st,k}=chAt();const nm=k<0?'начало книги':k>=st.length?'конец книги':((thOf(st[k])?.querySelector('.hy-chn')?.textContent||'').split(' · ')[0].trim()||'Глава '+(k+1));return {name:nm,prev:k>0||(k===0&&st[0]>0),next:k+1<st.length};}
     function chStep(d){if(!on||turning||carryD||pend)return;const {st,k}=chAt(),q=Math.max(-1,Math.min(st.length,k))+d;if(q>=st.length||q<-1||(q===-1&&!(k===0&&st[0]>0)))return;const j=q<0?0:st[q];if(j===cur)return;lastLeaf=performance.now();turnTo(j);}
-    return {chNow,chStep,show,hide,gather,slide,toStacks,moved:()=>cur!==shownK,isOn:()=>on,firstCh:()=>info.findIndex(x=>x.ch),uid:()=>sheetOfCur()?.pageUid||'',sheet:sheetOfCur,spread:()=>cur};})();
-  setInterval(()=>{if(isOpen&&!busy)setBarTitle();},800);
-  setInterval(()=>{if(isOpen&&!busy)readLook();},2000);
+    return {chNow,chStep,show,hide,gather,slide,moved:()=>cur!==shownK,isOn:()=>on,uid:()=>sheetOfCur()?.pageUid||'',sheet:sheetOfCur,spread:()=>cur};})();
   // the desk's light for the other screens on it (the book): the lamp's beam over the whole desk, its edges as soft as on the writing
   // sheet, and the writing sheet's place
   window.OCHERKI_DESK_LIGHT={beam:()=>{measureDesk();const P=desk.paper;return beamOf({x:0,y:0,w:innerWidth,h:innerHeight},{x:P.left,y:P.top,w:P.width,h:P.height});},paper:()=>{measureDesk();return Object.assign({},desk.paper);}};
   let preset='',presetAt=-1e9;
-  window.OCHERKI_MANUSCRIPT={open,close,back,gather,ungather,slideAway,preset:u=>{preset=String(u||'');activeUid=preset||activeUid;presetAt=performance.now();},spread:()=>HY.isOn()?HY.spread():-1,chNow:()=>HY.isOn()?HY.chNow():null,chStep:d=>HY.chStep(d),allOn:()=>isOpen&&!view&&!HY.isOn(),openCur:()=>{if(!isOpen||busy||view)return;const st=all.querySelector('.rk-st.cur[data-g]')||all.querySelector('.rk-st.ch[data-g]');if(st)openChapter(st.dataset.g);},centerUid:()=>HY.isOn()?HY.uid():view&&G?order[center]||'':'',isOpen:()=>isOpen,freeze:()=>{},activeUid:()=>activeUid,
-    frontPick:()=>activeUid?{pageUid:activeUid}:null,groupKey:()=>G?.key||'',structure:()=>st,send:cmd=>send(cmd),flyToEditor:()=>false,sheetOf:()=>null};
+  window.OCHERKI_MANUSCRIPT={open,close,back:()=>false,gather,ungather,slideAway,preset:u=>{preset=String(u||'');activeUid=preset||activeUid;presetAt=performance.now();},spread:()=>HY.isOn()?HY.spread():-1,chNow:()=>HY.isOn()?HY.chNow():null,chStep:d=>HY.chStep(d),centerUid:()=>HY.isOn()?HY.uid():'',isOpen:()=>isOpen,freeze:()=>{},activeUid:()=>activeUid,
+    frontPick:()=>activeUid?{pageUid:activeUid}:null,structure:()=>st,send:cmd=>send(cmd),flyToEditor:()=>false,sheetOf:()=>null};
 })();
 // v256: a print taken up from the middle sheet leaves its place there (it stayed on the sheet while the card flew out), and lies
 // there again once the card has come down onto it

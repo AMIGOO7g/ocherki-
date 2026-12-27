@@ -77,7 +77,7 @@
     if(b.classList.contains('med')){oldKey('logo')?.click();return;}
     if(b.classList.contains('tag')){
       const md=H.dataset.vtm,ar=e.target.closest('.ar[data-d]'),dir=ar?+ar.dataset.d:0;
-      if(md==='manuscript'){const ms=window.OCHERKI_MANUSCRIPT;if(b.dataset.t==='back'){if(b._k==='msall')ms?.openCur?.();else if(dir)ms?.chStep?.(dir);}else if(!ms?.allOn?.())ms?.back?.();return;}
+      if(md==='manuscript'){if(b.dataset.t==='back'&&dir)window.OCHERKI_MANUSCRIPT?.chStep?.(dir);return;}
       if(md==='book'){const d=window.OCHERKI_DESKBOOK;if(b.dataset.t==='back'){if(dir)d?.turn?.(dir);}else bkchToggle();return;}
       if(b.dataset.t==='back'){const f=$('#v35SheetFrame');try{f.contentDocument.getElementById('backBtn')?.click();}catch(_){}}
       else{const p=$('.oc-chpick');/* it was closed by this very press (the old list closes itself on any press outside it) */if(!(p&&p._closedAt&&performance.now()-p._closedAt<600))$('.wc.wc-w .ch-pick')?.click();}
@@ -101,7 +101,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();/* v382: measured where the stage stands, not where its entry movement carries it (the sheet was re-placed at every frame of its rise: it «looked for its place» in steps) */const ty=parseFloat(String(getComputedStyle(st).translate||'').split(' ')[1])||0;const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-(sr.top-ty))*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261227-v396';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261227-v397';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -135,7 +135,7 @@
   // left standing where the plate was when he came)
   const kiteFollow=()=>{const k0=$('.bk-kite.on');let wait=false;if(k0&&!k0.classList.contains('plate')&&H.dataset.vtm==='write'&&!H.classList.contains('bk-on')&&window.__ocherkiKite&&$('.ws-ttl')){const pl=window.__vtPlate?window.__vtPlate():$('.ws-ttl.on'),r=pl?.getBoundingClientRect();if(r&&r.width>60&&+getComputedStyle(pl).opacity>.3)window.__ocherkiKite(true,k0.querySelector('span')?.textContent);wait=!k0.classList.contains('plate');}
     /* until «Так ляжет»'s plate is there he is not seen (he stood on the page itself) */H.classList.toggle('vt-kwait',wait);
-    const k=$('.bk-kite.on.plate');if(!k||!window.__ocherkiKite)return;const pl=H.classList.contains('rk-on')?$('.rk-plate'):(window.__vtPlate?window.__vtPlate():$('.ws-ttl.on'));if(!pl)return;
+    const k=$('.bk-kite.on.plate');if(!k||!window.__ocherkiKite)return;if(H.classList.contains('rk-on'))return;const pl=window.__vtPlate?window.__vtPlate():$('.ws-ttl.on');if(!pl)return;
     const r=pl.getBoundingClientRect(),key=Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width);if(k._pk!==key){const first=!k._pk;k._pk=key;if(!first)window.__ocherkiKite(true,k.querySelector('span')?.textContent);}};
   let holdTill=0,holdRaf=0;const holdLoop=()=>{fitSheet();kiteFollow();if(performance.now()<holdTill)holdRaf=requestAnimationFrame(holdLoop);else holdRaf=0;};
   const holdSheet=ms=>{holdTill=Math.max(holdTill,performance.now()+ms);if(!holdRaf)holdRaf=requestAnimationFrame(holdLoop);};
@@ -185,7 +185,7 @@
   const glow=()=>{const m=top.querySelector('.med');if(!m)return;const v=litNow();m.style.setProperty('--vt-lit',v.toFixed(3));m.classList.toggle('lit',v>0);};
 
   // ——— keep the new keys in step with the screen ———
-  // ——— v340: the tags speak for the screen: in «Рукопись» the chapter (‹ Глава N ›) and «все главы»; in the book the spread
+  // ——— v340: the tags speak for the screen: in «Рукопись» the chapter (‹ Глава N ›); in the book the spread
   // (‹ 12 из 31 ›) and «главы ▾» ———
   const tagSet=(el,kind,html)=>{if(el._k!==kind){const was=el._k;el._k=kind;el.innerHTML=html;if(was)try{el.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});}catch(_){}}};
   const tagTx=(el,s)=>{const t=el.querySelector('.tx');if(!t||(t._to??t.textContent)===s)return;t._to=s;if(window.__ocFadeHtml&&t.textContent)window.__ocFadeHtml(t,escH(s));else t.textContent=s;};
@@ -193,9 +193,8 @@
   const tagDim=(p,n)=>{tagL.querySelector('[data-d="-1"]')?.classList.toggle('dim',!p);tagL.querySelector('[data-d="1"]')?.classList.toggle('dim',!n);};
   function tagsFor(md){
     if(md==='manuscript'){const ms=window.OCHERKI_MANUSCRIPT;
-      if(ms?.allOn?.()){tagSet(tagL,'msall','<span class="ar">‹</span><span class="tx">к листам</span>');tagSet(tagR,'msall','<span class="tx">все главы</span>');tagR.classList.add('cur');tagR.classList.remove('off');tagL.classList.remove('off');return;}
       const c=ms?.chNow?.();tagSet(tagL,'ms',TWO);tagTx(tagL,c?.name||'');tagL.classList.toggle('off',!c);tagDim(c?.prev,c?.next);
-      tagSet(tagR,'ms','<span class="tx">все главы</span>');tagR.classList.remove('cur');tagR.classList.toggle('off',!c);return;}
+      tagR.classList.remove('cur');tagR.classList.add('off');return;}
     const d=window.OCHERKI_DESKBOOK,n=d?.state?.().n||0,c=d?.cur?.()??0;
     tagSet(tagL,'bk',TWO);tagTx(tagL,n?`${c+1} из ${n}`:'');tagL.classList.toggle('off',!n);tagDim(c>0,c<n-1);
     tagSet(tagR,'bk','<span class="tx">главы</span><span class="ar dn">▾</span>');tagR.classList.toggle('cur',bkch.classList.contains('on'));tagR.classList.toggle('off',!(n&&d?.chapters?.().length));}
@@ -253,7 +252,7 @@
     // as in the old constructor: more keys drop on their own threads to the right of «Ещё», in the same row, and sway.
   // Where there is no room on the right, «Архив семьи» and «Мои книги» go up under the mat for the while, «Ещё» moves left to
   // where they were, and the keys come after it.
-  /* v367: «Письмо» lives in the balloon now, «Крупно» belonged to the old constructor (the size is always one) — both gone from «Ещё» *//* v375: «Вид» is gone — the lamp changes the view, round and round */const ML=[['music','Музыка'],['tour','Знакомство'],['mail','Написать'],['file','Файл книги']];
+  /* v367: «Письмо» lives in the balloon now, «Крупно» belonged to the old constructor (the size is always one) — both gone from «Ещё» *//* v375: «Вид» is gone — the lamp changes the view, round and round */const ML=[['music','Музыка'],['tour','Знакомство'],['mail','Написать'],['file','Служебное']];
   const more=mk('div','vt-more','<div class="rod"><i class="rh l"></i><i class="rh r"></i><i class="rb"></i></div>'+ML.map(([k,l])=>`<div class="mi hg" data-m="${k}"><i class="th" style="height:15px"></i><button type="button" class="vk" data-m="${k}" aria-label="${l==='Вид'?'Вид мастерской':l}">${sv(MI[k])}</button>${k==='music'?`<span class="lab trk"><b data-t="prev" role="button" aria-label="Предыдущая мелодия"><svg viewBox="0 0 24 24"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg></b><span data-m="music">${l}</span><b data-t="next" role="button" aria-label="Следующая мелодия"><svg viewBox="0 0 24 24"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg></b></span><b class="pp" data-t="pp" role="button" aria-label="Пауза"><svg class="ps" viewBox="0 0 24 24"><path d="M9 7v10M15 7v10"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M9.5 7.2v9.6l7.4-4.8z"/></svg></b>`:`<span class="lab" data-m="${k}">${l}</span>`}</div>`).join(''));
   more.querySelectorAll('.mi').forEach(g=>sway(g,[...g.querySelectorAll('.vk,.lab')]));
   let moreOn=false,mT=[];const mAn=[];
@@ -300,7 +299,7 @@
     else if(m==='big')click('largeUiKey');
     else if(m==='mail')click('contactBtn');
     else if(m==='letter')window.OCHERKI_PAPER?.letter?.();
-    else if(m==='file')window.OcherkiBookcase?.open?.();
+    else if(m==='file')window.OcherkiService?.open?.();
     else if(m==='tour'){const md=H.dataset.vtm;window.OCHERKI_TOUR?.start?.(md==='manuscript'?'manuscript':md==='book'?'book':'write',true);}});
   addEventListener('click',e=>{/* v367: only a real press outside closes «Ещё» — the music's own next/previous presses (made by the code) no longer fold it */if(!e.isTrusted)return;if(moreOn&&!more.contains(e.target)&&!e.target.closest('#vtTop .vk[data-k="more"]'))showMore(false);});
   addEventListener('keydown',e=>{if(e.key==='Escape'){if(moreOn)showMore(false);if(view.classList.contains('on'))closeView();}});

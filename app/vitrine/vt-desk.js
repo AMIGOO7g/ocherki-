@@ -138,7 +138,7 @@
       if(!vis){o.style.opacity='0';return;}Object.assign(o.style,{left:Math.round(r.left)+'px',top:Math.round(r.top)+'px',width:Math.round(r.width)+'px',height:Math.round(r.height)+'px',borderRadius:cs.borderTopLeftRadius,opacity:op.toFixed(2)});o.classList.toggle('hot',hov(e));});
     document.querySelectorAll('.vt-ledo').forEach(o=>{if(!els.some(e=>e._vtLed===o))o.style.opacity='0';});}
   /* v359: the menus stand in the middle of the window; everything else dims and softens under them */
-  function menuVeil(){const m=[...document.querySelectorAll('.oc-chpick.on,.vt-bkch.on')].find(x=>x.getBoundingClientRect().height>60);let v=$('.vt-mveil');
+  function menuVeil(){const m=[...document.querySelectorAll('.oc-chpick.on,.vt-bkch.on,.oc-shelf.on')].find(x=>x.getBoundingClientRect().height>60);let v=$('.vt-mveil');
     if(!v){v=document.createElement('div');v.className='vt-mveil';v.setAttribute('aria-hidden','true');document.body.appendChild(v);}
     H.classList.toggle('vt-menu',!!m);}
   /* v359: «Книга» on one grid — the compositions' plate, the book, the keys' plates and the thumbnails' strip: the same air from the

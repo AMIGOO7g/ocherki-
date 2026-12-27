@@ -327,7 +327,7 @@
   // them is not dimmed any more (they no longer stand over it)
   // v299: from «Рукопись» they stand on its plate at the top left (over the chapter's sheets) — the girl ran in the middle of the screen
   const seen=(el,fading)=>{for(let e=el;e&&e.nodeType===1;e=e.parentElement){const c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||(!fading&&+c.opacity<.3))return false;}return true;};
-  const plateEl=()=>{if(H.classList.contains('bk-on'))return null;const pl=H.classList.contains('rk-on')?document.querySelector('.rk-plate'):(window.__vtPlate?window.__vtPlate():document.querySelector('.ws-ttl.on'));if(!pl)return null;const r=pl.getBoundingClientRect();const rk=H.classList.contains('rk-on');return r.width>60&&r.top>20&&seen(pl,rk&&pl.closest('.rk-ch.on'))?pl:null;};/* «Рукопись»'s plate may be fading as its sheets gather: it is held (desk-book.css) while she runs on it */
+  const plateEl=()=>{if(H.classList.contains('bk-on'))return null;if(H.classList.contains('rk-on'))return null;const pl=window.__vtPlate?window.__vtPlate():document.querySelector('.ws-ttl.on');if(!pl)return null;const r=pl.getBoundingClientRect();return r.width>60&&r.top>20&&seen(pl,false)?pl:null;};
   function onPlate(el,on,text){const pl=plateEl();if(!on||!pl){el.classList.remove('plate');if(!document.querySelector('.bk-kite.on.plate,.bk-girl.on.plate')){document.querySelectorAll('.oc-busy').forEach(q=>q.classList.remove('oc-busy'));}return false;}
     const r=pl.getBoundingClientRect(),img=el.querySelector('img'),W=300,boy=el===kite,fx=boy?.80:.52,ar=boy?428/496:273/420,fy=boy?.972:.79;/* v299: his soles are at row 416 of 428; her feet at row 215 of 273 (below them her puddle, now cut off) *//* v298: his soles (row 405 of 428, 80% across turned) on the plate's top edge */
     el.classList.add('plate');el.style.left=Math.round(r.left+r.width*(boy?.48:.5)-W*fx)+'px';el.style.top=Math.round(r.top-W*ar*fy+(boy?1:-9))+'px';/* v300: her splashes on the plate, not under its edge */
@@ -348,7 +348,7 @@
     if(flipping&&!fl0)fl0=now;else if(!flipping&&fl0){const d=Math.round(now-fl0);if(d>1400)J('книга','листание '+d+' мс',1);fl0=0;}
     if(openT0&&isOpen&&!busy){J('книга','открылась за '+Math.round(now-openT0)+' мс');openT0=0;}
     if(since&&now-since>30000&&!document.hidden){J('сторож','книга была занята '+Math.round((now-since)/1000)+' с ('+(busy?'busy ':'')+(open.wait?'wait ':'')+(flipping?'flip ':'')+was+') — сброшено',2);
-      busy=false;open.wait=false;flipping=false;since=0;openT0=0;try{kite.classList.remove('on');H.classList.remove('oc-kite-keep','rk-leaving','rk-allgo');girl.classList.remove('on');onPlate(girl,false);onPlate(kite,false);}catch(_){}}
+      busy=false;open.wait=false;flipping=false;since=0;openT0=0;try{kite.classList.remove('on');H.classList.remove('oc-kite-keep','rk-leaving');girl.classList.remove('on');onPlate(girl,false);onPlate(kite,false);}catch(_){}}
     if(flipping&&fl0&&now-fl0>12000){J('сторож','листание зависло — сброшено',2);flipping=false;fl0=0;}},500);}
   window.__ocBkState=()=>({isOpen,busy,flipping,wait:!!open.wait,why,cur,n});
   function open(){if(isOpen||busy||open.wait){J('книга','«Книга» нажата, но не открылась: '+(isOpen?'уже открыта':busy?'занята ('+why+')':'ждёт ('+why+')'),isOpen?0:1);return;}
@@ -356,11 +356,11 @@
     // from «Рукопись» its sheets go away first (the book came in over them while they were still there)
     // v287: the fan gathers under the middle sheet and the chapters' plates fold away; the middle sheet stays (the boy over it, if the
     // book is being laid out) and goes off to the left as the book comes in (it all faded out at once, the sheet blinking)
-    if(H.classList.contains('rk-on')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-leaving');if(H.classList.contains('rk-all-on'))H.classList.add('rk-allgo');open.wait=true;let gw=0;
+    if(H.classList.contains('rk-on')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-leaving');open.wait=true;let gw=0;
       /* v291: the writing desk's left plate (under the manuscript) goes at once — it stood there a moment as the book came in */
       {const wl=[...document.querySelectorAll('.ws-left .ws-tabs,.ws-left .ws-pbar')];const an=wl.map(e=>{try{return e.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'});}catch(_){return null;}}).filter(Boolean);
-        if(an.length){const t0=performance.now();const chk=()=>{if(['rk-leaving','rk-on','bk-on'].some(c=>H.classList.contains(c))&&performance.now()-t0<600000){setTimeout(chk,400);return;}an.forEach(a=>{try{a.cancel();}catch(_){}});};setTimeout(chk,1500);}}try{gw=+window.OCHERKI_MANUSCRIPT?.gather?.()||0;}catch(_){}/* v290: the stacks of all the chapters gathering take longer */setTimeout(()=>{open.wait=false;open();
-      const back=()=>{if(isOpen)setTimeout(()=>H.classList.remove('rk-leaving','rk-allgo'),1200);else if(open.wait||busy)setTimeout(back,200);else{J('книга','листы Рукописи собрались, но книга не открылась — вернулись на место',2);H.classList.remove('rk-leaving','rk-allgo');try{window.OCHERKI_MANUSCRIPT?.ungather?.();}catch(_){}}};setTimeout(back,400);},Math.max(420,gw));return;}
+        if(an.length){const t0=performance.now();const chk=()=>{if(['rk-leaving','rk-on','bk-on'].some(c=>H.classList.contains(c))&&performance.now()-t0<600000){setTimeout(chk,400);return;}an.forEach(a=>{try{a.cancel();}catch(_){}});};setTimeout(chk,1500);}}try{gw=+window.OCHERKI_MANUSCRIPT?.gather?.()||0;}catch(_){}setTimeout(()=>{open.wait=false;open();
+      const back=()=>{if(isOpen)setTimeout(()=>H.classList.remove('rk-leaving'),1200);else if(open.wait||busy)setTimeout(back,200);else{J('книга','листы Рукописи собрались, но книга не открылась — вернулись на место',2);H.classList.remove('rk-leaving');try{window.OCHERKI_MANUSCRIPT?.ungather?.();}catch(_){}}};setTimeout(back,400);},Math.max(420,gw));return;}
     let fresh=0;try{fresh=BK()?.fresh?.()||0;}catch(_){}
     // v262: the boy comes even when the book is ready (laying its spreads on the desk takes a few seconds too, with nothing seen)
     // v282: a book that is ready comes without the boy (shown for a moment he only blinked in the middle)

@@ -14,7 +14,7 @@
   log.push({t:Date.now(),k:'старт',w:crashed?'после закрытия':'конструктор открыт',m:mem()});if(log.length>MAX)log.splice(0,log.length-MAX);save(false);
   addEventListener('pagehide',()=>save(true));
   addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save(true);else save(false);});
-  const label=el=>{const b=el.closest?.('button,[data-k],[data-set],[data-key],[data-a],a,[role=button],.rk-sh,.ws-pk,.bkv');if(!b)return '';
+  const label=el=>{const b=el.closest?.('button,[data-k],[data-set],[data-key],[data-a],a,[role=button],.ws-pk,.bkv');if(!b)return '';
     return b.getAttribute('aria-label')||b.title||b.dataset.k||b.dataset.a||(b.textContent||'').trim()||b.dataset.set||b.dataset.key||b.className;};
   const watch=(doc,where)=>{try{doc.addEventListener('click',e=>{if(!e.isTrusted)return;const l=label(e.target);if(l)note('нажато',(where?where+': ':'')+l);},true);
     doc.addEventListener('keydown',e=>{if(e.isTrusted&&/^(Arrow|Page|Home|End|Escape)/.test(e.key)&&!/input|textarea/i.test(e.target.tagName||'')&&!e.target.isContentEditable)note('клавиша',e.key);},true);

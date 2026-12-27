@@ -284,10 +284,10 @@
       // «Рукопись» lets go of the page a second after the editor is asked for (its sheets go first): the kinds of sheet come back as
       // soon as it is asked (the plate stood empty in between) — rk-out marks that second
       let hid=H.classList.contains('rk-hide');
-      new MutationObserver(()=>{const on=H.classList.contains('rk-on'),h=H.classList.contains('rk-hide'),tabs=()=>[...document.querySelectorAll('.ws-left .ws-tabs button')],pl=document.querySelector('.rk-plate');
-        if(on&&hid&&!h&&!H.classList.contains('rk-out')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-out');if(pl)out([...pl.children]);setTimeout(()=>{if(!H.classList.contains('rk-out'))return;H.classList.add('rk-out2');inn(tabs(),0);},200);}
-        hid=h;if(on===was)return;was=on;if(pl)window.__ocDrum(pl);
-        if(on){H.classList.remove('rk-out','rk-out2');out(tabs());if(pl)inn([...pl.children],140);}else if(H.classList.contains('rk-out'))H.classList.remove('rk-out','rk-out2');else if(!H.classList.contains('bk-on')&&!H.classList.contains('rk-leaving'))inn(tabs(),140);}).observe(H,{attributes:true,attributeFilter:['class']});}
+      new MutationObserver(()=>{const on=H.classList.contains('rk-on'),h=H.classList.contains('rk-hide'),tabs=()=>[...document.querySelectorAll('.ws-left .ws-tabs button')];
+        if(on&&hid&&!h&&!H.classList.contains('rk-out')&&!H.classList.contains('rk-leaving')){H.classList.add('rk-out');setTimeout(()=>{if(!H.classList.contains('rk-out'))return;H.classList.add('rk-out2');inn(tabs(),0);},200);}
+        hid=h;if(on===was)return;was=on;
+        if(on){H.classList.remove('rk-out','rk-out2');out(tabs());}else if(H.classList.contains('rk-out'))H.classList.remove('rk-out','rk-out2');else if(!H.classList.contains('bk-on')&&!H.classList.contains('rk-leaving'))inn(tabs(),140);}).observe(H,{attributes:true,attributeFilter:['class']});}
   }
   // v204: the music's key on the bar: play ▸ / pause ‖ as the music goes
   addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OCHERKI_AUDIO_STATE')return;const on=d.state==='playing'&&!d.muted;const k=wc.querySelector('[data-c="music"]');if(!k)return;
@@ -1154,7 +1154,7 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   // once turned on it stays on (also after a reload) until turned off again; «?perf=1» in the address turns it on too
   try{if(/[?&]perf=1/.test(location.search+(window.parent!==window?window.parent.location.search:''))||localStorage.getItem('ocherkiPerf')==='1')setTimeout(()=>{if(!on)toggle();},3000);}catch(_){}
   setInterval(()=>{try{const w=document.getElementById('v35SheetFrame')?.contentWindow;if(w&&!w.__ocPmHooked){w.__ocPmHooked=1;w.addEventListener('keydown',key,true);}}catch(_){}},1500);
-  document.addEventListener('click',e=>{if(!on)return;const k=e.target.closest?.('.oct .k[data-k],.wc [data-c],.rk-tab,.bk-strip>*');if(!k)return;const name=k.dataset.k||k.dataset.c||k.textContent.trim().slice(0,20);rec={name,t0:performance.now(),n:0,worst:0,slow:0,long:0};},true);})();
+  document.addEventListener('click',e=>{if(!on)return;const k=e.target.closest?.('.oct .k[data-k],.wc [data-c],.bk-strip>*');if(!k)return;const name=k.dataset.k||k.dataset.c||k.textContent.trim().slice(0,20);rec={name,t0:performance.now(),n:0,worst:0,slow:0,long:0};},true);})();
 
 // v266 — the chapters and their episodes from the bar of «Писать»: a press on «▾ главы» beside the name lets down the book's parts
 // as a column of plates (the chapters, each with its episodes under it); a press on one opens it in the editor (it was reached only
@@ -1210,52 +1210,86 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   tune.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;e.stopPropagation();send(b.dataset.t==='next'?'nextTrack':'prevTrack');});})();
 
 
-// v267 — «Мои книги»: the books on a shelf over the desk, the open one marked; «+ Новая книга» asks only for its name; a book opens
-// in its own light (the page is laid anew for it); a book can be taken off the shelf (asked once more; never the open one)
+// v397 — «Мои книги»: the books stand in a row in the workshop's own window, each with its real cover (the open one from the book
+// itself, the others from the little cover kept when they were left); the open one is lit; the hand lights each book softly; under
+// each other book a key hangs — «убрать» (asked once more). Arrows move the row when the books are more than the window holds.
+// Another book opens behind the curtains. The file of the book lives in «Ещё» → «Служебное».
 (()=>{const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const S=()=>window.OcherkiStore;const active=()=>{try{return localStorage.getItem('ocherkiActiveBook')||'current';}catch(_){return 'current';}};
-  const when=t=>{if(!t)return'';try{const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),dd=(day(n)-day(d))/864e5;
-    if(dd===0)return'сегодня, '+hm;if(dd===1)return'вчера, '+hm;return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+', '+hm;}catch(_){return'';}};
+  const when=t=>{if(!t)return'';try{const d=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),dd=(day(n)-day(d))/864e5;
+    if(dd===0)return'сегодня';if(dd===1)return'вчера';return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});}catch(_){return'';}};
+  // the cover: the book's own first page in little (a few kilobytes — its photograph is already a small copy)
+  const CK=id=>'ocherkiCover:'+id;
+  const coverNow=()=>{try{const t=window.__ocherkiBook?.thumb?.(0);return t?(t.right||t.left||''):'';}catch(_){return'';}};
+  const keepCover=()=>{const h=coverNow();if(h&&h.length<200000)try{localStorage.setItem(CK(active()),h);}catch(_){}};
+  const coverOf=id=>{if(id===active()){const h=coverNow();if(h)return h;}try{return localStorage.getItem(CK(id))||'';}catch(_){return'';}};
+  const BIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 10.5v6M13.5 10.5v6"/></svg>';
   const veil=document.createElement('div');veil.className='oc-shelf-veil';const box=document.createElement('div');box.className='oc-shelf';box.setAttribute('role','dialog');box.setAttribute('aria-label','Мои книги');
+  box.innerHTML='<h3>Мои книги</h3><button type="button" class="sh-x" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'+
+    '<div class="sh-win"><div class="sh-row"></div></div><button type="button" class="sh-ar l" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg></button><button type="button" class="sh-ar r" aria-label="Дальше"><svg viewBox="0 0 24 24"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg></button>';
   document.body.append(veil,box);
+  const win=box.querySelector('.sh-win'),row=box.querySelector('.sh-row'),arL=box.querySelector('.sh-ar.l'),arR=box.querySelector('.sh-ar.r');
+  const arrows=()=>{const m=win.scrollWidth-win.clientWidth;arL.classList.toggle('on',m>4&&win.scrollLeft>4);arR.classList.toggle('on',m>4&&win.scrollLeft<m-4);};
+  win.addEventListener('scroll',arrows,{passive:true});
+  const step=d=>{const bk=row.querySelector('.sh-bk');win.scrollBy({left:d*((bk?.offsetWidth||200)+28)*2,behavior:'smooth'});};
+  arL.addEventListener('click',()=>step(-1));arR.addEventListener('click',()=>step(1));
   const close=()=>{box.classList.remove('on');veil.classList.remove('on');};
-  // another book opens in place: the open one is saved, the editor's sheet is loaded anew with the other book (the constructor itself
-  // stays — no verse again, no boot), the boy stands in the middle meanwhile
-  const go=id=>{close();const fr=document.getElementById('v35SheetFrame'),F=fr?.contentWindow;
+  // another book opens behind the curtains: the open one is saved (and its cover kept), the editor's sheet is loaded anew with the
+  // other book (the constructor itself stays), and the curtains part on it
+  const go=id=>{close();keepCover();const fr=document.getElementById('v35SheetFrame'),F=fr?.contentWindow,D=window.OC_DRAPE;
     const back=()=>new Promise(r=>{if(!window.OCHERKI_DESKBOOK?.isOpen?.()&&!document.documentElement.classList.contains('rk-on'))return r();window.OCHERKI_SET_MODE?.('write');setTimeout(r,1300);});
-    back().then(()=>{window.__ocherkiKite?.(true,'Открывается книга');const t0=performance.now();
-      Promise.resolve(F?.__ocherkiPersistNow?.()).catch(()=>{}).then(()=>{try{localStorage.setItem('ocherkiActiveBook',id);}catch(_){}
-        const done=e=>{if(e.data?.type!=='OCHERKI_STRUCTURE_STATE')return;removeEventListener('message',done);
-          // «Так ляжет» shows the other book's page at once (it kept the first book's)
-          setTimeout(()=>document.querySelector('.wp-item.ref button')?.click(),250);setTimeout(()=>window.__ocherkiKite?.(false),Math.max(0,900-(performance.now()-t0)));};
-        addEventListener('message',done);try{F.location.reload();}catch(_){location.reload();}setTimeout(()=>{removeEventListener('message',done);window.__ocherkiKite?.(false);},12000);});});};
+    const shut=()=>new Promise(r=>{if(!D?.close)return r();let done=false;const f=()=>{if(!done){done=true;r();}};D.close('write',f);setTimeout(f,2500);});
+    back().then(shut).then(()=>{Promise.resolve(F?.__ocherkiPersistNow?.()).catch(()=>{}).then(()=>{try{localStorage.setItem('ocherkiActiveBook',id);}catch(_){}
+      let opened=false;const part=()=>{if(opened)return;opened=true;removeEventListener('message',done);if(D?.open)D.open('write');};
+      const done=e=>{if(e.data?.type!=='OCHERKI_STRUCTURE_STATE')return;
+        // «Так ляжет» shows the other book's page at once (it kept the first book's)
+        setTimeout(()=>document.querySelector('.wp-item.ref button')?.click(),250);setTimeout(part,700);};
+      addEventListener('message',done);try{F.location.reload();}catch(_){location.reload();}setTimeout(part,12000);});});};
   async function fill(){let books=[];try{books=await S()?.list()||[];}catch(_){}const cur=active();
     if(!books.some(b=>b.id===cur))books.unshift({id:cur,title:'Эта книга',savedAt:Date.now()});
     books.sort((a,b)=>(b.id===cur)-(a.id===cur)||(b.savedAt||0)-(a.savedAt||0));
-    box.innerHTML='<div class="sh-h"><b>Мои книги</b><span class="sh-file"><button type="button" class="op" data-export>Сохранить книгу в файл</button><button type="button" class="op" data-export-light title="Фото уменьшены — файл небольшой, его можно прислать для проверки">Лёгкая копия для проверки</button><button type="button" class="op" data-export-check title="Вся книга с крошечными копиями фото — меньше мегабайта, чтобы прислать для проверки">Файл для проверки</button><button type="button" class="op" data-import>Открыть книгу из файла</button><input type="file" accept=".json,.ocherki,application/json" hidden></span><button type="button" class="sh-x" aria-label="Закрыть">×</button></div><div class="sh-fnote" hidden></div><div class="sh-row">'+
-      '<div class="sh-bk sh-new"><button type="button" class="sh-cov" data-new><span>+</span><em>Новая книга</em></button><form class="sh-ask" hidden><input type="text" maxlength="80" placeholder="Название книги" aria-label="Название новой книги"><div><button type="submit" class="op">Начать</button><button type="button" class="op" data-cancel>Отмена</button></div></form></div>'+
-      books.map(b=>`<div class="sh-bk${b.id===cur?' cur':''}" data-id="${esc(b.id)}"><button type="button" class="sh-cov" data-open="${esc(b.id)}"><strong>${esc(b.title||'Книга без названия')}</strong></button>
-        <div class="sh-tag">${b.id===cur?'<em>открыта сейчас</em>':`сохранена ${esc(when(b.savedAt)||'—')}`}${b.pages?` · ${b.pages} стр.`:''}</div>
-        ${b.id===cur?'':`<div class="sh-ops"><button type="button" class="op" data-open="${esc(b.id)}">Открыть</button><button type="button" class="op del" data-del="${esc(b.id)}">Убрать</button></div>
-        <div class="sh-sure" hidden>Убрать «${esc(b.title||'книгу')}» навсегда? <button type="button" class="op del" data-yes="${esc(b.id)}">Убрать</button><button type="button" class="op" data-no>Оставить</button></div>`}</div>`).join('')+'</div>';}
-  const open=()=>{fill().then(()=>{veil.classList.add('on');box.classList.add('on');});};
+    row.innerHTML=books.map(b=>{const c=coverOf(b.id),me=b.id===cur;return `<div class="sh-bk${me?' cur':''}" data-id="${esc(b.id)}">
+      <button type="button" class="sh-cov" data-open="${esc(b.id)}" aria-label="${esc(b.title||'Книга без названия')}">${c?`<span class="sh-cv">${c}</span>`:`<strong>${esc(b.title||'Книга без названия')}</strong>`}</button>
+      <div class="sh-t">${esc(b.title||'Книга без названия')}</div><div class="sh-d">${me?'открыта сейчас':esc(when(b.savedAt)||'')}</div>
+      ${me?'':`<div class="sh-hk"><i class="th"></i><button type="button" class="sh-del" data-del="${esc(b.id)}" aria-label="Убрать книгу">${BIN}</button><span>убрать</span></div>
+      <div class="sh-sure" hidden><p>Убрать «${esc(b.title||'книгу')}» навсегда?</p><button type="button" class="op" data-yes="${esc(b.id)}">Убрать</button><button type="button" class="op" data-no>Оставить</button></div>`}</div>`;}).join('')+
+      '<div class="sh-bk sh-new"><button type="button" class="sh-cov" data-new><span>+</span><em>новая книга</em></button><form class="sh-ask" hidden><input type="text" maxlength="80" placeholder="Название книги" aria-label="Название новой книги"><button type="submit" class="op">Начать</button><button type="button" class="op" data-cancel>Отмена</button></form></div>';
+    // each cover is the book's page in little: scaled to the cover's width, the cover as tall as the book's page is
+    // (a book with no cover kept yet, the new one and the name's form stand as tall as the open book's)
+    let hNow=0;row.querySelectorAll('.sh-cv').forEach(cv=>{const pc=cv.querySelector('.page-canvas'),cov=cv.parentElement;if(!pc)return;const W=pc.offsetWidth||1000,Hh=pc.offsetHeight||1000,w=150,h=Math.round(Math.max(110,Math.min(230,w*Hh/W)));
+      cov.style.height=h+'px';pc.style.transform=`scale(${w/W})`;if(cov.closest('.sh-bk.cur')||!hNow)hNow=h;});
+    if(hNow)row.querySelectorAll('.sh-cov:not(:has(.sh-cv)),.sh-ask').forEach(c=>{c.style.height=hNow+'px';});
+    // every book stands on one line along its lower edge, whatever its shape (square, upright)
+    const covs=[...row.querySelectorAll('.sh-cov,.sh-ask')],hOf=c=>parseFloat(c.style.height)||c.offsetHeight||212,top=Math.max(...covs.map(hOf));covs.forEach(c=>{c.style.marginTop=Math.max(0,top-hOf(c))+'px';});
+    win.scrollLeft=0;}
+  const open=()=>{fill().then(()=>{veil.classList.add('on');box.classList.add('on');requestAnimationFrame(arrows);});};
   box.addEventListener('click',async e=>{const t=e.target;
     if(t.closest('.sh-x')){close();return;}
-    // v306: the open book as one file (text and every photo) — a spare copy, and the way to send the book to be looked at
-    if(t.closest('[data-export-check]')){exportBook('check');return;}
-    if(t.closest('[data-export-light]')){exportBook(true);return;}
-    if(t.closest('[data-export]')){exportBook();return;}
-    if(t.closest('[data-import]')){box.querySelector('.sh-file input')?.click();return;}
     if(t.closest('[data-new]')){const f=box.querySelector('.sh-ask');f.hidden=false;box.querySelector('[data-new]').hidden=true;f.querySelector('input').focus();return;}
     if(t.closest('[data-cancel]')){box.querySelector('.sh-ask').hidden=true;box.querySelector('[data-new]').hidden=false;return;}
     const o=t.closest('[data-open]');if(o){if(o.dataset.open===active()){close();return;}go(o.dataset.open);return;}
-    const d=t.closest('[data-del]');if(d){d.closest('.sh-bk').querySelector('.sh-sure').hidden=false;return;}
-    if(t.closest('[data-no]')){t.closest('.sh-sure').hidden=true;return;}
-    const y=t.closest('[data-yes]');if(y){const bk=y.closest('.sh-bk');bk.classList.add('gone');try{await S()?.remove(y.dataset.yes);}catch(_){}setTimeout(fill,450);}});
+    const d=t.closest('[data-del]');if(d){const bk=d.closest('.sh-bk');bk.querySelector('.sh-sure').hidden=false;bk.classList.add('asking');return;}
+    if(t.closest('[data-no]')){const bk=t.closest('.sh-bk');bk.querySelector('.sh-sure').hidden=true;bk.classList.remove('asking');return;}
+    const y=t.closest('[data-yes]');if(y){const bk=y.closest('.sh-bk');bk.classList.add('gone');try{await S()?.remove(y.dataset.yes);localStorage.removeItem(CK(y.dataset.yes));}catch(_){}
+      // the books after it close up softly
+      const w=bk.offsetWidth+28;setTimeout(()=>{const after=[];for(let n=bk.nextElementSibling;n;n=n.nextElementSibling)after.push(n);bk.remove();after.forEach(n=>{try{n.animate([{translate:w+'px 0'},{translate:'0 0'}],{duration:520,easing:'cubic-bezier(.22,.75,.25,1)'});}catch(_){}});arrows();},420);}});
   box.addEventListener('submit',e=>{e.preventDefault();const title=box.querySelector('.sh-ask input').value.trim()||'Новая книга';const id='book-'+Date.now().toString(36);
     // the new book is born with its name on the cover and the title page (the constructor's own way of starting a book)
     try{localStorage.setItem('ocherkiLifeProjectDraft',JSON.stringify({setupId:'shelf-'+id,title,subtitle:'',author:''}));}catch(_){}go(id);});
-  const note=(m,ok)=>{const n=box.querySelector('.sh-fnote');if(!n)return;n.hidden=!m;n.textContent=m||'';n.classList.toggle('bad',ok===false);};
+  veil.addEventListener('click',close);addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('on'))close();});
+  // the key «Мои книги» (top row and the editor's row) opens the shelf
+  document.addEventListener('click',e=>{const k=e.target.closest?.('.oct .k[data-k="shelf"],.oct .k[data-a="shelf"]');if(!k)return;e.preventDefault();e.stopImmediatePropagation();box.classList.contains('on')?close():open();},true);
+  window.OcherkiBookcase={open,close,isOpen:()=>box.classList.contains('on'),go};})();
+
+// v397 — «Служебное» (from «Ещё»): the open book as one file (text and every photo) — a spare copy, and the way to send the book to be
+// looked at; and a book opened from such a file. For the while of testing only.
+(()=>{const S=()=>window.OcherkiStore;const active=()=>{try{return localStorage.getItem('ocherkiActiveBook')||'current';}catch(_){return 'current';}};
+  const veil=document.createElement('div');veil.className='oc-shelf-veil';const box=document.createElement('div');box.className='oc-shelf oc-svc';box.setAttribute('role','dialog');box.setAttribute('aria-label','Служебное');
+  box.innerHTML='<h3>Служебное</h3><button type="button" class="sh-x" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="sh-file"><button type="button" class="op" data-export>Сохранить книгу в файл</button><button type="button" class="op" data-export-light title="Фото уменьшены — файл небольшой, его можно прислать для проверки">Лёгкая копия для проверки</button><button type="button" class="op" data-export-check title="Вся книга с крошечными копиями фото — меньше мегабайта, чтобы прислать для проверки">Файл для проверки</button><button type="button" class="op" data-import>Открыть книгу из файла</button><input type="file" accept=".json,.ocherki,application/json" hidden></div><p class="sh-fnote" hidden></p>';
+  document.body.append(veil,box);
+  const close=()=>{box.classList.remove('on');veil.classList.remove('on');};
+  const open=()=>{note('');veil.classList.add('on');box.classList.add('on');};
+  const note=(m,ok)=>{const n=box.querySelector('.sh-fnote');n.hidden=!m;n.textContent=m||'';n.classList.toggle('bad',ok===false);};
   async function exportBook(light){const id=active();note(light==='check'?'Собираю файл для проверки…':light?'Уменьшаю фото и собираю лёгкую копию…':'Собираю книгу в файл…');
     try{await document.getElementById('v35SheetFrame')?.contentWindow?.__ocherkiPersistNow?.();}catch(_){}
     try{let rec=await S()?.load(id,{originals:true});/* v389: the file holds the originals, not the screen copies */if(!rec)throw 0;if(light&&window.OcScreen)rec=light==='check'?await window.OcScreen.lighten(rec,64,.6):await window.OcScreen.lighten(rec);
@@ -1264,13 +1298,17 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title+' '+day+(light==='check'?' проверка':light?' лёгкая':'')+'.ocherki.json';document.body.append(a);a.click();
       setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);note('Файл сохранён в «Загрузки»: '+a.download+' · '+(blob.size<1048576?Math.max(1,Math.round(blob.size/1024))+' КБ':Math.round(blob.size/1048576)+' МБ')+(light&&window.OcScreen?.lastLight?' · фото уменьшено: '+window.OcScreen.lastLight.photos+(window.OcScreen.lastLight.dropped?' · музыка и видео не вошли: '+window.OcScreen.lastLight.dropped:''):''),true);
     }catch(_){note('Не удалось собрать файл книги',false);}}
+  box.addEventListener('click',e=>{const t=e.target;
+    if(t.closest('.sh-x')){close();return;}
+    if(t.closest('[data-export-check]')){exportBook('check');return;}
+    if(t.closest('[data-export-light]')){exportBook(true);return;}
+    if(t.closest('[data-export]')){exportBook();return;}
+    if(t.closest('[data-import]')){box.querySelector('.sh-file input')?.click();return;}});
   box.addEventListener('change',e=>{const inp=e.target.closest('.sh-file input');if(!inp?.files?.[0])return;const f=inp.files[0];inp.value='';note('Открываю «'+f.name+'»…');
     f.text().then(async txt=>{const data=JSON.parse(txt),rec=data?.record||data;if(!rec||!Array.isArray(rec.sections)||!rec.sections.length)throw 0;
-      const id='book-'+Date.now().toString(36);const {savedAt,...clean}=rec;await S()?.save(id,clean);go(id);}).catch(()=>note('Это не файл книги или он повреждён',false));});
+      const id='book-'+Date.now().toString(36);const {savedAt,...clean}=rec;await S()?.save(id,clean);close();window.OcherkiBookcase?.go?.(id);}).catch(()=>note('Это не файл книги или он повреждён',false));});
   veil.addEventListener('click',close);addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('on'))close();});
-  // the key «Мои книги» (top row and the editor's row) opens the shelf
-  document.addEventListener('click',e=>{const k=e.target.closest?.('.oct .k[data-k="shelf"],.oct .k[data-a="shelf"]');if(!k)return;e.preventDefault();e.stopImmediatePropagation();box.classList.contains('on')?close():open();},true);
-  window.OcherkiBookcase={open,close,isOpen:()=>box.classList.contains('on')};})();
+  window.OcherkiService={open,close,isOpen:()=>box.classList.contains('on')};})();
 
 // v277 — the stack's small sheets slip under the writing sheet when the editor gives way (to «Рукопись», to «Книга») and come
 // out from under it when it comes back, as «Так ляжет» does on the right (they faded where they lay). The stack lies over the whole
@@ -1292,7 +1330,7 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   window.__ocStackBack=()=>{run.forEach(a=>{try{a.cancel();}catch(_){}});run=[];};})();
 // v288 — the plates' cords on whole pixels (see write.css): each plate is measured now and then while the desk is still (four rects,
 // read only when nothing has changed the page since); the offsets are written only when they change
-(()=>{const SEL='.wc.wc-w,.ws-ttl,.ws-left .ws-tabs,.rk-plate';
+(()=>{const SEL='.wc.wc-w,.ws-ttl,.ws-left .ws-tabs';
   const snap=()=>{if(document.hidden)return;const d=window.devicePixelRatio||1,R=v=>Math.round(v*d)/d;
     document.querySelectorAll(SEL).forEach(e=>{if(!e.isConnected||!e.offsetWidth)return;const r=e.getBoundingClientRect();if(!r.width)return;const k=r.width/e.offsetWidth||1,w=Math.max(1,Math.round(d))/d;
       const x0=r.left+e.clientLeft*k,xl=x0+28*k,xr=x0+(e.clientWidth-28)*k-w,top=r.top+e.clientTop*k-3*k;
