@@ -399,10 +399,9 @@ html.vt .hy-th .hy-tr{box-shadow:6px 12px 18px -6px rgba(70,45,20,.35)!important
    over it lights for «посмотри сюда» (entering, what a change touched) and melts back to the usual neon */
 html.vt .rk-hy .hy-th.cur:not(.hy-new){outline:0}
 html.vt .rk-hy .hy-th:not(.hy-tgt)::after,html.vt .rk-hy .hy-th::before{content:"";position:absolute;inset:-6px;border-radius:4px;pointer-events:none;border:2px solid var(--vt-rc);box-shadow:var(--vt-rg);opacity:0;transition:opacity .45s ease}
-html.vt .rk-hy .hy-th.cur:not(.hy-new):not(.hy-tgt)::after,html.vt .rk-hy .hy-th.hy-lit:not(.hy-tgt)::after{opacity:1}
-html.vt .rk-hy .hy-th::before{border-color:var(--vt-bd);box-shadow:var(--vt-bdg);z-index:1;transition:opacity 1.4s cubic-bezier(.37,0,.63,1)}
+html.vt .rk-hy .hy-th.cur:not(.hy-new):not(.hy-tgt)::after,html.vt .rk-hy .hy-th.hy-lit:not(.hy-tgt)::after,html.vt .rk-hy .hy-th.hy-blank:not(.hy-tgt)::after{opacity:1}/* v396: an empty new sheet keeps its neon while it is empty (it lit, then went out and was lost) */
+html.vt .rk-hy .hy-th::before{border-color:var(--vt-rc);box-shadow:var(--vt-rg),inset 0 0 0 .6px var(--vt-rc);z-index:1;transition:opacity 1.4s cubic-bezier(.37,0,.63,1)}
 html.vt .rk-hy .hy-th.hy-here::before{opacity:1;transition-duration:.35s}
-html.vt .rk-hy .hy-th.cur.hy-here:not(.hy-tgt)::after{opacity:0;transition:opacity .35s ease}
 html.vt[data-vt="g"] .hy-th .hy-tl,html.vt[data-vt="g"] .hy-th .hy-tr{box-shadow:0 12px 20px -6px rgba(0,0,0,.55)!important}
 html.vt .hy-th em{margin-top:8px}
 /* the photographs' strip: no orange, the current one ringed green inside, the captions further from the edge */
@@ -424,11 +423,10 @@ html.vt .hy-cp .hy-cp-ok{background:var(--vt-keyon)!important;color:var(--vt-cr)
 html.vt .hy-cp :is(.hy-cp-say,.hy-cp-ch){color:var(--vt-gr)!important;font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important}
 html.vt .hy-cv .hy-cv-p{background:#FBF8F1!important;box-shadow:0 2px 6px rgba(20,30,22,.25)!important;outline:none!important}
 html.vt .hy-cv.cur .hy-cv-p{box-shadow:0 0 0 3px var(--vt-g),0 2px 6px rgba(20,30,22,.25)!important}
-html.vt .hy-cv em,html.vt .hy-cv em *{color:var(--vt-gr)!important;font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important}
 html.vt[data-vt="g"] .hy-cv.cur .hy-cv-p{box-shadow:0 0 0 1.5px var(--vt-rc),var(--vt-rg),0 2px 6px rgba(0,0,0,.4)!important}
 html.vt[data-vt="g"] .hy-cp :is(.hy-cp-x,.hy-cp-no,.hy-cp-back){background:rgba(8,22,14,.35)!important;box-shadow:0 0 0 1px rgba(239,232,217,.4)!important;color:#EFE8D9!important;-webkit-text-fill-color:#EFE8D9!important}
 html.vt[data-vt="g"] .hy-cp .hy-cp-ok{background:#EFE8D9!important;color:#173A2B!important;-webkit-text-fill-color:#173A2B!important}
-html.vt[data-vt="g"] .hy-cp :is(.hy-cp-say,.hy-cp-ch),html.vt[data-vt="g"] .hy-cv em,html.vt[data-vt="g"] .hy-cv em *{color:#EFE8D9!important}
+html.vt[data-vt="g"] .hy-cp :is(.hy-cp-say,.hy-cp-ch){color:#EFE8D9!important}
 /* while they are open the photographs sink inside their plate and fade; the plate stays */
 html.vt .rk-hy.hy-vclip .hy-fs{overflow:hidden}
 html.vt .hy-fs>:not(.hy-fs-k){transition:translate .55s cubic-bezier(.45,.05,.3,1),opacity .45s ease}
@@ -520,7 +518,7 @@ html.vt[data-vt="g"] .bk-board .bk-th:not(.bkv){outline:2px solid #EFE8D9}
 html.vt .rk-hy .hy-kc .k::before{transition:background-color .5s ease,box-shadow .5s ease!important}
 html.vt .rk-hy .hy-kc .k,html.vt .rk-hy .hy-kc .k *,html.vt .rk-hy .hy-kc b{transition:color .5s ease,stroke .5s ease,filter .5s ease,-webkit-text-fill-color .5s ease!important}
 html.vt .rk-hy .hy-kc:hover .k::before{background:var(--vt-keyon)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.4),0 0 0 2px var(--vt-keyonb),0 8px 14px rgba(40,30,10,.22)!important}
-html.vt .rk-hy .hy-kc{transition:translate 70ms ease!important}
+html.vt .rk-hy .hy-kc:not(.hy-fold>.hy-kc){transition:translate 70ms ease!important}/* v396: not the keys of «добавить» — their slow cascade is their own (this cut it to 70 ms) */
 html.vt .rk-hy .hy-kc:hover{transform:none!important;filter:none!important}
 html.vt .rk-hy .hy-kc:active{transform:none!important;translate:0 3px}
 html.vt .rk-hy .hy-kc.off:hover .k::before{background:var(--vt-key)!important;box-shadow:0 0 0 1px var(--vt-keyb),inset 0 2px 5px rgba(20,40,30,.28),var(--vt-sh)!important}
@@ -564,8 +562,6 @@ html.vt[data-vt="g"] body .bk-board .bk-vars.vask:not(.empty) .bkv-ask:hover{box
 html.vt .rk-hy .hy-th:not(.hy-fill):not(.hy-empty):not(.single):not(.hy-fly){opacity:0!important;box-shadow:none!important}/* v386: not the copy carried by the hand (it was invisible) */
 /* v355: the count on «собрать красиво» in the constructor's colours — by day dark green with a cream figure, in the evening cream
    with a green one (it was dark brown: not seen on the dark, a dark blot on the light) */
-html.vt .rk-hy .hy-kc .hy-n{background:var(--vt-bd)!important;color:#F6F1E7!important;-webkit-text-fill-color:#F6F1E7!important;box-shadow:0 0 0 1.5px #F6F1E7,0 1px 3px rgba(0,0,0,.3)!important;font:700 12px/20px 'OcTenor','PTSerifCy','PT Serif',sans-serif!important}
-html.vt[data-vt="g"] .rk-hy .hy-kc .hy-n{box-shadow:0 0 0 1.5px #F6F1E7,0 1px 4px rgba(0,0,0,.5)!important}/* v395: the number is bordo day and night */
 
 /* ——— v356: brass only at the mat's edge and on the name plate (CLAUDE.md: brass only at the mat's edge). As wide as the
    plate's edge (≈7px) and made as a metal frame: a dark line outside, a light catch, the brass, a dark line inside; a gap from
@@ -695,7 +691,7 @@ html.vt[data-vt="g"] .rk-hy .hy-cp .hy-cp-ask:is(:hover,.on){box-shadow:0 0 0 1.
 html.vt .rk-hy .hy-cp.picking .hy-cp-ask{display:none!important}html.vt .rk-hy .hy-cp .hy-cp-ask{order:1}html.vt .rk-hy .hy-cp .hy-cp-rail{order:2}html.vt .rk-hy .hy-cp .hy-cp-say{order:3}html.vt .rk-hy .hy-cp .hy-cp-col{order:1}/* v386: «оставить / не надо» stand at the plate's start, by its button — at its end they were under the curtain */
 /* v389: the plate's keys stand in one column, one under another, all of one size; when one set gives way to the other (a composition
    tried: «оставить / не надо») the new keys come in softly in the same place — nothing jumps */
-html.vt .rk-hy .hy-cp .hy-cp-col{display:flex;flex-direction:column;gap:8px;align-self:center;flex:none;width:210px}
-html.vt .rk-hy .hy-cp .hy-cp-col :is(.hy-cp-ask,.hy-cp-ok,.hy-cp-no,.hy-cp-back){width:100%;box-sizing:border-box;margin:0!important;position:relative;inset:auto;justify-content:center;text-align:center;align-self:stretch;animation:hyCpIn .45s cubic-bezier(.37,0,.63,1)}
-html.vt .rk-hy .hy-cp .hy-cp-col .hy-cp-acts{gap:8px;align-self:stretch;animation:hyCpIn .45s cubic-bezier(.37,0,.63,1)}
+html.vt .rk-hy .hy-cp .hy-cp-col{display:flex;flex-direction:column;justify-content:center;gap:clamp(4px,4%,8px);align-self:stretch;height:100%;min-height:0;flex:none;width:210px}/* v396: the column fits the plate's height and stands in its middle — on a low screen the keys shrink instead of running over its edges */
+html.vt .rk-hy .hy-cp .hy-cp-col :is(.hy-cp-ask,.hy-cp-ok,.hy-cp-no,.hy-cp-back){width:100%;box-sizing:border-box;margin:0!important;height:auto!important;flex:0 1 44px;min-height:30px;max-height:44px;position:relative;inset:auto;justify-content:center;text-align:center;align-self:stretch;animation:hyCpIn .45s cubic-bezier(.37,0,.63,1)}
+html.vt .rk-hy .hy-cp .hy-cp-col .hy-cp-acts{flex-direction:column;justify-content:center;gap:clamp(4px,4%,8px);flex:0 1 auto;min-height:0;align-self:stretch;animation:hyCpIn .45s cubic-bezier(.37,0,.63,1)}
 @keyframes hyCpIn{from{opacity:0}to{opacity:1}}

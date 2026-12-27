@@ -473,6 +473,8 @@ html.sh-shell.sh-is-night .rk-hy .hy-pl::before{opacity:1}
 .rk-hy .hy-kc b{font:italic 15px/1 'CormorantCy',Georgia,serif;font-weight:400;color:#3a2614;text-align:center;width:100%;}
 .rk-hy .hy-kc:hover b{color:#8a4510}
 .rk-hy .hy-kc.hy-act b{color:#8a4510}
+/* v396: the bin takes what is put in it — it grows a little and lights in neon, then settles */
+.rk-hy .hy-kc[data-a="del"] .k{transition:scale .5s cubic-bezier(.22,.75,.25,1)}.rk-hy .hy-kc[data-a="del"].hy-act .k{scale:1.14}
 .rk-hy .hy-hr{width:60%;height:1px;flex:none;background:rgba(90,60,30,.35);transition:background 2.45s cubic-bezier(.37,0,.63,1)}
 html.sh-shell.sh-is-night .rk-hy :is(.hy-kick,.hy-kc b){color:#ecd6b0}
 html.sh-shell.sh-is-night .rk-hy .hy-kc:hover b{color:#ffe2b8}
@@ -534,7 +536,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp::before{opacity:1}
 .rk-hy .hy-cp-rail::-webkit-scrollbar{display:none}
 .rk-hy .hy-cp.open .hy-cp-rail{display:block}
 .rk-hy .hy-cp-in{display:flex;gap:14px;height:100%;padding:0 2px}
-.rk-hy .hy-cv{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;cursor:pointer;font:inherit}
+.rk-hy .hy-cv{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:center;border:0;background:none;padding:0;cursor:pointer;font:inherit}
 .rk-hy .hy-cv-p{display:flex;height:var(--ch,70px);aspect-ratio:var(--sar,2/1);background:#fbf6ec;border-radius:2px;overflow:hidden;box-shadow:0 1px 1px rgba(0,0,0,.25),0 3px 8px rgba(60,40,20,.28);}
 .rk-hy .hy-cv-p>i{position:relative;flex:1;overflow:hidden;font-style:normal}
 .rk-hy .hy-cv.single .hy-cv-p>i:first-child{visibility:hidden}
@@ -542,8 +544,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp::before{opacity:1}
 .rk-hy .hy-cv.dev .hy-cv-p>i{animation:hyDev .8s ease-out}
 @keyframes hyDev{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
 .rk-hy .hy-cv:hover .hy-cv-p{transform:translateY(-2px)}
-.rk-hy .hy-cv em{font:italic 13px 'CormorantCy',serif;color:#6a4a2e;white-space:nowrap}
-.rk-hy .hy-cv em b{font-weight:600}
 .rk-hy .hy-cp-say{display:none;align-self:center;font:italic 14px 'CormorantCy',serif;color:#7a5530;white-space:nowrap}
 .rk-hy .hy-cp.said .hy-cp-say,.rk-hy .hy-cp.picking .hy-cp-say{display:block}
 .rk-hy .hy-cp.picking .hy-cp-say{position:absolute;right:16px;bottom:4px;font-size:12px}
@@ -558,8 +558,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp::before{opacity:1}
 .rk-hy .hy-cp-x{display:none;flex:none;align-self:flex-start;border:0;background:none;color:#7a5530;font:18px/1 Georgia,serif;cursor:pointer;padding:2px 4px;opacity:.7}
 .rk-hy .hy-cp-x:hover{opacity:1}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-k{color:#d9b27a}
-html.sh-shell.sh-is-night .rk-hy :is(.hy-cv em,.hy-cp-say,.hy-cp-x){color:#d9c29c}
-html.sh-shell.sh-is-night .rk-hy .hy-cv.cur em{color:#f0cf8e}
+html.sh-shell.sh-is-night .rk-hy :is(.hy-cp-say,.hy-cp-x){color:#d9c29c}
 /* the boy with the kite on the plate's edge while it lays the compositions out */
 .rk-hy .hy-kite{position:fixed;left:0;top:0;z-index:6;width:240px;pointer-events:none;opacity:0;transition:opacity .7s ease}
 .rk-hy .hy-kite.on{opacity:1;transition:opacity .5s ease}
@@ -584,7 +583,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-hintb{background:#2c241c;color:#ecd6b0;box-
 .rk-hy .hy-cv .bd-page-mini .page-canvas{position:absolute;transform-origin:0 0}
 .rk-hy .hy-cp.open.said .hy-cp-say{position:static;font-size:14px}
 .rk-hy .hy-cp.picking:not(.said) .hy-cp-say{display:none}
-.rk-hy .hy-cp-ch{display:block;max-width:200px;text-align:center;font:italic 16px/1.3 'CormorantCy',serif;color:#7a5530}/* v395: larger — it was too small to read */
+.rk-hy .hy-cp-ch{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none;text-align:center;font:italic 14px/1.25 'CormorantCy',serif;color:#7a5530}/* v396: two lines at most, so the keys above it are never pushed out of the plate */
 html.sh-shell.sh-is-night .rk-hy .hy-cp-ch{color:#d9c29c}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-no{color:#e7cfa4;border-color:rgba(217,178,122,.55)}
 .hy-xfly{position:fixed;z-index:2147483620;pointer-events:none;object-fit:cover;border:3px solid #fbf7ef;box-shadow:0 10px 24px rgba(40,25,10,.35);border-radius:2px}
@@ -599,9 +598,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp-t{color:#e2cba4}
 .rk-hy .hy-lf:hover{transform:scale(1.08)}
 /* v323: the cards stand in the middle of the plate — their names show over their foot on hover (they pushed the cards up) */
 .rk-hy .hy-cv{position:relative}
-.rk-hy .hy-cv em{position:absolute;left:50%;bottom:4px;translate:-50% 0;padding:1px 8px;border-radius:8px;background:rgba(251,246,236,.92);opacity:0;transition:opacity .25s ease;pointer-events:none;z-index:2}
-.rk-hy .hy-cv:hover em{opacity:1}
-html.sh-shell.sh-is-night .rk-hy .hy-cv em{background:rgba(40,30,20,.9)}
 /* the photographs at the strip's ends fade out, as the rows do */
 .rk-hy .hy-fs-rail{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%)}
 
@@ -676,7 +672,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp-t .hy-epf{color:#e8cf9f;background:rgba(
 .rk-hy .hy-cp-ar button{position:absolute;top:-17px;width:34px;height:34px;border-radius:50%;border:1px solid #a87a45;background:linear-gradient(#f6ead2,#e2c697);color:#4a2e16;font:22px/1 'CormorantCy',serif;cursor:pointer;pointer-events:auto;box-shadow:0 2px 8px rgba(60,40,20,.25);transition:opacity .25s ease}
 .rk-hy .hy-cp-ar:not(.on) button{pointer-events:none}
 .rk-hy .hy-cp-ar .l{left:-17px}.rk-hy .hy-cp-ar .r{right:-17px}
-.rk-hy .hy-cp-ar button:disabled{opacity:.25;cursor:default}
+.rk-hy .hy-cp-ar button:disabled{opacity:0;pointer-events:none;cursor:default}/* v396: an arrow with nowhere to go is not seen (a pale half-circle hung at the plate's edge) */
 .rk-hy .hy-cv.ph .hy-cv-p{background:linear-gradient(90deg,rgba(251,246,236,.5),rgba(251,246,236,.85),rgba(251,246,236,.5));background-size:200% 100%;animation:hyPh 1.4s ease-in-out infinite}
 @keyframes hyPh{from{background-position:100% 0}to{background-position:-100% 0}}
 /* v328: a document without its scan says so in «Рукопись» (never in the book): drop a photo of the document onto it */
@@ -725,6 +721,7 @@ html.hy-bigon .hy-cue{opacity:0!important}
 .rk-hy .hy-phx.swing .hk.rmk{animation-delay:.08s}
 @keyframes hyKeySwing{0%{transform:translateY(-14px) rotate(0)}22%{transform:translateY(0) rotate(5deg)}44%{transform:rotate(-3.5deg)}64%{transform:rotate(2deg)}82%{transform:rotate(-.8deg)}100%{transform:rotate(0)}}
 .rk-hy .hy-phx .th{position:absolute;left:50%;top:0;height:20px;background:linear-gradient(#5a3d22,#a7794a);box-shadow:0 0 1px rgba(255,240,210,.6)}
+.rk-hy .hy-phx.under .th{display:none}/* v396: under a narrow photo the keys stand on their own — nothing to hang from */
 .rk-hy .hy-phx .k{position:absolute;left:0;top:18px;bottom:auto;transform:none;width:40px;height:40px;--s:40px}
 .rk-hy .hy-phx .k:hover{translate:0 1px}
 .rk-hy .hy-phx .k svg{width:50%;height:50%;overflow:visible}
@@ -796,8 +793,6 @@ html.hy-carry,html.hy-carry *{cursor:grabbing!important}
 /* v333: «собрать красиво» — the same round key, filled gold; the number of the director's advice beside it */
 .rk-hy .hy-kc[data-a="nice"]{position:relative}
 .rk-hy :is(.hy-kc[data-a="nice"]) .k{--face1:#fbe7b0;--face2:#ecc86e;--face3:#d2a548;--face4:#ad8233;--night1:#a7843f;--night2:#8a6a2e;--night3:#6e5222;--night4:#523b17}
-.rk-hy .hy-kc .hy-n{position:absolute;top:-4px;left:calc(50% + 12px);min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;text-align:center;z-index:3;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .45s ease,transform .45s cubic-bezier(.22,.75,.25,1)}
-.rk-hy .hy-kc .hy-n.on{opacity:1;transform:none}
 /* the mark in the line of page numbers */
 .rk-hy .hy-th em .hy-adm{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:middle;padding:1px 10px 1px 3px;border-radius:14px;font:italic 600 14px 'CormorantCy',Georgia,serif;pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .5s ease}
 .rk-hy .hy-th em .hy-adm.on{opacity:1}
@@ -829,7 +824,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 .rk-hy.hy-nice-top{display:block;position:fixed;inset:0;z-index:2147483400;pointer-events:none}
 .rk-hy .hy-nice-veil{pointer-events:auto;position:fixed;inset:0;z-index:2147483000;background:rgba(20,34,26,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .34s ease}
 .rk-hy .hy-nice{pointer-events:auto;position:fixed;left:50%;top:51%;transform:translate(-50%,-48%);width:min(980px,calc(100vw - 40px));max-height:calc(100vh - 60px);display:flex;flex-direction:column;padding:30px 40px 26px;box-sizing:border-box;z-index:2147483001;opacity:0;transition:opacity .34s ease,transform .34s cubic-bezier(.22,.75,.25,1);
-  background:var(--vt-pan,#F7F3EB);border:1px solid var(--vt-panb,#173A2B);border-radius:18px;box-shadow:0 26px 60px rgba(10,20,14,.32),0 6px 14px rgba(10,20,14,.16)}
+  background:var(--vt-pan,#F7F3EB);border:1.5px solid var(--vt-rc,#173A2B);border-radius:18px;box-shadow:var(--vt-rg,0 0 0 transparent),0 26px 60px rgba(10,20,14,.32),0 6px 14px rgba(10,20,14,.16)}/* v396: its edge is the same neon as every other plate (it was a pale line) */
 /* a double line inside, as on the menu board */
 .rk-hy .hy-nice::after{content:'';position:absolute;pointer-events:none;opacity:.7}
 .rk-hy .hy-nice-veil.on,.rk-hy .hy-nice.on{opacity:1}
@@ -856,12 +851,12 @@ html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 /* v393: the falling star that flies from a key to the new sheet's place — one canvas over the room, drawn by rukopis.js */
 /* where it lands, the ring of a chosen miniature lights up for a moment (neon by night, green by day) and the new card grows inside */
 /* v393: «добавить» lays its five keys down the plate under it, one after another, without a frame of their own */
-.rk-hy .hy-fold{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:var(--fg,14px);transform-origin:50% 0;z-index:6;pointer-events:none;visibility:hidden;transition:visibility 0s linear .9s}
+.rk-hy .hy-fold{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:var(--fg,14px);transform-origin:50% 0;z-index:6;pointer-events:none;visibility:hidden;transition:visibility 0s linear 1.3s}
 .rk-hy .hy-fold.on{visibility:visible;pointer-events:auto;transition-delay:0s}
-.rk-hy .hy-fold .hy-kc{opacity:0;translate:0 -26px;scale:.94;transition:opacity .5s cubic-bezier(.37,0,.63,1),translate .62s cubic-bezier(.22,.75,.25,1),scale .62s cubic-bezier(.22,.75,.25,1)}/* v395: softer, each one slides a little further */
+.rk-hy .hy-fold .hy-kc{opacity:0;translate:0 -26px;scale:.94;transition:opacity .8s cubic-bezier(.37,0,.63,1),translate 1s cubic-bezier(.22,.75,.25,1),scale 1s cubic-bezier(.22,.75,.25,1)}/* v396: slower — each key slides out unhurried, one after another */
 .rk-hy .hy-fold.on .hy-kc{opacity:1;translate:0 0;scale:1}
 /* one after another, as the variants come; going, the last goes first */
-.rk-hy .hy-fold.on .hy-kc:nth-child(1){transition-delay:.08s}.rk-hy .hy-fold.on .hy-kc:nth-child(2){transition-delay:.17s}.rk-hy .hy-fold.on .hy-kc:nth-child(3){transition-delay:.26s}.rk-hy .hy-fold.on .hy-kc:nth-child(4){transition-delay:.35s}.rk-hy .hy-fold.on .hy-kc:nth-child(5){transition-delay:.44s}
+.rk-hy .hy-fold.on .hy-kc:nth-child(1){transition-delay:.1s}.rk-hy .hy-fold.on .hy-kc:nth-child(2){transition-delay:.26s}.rk-hy .hy-fold.on .hy-kc:nth-child(3){transition-delay:.42s}.rk-hy .hy-fold.on .hy-kc:nth-child(4){transition-delay:.58s}.rk-hy .hy-fold.on .hy-kc:nth-child(5){transition-delay:.74s}
 .rk-hy .hy-fold:not(.on) .hy-kc:nth-child(4){transition-delay:.05s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(3){transition-delay:.1s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(2){transition-delay:.15s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(1){transition-delay:.2s}
 /* while they lie there «назад / вперёд» and «удалить» step aside, and come back after the five are gathered */
 .rk-hy .hy-pl :is(.hy-hist,.hy-keys>.hy-kc[data-a="del"]){transition:opacity .34s cubic-bezier(.37,0,.63,1) .4s}

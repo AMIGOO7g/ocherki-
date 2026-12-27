@@ -396,8 +396,8 @@ html.vt[data-vt="g"] body>.vt-curt.r{}
 
 /* ===== v362: one way to light an icon, everywhere, day and evening — a separate line around it that lights up (opacity), as the
    plates' LED does; the icon itself is never filled on hover or when chosen ===== */
-html.vt{--vt-bd:#7A1424;--vt-bdg:0 0 3px rgba(122,20,36,.85),0 0 10px rgba(122,20,36,.55),0 0 22px rgba(122,20,36,.3),inset 0 0 3px rgba(122,20,36,.5);--vt-rc:#173A2B;--vt-rg:0 0 3px rgba(23,58,43,.55),0 0 9px rgba(23,58,43,.28),inset 0 0 3px rgba(23,58,43,.35)}
-html.vt[data-vt="g"]{--vt-bd:#A3192F;--vt-bdg:0 0 3px rgba(190,30,52,1),0 0 10px rgba(170,24,46,.85),0 0 24px rgba(160,20,40,.55),inset 0 0 4px rgba(190,30,52,.7);--vt-rc:#FFFDF6;--vt-rg:0 0 3px rgba(255,253,246,.95),0 0 9px rgba(255,248,228,.6),0 0 20px rgba(255,242,214,.28),inset 0 0 3px rgba(255,253,246,.8),inset 0 0 8px rgba(255,248,228,.35)}
+html.vt{--vt-rc:#173A2B;--vt-rg:0 0 3px rgba(23,58,43,.55),0 0 9px rgba(23,58,43,.28),inset 0 0 3px rgba(23,58,43,.35)}
+html.vt[data-vt="g"]{--vt-rc:#FFFDF6;--vt-rg:0 0 3px rgba(255,253,246,.95),0 0 9px rgba(255,248,228,.6),0 0 20px rgba(255,242,214,.28),inset 0 0 3px rgba(255,253,246,.8),inset 0 0 8px rgba(255,248,228,.35)}
 html.vt :is(.vt-whide,.vt-ref) .i{position:relative}
 html.vt :is(#vtTop .vk,#vtTop .tag,.vt-more .vk,.vt-wtab,:is(.vt-whide,.vt-ref) .i,.rk-hy :is(.hy-lf,.hy-cp-ar button))::after,html.vt .rk-hy .hy-kc .k::after{
   content:""!important;display:block!important;position:absolute!important;inset:-2px!important;border-radius:inherit!important;background:none!important;border:1.5px solid var(--vt-rc)!important;
@@ -407,7 +407,7 @@ html.vt .rk-hy .hy-kc .k::after{border-radius:50%!important;inset:-1px!important
 html.vt :is(#vtTop .vk:hover,#vtTop .hk:has(.lab:hover) .vk,#vtTop .tag:hover,.vt-more .vk:hover,.vt-wtab:hover,:is(.vt-whide,.vt-ref):hover .i,.rk-hy :is(.hy-lf,.hy-cp-ar button):hover)::after,
 html.vt .rk-hy .hy-kc:hover .k::after{opacity:1;}/* v364: hover as bright as chosen */
 /* chosen: fully lit, a little stronger */
-html.vt :is(#vtTop .vk.on,#vtTop .tag.cur,.vt-more .vk.on)::after,html.vt .rk-hy .hy-kc[data-a="nice"].hy-has .k::after{opacity:1;}
+html.vt :is(#vtTop .vk.on,#vtTop .tag.cur,.vt-more .vk.on)::after,html.vt .rk-hy .hy-kc[data-a="nice"].hy-has .k::after,html.vt .rk-hy .hy-kc.hy-act .k::after{opacity:1;}
 /* no fill: hover and chosen keep the icon's own face */
 html.vt :is(#vtTop .vk,#vtTop .vk.on,.vt-more .vk,.vt-more .vk.on):is(:hover,.on),html.vt #vtTop .hk:has(.lab:hover) .vk,html.vt #vtTop .tag:is(:hover,.cur),
 html.vt .vt-wtab:hover,html.vt :is(.vt-whide,.vt-ref):hover .i,html.vt .rk-hy :is(.hy-lf,.hy-cp-ar button):hover{
@@ -527,9 +527,8 @@ html.vt :is(#vtTop .vk,#vtTop .tag,.vt-more .vk,.vt-wtab,:is(.vt-whide,.vt-ref) 
   border-width:1.5px!important;box-shadow:var(--vt-rg),inset 0 0 0 0 var(--vt-rc)!important;transition:opacity .45s cubic-bezier(.37,0,.63,1),box-shadow .45s cubic-bezier(.37,0,.63,1)!important}
 html.vt :is(#vtTop .vk:hover,#vtTop .hk:has(.lab:hover) .vk,#vtTop .tag:hover,.vt-more .vk:hover,.vt-wtab:hover,:is(.vt-whide,.vt-ref):hover .i,.rk-hy :is(.hy-lf,.hy-cp-ar button):hover)::after,
 html.vt .rk-hy .hy-kc:hover .k::after,html.vt :is(#vtTop .vk.on,#vtTop .tag.cur,.vt-more .vk.on)::after{border-width:1.5px!important;box-shadow:var(--vt-rg),inset 0 0 0 .6px var(--vt-rc)!important}
-/* v395: «собрать красиво» while it has a number — its ring breathes in bordo */
-html.vt .rk-hy .hy-kc[data-a="nice"].hy-has .k::after{border-width:1.5px!important;border-color:var(--vt-bd)!important;box-shadow:var(--vt-bdg)!important;animation:vtBdBreath 2.6s ease-in-out infinite}
-@keyframes vtBdBreath{0%,100%{opacity:1}50%{opacity:.35}}
+/* v396: «собрать красиво» while it has advice — its own neon ring breathes, as «так ляжет» does (no bordo, no number) */
+html.vt .rk-hy .hy-kc[data-a="nice"].hy-has:not(:hover) .k::after{border-width:1.5px!important;box-shadow:var(--vt-rg),inset 0 0 0 .6px var(--vt-rc)!important;animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite}
 /* v365: the tab's breath reaches exactly the hover look and fades; it lives on its own layer, so pointing at the tab only brings its steady ring up smoothly (the breath used to be cut and the light jumped) */
 html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover)::after{animation:none!important}
 html.vt[data-vtm="write"] .vt-wtab::before{content:"";position:absolute;inset:-2px;border-radius:inherit;border:1.5px solid var(--vt-rc);box-shadow:var(--vt-rg),inset 0 0 0 .6px var(--vt-rc);opacity:0;filter:opacity(1);transition:filter .45s cubic-bezier(.37,0,.63,1);pointer-events:none;z-index:3}

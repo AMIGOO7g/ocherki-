@@ -199,6 +199,8 @@
      (the rest by ‹ ›) ---------- */
   let litId='',pgAt=0,unseen=0,newIds=[];
   const perPage=()=>Math.max(2,Math.min(5,Math.floor((innerHeight-64-150)/112)));
+  /* v396: the balloon's number is the count of notes its card will show — the ones it brought that still stand (it counted every arrival: 4 on the tag, one in the card) */
+  function cardN(){if(!newIds.length)return 0;const A=collect(),ids=new Set(A.map(x=>x.id)),n=newIds.filter(id=>ids.has(id)).length;return n||A.length;}
   function draw(anim){if(!card)return;const list=card.list,pgEl=card.pg,A0=card.other?card.other.items:collect(),only=card.other?[]:(card.only||[]);let L=A0;
     // v294: opened from the balloon: only the notes it brought, in the order they came (the tag said 1, the card held six)
     if(only.length){const by=new Map(A0.map(x=>[x.id,x]));L=only.map(id=>by.get(id)).filter(Boolean);if(!L.length)L=A0;}if(litId){const i=L.findIndex(x=>x.id===litId);if(i>=0)pgAt=Math.floor(i/perPage());}
@@ -252,7 +254,7 @@
   let lastRing=0,pend=0,T=0;
   function ring(k,id,ids){k=Math.max(1,k|0);const now=Date.now();if(id)litId=id;(ids||(id?[id]:[])).forEach(x=>{if(!newIds.includes(x))newIds.push(x);});if(card&&newIds.length)card.only=newIds.slice();
     if(now-lastRing<5000){pend+=k;clearTimeout(T);T=setTimeout(()=>{const p=pend;pend=0;if(p)ring(p);},5000-(now-lastRing));return;}
-    lastRing=now;ringAt=now;unseen=newIds.length||unseen+k;if(card&&!card.other){card.only=newIds.slice();draw(true);return;}/* v375: each new note brings a new balloon with its number (the old one goes when it arrives) — but not while the curtains are
+    lastRing=now;ringAt=now;unseen=cardN()||unseen+k;if(card&&!card.other){card.only=newIds.slice();draw(true);return;}/* v375: each new note brings a new balloon with its number (the old one goes when it arrives) — but not while the curtains are
        shut over a change of screen: it waits and rises once they are open; and a mere recount (no more notes than the balloon shows) brings none */
       {const b0=balls.find(o=>o.kind==='note'&&alive(o)&&o.state!=='pop'&&!o.fading);if(b0&&b0.n>=unseen){}else{const shut=()=>/* v377: at the entry it is the last to come — after the curtains, the sheet and the tab */(()=>{const h=document.documentElement;return h.classList.contains('vt')&&(h.classList.contains('vt-e0')||h.classList.contains('vt-e1')||!h.classList.contains('oc-shown')||!!document.getElementById('vtStart'));})()||document.documentElement.classList.contains('vt-cu')||document.documentElement.classList.contains('vt-drape-go')||!!window.OC_DRAPE?.busy?.();
         if(shut()){const t0=Date.now();(function wait(){if(shut()&&Date.now()-t0<60000){setTimeout(wait,300);return;}const b1=balls.find(o=>o.kind==='note'&&alive(o)&&o.state!=='pop'&&!o.fading);if(!(b1&&b1.n>=unseen))launch(unseen,'note');})();}else launch(unseen,'note');}}
@@ -270,6 +272,7 @@
     /* v297: a balloon goes away by itself only when its notes are gone from a book built after it came, seen so twice, and never while the book is open (a change of format there rebuilds it: the balloon went away though nothing was put right) */
     const gone=!card&&newIds.length&&!H.classList.contains('bk-on')&&(window.__ocherkiBuiltAt||0)>ringAt+1500&&!newIds.some(id=>L.some(x=>x.id===id))&&!newIds.some(id=>/^new:/.test(id));goneN=gone?goneN+1:0;
     if(gone&&goneN>=2){goneN=0;newIds=[];unseen=0;balls.forEach(b=>{if(b.kind==='note'&&b.state!=='pop'&&!b.fading)b.fading=performance.now();});run();}
+    /* v396: a note put right while the balloon hangs takes one off its number */else if(!card&&newIds.length){const m=cardN();if(m&&m<unseen){unseen=m;balls.forEach(b=>{if(b.kind==='note'&&b.state!=='pop'&&!b.fading&&b.n>m)b.n=m;});}}
     if(card)draw();}
   setInterval(()=>{if(document.visibilityState==='visible')poll();},2500);
   // «Глава пока короткая»: rung once as the author leaves that chapter (not oftener than once in ten minutes for one chapter)

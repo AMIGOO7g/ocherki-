@@ -71,7 +71,9 @@
     const el=e.target.closest?.('[title],[data-oc-tip]');if(!el||el===cur||el.tagName==='IFRAME')return;
     if(el.hasAttribute('title')){const v=el.getAttribute('title');el.removeAttribute('title');if(v)el.setAttribute('data-oc-tip',v);}
     const v=text(el);if(!v){hide();return;}
-    cur=el;clearTimeout(t);t=setTimeout(()=>{if(cur!==el||!el.isConnected)return;tip.textContent=v;const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+    /* v396: the keys of «собрать книгу» in the manuscript explain themselves once — after that their tip never comes again (it stood under the keys each time) */
+    const once=!!el.closest('.rk-hy .hy-pl'),K='ocTipSeen:'+v;if(once){try{if(localStorage.getItem(K)){hide();return;}}catch(_){}}
+    cur=el;clearTimeout(t);t=setTimeout(()=>{if(cur!==el||!el.isConnected)return;if(once)try{localStorage.setItem(K,'1');}catch(_){}tip.textContent=v;const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
       let x=r.left+r.width/2-w/2,y=r.bottom+10;if(y+h>innerHeight-8)y=r.top-h-10;x=Math.max(8,Math.min(innerWidth-w-8,x));
       tip.style.left=Math.round(x)+'px';tip.style.top=Math.round(y)+'px';tip.classList.add('on');},450);},true);
   document.addEventListener('pointerout',e=>{if(cur&&!cur.contains(e.relatedTarget))hide();},true);
