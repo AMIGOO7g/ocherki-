@@ -84,7 +84,8 @@
     // own (the keys' ink, the plates' words, the panels, the sheets' rims — two hundred-odd of them) fades too, instead of jumping; what
     // moves by itself (the pendulum) stays live. The hand is not stopped meanwhile (the picture lets the presses through)
     const H=document.documentElement;
-    if(document.startViewTransition&&shell.classList.contains('is-open')&&!document.hidden&&!H.classList.contains('oc-vt-light')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    /* v393: not on the start screen — there the light is only being set, and the picture held the button «Войти» still and unpressable for seconds */
+    if(document.startViewTransition&&shell.classList.contains('is-open')&&!document.hidden&&!document.getElementById('vtStart')&&!H.classList.contains('oc-vt-light')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       try{const live=[...document.querySelectorAll('#pendulum,.power-swing,.oc-years')].filter(e=>e.getClientRects().length);live.forEach((e,k)=>{e.style.viewTransitionName='oc-live-'+k;e.style.viewTransitionClass='oc-live';});
         H.classList.add('oc-vt-light');const t=document.startViewTransition(()=>{apply();return new Promise(r=>setTimeout(r,120));});
         const done=()=>{H.classList.remove('oc-vt-light');live.forEach(e=>{e.style.viewTransitionName='';e.style.viewTransitionClass='';});};t.finished.then(done,done);return;}

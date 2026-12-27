@@ -15,7 +15,6 @@ html.rk-hide .ws-left{pointer-events:none!important}
 /* the plate over the stack stays (no blink, no change of its shadow): only its words give way to the chapter's */
 .ws-left .ws-tabs button{transition:opacity .3s ease}
 html.rk-on .ws-left .ws-tabs button{opacity:0!important;pointer-events:none!important}
-html.rk-on .wc [data-c="mic"],html.rk-on .wc [data-c="aa"],html.rk-on .wc [data-c="add"],html.rk-on .wc .t b .ed{}
 
 /* ——— the open chapter */
 .rk-ch{position:absolute;inset:0;opacity:0;transition:opacity .3s ease}
@@ -47,7 +46,6 @@ html.sh-shell.sh-is-night .rk-sh.past{--shd:0 calc(2px / var(--sc,1)) calc(3px /
    dimmed under the lamp, on the pile and in the fan as dim as their sheet) */
 .rk-ph{position:absolute;left:-67px;top:22px;width:113px;height:74px;object-fit:cover;box-sizing:border-box;border:4px solid #fbf7ef;rotate:-4deg;pointer-events:none;
   box-shadow:1px 2px 4px rgba(40,25,10,.3);filter:brightness(var(--phb,1));transition:filter 2.45s cubic-bezier(.37,0,.63,1)}
-html.sh-shell.sh-is-night .rk-ph{}
 /* v277: the print as in the editor — in its own colours (it was sepia and darker), black and white only when it is marked so */
 .rk-ph.bw{filter:grayscale(1) sepia(.08) contrast(1.04) brightness(calc(.98 * var(--phb,1)))}
 /* on the pile and in the fan the sheet's number shows large in its corner (the text is not to be read there, the sheet is known by
@@ -119,12 +117,10 @@ html.sh-shell.sh-is-night .rk-plate i{color:#ffe2b0;text-shadow:0 0 4px rgba(255
 html.sh-shell.sh-is-night .rk-tab::before{opacity:1}
 .rk-tab>*{position:relative;transition:color 2.45s cubic-bezier(.37,0,.63,1),text-shadow .6s ease}
 .rk-tab b{display:block;font:500 10px 'CormorantCy',serif;white-space:nowrap;text-transform:uppercase;}
-.rk-tab b span{}
 .rk-tab i{display:block;font:500 17px/1.45 'CormorantCy',Georgia,serif;font-style:normal;color:#3a2614;padding:0 .1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 0 rgba(255,150,60,0)}
 .rk-tab:hover{transform:translateX(-4px)}
 .rk-tab.cur{transform:translateX(-10px)}
 .rk-tab.cur i{color:#9a4510;text-shadow:0 0 6px rgba(255,150,60,.45)}
-.rk-tab.cur b{}
 .rk-tab.over,.rk-tab.lit{transform:translateX(-14px) scale(1.04);box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 3px 7px rgba(70,45,25,.4),0 10px 18px rgba(40,25,10,.4)}
 .rk-tab.over i,.rk-tab.lit i{color:#9a4510;text-shadow:0 0 6px rgba(255,150,60,.45)}
 html.sh-shell.sh-is-night .rk-tab.over i,html.sh-shell.sh-is-night .rk-tab.lit i{color:#ffe2b0;text-shadow:0 0 4px rgba(255,190,110,.8)}
@@ -135,7 +131,6 @@ html.sh-shell.sh-is-night .rk-tab.over i,html.sh-shell.sh-is-night .rk-tab.lit i
 /* «все главы» heads the column: all the chapters as stacks */
 .rk-tab.rk-taball{padding:7px 14px 6px}
 .rk-tab.rk-taball b{font-size:11px;letter-spacing:.2em}
-html.sh-shell.sh-is-night .rk-tab b{}
 html.sh-shell.sh-is-night .rk-tab i{color:#e8d2ae}
 html.sh-shell.sh-is-night .rk-tab.cur i{color:#ffe2b0;text-shadow:0 0 4px rgba(255,190,110,.8)}
 html.sh-shell.sh-is-night .rk-tab.cur b{color:#e0c8a2}
@@ -192,14 +187,12 @@ html.rk-ltx .rk-board .rk-in::before{transition:opacity 2.45s cubic-bezier(.37,0
 /* all the chapters: the stack's own plate goes too */
 html.rk-all-on .ws-left .ws-tabs{opacity:0!important;transition:opacity .3s ease}
 /* the stacks' sheets: at night their shadow is the lamp's dark, not brown */
-html.sh-shell.sh-is-night .rk-ly{}
 html.sh-shell.sh-is-night .rk-sh .rk-lt{opacity:.9}
 /* at night the editor's sheet is a shade warmer under the lamp */
 .rk-sh .rk-in::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:7;mix-blend-mode:multiply;background:rgb(255,247,235);opacity:0;}
 html.sh-shell.sh-is-night .rk-sh .rk-in::after{opacity:1}
 /* the stacks' lower sheets lie deeper, each a little darker than the one above it (as the editor's stack): no pale edges */
 .rk-ly{background-color:#e9dcc5;}
-html.sh-shell.sh-is-night .rk-ly{}
 
 /* v244 — the sheets under a stack's top: their depth is painted in their own paper (a shade drawn inside the sheet showed its light
    edge as a white rim when the sheets fanned); at night a darker veil comes over them slowly, as everything else; in the evening
@@ -215,7 +208,6 @@ html.sh-shell.sh-is-night .rk-nk{opacity:1}
 .rk-etop{z-index:5}
 html.sh-shell.sh-is-evening:not(.sh-is-night) :is(.rk-ely,.rk-etop){opacity:1}
 html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-ly::before,html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-top::after{opacity:0}
-.rk-all .rk-st.rk-new{}
 /* v245 — «+ глава» in the evening: as at night (it was lost in the evening's dusk) */
 html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-all .rk-st.rk-new{color:#f2e0c0;border-color:rgba(242,224,192,.6)}
 /* v245 — while all the chapters lie as stacks nothing unseen takes the hand from them: the sheets of a chapter shut a moment ago
@@ -234,8 +226,6 @@ html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-all .rk-st.rk-new,html.sh-shel
    lightened), and the middle sheet's shadow never fades in or out */
 html .rk-sh.mid{
   transition:translate .25s ease,opacity .5s ease,filter .45s ease,box-shadow .3s ease}
-html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-sh.mid{}
-html.sh-shell.sh-is-night .rk-sh.mid{}
 html.rk-on:not(.rk-hide) .rk-sh.mid{box-shadow:none!important}
 /* v256: the chapters' list fades at its foot while more plates lie below, and at its head once scrolled down */
 .rk-tabs.rk-more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 150px),rgba(0,0,0,.35) calc(100% - 50px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 150px),rgba(0,0,0,.35) calc(100% - 50px),transparent)}
@@ -274,7 +264,6 @@ html.sh-shell.sh-is-night .rk-sh.mid .rk-lt b.rk-pool{opacity:1}
 html.sh-shell.sh-is-night .rk-sh.mid .rk-lt b.rk-beam{opacity:0}
 /* at night a sheet coming to the middle or leaving it changes from the beam to the pool in step with its move (the beam came back over two seconds and a half: the sheet on the pile faded slowly) */
 /* v282: the light's layers change at the room's pace always; quickly only while a sheet moves into the middle (html.rk-mv) */
-html.rk-mv .rk-sh .rk-lt b,html.rk-mv .rk-board .rk-in::before,html.rk-mv .rk-sh .rk-in::after{}
 /* (v282: the middle sheet keeps the writing sheet's own paper by night too — its background swapped at once made it blink) */
 html.sh-shell.sh-is-night .rk-sh.mid .rk-in::after{opacity:0}
 html.sh-shell.sh-is-night .rk-sh.mid .rk-lt{opacity:1}
@@ -314,8 +303,6 @@ html.sh-shell.sh-is-night .rk-tab.rk-tabnew{background:none}
 .rk-tab b{letter-spacing:.035em}
 /* v277: one sheet in the middle casts the writing sheet's own shadow only — warm and soft by day and in the evening, as in the
    editor (the two black falls of the pile under it made it much darker though the sheet lies alone) */
-html .rk-sh.mid,html.sh-shell.sh-is-evening:not(.sh-is-night) .rk-sh.mid{}
-html.sh-shell.sh-is-night .rk-sh.mid{}
 /* v277: the bar's keys that «Рукопись» and «Книга» do not use fade away and back (they went at a jump) */
 .wc [data-c="mic"],.wc [data-c="aa"],.wc [data-c="add"],.wc .t b .ed{transition:opacity .35s ease}
 html.rk-on .wc [data-c="mic"],html.rk-on .wc [data-c="aa"],html.rk-on .wc [data-c="add"],html.rk-on .wc .t b .ed,
@@ -324,7 +311,6 @@ html.bk-on .wc .bkc{animation:wcKeyIn .45s ease both}
 @keyframes wcKeyIn{from{opacity:0}}
 /* v277: every sheet of the fan takes the room's light at the room's own pace (the far ones changed at once, the lamp's tint on the
    sheets came in half a second — they darkened first and the room caught up) */
-.rk-sh .rk-in::after{}
 .rk-sh .rk-lt{transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 /* (while the light changes — html.rk-ltx, rukopis.js — the lamp's pool and beam too; between sheets they stay quick) */
 /* (v282: replaced below by the crossing curves) */
@@ -448,7 +434,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-cap{color:#ecd6b0}html.sh-shell.sh-is-night
 /* the writing desk's left plate and its cords go with the stack (nothing of it stands over the spreads) */
 html.rk-on .ws-left{opacity:0!important;transition:opacity .45s ease!important;pointer-events:none!important}
 /* v317: the neighbours part softly; the light lies from where each little spread is, moved only by the wheel */
-.rk-hy .hy-th{}
 .rk-hy .hy-grid{will-change:transform}
 .rk-hy .hy-th>.bk-lt{background-position:calc(2px - var(--tx,0px)) calc(2px - var(--ty,0px) + var(--off,0px))!important}
 .rk-hy .hy-th.sw0 .hy-hz,.rk-hy .hy-th.sw1 .hy-hz{opacity:1;}
@@ -470,11 +455,9 @@ html.sh-shell.sh-is-night .rk-hy .hy-open{color:#e6c48a}html.sh-shell.sh-is-nigh
 .rk-hy,.rk-hy *{-webkit-user-select:none;user-select:none}
 html.hy-carry,html.hy-carry *{-webkit-user-select:none!important;user-select:none!important;}
 /* v318: the neighbours part slowly and softly; a little spread rises a little under the hand and goes down when pressed */
-.rk-hy .hy-th{}
 .rk-hy .hy-th[data-i]:hover{box-shadow:2px 6px 14px rgba(60,40,20,.32)}
 .rk-hy .hy-th.single[data-i]:hover{box-shadow:none}.rk-hy .hy-th.single[data-i]:hover .hy-tr{box-shadow:2px 6px 14px rgba(60,40,20,.32)}
 .rk-hy .hy-th.pressed{scale:.97;box-shadow:0 1px 3px rgba(60,40,20,.3)!important}
-.rk-hy .hy-sp{}
 .rk-hy .hy-sp:hover{box-shadow:0 14px 34px rgba(40,25,10,.34)}
 .rk-hy .hy-sp:active{scale:.985;box-shadow:0 6px 16px rgba(40,25,10,.3)}
 .rk-hy .hy-grid{overflow:visible}
@@ -514,7 +497,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-pl::before{opacity:1}
 .rk-hy .hy-keys{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:22px;padding-top:14px}
 /* v392: «добавить» stands right under «собрать красиво»; «назад / вперёд» and «удалить» keep to the column's foot */
 .rk-hy .hy-keys>.hy-hist{margin-top:auto}.rk-hy .hy-keys>.hy-kc[data-a="del"]{margin-bottom:14px}
-.rk-hy .hy-kc{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;cursor:grab;touch-action:none;user-select:none}
+.rk-hy .hy-kc{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;cursor:pointer;user-select:none}
 .rk-hy :is(.hy-pl,.hy-kfly,.hy-phx,.hy-hf,.hy-nice) .k{position:relative;left:auto;bottom:auto;transform:none;flex:none;cursor:inherit}
 .rk-hy .hy-kc b{font:italic 15px/1 'CormorantCy',Georgia,serif;font-weight:400;color:#3a2614;text-align:center;width:100%;}
 .rk-hy .hy-kc:hover b{color:#8a4510}
@@ -607,7 +590,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp::before{opacity:1}
 .rk-hy .hy-cp-back{display:none;font-size:14px}
 .rk-hy .hy-cp.own .hy-cp-back{display:block}
 .rk-hy .hy-cp-x{display:none;flex:none;align-self:flex-start;border:0;background:none;color:#7a5530;font:18px/1 Georgia,serif;cursor:pointer;padding:2px 4px;opacity:.7}
-.rk-hy .hy-cp.open .hy-cp-x{}
 .rk-hy .hy-cp-x:hover{opacity:1}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-k{color:#d9b27a}
 html.sh-shell.sh-is-night .rk-hy :is(.hy-cv em,.hy-cp-say,.hy-cp-x){color:#d9c29c}
@@ -645,12 +627,10 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp-no{color:#e7cfa4;border-color:rgba(217,1
 .rk-hy .hy-cap{display:none!important}
 .rk-hy .hy-cp{padding-top:8px;padding-bottom:6px}
 .rk-hy .hy-cp .hy-cp-k{font-size:10px;}
-.rk-hy .hy-cp .hy-cp-rail{}
 .rk-hy .hy-cp-t{align-self:center;font:italic 17px/1.3 'CormorantCy',Georgia,serif;color:#5a3b1c;letter-spacing:.02em;padding-left:6px;max-width:320px}
 .rk-hy .hy-cp-t i{font-style:italic}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-t{color:#e2cba4}
 .rk-hy .hy-cp-in{align-items:center}
-.rk-hy .hy-cp.none .hy-cp-ask{}
 .rk-hy .hy-lf{transition:opacity .3s ease,transform .2s ease}
 .rk-hy .hy-lf:hover{transform:scale(1.08)}
 /* v323: the cards stand in the middle of the plate — their names show over their foot on hover (they pushed the cards up) */
@@ -670,9 +650,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-cv em{background:rgba(40,30,20,.9)}
 .rk-hy .hy-cue{position:fixed;z-index:2147483150;pointer-events:none;font:italic 15px 'CormorantCy',Georgia,serif;color:#4a2e16;background:rgba(251,245,232,.95);border:1px solid rgba(168,122,69,.6);border-radius:12px;padding:2px 11px;box-shadow:0 2px 6px rgba(40,25,10,.25);opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease}
 .rk-hy .hy-cue.on{opacity:1;transform:none}
 /* v324: the photos of the row rise softly under the hand; the brass keys of the plate rise too */
-.rk-hy .hy-kc{}
-.rk-hy .hy-kc:hover{}
-.rk-hy .hy-kc:active{}
 /* v325: a photograph flying home — its place in the strip is open and empty until it lands */
 .rk-hy .hy-fc.fly img{opacity:0}
 .rk-hy .hy-fc.fly span{opacity:0}
@@ -715,7 +692,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-hist button{color:#e8d2ae}
 .rk-hy .hy-fs-rail{box-sizing:content-box;padding:40px 0 10px;margin:-40px 0 -10px}
 /* v327: a spread with no other compositions says so on its button at once, quietly */
 .rk-hy .hy-cp.none .hy-cp-ask{opacity:.55;cursor:default;box-shadow:none;filter:saturate(.6)}
-.rk-hy .hy-cp .hy-cp-ask{}
 /* v327: «открыть без фото / с фото» on an episode's opening */
 .rk-hy .hy-cap .hy-epf{all:unset;cursor:pointer;margin-left:10px;padding:2px 10px;border-radius:999px;font:italic 13px/1.4 'CormorantCy',Georgia,serif;color:#7a4f22;background:rgba(255,248,234,.55);box-shadow:0 0 0 1px rgba(150,105,55,.35);transition:background .25s ease,box-shadow .25s ease;pointer-events:auto}
 .rk-hy .hy-cap .hy-epf:hover{background:rgba(255,248,234,.9);box-shadow:0 0 0 1px rgba(150,105,55,.6)}
@@ -754,7 +730,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp-t .hy-epf{color:#e8cf9f;background:rgba(
 html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shb.t0{background:#d9b27a}html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shb.t1{background:#b9c49a}
 html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shn.t0{color:#e6c48a}html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shn.t1{color:#cdd6ae}
 .rk-hy .hy-th.hy-same>.hy-shb{opacity:1;height:4px}
-.rk-hy .hy-th.hy-same{}
 /* v329: what a change touched glows a moment */
 .rk-hy .hy-th{transition:translate .55s cubic-bezier(.22,.75,.25,1),rotate .55s cubic-bezier(.22,.75,.25,1),scale .22s ease,opacity .3s ease,box-shadow .9s ease}
 .rk-hy .hy-th.hy-chg{box-shadow:0 0 0 3px rgba(222,170,86,.85),0 0 26px 6px rgba(240,196,110,.55)}
@@ -805,7 +780,6 @@ html.hy-bigon .hy-cue{opacity:0!important}
 .rk-hy .hy-fc.locked::after,.rk-hy .hy-lkm::after{background-color:#b8894f!important;box-shadow:0 0 0 1.5px #fffaf0,0 2px 5px rgba(0,0,0,.35)}
 .rk-hy .hy-lkm{transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease,opacity .35s ease}
 .rk-hy .hy-lkm.kept{animation:none}
-.rk-hy .hy-fc.locked img{}
 /* the small corner lock of a strip card gives way to the keys while the card is pointed at */
 .rk-hy .hy-fc.locked:hover::after{opacity:0}
 /* v330: «no» — a soft red frame (red is kept for this only) */
@@ -882,7 +856,6 @@ html.hy-carry,html.hy-carry *{cursor:grabbing!important}
 html.vt[data-vt="g"] .rk-hy .hy-adv-do{background:#EFE8D9;border-color:#EFE8D9;color:#173A2B}
 html.vt[data-vt="g"] .rk-hy .hy-adv-do b{color:#173A2B}
 .rk-hy .hy-adv-no{background:var(--vt-key,#F7F3EB);border-color:var(--vt-keyb,rgba(23,58,43,.75));color:var(--vt-gr,#22332b);box-shadow:inset 0 2px 5px rgba(20,40,30,.16),0 4px 8px rgba(60,40,10,.12)}
-.rk-hy :is(.hy-adv-do,.hy-adv-no):hover{}
 .rk-hy :is(.hy-adv-do,.hy-adv-no):disabled{opacity:.5;cursor:default}
 html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 /* «так станет» on the big spread */
@@ -922,13 +895,16 @@ html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 .rk-hy .hy-nice-k{margin-top:12px;justify-content:flex-end}
 /* v393: the falling star that flies from a key to the new sheet's place — one canvas over the room, drawn by rukopis.js */
 .hy-spark{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483100}
-/* v392: the little plate «добавить» opens beside its key: the five kinds in a row, the same keys as the column; it slides out softly and goes the same way */
-.rk-hy .hy-fold{position:absolute;left:calc(100% + 14px);top:0;display:flex;gap:16px;padding:12px 18px 10px;border-radius:18px;z-index:40;box-shadow:0 12px 28px rgba(20,30,24,.2),0 2px 4px rgba(20,30,24,.12);
-  opacity:0;visibility:hidden;translate:-10px 0;pointer-events:none;transition:opacity .3s cubic-bezier(.37,0,.63,1) .28s,translate .3s cubic-bezier(.22,.75,.25,1) .28s,visibility 0s linear .58s}
-.rk-hy .hy-fold.on{opacity:1;visibility:visible;translate:0 0;pointer-events:auto;transition-delay:0s}
-.rk-hy .hy-fold .hy-kc{opacity:0;translate:-16px 0;scale:.92;transition:opacity .34s cubic-bezier(.37,0,.63,1),translate .42s cubic-bezier(.22,.75,.25,1),scale .42s cubic-bezier(.22,.75,.25,1)}
+/* where it lands, the ring of a chosen miniature lights up for a moment (neon by night, green by day) and the new card grows inside */
+.hy-land{position:fixed;pointer-events:none;z-index:2147483090;border-radius:6px;border:1.5px solid var(--vt-rc,#173A2B);box-shadow:var(--vt-rg,0 0 6px rgba(23,58,43,.35));opacity:0}
+/* v393: «добавить» lays its five keys down the plate under it, one after another, without a frame of their own */
+.rk-hy .hy-fold{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:var(--fg,14px);transform-origin:50% 0;z-index:6;pointer-events:none;visibility:hidden;transition:visibility 0s linear .62s}
+.rk-hy .hy-fold.on{visibility:visible;pointer-events:auto;transition-delay:0s}
+.rk-hy .hy-fold .hy-kc{opacity:0;translate:0 -18px;scale:.92;transition:opacity .34s cubic-bezier(.37,0,.63,1),translate .42s cubic-bezier(.22,.75,.25,1),scale .42s cubic-bezier(.22,.75,.25,1)}
 .rk-hy .hy-fold.on .hy-kc{opacity:1;translate:0 0;scale:1}
 /* one after another, as the variants come; going, the last goes first */
-.rk-hy .hy-fold.on .hy-kc:nth-child(1){transition-delay:.06s}.rk-hy .hy-fold.on .hy-kc:nth-child(2){transition-delay:.13s}.rk-hy .hy-fold.on .hy-kc:nth-child(3){transition-delay:.2s}.rk-hy .hy-fold.on .hy-kc:nth-child(4){transition-delay:.27s}.rk-hy .hy-fold.on .hy-kc:nth-child(5){transition-delay:.34s}
-.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(4){transition-delay:.04s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(3){transition-delay:.08s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(2){transition-delay:.12s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(1){transition-delay:.16s}
-html.vt[data-vt="g"] .rk-hy .hy-fold{background:#11291e!important;border:2px solid rgba(255,252,240,.97)!important;box-shadow:0 0 2px rgba(255,252,240,.7),0 0 6px rgba(255,246,222,.4),0 0 12px rgba(255,240,210,.18),inset 0 0 2px rgba(255,252,240,.7),inset 0 0 6px rgba(255,246,222,.32),0 12px 28px rgba(0,0,0,.35)}
+.rk-hy .hy-fold.on .hy-kc:nth-child(1){transition-delay:.14s}.rk-hy .hy-fold.on .hy-kc:nth-child(2){transition-delay:.21s}.rk-hy .hy-fold.on .hy-kc:nth-child(3){transition-delay:.28s}.rk-hy .hy-fold.on .hy-kc:nth-child(4){transition-delay:.35s}.rk-hy .hy-fold.on .hy-kc:nth-child(5){transition-delay:.42s}
+.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(4){transition-delay:.05s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(3){transition-delay:.1s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(2){transition-delay:.15s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(1){transition-delay:.2s}
+/* while they lie there «назад / вперёд» and «удалить» step aside, and come back after the five are gathered */
+.rk-hy .hy-pl :is(.hy-hist,.hy-keys>.hy-kc[data-a="del"]){transition:opacity .34s cubic-bezier(.37,0,.63,1) .4s}
+.rk-hy .hy-pl.hy-folded :is(.hy-hist,.hy-keys>.hy-kc[data-a="del"]){opacity:0;pointer-events:none;transition-delay:0s}

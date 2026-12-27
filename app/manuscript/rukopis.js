@@ -579,8 +579,12 @@
     const fold=document.createElement('div');fold.className='hy-fold';FOLD.forEach(k=>{const kc=plate.querySelector(`.hy-kc[data-a="${k}"]`);if(kc)fold.appendChild(kc);});plate.appendChild(fold);
     el.appendChild(plate);
     const foldKey=()=>plate.querySelector('.hy-kc[data-a="add"]');
-    function foldOpen(){const a=foldKey();if(!a)return;fold.style.top=Math.round(a.offsetTop+a.offsetHeight/2-fold.offsetHeight/2)+'px';fold.classList.add('on');a.classList.add('hy-on');}
-    function foldClose(){fold.classList.remove('on');foldKey()?.classList.remove('hy-on');}
+    /* v393: «добавить» lays its five keys down the plate itself, one after another, under it; «назад / вперёд» and «удалить» fade while
+       they lie there and come back when they are gathered up again (the little plate at the side went off over the miniatures) */
+    function foldOpen(){const a=foldKey();if(!a)return;const top=a.offsetTop+a.offsetHeight+10,room=plate.clientHeight-top-14,ks=[...fold.children],kh=ks.reduce((m,k)=>Math.max(m,k.offsetHeight),0)||60;
+      const n=ks.length,g=Math.max(10,Math.min(18,(room-n*kh)/Math.max(1,n-1))),fit=Math.min(1,room/(n*kh+(n-1)*g));fold.style.top=top+'px';fold.style.setProperty('--fg',g+'px');fold.style.scale=fit<1?String(fit):'';
+      fold.classList.add('on');plate.classList.add('hy-folded');a.classList.add('hy-on');}
+    function foldClose(){fold.classList.remove('on');plate.classList.remove('hy-folded');foldKey()?.classList.remove('hy-on');}
     addEventListener('pointerdown',e=>{if(fold.classList.contains('on')&&!fold.contains(e.target)&&!foldKey()?.contains(e.target))foldClose();},true);
     addEventListener('keydown',e=>{if(e.key==='Escape'&&fold.classList.contains('on'))foldClose();});
     /* v330: the night look of the plate follows the page's own night mark too (the top bar is made after the Рукопись: the plate stayed white at night) */
@@ -723,7 +727,8 @@
       const m=String(sp.title||'').match(/^(Глава\s*\d+)\.?\s*(.*)$/i),no=[sp.leftNo,sp.rightNo].filter(Boolean).join('–');
       const c=(m?`${esc(m[1])}${m[2]?' · <i>'+esc(m[2])+'</i>':''}`:esc(sp.title||(i===0?'Обложка':'Книга')))+(no?` · с. ${esc(no)}`:'');
       /* v327: an episode's opening says whether it opens with a photograph — «без фото» / «с фото» */const c2=c+epFlag(i);
-      if(soft&&was!==i){const a=spEl.animate([{opacity:1},{opacity:0}],{duration:170,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{put();cap.innerHTML=c2;cpRest();a.cancel();spEl.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});};}else{put();cap.innerHTML=c2;cpRest();}
+      /* v393: the big spread always changes by melting — its old look stays over the new one and fades (it dipped to nothing and came
+         back on a press, and changed at once when the little spreads were laid again: a blink) */{const melt=spVeil(soft&&was!==i?420:520);put();cap.innerHTML=c2;cpRest();melt();}
       openB.style.visibility=info[i]?.own||info[i]?.tx?'visible':'hidden';if(was!==i){cpPick=null;cpClose();cpProbe();/* v332: the director looks around the spread the author opened */if(soft!=='after')advise();}else cpSync();lfL.classList.toggle('off',i<=0);lfR.classList.toggle('off',i>=n-1);
       fsCur(i);const s=slotOf(kOf[i]??0);if(s.y-goal<0)scrollTo_(s.y-26);else if(s.y+geo.th+40-goal>geo.bot-geo.top)scrollTo_(s.y+geo.th+50-(geo.bot-geo.top));}
     function epPage(i){const S=window.__ocherkiSpreads||[],sp=S[i];if(!sp||sp.master!=='D01-SPREAD-EPISODE-OPENING')return null;const u=sp.right?.sourcePageUid||sp.right?.source?.pageUid;if(!u)return null;
@@ -778,9 +783,8 @@
       Object.assign(g.style,{position:'fixed',left:x+'px',top:r.top+'px',width:w+'px',height:r.height+'px',transform:'none'});el.appendChild(g);
       document.documentElement.classList.add('hy-carry');carryD={z,g,dx:ev.clientX-x,dy:ev.clientY-r.top,ev,gap:-1,swap:null,into:null};const lit=z.side==='sheet'?sheetSpreads(z.uid):z.what==='section'?info.filter(x=>x.sid===z.sec).map(x=>x.i):[z.i];carryD.lit=lit;lit.forEach(k=>thOf(k)?.classList.add('taken'));showZone(null);rustle();carryAt(ev);}
     // the gap before item k: is it a place for what is carried?
-    function gapOk(k,z){if(z.what==='new'){const it=items[k],pv=items[k-1],b=it?.t==='sp'?info[it.i]:it?.t==='blank'?{ch:true,sid:it.sec.id}:null,a=pv?.t==='sp'?info[pv.i]:pv?.t==='blank'?{ch:true,sid:pv.sec.id}:null;
-        if(z.kind==='photo')return !!photoTarget(k);if(z.kind==='chapter')return !!(a&&a.ch)&&!(b&&b.ch&&b.sid===a.sid);if(z.kind==='part')return !!(b&&b.ch);if(it?.t==='empty')return false;return !!(a&&a.ch)&&!(b&&b.open&&!(a&&a.ch));}
-const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info[it.i]:it?.t==='empty'?{sid:it.sec.id}:null,a=pv?.t==='sp'?info[pv.i]:null;/* v326: a part may also go inside a chapter */if(a&&a.ch&&b&&b.ch&&a.sid===b.sid&&!b.open&&b.sid!==z.sec)return true;return !!b&&b.sid!==z.sec&&(!a||(a.sid!==b.sid&&a.sid!==z.sec))&&(it?.t==='empty'||b.open||(a&&a.ch&&!b.ch));}
+    /* v393: the keys are pressed, never carried — the gap for a carried new key went with them */
+    function gapOk(k,z){const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info[it.i]:it?.t==='empty'?{sid:it.sec.id}:null,a=pv?.t==='sp'?info[pv.i]:null;/* v326: a part may also go inside a chapter */if(a&&a.ch&&b&&b.ch&&a.sid===b.sid&&!b.open&&b.sid!==z.sec)return true;return !!b&&b.sid!==z.sec&&(!a||(a.sid!==b.sid&&a.sid!==z.sec))&&(it?.t==='empty'||b.open||(a&&a.ch&&!b.ch));}
       if(it?.t==='empty')return false;const b=it?.t==='sp'?info[it.i]:null,a=pv?.t==='sp'?info[pv.i]:null;
       if(!(a&&a.ch)&&!(b&&b.ch))return false;if(b&&b.open&&!(a&&a.ch))return false;
       if(z.what==='sheet'){if(b&&b.open)return !!(a&&a.ch);const lit=carryD?.lit||[];if(b&&a&&lit.includes(b.i)&&lit.includes(a.i))return false;}
@@ -812,7 +816,7 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
         /* v390: a card of the strip carried along the strip — the cards part where it will go, and it takes that place in the book's order */
         const along=d.z.what==='photo'&&d.z.strip&&!d.z.fromBig&&!d.z.hero&&ev.clientX>fr.left&&ev.clientX<fr.right&&ev.clientY>fr.top-6&&ev.clientY<fr.bottom;
         if(along){swap=null;pgT=null;best=-1;fsPartAt(d,ev.clientX);}else if(d.reord)fsUnpartAt(d);}
-      {const dk=plate.querySelector('.hy-kc[data-a="del"]'),r=dk?.getBoundingClientRect(),onDel=d.z.what!=='new'&&r&&ev.clientX>r.left-14&&ev.clientX<r.right+14&&ev.clientY>r.top-10&&ev.clientY<r.bottom+10;dk?.classList.toggle('hy-act',!!onDel);d.del=!!onDel;if(onDel){best=-1;swap=null;into=null;}}
+      {const dk=plate.querySelector('.hy-kc[data-a="del"]'),r=dk?.getBoundingClientRect(),onDel=r&&ev.clientX>r.left-14&&ev.clientX<r.right+14&&ev.clientY>r.top-10&&ev.clientY<r.bottom+10;dk?.classList.toggle('hy-act',!!onDel);d.del=!!onDel;if(onDel){best=-1;swap=null;into=null;}}
       d.gap=best;d.at=at;
       if(d.pg?.el!==pgT?.el||d.pg?.side!==pgT?.side){d.pg?.el.classList.remove('hy-tgt','tg0','tg1');if(pgT)pgT.el.classList.add('hy-tgt','tg'+pgT.side);}d.pg=pgT;
       if(d.swap?.el!==swap?.el||d.swap?.side!==swap?.side||d.swap?.img!==swap?.img){d.swap?.el.classList.remove('sw0','sw1');d.swap?.img?.classList.remove('hy-slot');d.swap?.host?.classList.remove('hy-slotpg');if(swap){if(swap.img){swap.img.classList.add('hy-slot');swap.host?.classList.add('hy-slotpg');}/* v326: the whole half where it goes is lit, not only a thin line round the photo */swap.el.classList.add('sw'+swap.side);}}d.swap=swap;
@@ -1186,8 +1190,9 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       if(!after&&kind!=='chapter')window.OCHERKI_SAY?.('Выбран разворот не из главы — новое встанет в начало первой главы');
       rebuild({action:'addAfter',kind,sectionId:a.sectionId,pageUid:a.pageUid},{fresh},null);sparkGo(kind,a.pageUid);}
     /* v393: a press on «эпизод», «лист»… sends a falling star from the key to where the new sheet will stand: a bright glowing head and a
-       long tail that melts behind it (warm light at night, dark green by day), drawn on one canvas so it stays smooth; it lands as the
-       neighbours part — once, onto the real place — and the new card grows out of it. */
+       long tail that melts behind it — cold white as the neon ring at night, white with a dark green halo by day — drawn on one canvas so
+       it stays smooth; it lands as the neighbours part — once, onto the real place — the ring lights up there, as round a chosen
+       miniature, and the new card grows inside it. */
     let spark=null,lastKey=null;
     function sparkGo(kind,uid){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const src=(lastKey&&lastKey.isConnected&&lastKey.getBoundingClientRect().width?lastKey:plate).getBoundingClientRect();
       const sp=uid?info.filter(x=>x.pg.some(q=>q&&q.owner?.pageUid===uid)).map(x=>x.i):[];const at=sp.length?thOf(Math.max(...sp)):thOf(cur);const g=at?.getBoundingClientRect();if(!g)return;
@@ -1199,10 +1204,10 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       if(!S.raf)S.raf=requestAnimationFrame(sparkDraw);}
     function sparkDraw(now){const S=spark||sparkDraw.last;if(!S)return;const {cx,night}=S;S.fly?.(now);if(S.off)S.a=Math.max(0,1-(now-S.off)/260);
       if(S.a>0)S.trail.push({x:S.hx,y:S.hy,t:now});const LIFE=360;while(S.trail.length&&now-S.trail[0].t>LIFE)S.trail.shift();
-      cx.clearRect(0,0,innerWidth,innerHeight);const rgb=night?'255,226,166':'23,58,43',T=S.trail;cx.lineCap='round';
+      cx.clearRect(0,0,innerWidth,innerHeight);const rgb=night?'236,246,255':'23,58,43',T=S.trail;cx.lineCap='round';
       for(let i=1;i<T.length;i++){const q=1-(now-T[i].t)/LIFE;if(q<=0)continue;cx.strokeStyle=`rgba(${rgb},${(night?.9:.8)*q*q})`;cx.lineWidth=1+7*q*q;cx.beginPath();cx.moveTo(T[i-1].x,T[i-1].y);cx.lineTo(T[i].x,T[i].y);cx.stroke();}
       if(S.a>0){const h=cx.createRadialGradient(S.hx,S.hy,0,S.hx,S.hy,night?22:18);
-        if(night){h.addColorStop(0,`rgba(255,255,255,${S.a})`);h.addColorStop(.18,`rgba(255,240,205,${S.a})`);h.addColorStop(.42,`rgba(255,214,140,${.45*S.a})`);h.addColorStop(1,'rgba(255,214,140,0)');}
+        if(night){h.addColorStop(0,`rgba(255,255,255,${S.a})`);h.addColorStop(.2,`rgba(246,251,255,${S.a})`);h.addColorStop(.44,`rgba(214,234,255,${.42*S.a})`);h.addColorStop(1,'rgba(214,234,255,0)');}
         else{h.addColorStop(0,`rgba(255,253,244,${S.a})`);h.addColorStop(.16,`rgba(255,253,244,${S.a})`);h.addColorStop(.3,`rgba(23,58,43,${S.a})`);h.addColorStop(.55,`rgba(23,58,43,${.28*S.a})`);h.addColorStop(1,'rgba(23,58,43,0)');}
         cx.fillStyle=h;cx.beginPath();cx.arc(S.hx,S.hy,night?22:18,0,7);cx.fill();}
       if(S.a<=0&&!T.length){cancelAnimationFrame(S.raf);S.cv.remove();if(sparkDraw.last===S)sparkDraw.last=null;return;}S.raf=requestAnimationFrame(sparkDraw);}
@@ -1211,7 +1216,10 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       if(!S||!r.width){t.animate([{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.22,.75,.25,1)'});return;}
       const cx=r.left+r.width/2,cy=r.top+r.height/2,left=Math.max(0,S.tEnd-performance.now());
       if(Math.hypot(cx-S.x1,cy-S.y1)>6)sparkFly(S.hx,S.hy,cx,cy,Math.max(300,left));
-      const at=Math.max(300,left);grow(at-60);setTimeout(()=>{if(spark===S)sparkOff();},at+60);}
+      const at=Math.max(300,left);grow(at-60);setTimeout(()=>{if(spark===S)sparkOff();},at+60);
+      setTimeout(()=>{if(!t.isConnected)return;const q=t.getBoundingClientRect(),ring=document.createElement('i');ring.className='hy-land';
+        Object.assign(ring.style,{left:q.left-5+'px',top:q.top-5+'px',width:q.width+10+'px',height:q.height+10+'px'});document.body.appendChild(ring);
+        ring.animate([{opacity:0},{opacity:1,offset:.22},{opacity:1,offset:.6},{opacity:0}],{duration:1700,easing:'cubic-bezier(.37,0,.63,1)',fill:'forwards'}).onfinish=()=>ring.remove();},Math.max(0,at-160));}
     function delZone(z){const f=z?info[z.i]:info[cur];if(!z){const o=f?.tx;z=o?{what:'sheet',uid:o.pageUid,sec:o.sectionId}:f?.ch?{what:'photo',ph:[...new Set(f.pg.filter(p=>p&&p.phId&&p.t!=='still').map(p=>p.phId))]}:null;}
       if(!z||z.what==='still'||z.what==='open'||z.what==='section'&&!z.sec){window.OCHERKI_SAY?.(z?.what==='open'?'Начало главы убирается вместе с главой — в «Ещё» → корзина':'Эти страницы раскладываются сами — их не нужно убирать');return false;}
       if(z.what==='section'){rebuild({action:'deleteSection',sectionId:z.sec},null,()=>send({action:'undoDelete'}));return true;}
@@ -1251,7 +1259,10 @@ const it=items[k],pv=items[k-1];if(z.what==='section'){const b=it?.t==='sp'?info
       old.forEach(c=>c.remove());
       [...fsIn.children].forEach(c=>{const o=R0.get(c);if(o==null||c.classList.contains('fly'))return;const dx=o-c.getBoundingClientRect().left;if(Math.abs(dx)>1)c.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:560,easing:'cubic-bezier(.22,.75,.25,1)'});});
       fsLabels();requestAnimationFrame(()=>{fsMax=Math.max(0,fsIn.scrollWidth-fsRail.clientWidth+8);fsCur(cur,true);});}
-    function fsLabels(){fsIn.querySelectorAll('.hy-fc').forEach(c=>{const i=c.dataset.i;let t='не в книге';if(i!=null){t=thOf(+i)?.querySelector('em small')?.textContent||'в книге';}const sp=c.querySelector('span');if(sp.textContent!==t)sp.textContent=t;});}
+    function fsLabels(){fsIn.querySelectorAll('.hy-fc').forEach(c=>{const i=c.dataset.i;let t='не в книге';if(i!=null){t=thOf(+i)?.querySelector('em small')?.textContent||'в книге';}const sp=c.querySelector('span');if(sp.textContent===t)return;
+      /* v393: the numbers under the photographs change softly too — the old melts where it stood while the new comes up (they jumped) */
+      if(sp.textContent.trim()&&c.isConnected&&sp.offsetWidth){const g=sp.cloneNode(true);Object.assign(g.style,{position:'absolute',left:sp.offsetLeft+'px',top:sp.offsetTop+'px',width:sp.offsetWidth+'px',margin:'0',pointerEvents:'none',whiteSpace:'nowrap'});(sp.offsetParent||c).appendChild(g);
+        g.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>g.remove();sp.textContent=t;sp.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-in-out'});}else sp.textContent=t;});}
     function fsPaint(){fsIn.style.transform=`translate3d(${-fsX}px,0,0)`;fs.classList.toggle('more-l',fsX>2);fs.classList.toggle('more-r',fsX<fsMax-2);}
     function fsTo(x,now){/* v327: the strip's length is measured where it is moved (it was measured once while hidden — the strip stood still) */fsMax=Math.max(0,fsIn.scrollWidth-fsRail.clientWidth+8);fsGoal=Math.max(0,Math.min(fsMax,x));if(now){fsX=fsGoal;fsPaint();return;}if(!fsRaf)fsRaf=requestAnimationFrame(fsStep);}
     function fsStep(){fsRaf=0;fsX+=(fsGoal-fsX)*.18;if(Math.abs(fsGoal-fsX)<.4)fsX=fsGoal;fsPaint();if(fsX!==fsGoal)fsRaf=requestAnimationFrame(fsStep);}

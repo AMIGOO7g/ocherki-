@@ -589,11 +589,17 @@
     parts().forEach(k=>{const r=k.getBoundingClientRect(),c=k.cloneNode(true);/* v301: what is hidden on the plate stays out of its copy (the places of variants not yet loaded showed in the copy for a moment, rolling down) */{const os=[...k.querySelectorAll('*')],cs=[...c.querySelectorAll('*')];for(let j=os.length-1;j>=0;j--)if(cs[j]&&getComputedStyle(os[j]).display==='none')cs[j].remove();}Object.assign(c.style,{position:'absolute',left:(r.left-R.left-bw)+'px',top:(r.top-R.top-bt)+'px',width:r.width+'px',height:r.height+'px',margin:'0',translate:'none'});g.appendChild(c);});
     const h0=R.height;try{vars.getAnimations().forEach(x=>{if(x.effect?.getKeyframes?.().some(f=>'height' in f))x.cancel();});}catch(_){}
     apply();vars.appendChild(g);const h1=vars.getBoundingClientRect().height;
-    const A=Math.max(30,Math.round(bar()?.querySelector('.t b')?.parentElement?.getBoundingClientRect().height||44)),DUR=460,EASE='cubic-bezier(.45,.05,.3,1)';
-    if(Math.abs(h1-h0)>1)vars.animate([{height:h0+'px',minHeight:'0px'},{height:h1+'px',minHeight:'0px'}],{duration:DUR+120,easing:EASE});
-    try{g.animate([{translate:'0 0',opacity:1},{translate:`0 ${A}px`,opacity:0,filter:'blur(1.5px)'}],{duration:DUR-80,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'});}catch(_){}
-    parts().forEach(k=>{try{k.animate([{translate:`0 ${-A}px`,opacity:0,filter:'blur(1.5px)'},{translate:'0 0',opacity:1,filter:'blur(0)'}],{duration:DUR,delay:60,easing:EASE,fill:'backwards'});}catch(_){}});
-    setTimeout(()=>g.remove(),DUR+80);}
+    /* v393: as in «Рукопись» — the old little spreads go one after another, the last first, the new ones light up one after another, and
+       the plate changes its height softly meanwhile (they rolled down blurred and the new rolled in from above: another motion) */
+    const EASE='cubic-bezier(.4,0,.2,1)',og=[...g.querySelectorAll('.bkv')],n0=og.length,st=Math.min(110,640/Math.max(1,n0)),OUT=n0?420+(n0-1)*st:300;
+    if(Math.abs(h1-h0)>1)vars.animate([{height:h0+'px',minHeight:'0px'},{height:h1+'px',minHeight:'0px'}],{duration:OUT+460,easing:'cubic-bezier(.45,.05,.3,1)'});
+    og.forEach((c,k)=>{try{c.animate([{opacity:1},{opacity:0}],{duration:420,delay:(n0-1-k)*st,easing:EASE,fill:'forwards'});}catch(_){}});
+    [...g.children].forEach(c=>{if(c.querySelector('.bkv')||c.matches('.bkv'))return;try{c.animate([{opacity:1},{opacity:0}],{duration:420,easing:EASE,fill:'forwards'});}catch(_){}});
+    parts().forEach(k=>{if(k.querySelector('.bkv'))return;try{k.animate([{opacity:0},{opacity:1}],{duration:420,delay:Math.max(0,OUT-200),easing:EASE,fill:'backwards'});}catch(_){}});
+    try{vrow.animate([{opacity:0},{opacity:0}],{duration:Math.max(0,OUT-120),fill:'backwards'});}catch(_){}
+    vlight(Math.max(0,OUT-120));setTimeout(()=>g.remove(),OUT+60);}
+  /* v393: the little spreads of the plate light up one after another, softly — the same as the variants in «Рукопись» */
+  function vlight(at){vrow.querySelectorAll('.bkv').forEach((b,k)=>{try{b.animate([{opacity:0},{opacity:1}],{duration:700,delay:(at||0)+80+k*160,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});}catch(_){}});}
   function syncVTab(){syncVars();}
   function vopen(){syncVars();}
   // «не сохранять»: the spread as it lies (the row stays)
@@ -657,7 +663,7 @@
   const slideDx=side=>geo?side*-(geo.col+geo.air+36):0;
   // v357: in the workshop the menu of compositions comes out from under the book — from its right edge, slowly
   function varsIn(){if(!document.documentElement.classList.contains('vt'))return slideIn(vars,-1,0);if(vars.hidden)return;
-    try{vars.animate([{transform:'translateX(100%)',clipPath:'inset(-40px -40px -40px 100% round 18px)',opacity:0},{opacity:1,offset:.25},{transform:'translateX(0)',clipPath:'inset(-40px -40px -40px 0 round 18px)',opacity:1}],{duration:800,easing:'cubic-bezier(.4,0,.2,1)'});}catch(_){}}
+    try{vars.animate([{transform:'translateX(100%)',clipPath:'inset(-40px -40px -40px 100% round 18px)',opacity:0},{opacity:1,offset:.25},{transform:'translateX(0)',clipPath:'inset(-40px -40px -40px 0 round 18px)',opacity:1}],{duration:800,easing:'cubic-bezier(.4,0,.2,1)'});}catch(_){}vlight(380);}
   function slideIn(el,side,delay){if(!geo||el.hidden)return;try{el.animate([{translate:`${slideDx(side)}px 0px`,opacity:0},{opacity:0,offset:.12},{opacity:1,offset:.6},{translate:'0px 0px',opacity:1}],
     {duration:640,delay:delay||0,easing:'cubic-bezier(.22,.7,.25,1)',fill:'backwards'});}catch(_){}}
   let tucks=[];

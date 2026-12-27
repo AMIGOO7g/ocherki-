@@ -103,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();/* v382: measured where the stage stands, not where its entry movement carries it (the sheet was re-placed at every frame of its rise: it «looked for its place» in steps) */const ty=parseFloat(String(getComputedStyle(st).translate||'').split(' ')[1])||0;const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-(sr.top-ty))*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261226-v392';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261227-v393';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -427,8 +427,8 @@
     let left=false;
     const leave=nw=>{if(left)return;left=true;showAll();try{localStorage.setItem('ocVsVerse','1');}catch(_){}st.classList.add('out');
       const ease='cubic-bezier(.4,0,.2,1)';
-      // the words and the buttons go first, quietly
-      [$('.vs-q',st),low,$('.vs-nm',st)].forEach(e=>A(e,[{opacity:1},{opacity:0}],{duration:700,easing:ease,fill:'forwards'}));
+      // the words and the buttons go first, quietly (v393: the thin line under «Очерки жизни» with them — it stayed on after the logo had gone)
+      [$('.vs-q',st),low,$('.vs-nm',st),$('.vs-ln',st)].forEach(e=>e&&A(e,[{opacity:1},{opacity:0}],{duration:700,easing:ease,fill:'forwards'}));
       // the blurred faces melt into the vitrine
       [$('.vs-ph',st),$('.vs-dim',st),$('.vs-nz',st)].forEach(e=>A(e,[{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:1200,delay:300,easing:'ease-in-out',fill:'forwards'}));
       A($('.vs-in',st),[{backgroundColor:'#3b3c3a'},{backgroundColor:'rgba(59,60,58,0)'}],{duration:1200,delay:300,easing:'ease-in-out',fill:'forwards'});
