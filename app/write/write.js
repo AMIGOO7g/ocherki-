@@ -392,7 +392,10 @@
     const pq=document.querySelector('.wp-page')?.getBoundingClientRect(),lq=document.querySelector('.ws-left')?.getBoundingClientRect();
     return (r?`${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}`:'')+(pq?`|${Math.round(pq.left)},${Math.round(pq.top)},${Math.round(pq.width)}`:'')+(lq?`|${Math.round(lq.left)},${Math.round(lq.top)}`:'');};
   const wakeLamp=()=>{busyTill=Math.max(busyTill,performance.now()+2200);if(!running){running=true;requestAnimationFrame(loop);}};
-  function loop(t){const k=keyNow();if(k!==lampKey||kick){lampKey=k;kick=false;busyTill=t+2200;}lamp();if(t<busyTill)requestAnimationFrame(loop);else running=false;}
+  /* v398: in Рукопись the editor's light sleeps — it measured the page every frame under it and shook its dragging; a change of screen
+     wakes it */
+  const away=()=>window.OC_CAM?.mode?.()==='manuscript'&&!window.OC_CAM.flying?.();
+  function loop(t){if(away()){running=false;return;}const k=keyNow();if(k!==lampKey||kick){lampKey=k;kick=false;busyTill=t+2200;}lamp();if(t<busyTill)requestAnimationFrame(loop);else running=false;}
   new MutationObserver(()=>{kick=true;wakeLamp();}).observe(shell,{attributes:true,attributeFilter:['class']});
   ['transitionrun','animationstart'].forEach(e=>addEventListener(e,ev=>{if(ev.target?.closest?.('.power-dock,.power-swing,.bottom-left,.oc-years,.okh-dot,.bk-kite,.bk-board,.bq-curl,.bkv-kite,.bk-girl,.bk-cmenu'))return;/* v304: the book's own movements (a leaf turning, its strip, the boy) never wake the desk's light: it measured the page every frame while the book was read */if(document.documentElement.classList.contains('bk-on')&&!ev.target?.closest?.('.ws-left,.wp-page,.wc,.shell'))return;wakeLamp();},{passive:true,capture:true}));addEventListener('resize',wakeLamp,{passive:true});
   setInterval(()=>{if(running||document.documentElement.classList.contains('bk-on'))return;const k=keyNow();if(k!==lampKey)wakeLamp();},250);
@@ -963,7 +966,7 @@
   // ——— keeping everything in its place
   let lastK='',autoTried=0;
   const clock=()=>document.querySelector('.bottom-left .master-clock');
-  const tick=()=>{(window.__ocLoop||requestAnimationFrame)(tick);if(drag)return;
+  const tick=()=>{(window.__ocLoop||requestAnimationFrame)(tick);if(drag)return;/* v398: under Рукопись the desk's things keep still (measured every frame, they shook its dragging) */if(window.OC_CAM?.mode?.()==='manuscript'&&!window.OC_CAM.flying?.())return;
     // while the desk comes in, its things keep the places they were given (the sheet slides in: they followed it)
     if((window.__ocBootBusy||0)>performance.now()&&lastK)return;
     const ok=isWrite()&&!!leftBox();shell.classList.toggle('oc-ws',ok);
@@ -1008,7 +1011,7 @@
   requestAnimationFrame(tick);
   // the iframe learns where the screen's window lies over it (its sun and shade are laid from the screen's corner) — every
   // frame, only written when it changed (twice a second, the light on the sheet caught up with a jump after the sheet moved)
-  requestAnimationFrame(function sun(){(window.__ocLoop||requestAnimationFrame)(sun);const f=F(),d=FD();if(!f||!d?.body)return;const r=f.getBoundingClientRect();const st=d.body.style;const v=[-r.left,-r.top,innerWidth,innerHeight].map(Math.round).join();if(st._ws===v)return;st._ws=v;
+  requestAnimationFrame(function sun(){(window.__ocLoop||requestAnimationFrame)(sun);/* v398: the editor's sun sleeps under Рукопись */if(window.OC_CAM?.mode?.()==='manuscript'&&!window.OC_CAM.flying?.())return;const f=F(),d=FD();if(!f||!d?.body)return;const r=f.getBoundingClientRect();const st=d.body.style;const v=[-r.left,-r.top,innerWidth,innerHeight].map(Math.round).join();if(st._ws===v)return;st._ws=v;
     st.setProperty('--sun-x',Math.round(-r.left)+'px');st.setProperty('--sun-y',Math.round(-r.top)+'px');st.setProperty('--sun-w',innerWidth+'px');st.setProperty('--sun-h',innerHeight+'px');st.setProperty('--ws-shade',SHADE_PAPER);st.setProperty('--ws-shade-e',SHADE_E);});
   // the book's page opens by itself once the book is ready in the background (unless the hand closed it)
   setInterval(()=>{const W=window.__ocWp;if(!W||W.isOn()||!shell.classList.contains('oc-ws'))return;let off=false;try{off=localStorage.getItem('ocherkiPeekOff')==='1';}catch(_){}
