@@ -483,7 +483,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-hr{background:rgba(232,210,174,.22)}
 .rk-hy .hy-kfly .k{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important}
 .rk-hy .hy-kfly b{font:italic 15px/1 'CormorantCy',Georgia,serif;color:#3a2614;background:rgba(244,232,210,.92);padding:3px 9px;border-radius:999px}
 /* the new thing just put in: a dashed edge a moment */
-.rk-hy .hy-th.hy-new{outline:1.5px dashed rgba(150,105,50,.85);outline-offset:5px}
 /* v320: the line where a carried sheet will go — thicker, dark gold, seen on light paper and at the row's very edges */
 .rk-hy .hy-line{width:5px!important;border-radius:3px!important;background:linear-gradient(#a8782f,#7d5620)!important;box-shadow:0 0 0 1px rgba(255,244,214,.55),0 2px 10px rgba(80,52,16,.55),0 0 14px rgba(196,154,84,.7)!important}
 /* ——— v321: «Фото книги» — a brass plate under the big spread with every photograph of the book */
@@ -696,7 +695,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-th>.hy-shn.t0{color:#e6c48a}html.sh-shell.s
 .rk-hy .hy-th.hy-same>.hy-shb{opacity:1;height:4px}
 /* v329: what a change touched glows a moment */
 .rk-hy .hy-th{transition:translate .55s cubic-bezier(.22,.75,.25,1),rotate .55s cubic-bezier(.22,.75,.25,1),scale .22s ease,opacity .3s ease,box-shadow .9s ease}
-.rk-hy .hy-th.hy-chg{box-shadow:0 0 0 3px rgba(222,170,86,.85),0 0 26px 6px rgba(240,196,110,.55)}
 /* v329: the lock and the cross ride on the card; the lock has its own colour (deep green) once closed */
 .rk-hy .hy-fc.locked::after{transition:transform .3s cubic-bezier(.22,.75,.25,1)}.rk-hy .hy-fc.locked:hover::after{transform:translateY(-8px)}
 /* v329: while a photo is carried, the frame tools of the big spread step aside, and the place it would take is framed clearly */
@@ -856,9 +854,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 .rk-hy .hy-nice-r:not(.on) .hy-nice-ck .k .c{opacity:0!important}
 .rk-hy .hy-nice-k{margin-top:12px;justify-content:flex-end}
 /* v393: the falling star that flies from a key to the new sheet's place — one canvas over the room, drawn by rukopis.js */
-.hy-spark{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483100}
 /* where it lands, the ring of a chosen miniature lights up for a moment (neon by night, green by day) and the new card grows inside */
-.hy-land{position:fixed;pointer-events:none;z-index:2147483090;border-radius:6px;border:1.5px solid var(--vt-rc,#173A2B);box-shadow:var(--vt-rg,0 0 6px rgba(23,58,43,.35));opacity:0}
 /* v393: «добавить» lays its five keys down the plate under it, one after another, without a frame of their own */
 .rk-hy .hy-fold{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:var(--fg,14px);transform-origin:50% 0;z-index:6;pointer-events:none;visibility:hidden;transition:visibility 0s linear .62s}
 .rk-hy .hy-fold.on{visibility:visible;pointer-events:auto;transition-delay:0s}

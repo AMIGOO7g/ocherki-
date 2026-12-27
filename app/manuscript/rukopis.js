@@ -961,7 +961,7 @@
       by.forEach((k,i)=>{const t=thOf(i),em=t?.querySelector(':scope>em');if(!em)return;if(em.querySelector(':scope>.hy-adm:not([data-gone])'))return;const m=document.createElement('span');m.className='hy-adm';m.dataset.i=i;m.dataset.k=k;m.innerHTML=`<b>${k}</b>${k===1?'совет':k<5?'совета':'советов'}`;
         /* the little spreads drawn anew (after a change) carry their mark over as it stood — it does not go out and light again */if(markAdv.was?.get(i)===k){m.style.transition='none';m.classList.add('on');em.appendChild(m);void m.offsetWidth;m.style.transition='';}else{em.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));}});
       markAdv.was=by;
-      const n=advList.filter(x=>x.kind==='shape').length,kc=plate.querySelector('.hy-kc[data-a="nice"]');if(kc){let b=kc.querySelector('.hy-n');if(n){if(!b){b=document.createElement('span');b.className='hy-n';kc.appendChild(b);}b.textContent=n;requestAnimationFrame(()=>b.classList.add('on'));}else if(b){b.classList.remove('on');}}}
+      const n=advList.filter(x=>x.kind==='shape').length,kc=plate.querySelector('.hy-kc[data-a="nice"]');if(kc){let b=kc.querySelector('.hy-n');if(n){if(!b){b=document.createElement('span');b.className='hy-n';kc.appendChild(b);}b.textContent=n;requestAnimationFrame(()=>b.classList.add('on'));}else if(b){b.classList.remove('on');}/* v395: the key is lit (a bordo ring breathing) only while it has something to offer */kc.classList.toggle('hy-has',!!n);}}
     grid.addEventListener('pointerdown',e=>{const m=e.target.closest?.('.hy-adm');if(!m)return;e.stopPropagation();e.preventDefault();const i=+m.dataset.i,x=advList.find(a=>a.i===i&&a.major)||advList.find(a=>a.i===i);if(x)advShow(x);},true);
     const advEl=document.createElement('div');advEl.className='hy-adv';advEl.innerHTML='<p></p><div class="hy-adv-k"><button type="button" class="hy-adv-do">сделать</button><button type="button" class="hy-adv-no">оставить как есть</button></div>';cp.appendChild(advEl);
     const advTag=document.createElement('div');advTag.className='hy-advtag';advTag.textContent='так станет';
@@ -1068,7 +1068,7 @@
         const leftR=[...cl.children].map(x=>x.getBoundingClientRect());let ix=-1;const nearOld=r=>{let best=-1,bd=1e9;leftR.forEach((q,j)=>{if(cl.children[j]?._went)return;const d=Math.hypot(q.left-r.left,q.top-r.top);if(d<bd){bd=d;best=j;}});return bd<Math.max(r.width,r.height)*2.6?best:-1;};const under=r=>leftR.some(q=>Math.min(q.right,r.right)-Math.max(q.left,r.left)>r.width*.4&&Math.min(q.bottom,r.bottom)-Math.max(q.top,r.top)>r.height*.4);let k=cur;
         let fresh=null;if(keep?.fresh){const nu=[];secs().forEach(x=>(x.pages||[]).forEach(p=>{const u=p.uid||p.id;if(!keep.fresh.has(u))nu.push({u,sid:x.id});}));fresh=nu[0]||null;
           if(fresh){const sp=sheetSpreads(fresh.u);const elx=sp.length?thOf(sp[0]):grid.querySelector(`.hy-blank[data-b="${CSS.escape(fresh.u)}"]`)||grid.querySelector(`.hy-empty[data-e="${CSS.escape(fresh.sid)}"]`);if(sp.length)k=sp[0];
-            if(elx){elx._quiet=true;sparkLand(elx);elx.classList.add('hy-new');setTimeout(()=>elx.classList.remove('hy-new'),3200);const q=[...grid.children].indexOf(elx),sl=slotOf(q);if(sl.y-goal<0||sl.y+geo.th+40-goal>geo.bot-geo.top)scrollTo_(sl.y-geo.rh*.6);}}}
+            if(elx){elx._quiet=true;landIn(elx);elx.classList.add('hy-new');setTimeout(()=>elx.classList.remove('hy-new'),3200);const q=[...grid.children].indexOf(elx),sl=slotOf(q);if(sl.y-goal<0||sl.y+geo.th+40-goal>geo.bot-geo.top)scrollTo_(sl.y-geo.rh*.6);}}}
         if(keep?.uid){const s=sheetSpreads(keep.uid);if(s.length)k=s[0];}else if(keep?.ph){const f=info.find(x=>x.pg.some(p=>p&&p.phId===keep.ph));if(f)k=f.i;}else if(keep?.sec){const f=info.find(x=>x.sid===keep.sec);if(f)k=f.i;}
         const target=thOf(k),E='cubic-bezier(.22,.75,.25,1)';
         const chg=[];[...grid.children].forEach((t,q)=>{const o=old?.get(t._sig),r=t.getBoundingClientRect();if(!o&&t._sig&&t.dataset.i!=null&&!t.classList.contains('hy-empty'))chg.push(t);
@@ -1083,7 +1083,7 @@
               t.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:620,easing:E});gh.animate([{transform:'none'},{transform:`translate(${-dx}px,${-dy}px)`}],{duration:620,easing:E,fill:'forwards'});melt.push(t);}/* the old one at its place melts off it */
             else t.animate([{opacity:0},{opacity:1}],{duration:460,easing:'ease-in-out',fill:'backwards'});}t._quiet=false;});
         /* the changed ones are drawn now, before the old look melts off them (they were filled a slice later: an empty frame) */melt.forEach(t=>{const i=+t.dataset.i;t.style.transition='none';if(Number.isInteger(i))fillThumb(i);t.getAnimations().forEach(a=>{if(window.CSSTransition&&a instanceof CSSTransition&&/opacity|all/.test(a.transitionProperty))a.finish();});});void grid.offsetWidth;melt.forEach(t=>{t.style.transition='';});meltAway();
-        /* v329: what the change touched glows softly a moment (what only moved along does not) */if(chg.length&&chg.length<grid.children.length*.6)setTimeout(()=>{chg.forEach(t=>t.classList.add('hy-chg'));setTimeout(()=>chg.forEach(t=>t.classList.remove('hy-chg')),2300);},560);
+        /* v329: what the change touched glows softly a moment (what only moved along does not) — v395: in bordo, «посмотри сюда», then back to the usual neon */if(chg.length&&chg.length<grid.children.length*.6)setTimeout(()=>{chg.forEach(t=>t.classList.add('hy-here'));setTimeout(()=>chg.forEach(t=>t.classList.remove('hy-here')),2000);},560);
         setTimeout(sheetMarks,700);
         if(g&&target){const r=target.getBoundingClientRect(),gr=g.getBoundingClientRect();g.getAnimations().forEach(a=>{try{a.commitStyles();}catch(_){}a.cancel();});
           const sx=gr.width/r.width;g.animate([{left:gr.left+'px',top:gr.top+'px',width:gr.width+'px',opacity:1},{left:r.left+(g.classList.contains('half')&&!target.classList.contains('single')?0:0)+'px',top:r.top+'px',width:(g.classList.contains('half')?r.width/2:r.width)+'px',opacity:.9,offset:.8},{left:r.left+'px',top:r.top+'px',width:r.width+'px',opacity:0}],{duration:560,easing:E,fill:'forwards'}).onfinish=()=>g.remove();
@@ -1118,6 +1118,8 @@
     function plateMove(up,delay,dur){const PR=plate.getBoundingClientRect(),barB=desk.bar?desk.bar.bottom:110,g=Math.max(0,PR.top-barB),dy=PR.height+g+6,e=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,F=[];
       for(let i=0;i<=12;i++){const k=e(i/12),sft=(up?k:1-k)*dy;F.push({transform:`translateY(${-sft}px)`,clipPath:`inset(${Math.max(0,sft-g).toFixed(1)}px -30px -30px -30px)`});}
       return plate.animate(F,{duration:dur,delay,easing:'linear',fill:up?'forwards':'backwards'});}
+    /* v395: «я здесь» — as the curtains part onto the Рукопись, the chosen little spread lights in bordo and melts back to the usual neon */
+    addEventListener('vt-drape-open',()=>{if(!on)return;const t=thOf(cur);if(!t)return;t.classList.add('hy-here');setTimeout(()=>t.classList.remove('hy-here'),2600);});
     function show(focusUid,how){clearTimeout(hide.gc);const was=on;on=true;/* v347: the column of little spreads keeps to its frame again (going into all the chapters left it open: the rows ran out over the mats until another way back closed it) */if(!arrKids){left.style.overflow='';left.style.clipPath='';}if(!was)[cap,openB,lfL,lfR].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));/* v321: nothing of it is seen before it comes (the plate showed, went, and came again; the rows stood up by the keys) */if(!was)[plate,grid,fs,cp,spEl,cap,openB,lfL,lfR].forEach(x=>x.style.visibility='hidden');el.classList.add('on');measure();
       const early=!was&&typeof how!=='function'&&!(H.classList.contains('bk-on')||H.classList.contains('bk-closing')||how==='book');if(early)comeEarly();
       const fromBook=!was&&(H.classList.contains('bk-on')||H.classList.contains('bk-closing')||how==='book');
@@ -1172,7 +1174,8 @@
     function afterOf(k){for(let q=k-1;q>=0;q--){const o=sheetOfItem(items[q]);if(o)return o;if(items[q]?.t==='sp'&&!info[items[q].i].ch)break;}return null;}
     function beforeOf(k){for(let q=k;q<items.length;q++){const it=items[q];if(it?.t==='sp'&&info[it.i].open)return {chapter:info[it.i].sid};const o=sheetOfItem(it);if(o)return o;}return null;}
     const firstSheet=()=>{const c=secs().find(x=>x.type==='chapter'&&x.included!==false&&(x.pages||[]).length);const p=c?.pages?.[0];return p?{sectionId:c.id,pageUid:p.uid||p.id}:null;};
-    function curAfter(){const f=info[cur];if(f?.ch)return f.tx||f.own||afterOf((kOf[cur]??0)+1);return null;}
+    /* v395: a document's spread belongs to its sheet too (it is not marked as in the chapter): the new goes after that sheet, not to the chapter's start */
+    function curAfter(){const f=info[cur];if(f?.ch||f?.tx||f?.own)return f.tx||f.own||afterOf((kOf[cur]??0)+1);return null;}
     let photoIn=null;
     function pickPhotos(to){if(!to){window.OCHERKI_SAY?.('Фото ложится на лист главы — выберите разворот главы или перетащите «фото» на нужную миниатюру');return;}
       if(!photoIn){photoIn=document.createElement('input');photoIn.type='file';photoIn.accept='image/*';photoIn.multiple=true;photoIn.hidden=true;el.appendChild(photoIn);}
@@ -1185,48 +1188,21 @@
       if(kind==='part'){const gk=(kOf[cur]??0)+1,b=before||(after?beforeOf(gk):null);if(!b){window.OCHERKI_SAY?.('Часть встаёт перед листом главы — выберите разворот, после которого она встанет');return;}
         /* v323: «two parts in a row» is told by the spreads as they lie in the book (the sheets' list missed photo spreads between) */
         const isPart=x=>!!x&&x.any?.type==='part';if(isPart(spreadAt(gk-1))||isPart(spreadAt(gk))){window.OCHERKI_SAY?.('Рядом уже стоит часть. Между двумя частями нужен хотя бы один разворот — текст или фото.');return;}
-        rebuild(b.chapter?{action:'addPart',beforeId:b.chapter,force:true}:{action:'addBefore',kind:'part',sectionId:b.sectionId,pageUid:b.pageUid,force:true},{fresh},null);sparkGo('part');return;}
+        rebuild(b.chapter?{action:'addPart',beforeId:b.chapter,force:true}:{action:'addBefore',kind:'part',sectionId:b.sectionId,pageUid:b.pageUid,force:true},{fresh},null);return;}
       const a=after||firstSheet();if(!a){window.OCHERKI_SAY?.('Сначала нужна глава');return;}
       if(!after&&kind!=='chapter')window.OCHERKI_SAY?.('Выбран разворот не из главы — новое встанет в начало первой главы');
-      rebuild({action:'addAfter',kind,sectionId:a.sectionId,pageUid:a.pageUid},{fresh},null);sparkGo(kind,a.pageUid);}
-    /* v393: a press on «эпизод», «лист»… sends a falling star from the key to where the new sheet will stand: a bright glowing head and a
-       long tail that melts behind it — cold white as the neon ring at night, white with a dark green halo by day — drawn on one canvas so
-       it stays smooth; it lands as the neighbours part — once, onto the real place — the ring lights up there, as round a chosen
-       miniature, and the new card grows inside it. */
-    let spark=null,lastKey=null;
-    function sparkGo(kind,uid){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const src=(lastKey&&lastKey.isConnected&&lastKey.getBoundingClientRect().width?lastKey:plate).getBoundingClientRect();
-      const sp=uid?info.filter(x=>x.pg.some(q=>q&&q.owner?.pageUid===uid)).map(x=>x.i):[];const at=sp.length?thOf(Math.max(...sp)):thOf(cur);const g=at?.getBoundingClientRect();if(!g)return;
-      sparkOff(true);const night=document.documentElement.dataset.vt==='g',dpr=Math.min(2,devicePixelRatio||1),cv=document.createElement('canvas');cv.className='hy-spark';
-      cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);document.body.appendChild(cv);const cx=cv.getContext('2d');cx.scale(dpr,dpr);
-      const x0=src.left+src.width/2,y0=src.top+src.height/2;spark={cv,cx,night,trail:[],hx:x0,hy:y0,a:1,fly:null,raf:0,off:0,x1:x0,y1:y0,tEnd:0};sparkFly(x0,y0,g.right+6,g.top+g.height/2,700);}
-    function sparkFly(x0,y0,x1,y1,ms){const S=spark;if(!S)return;const t0=performance.now(),cx=(x0+x1)/2,cy=Math.min(y0,y1)-Math.max(60,Math.abs(x1-x0)*.22);
-      S.x1=x1;S.y1=y1;S.tEnd=t0+ms;S.fly=now=>{const t=Math.min(1,(now-t0)/ms),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,u=1-e;S.hx=u*u*x0+2*u*e*cx+e*e*x1;S.hy=u*u*y0+2*u*e*cy+e*e*y1;};
-      if(!S.raf)S.raf=requestAnimationFrame(sparkDraw);}
-    function sparkDraw(now){const S=spark||sparkDraw.last;if(!S)return;const {cx,night}=S;S.fly?.(now);if(S.off)S.a=Math.max(0,1-(now-S.off)/260);
-      if(S.a>0)S.trail.push({x:S.hx,y:S.hy,t:now});const LIFE=360;while(S.trail.length&&now-S.trail[0].t>LIFE)S.trail.shift();
-      cx.clearRect(0,0,innerWidth,innerHeight);const rgb=night?'236,246,255':'23,58,43',T=S.trail;cx.lineCap='round';
-      for(let i=1;i<T.length;i++){const q=1-(now-T[i].t)/LIFE;if(q<=0)continue;cx.strokeStyle=`rgba(${rgb},${(night?.9:.8)*q*q})`;cx.lineWidth=1+7*q*q;cx.beginPath();cx.moveTo(T[i-1].x,T[i-1].y);cx.lineTo(T[i].x,T[i].y);cx.stroke();}
-      if(S.a>0){const h=cx.createRadialGradient(S.hx,S.hy,0,S.hx,S.hy,night?22:18);
-        if(night){h.addColorStop(0,`rgba(255,255,255,${S.a})`);h.addColorStop(.2,`rgba(246,251,255,${S.a})`);h.addColorStop(.44,`rgba(214,234,255,${.42*S.a})`);h.addColorStop(1,'rgba(214,234,255,0)');}
-        else{h.addColorStop(0,`rgba(255,253,244,${S.a})`);h.addColorStop(.16,`rgba(255,253,244,${S.a})`);h.addColorStop(.3,`rgba(23,58,43,${S.a})`);h.addColorStop(.55,`rgba(23,58,43,${.28*S.a})`);h.addColorStop(1,'rgba(23,58,43,0)');}
-        cx.fillStyle=h;cx.beginPath();cx.arc(S.hx,S.hy,night?22:18,0,7);cx.fill();}
-      if(S.a<=0&&!T.length){cancelAnimationFrame(S.raf);S.cv.remove();if(sparkDraw.last===S)sparkDraw.last=null;return;}S.raf=requestAnimationFrame(sparkDraw);}
-    function sparkOff(now){if(!spark)return;const S=spark;spark=null;if(now){cancelAnimationFrame(S.raf);S.cv.remove();return;}S.off=performance.now();S.fly=null;sparkDraw.last=S;}
-    function sparkLand(t){const r=t.getBoundingClientRect(),S=spark,grow=delay=>t.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'none'}],{duration:440,delay,easing:'cubic-bezier(.22,.75,.25,1)',fill:'backwards'});
-      if(!S||!r.width){t.animate([{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.22,.75,.25,1)'});return;}
-      const cx=r.left+r.width/2,cy=r.top+r.height/2,left=Math.max(0,S.tEnd-performance.now());
-      if(Math.hypot(cx-S.x1,cy-S.y1)>6)sparkFly(S.hx,S.hy,cx,cy,Math.max(300,left));
-      const at=Math.max(300,left);grow(at-60);setTimeout(()=>{if(spark===S)sparkOff();},at+60);
-      setTimeout(()=>{if(!t.isConnected)return;const q=t.getBoundingClientRect(),ring=document.createElement('i');ring.className='hy-land';
-        Object.assign(ring.style,{left:q.left-5+'px',top:q.top-5+'px',width:q.width+10+'px',height:q.height+10+'px'});document.body.appendChild(ring);
-        ring.animate([{opacity:0},{opacity:1,offset:.22},{opacity:1,offset:.6},{opacity:0}],{duration:1700,easing:'cubic-bezier(.37,0,.63,1)',fill:'forwards'}).onfinish=()=>ring.remove();},Math.max(0,at-160));}
+      rebuild({action:'addAfter',kind,sectionId:a.sectionId,pageUid:a.pageUid},{fresh},null);}
+    /* v395: no flying star — the new card grows in its place and its own neon ring lights round it (it moves with the card as the
+       neighbours part; a ring laid over the screen was measured while the card was still shrunk and sliding: it came small and off) */
+    function landIn(t){t.animate([{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'none'}],{duration:440,easing:'cubic-bezier(.22,.75,.25,1)'});
+      t.classList.add('hy-lit');setTimeout(()=>t.classList.remove('hy-lit'),1500);}
     function delZone(z){const f=z?info[z.i]:info[cur];if(!z){const o=f?.tx;z=o?{what:'sheet',uid:o.pageUid,sec:o.sectionId}:f?.ch?{what:'photo',ph:[...new Set(f.pg.filter(p=>p&&p.phId&&p.t!=='still').map(p=>p.phId))]}:null;}
       if(!z||z.what==='still'||z.what==='open'||z.what==='section'&&!z.sec){window.OCHERKI_SAY?.(z?.what==='open'?'Начало главы убирается вместе с главой — в «Ещё» → корзина':'Эти страницы раскладываются сами — их не нужно убирать');return false;}
       if(z.what==='section'){rebuild({action:'deleteSection',sectionId:z.sec},null,()=>send({action:'undoDelete'}));return true;}
       if(z.what==='sheet'){rebuild({action:'deletePage',sectionId:z.sec,pageUid:z.uid},null,()=>send({action:'undoDelete'}));return true;}
       if(z.what==='photo'&&z.ph?.length){rebuild({action:'removePhotos',ids:z.ph},null,()=>send({action:'restorePhotos'}));return true;}return false;}
-    /* v392: the plate's keys are pressed, not carried — where the new sheet goes is shown by the spark (carrying them was hard to see and to aim) */
-    plate.addEventListener('pointerdown',e=>{const kc=e.target.closest('.hy-kc');if(!kc||e.button!==0||busy||pend||!on)return;lastKey=kc;e.preventDefault();e.stopPropagation();const kind=kc.dataset.a;kc.classList.add('hy-act');
+    /* v392: the plate's keys are pressed, not carried — where the new sheet goes is shown by its ring (carrying them was hard to see and to aim) */
+    plate.addEventListener('pointerdown',e=>{const kc=e.target.closest('.hy-kc');if(!kc||e.button!==0||busy||pend||!on)return;e.preventDefault();e.stopPropagation();const kind=kc.dataset.a;kc.classList.add('hy-act');
       const up=ev=>{removeEventListener('pointerup',up);removeEventListener('pointercancel',up);kc.classList.remove('hy-act');if(ev.type!=='pointerup')return;
         if(kind==='add')return void(fold.classList.contains('on')?foldClose():foldOpen());foldClose();if(kind==='nice')return niceOpen();if(kind==='del')return void delZone(null);if(kind==='photo')return pickPhotos(curAfter());return addKind(kind,curAfter());};
       addEventListener('pointerup',up);addEventListener('pointercancel',up);});

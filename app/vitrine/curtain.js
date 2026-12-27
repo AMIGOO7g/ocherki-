@@ -54,7 +54,7 @@
     close(from,cb){if(!entered){entered=true;anim=false;try{dispatchEvent(new Event('vt-drape-in'));}catch(_){}}size();const w=REST[from]||REST[mode()];anim=true;H.classList.add('vt-drape-go');st={t0c:now(),t0o:1e9,wF:w,wT:w,sc:SC};hold=false;run();
       /* v379: the new screen is put behind them the moment they meet; their swing goes on undisturbed in the drawing */const t=shutAfter(w)/SC+.03,ts=stillAfter(w)/SC;oST(()=>{try{cb&&cb();}catch(e){console.error(e);}},t*1000);oST(()=>{if(st.t0o>1e8){hold=true;send({draw:'now'});}},ts*1000);},
     // open onto the screen that is laid out behind; cb once still
-    open(to,cb){size();hold=false;st=Object.assign({},st,{wT:REST[to]||REST[mode()],t0o:now()});run();const t=settledAfter()/SO;
+    open(to,cb){size();hold=false;/* v395: the screen behind may light up what it wants seen (the Рукопись's «я здесь») as they part */try{dispatchEvent(new Event('vt-drape-open'));}catch(_){}st=Object.assign({},st,{wT:REST[to]||REST[mode()],t0o:now()});run();const t=settledAfter()/SO;
       oST(()=>{anim=false;H.classList.remove('vt-drape-go');rest();cb&&cb();},t*1000);},
     busy:()=>anim};
   window.OC_DRAPE=API;
