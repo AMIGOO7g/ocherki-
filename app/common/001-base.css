@@ -198,11 +198,6 @@ body{min-height:100svh}
   transform:translate(-50%,-50%);
   
 }
-.shell.is-open .power-dock{
-  
-  
-  
-}
 .power-swing{
   position:relative;
   transform-origin:50% -58px;
@@ -217,10 +212,6 @@ body{min-height:100svh}
   0%,100%{filter:drop-shadow(0 12px 18px rgba(0,0,0,.34)) drop-shadow(0 0 13px rgba(217,144,68,.24))}
   50%{filter:drop-shadow(0 12px 18px rgba(0,0,0,.34)) drop-shadow(0 0 28px rgba(231,158,77,.48))}
 }
-.power-swing .key{--size:94px}
-.power-swing .cap svg{width:36px;height:36px}
-.shell.is-open .power-swing .key{--size:var(--top-key-size)}
-.shell.is-open .power-swing .cap svg{width:18px;height:18px}
 
 /* copy is intentionally OUTSIDE the moving/swinging button container */
 .power-copy{
@@ -277,10 +268,6 @@ body{min-height:100svh}
   font-size:13px;
   letter-spacing:.16em;
   line-height:1;
-}
-.brand-line .brand-strong{
-  font-size:18px;
-  
 }
 .brand-line .brand-tail{
   font-size:9px;
@@ -345,18 +332,6 @@ body{min-height:100svh}
 .shell.is-night .key.is-active{color:#d8a15f}
 
 /* TRUE DIMMER UI: the dark face fades in continuously instead of changing gradient abruptly */
-.key .cap::before{
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-}
 .shell.is-night .key .cap::before{}
 
 /* keep base key face light; night comes from the fading overlay above */
@@ -371,10 +346,6 @@ body{min-height:100svh}
   filter:drop-shadow(0 7px 10px rgba(0,0,0,.17));
 }
 .shell:not(.is-night) .project-key:hover{}
-
-.key .cap svg{
-  
-}
 .shell.is-night .key:hover{
   
   

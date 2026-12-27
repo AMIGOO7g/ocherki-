@@ -186,7 +186,6 @@ html.rk-all-on .ws-left .ws-tabs{opacity:0!important;transition:opacity .3s ease
 .rk-sh .rk-in::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:7;mix-blend-mode:multiply;background:rgb(255,247,235);opacity:0;}
 html.sh-shell.sh-is-night .rk-sh .rk-in::after{opacity:1}
 /* the stacks' lower sheets lie deeper, each a little darker than the one above it (as the editor's stack): no pale edges */
-.rk-ly{background-color:#e9dcc5;}
 
 /* v244 — the sheets under a stack's top: their depth is painted in their own paper (a shade drawn inside the sheet showed its light
    edge as a white rim when the sheets fanned); at night a darker veil comes over them slowly, as everything else; in the evening
@@ -382,11 +381,9 @@ html.sh-shell.sh-is-night .rk-sh.rk-piling.rk-pb{--shd:0 calc(2px / var(--sc,1))
 /* v355: a little page out of sight is not laid out (on a big book «Рукопись» laid out every page of every little spread — 8–9 thousand
    boxes — on each arrival; only the rows on the screen are now, the others as the wheel brings them) */
 .rk-hy .hy-th .hy-p{content-visibility:auto;contain-intrinsic-size:auto 120px auto 160px}
-.rk-hy .hy-th .hy-tl{box-shadow:inset -6px 0 8px -6px rgba(40,25,10,.35)}.rk-hy .hy-th .hy-tr{box-shadow:inset 6px 0 8px -6px rgba(40,25,10,.35)}
-.rk-hy .hy-th.single .hy-tl{visibility:hidden}.rk-hy .hy-th.single{background:none;box-shadow:none}.rk-hy .hy-th.single .hy-tr{box-shadow:1px 2px 5px rgba(60,40,20,.3)}
+.rk-hy .hy-th.single .hy-tl{visibility:hidden}.rk-hy .hy-th.single{background:none;box-shadow:none}
 .rk-hy .hy-th .bd-page-mini{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#fbf7ef}
 .rk-hy .hy-th .bd-page-mini .page-canvas{position:absolute;transform-origin:0 0}
-.rk-hy .hy-th.cur{outline-offset:4px}
 .rk-hy .hy-th.taken{opacity:.35}
 /* where the hand rests: the page or the spread it would take */
 .rk-hy .hy-hz{position:absolute;top:-3px;bottom:-3px;pointer-events:none;border-radius:2px;opacity:0;transition:opacity .2s ease,left .2s ease,right .2s ease;z-index:9}
@@ -435,7 +432,6 @@ html.hy-carry,html.hy-carry *{-webkit-user-select:none!important;user-select:non
 .rk-hy .hy-th.pressed{scale:.97;box-shadow:0 1px 3px rgba(60,40,20,.3)!important}
 .rk-hy .hy-sp:hover{box-shadow:0 14px 34px rgba(40,25,10,.34)}
 .rk-hy .hy-sp:active{scale:.985;box-shadow:0 6px 16px rgba(40,25,10,.3)}
-.rk-hy .hy-grid{overflow:visible}
 .rk-hy .hy-del{display:flex;align-items:center;justify-content:center;padding:0;font-size:0}
 .rk-hy .hy-del svg{width:10px;height:10px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none}
 
@@ -511,7 +507,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-fs::before{opacity:1}
 
 .rk-hy .hy-fc.off img{opacity:.45;filter:grayscale(.45)}
 /* v332: the portrait's card has no gold ring of its own (after a turn it looked like a second frame left behind) */
-.rk-hy .hy-fc.cur img{border-color:#e7c98f;box-shadow:0 0 0 2px #b8893f,0 3px 10px rgba(60,40,20,.35)}
 .rk-hy .hy-fc.cur span{color:#8a4a16;font-weight:600}
 .rk-hy .hy-fc.pressed img{transform:scale(.96)}
 .rk-hy .hy-fc.gone img{opacity:.15}
@@ -548,9 +543,7 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp::before{opacity:1}
 .rk-hy .hy-cv.dev .hy-cv-p>i{animation:hyDev .8s ease-out}
 @keyframes hyDev{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
 .rk-hy .hy-cv:hover .hy-cv-p{transform:translateY(-2px)}
-.rk-hy .hy-cv.cur .hy-cv-p{box-shadow:0 0 0 2px #b8893f,0 3px 10px rgba(60,40,20,.35)}
 .rk-hy .hy-cv em{font:italic 13px 'CormorantCy',serif;color:#6a4a2e;white-space:nowrap}
-.rk-hy .hy-cv.cur em{color:#8a4a16}
 .rk-hy .hy-cv em b{font-weight:600}
 .rk-hy .hy-cp-say{display:none;align-self:center;font:italic 14px 'CormorantCy',serif;color:#7a5530;white-space:nowrap}
 .rk-hy .hy-cp.said .hy-cp-say,.rk-hy .hy-cp.picking .hy-cp-say{display:block}
@@ -561,7 +554,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp::before{opacity:1}
 .rk-hy .hy-cp.open .hy-cp-ask,.rk-hy .hy-cp.said .hy-cp-ask{display:none}
 .rk-hy .hy-cp-acts{display:none;flex-direction:column;gap:6px;align-self:center}
 .rk-hy .hy-cp.picking .hy-cp-acts{display:flex}
-.rk-hy .hy-cp-no{font-size:14px;padding:2px 14px;background:none;box-shadow:none;border-color:var(--vt-sep,rgba(23,58,43,.3))}
 .rk-hy .hy-cp-back{display:none;font-size:14px}
 .rk-hy .hy-cp.own .hy-cp-back{display:block}
 .rk-hy .hy-cp-x{display:none;flex:none;align-self:flex-start;border:0;background:none;color:#7a5530;font:18px/1 Georgia,serif;cursor:pointer;padding:2px 4px;opacity:.7}
@@ -601,11 +593,9 @@ html.sh-shell.sh-is-night .rk-hy .hy-cp-no{color:#e7cfa4;border-color:rgba(217,1
 /* v323: the compositions' plate always open, as tall as «Фото книги»; the line under the spread goes into it */
 .rk-hy .hy-cap{display:none!important}
 .rk-hy .hy-cp{padding-top:8px;padding-bottom:6px}
-.rk-hy .hy-cp .hy-cp-k{font-size:10px;}
 .rk-hy .hy-cp-t{align-self:center;font:italic 17px/1.3 'CormorantCy',Georgia,serif;color:#5a3b1c;letter-spacing:.02em;padding-left:6px;max-width:320px}
 .rk-hy .hy-cp-t i{font-style:italic}
 html.sh-shell.sh-is-night .rk-hy .hy-cp-t{color:#e2cba4}
-.rk-hy .hy-cp-in{align-items:center}
 .rk-hy .hy-lf{transition:opacity .3s ease,transform .2s ease}
 .rk-hy .hy-lf:hover{transform:scale(1.08)}
 /* v323: the cards stand in the middle of the plate — their names show over their foot on hover (they pushed the cards up) */
@@ -629,7 +619,6 @@ html.sh-shell.sh-is-night .rk-hy .hy-cv em{background:rgba(40,30,20,.9)}
 .rk-hy .hy-fc.fly img{opacity:0}
 .rk-hy .hy-fc.fly span{opacity:0}
 /* v325: the chosen little spread — one gliding frame (as in the book's row of spreads), not a frame drawn on each */
-.rk-hy .hy-th.cur{outline:none}
 .rk-hy .hy-ring{position:absolute;left:0;top:0;width:0;height:0;margin:-6px 0 0 -6px;padding:6px;box-sizing:content-box;border:2px solid #c49a54;border-radius:3px;pointer-events:none;z-index:3;opacity:0;
   transition:left .55s cubic-bezier(.22,.75,.25,1),top .55s cubic-bezier(.22,.75,.25,1),width .55s cubic-bezier(.22,.75,.25,1),height .55s cubic-bezier(.22,.75,.25,1),opacity .3s ease;translate:-2px -2px}
 html.sh-shell.sh-is-night .rk-hy .hy-ring{border-color:#d6aa6e}
@@ -752,7 +741,6 @@ html.hy-bigon .hy-cue{opacity:0!important}
 .rk-hy .hy-fc>.hy-phx.in-card .th{height:12px}
 .rk-hy .hy-fc>.hy-phx.in-card .k{top:11px;width:30px;height:30px;--s:30px}
 /* a locked photo shows a small brass lock in its corner (gold, no green); the frame of a locked photo on the spread stays — it is not drawn anew at every rebuild */
-.rk-hy .hy-fc.locked::after,.rk-hy .hy-lkm::after{background-color:#b8894f!important;box-shadow:0 0 0 1.5px #fffaf0,0 2px 5px rgba(0,0,0,.35)}
 .rk-hy .hy-lkm{transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease,opacity .35s ease}
 .rk-hy .hy-lkm.kept{animation:none}
 /* the small corner lock of a strip card gives way to the keys while the card is pointed at */
@@ -810,7 +798,6 @@ html.hy-carry,html.hy-carry *{cursor:grabbing!important}
 /* v333: «собрать красиво» — the same round key, filled gold; the number of the director's advice beside it */
 .rk-hy .hy-kc[data-a="nice"]{position:relative}
 .rk-hy :is(.hy-kc[data-a="nice"]) .k{--face1:#fbe7b0;--face2:#ecc86e;--face3:#d2a548;--face4:#ad8233;--night1:#a7843f;--night2:#8a6a2e;--night3:#6e5222;--night4:#523b17}
-.rk-hy .hy-kc[data-a="nice"] .k svg{stroke:#3a2610!important}
 .rk-hy .hy-kc .hy-n{position:absolute;top:-4px;left:calc(50% + 12px);min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;text-align:center;z-index:3;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .45s ease,transform .45s cubic-bezier(.22,.75,.25,1)}
 .rk-hy .hy-kc .hy-n.on{opacity:1;transform:none}
 /* the mark in the line of page numbers */

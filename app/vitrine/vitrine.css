@@ -43,7 +43,7 @@ html.vt[data-vt="g"] #vtFrame .win .mo{opacity:.45}
 /* v353: two pendant lamps (photographed, not drawn) in the frame's upper corners; the rod goes in under the mat. Unlit by day;
    lit in Г, softly, as the logo is (a decoration, not a light). Their shadow on the wall as the balloon's: its own shape, down-right */
 #vtFrame .vt-lamp{position:absolute;width:100px;height:193px;transform-origin:50% 0;pointer-events:none}
-#vtFrame .vt-lamp.l{left:200px}#vtFrame .vt-lamp.r{}
+#vtFrame .vt-lamp.l{left:200px}
 /* v354: only the globe takes the hand (a switch); the rod under the mat does not */
 #vtFrame .vt-lamp::after{content:'';position:absolute;left:4px;right:4px;top:88px;bottom:0;border-radius:50%;pointer-events:auto;cursor:pointer}
 #vtFrame .vt-lamp img{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .8s var(--vt-ease),filter .8s var(--vt-ease)}
@@ -128,7 +128,6 @@ html.vt :is(.ws-tabs,.ws-pbar,.ws-ttl)>.nf{display:none!important}
 html.vt :is(.ws-tabs,.ws-pbar,.ws-ttl) :is(button,span,b,em){color:var(--vt-gr)!important;font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important}
 html.vt .ws-tabs button{font-size:13px!important}
 html.vt .ws-tabs button.on,html.vt .ws-tabs button.on *{color:var(--vt-g)!important}
-html.vt .ws-tabs svg,html.vt .ws-tabs svg *{stroke:currentColor!important}
 html.vt .ws-ttl b{font-family:'VtPlayfair',serif!important;font-style:italic!important;font-weight:500!important}
 html.vt .ws-pbar .ws-od{background:var(--vt-keyb)!important}
 /* «обновить»: one of our keys */
@@ -287,9 +286,7 @@ html.vt-pre #vtTop,html.vt-clip #vtTop{clip-path:inset(60px 0 -100vh 0)}
 #vtStart .vs-gu:hover{color:#fff;border-bottom-color:#fff}
 #vtStart :is(.vs-gu,.vs-sb,.vs-ok input):focus-visible{outline:2px solid #fff;outline-offset:4px}
 #vtStart .vs-bt button{all:unset;cursor:pointer;box-sizing:border-box;min-width:236px;height:54px;padding:0 28px;border-radius:27px;text-align:center;font:500 19px/54px 'OcTenor','PT Serif',Georgia,sans-serif;}
-#vtStart .vs-bt .vs-go{box-shadow:0 8px 22px rgba(0,0,0,.3)}
 #vtStart .vs-bt .vs-go:hover{background:#F4F0E7}
-#vtStart .vs-bt .vs-nw{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
 #vtStart .vs-bt .vs-nw:hover{background:rgba(255,255,255,.1)}
 #vtStart .vs-bt button:focus-visible{outline-offset:4px}
 #vtStart.out{pointer-events:none}
@@ -350,7 +347,6 @@ html.vt .oc-nveil.on.soft{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur
 #vtTop .tag .ar.dim{opacity:.28;pointer-events:none}
 #vtTop .tag .tx{white-space:nowrap}
 #vtTop .tag .ar.dn{font-size:13px;margin-top:1px}
-#vtTop .tag.cur{background:var(--vt-keyon);border-color:var(--vt-keyonb);color:var(--vt-cr)}
 /* the book's chapters drop from their tag, in the view's colours (as the editor's list) */
 html.vt .vt-bkch{min-width:330px;clip-path:inset(0 0 100% 0 round 18px);
   gap:0!important;background:var(--vt-pan)!important;}
@@ -374,7 +370,6 @@ html.vt .bk-keys .bk-k b{letter-spacing:.2em!important;opacity:.65}
 html.vt[data-vt="g"] :is(.hy-pl,.hy-fs,.bk-keys){background:rgba(8,22,14,.35)!important;border:1px solid rgba(239,232,217,.32)!important;box-shadow:inset 0 4px 10px rgba(0,0,0,.45),inset 0 1px 2px rgba(0,0,0,.35)!important}
 html.vt[data-vt="g"] :is(.hy-pl,.hy-fs,.bk-keys) :is(b,span,em,i,p,small),html.vt[data-vt="g"] .bk-keys .bk-k,html.vt[data-vt="g"] .hy-kc b{color:#EFE8D9!important;-webkit-text-fill-color:#EFE8D9!important}
 html.vt[data-vt="g"] .hy-grid :is(span,b,em,small,i):not(.hy-adm *){color:rgba(239,232,217,.82)!important}
-html.vt[data-vt="g"] :is(.hy-chn,.hy-chn *){color:rgba(239,232,217,.85)!important}
 /* the book's notes are carried by the balloon; an empty compositions column goes */
 html.vt .bk-notes{display:none!important}
 /* «Рукопись»'s keys as the keys at the top */
@@ -383,7 +378,6 @@ html.vt .hy-kc .k::before{background:var(--vt-key)!important;box-shadow:0 0 0 1p
 html.vt .hy-kc .k::after,html.vt .hy-kc .k .gl,html.vt .hy-kc .k .nf{display:none!important}
 html.vt .hy-kc .k svg,html.vt .hy-kc .k svg *{color:var(--vt-gr)!important;stroke:var(--vt-gr)!important;fill:none!important}
 html.vt .hy-kc b{font:400 16px/1.15 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important;color:var(--vt-gr)!important}
-html.vt .hy-kc[data-a="nice"] .k::before{background:var(--vt-keyon)!important;box-shadow:0 0 0 2px var(--vt-keyonb),inset 0 2px 6px rgba(0,0,0,.45),var(--vt-sh)!important}
 html.vt .hy-kc[data-a="nice"] .k svg,html.vt .hy-kc[data-a="nice"] .k svg *{stroke:var(--vt-cr)!important}
 html.vt .hy-kc:hover .k::before{background:var(--vt-keyon)!important}html.vt .hy-kc:hover .k svg *{stroke:var(--vt-cr)!important}
 html.vt .hy-hr{background:var(--vt-sep)!important}
@@ -395,7 +389,6 @@ html.vt .hy-ring{border-color:var(--vt-g)!important;box-shadow:none!important}
 html.vt .rk-hy .hy-th em .hy-adm{background:var(--vt-key)!important;border:0!important;box-shadow:0 0 0 1px var(--vt-keyb)!important;color:var(--vt-g)!important;font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important;font-weight:400!important}
 html.vt .rk-hy .hy-th em .hy-adm *{background:none!important;background-image:none!important;box-shadow:none!important;color:var(--vt-g)!important}
 html.vt[data-vt="g"] .rk-hy .hy-th em .hy-adm{background:transparent!important;box-shadow:0 0 0 1px rgba(239,232,217,.6)!important}
-html.vt[data-vt="g"] .rk-hy .hy-th em .hy-adm,html.vt[data-vt="g"] .rk-hy .hy-th em .hy-adm *{color:#EFE8D9!important}
 /* the rows of little spreads: one recessed tray, no fading at its ends; its inner shade lies over the top ones too */
 html.vt .rk-hy .hy-left{-webkit-mask-image:none!important;mask-image:none!important;border-radius:18px;
   background:var(--vt-key);border:1px solid var(--vt-keyb);box-shadow:inset 0 3px 8px rgba(20,40,30,.22),inset 0 1px 2px rgba(20,40,30,.18),var(--vt-sh)}
@@ -475,10 +468,8 @@ html.cam-fly::view-transition-new(cam-frame),html.cam-fly::view-transition-new(c
 html.cam-fly::view-transition-group(cam-frame),html.cam-fly::view-transition-group(cam-top),html.cam-fly::view-transition-group(cam-clock),html.cam-fly::view-transition-group(cam-ball0),html.cam-fly::view-transition-group(cam-ball1){animation:none}
 
 /* v344: the little spreads' hover and drop marks — green as the rest (they were orange); cream on the dark table */
-html.vt .rk-hy .hy-hz{background:none!important;box-shadow:0 0 0 2px var(--vt-g),0 0 12px rgba(23,58,43,.25)!important}
 html.vt .rk-hy .hy-th:is(.sw0,.sw1) .hy-hz{background:rgba(23,58,43,.08)!important;box-shadow:0 0 0 2.5px var(--vt-g),0 0 18px rgba(23,58,43,.35)!important}
 html.vt .rk-hy .hy-sp>:is(.sw0,.sw1){outline:3px solid var(--vt-g)!important;box-shadow:inset 0 0 0 999px rgba(23,58,43,.08)!important}
-html.vt[data-vt="g"] .rk-hy .hy-hz{box-shadow:0 0 0 2px #EFE8D9,0 0 12px rgba(239,232,217,.3)!important}
 html.vt[data-vt="g"] .rk-hy .hy-th:is(.sw0,.sw1) .hy-hz{background:rgba(239,232,217,.08)!important;box-shadow:0 0 0 2.5px #EFE8D9,0 0 18px rgba(239,232,217,.4)!important}
 html.vt[data-vt="g"] .rk-hy .hy-sp>:is(.sw0,.sw1){outline-color:#EFE8D9!important;box-shadow:inset 0 0 0 999px rgba(239,232,217,.08)!important}
 /* v344: on the dark table the words in the recessed plates are lit as the medallion's are (the same pale light), and a key lights
@@ -622,7 +613,6 @@ html.vt .vt-vig::before{content:'';position:absolute;inset:0;border-radius:inher
 html.vt .rk-hy .hy-phx .k::before{background:var(--vt-key)!important;background-image:none!important;box-shadow:0 0 0 1px var(--vt-keyb),inset 0 2px 5px rgba(20,40,30,.24),0 4px 8px rgba(30,20,10,.28)!important}
 html.vt .rk-hy .hy-phx .k::after,html.vt .rk-hy .hy-phx .k .gl,html.vt .rk-hy .hy-phx .k .nf{display:none!important}
 html.vt .rk-hy .hy-phx .k,html.vt .rk-hy .hy-phx .k .c{color:var(--vt-gr)!important}
-html.vt .rk-hy .hy-phx .k svg,html.vt .rk-hy .hy-phx .k svg *{stroke:var(--vt-gr)!important}
 html.vt .rk-hy .hy-phx .k img{filter:brightness(0) saturate(100%) invert(18%) sepia(22%) saturate(900%) hue-rotate(100deg) brightness(.9)!important}
 html.vt .rk-hy .hy-phx .k img.ln{opacity:0!important}
 html.vt .rk-hy .hy-phx .k:hover :is(.c,svg,svg *){}
@@ -644,8 +634,6 @@ html.vt .oc-tip,html.vt .oc-tip *{font-family:'OcTenor','PTSerifCy','PT Serif',s
 /* the words over the sheets and the little spreads */
 html.vt .wp-cap{font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-weight:400!important;font-size:11px!important;letter-spacing:.24em!important}
 html.vt .rk-hy .hy-chn{font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-weight:400!important;font-size:13px!important;letter-spacing:.03em!important;color:var(--vt-gr)!important}
-html.vt .rk-hy :is(.hy-th>.hy-shn,.hy-th em .hy-shn){font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important;font-weight:400!important;font-size:12px!important;color:var(--vt-gr)!important}
-html.vt[data-vt="g"] .rk-hy :is(.hy-th>.hy-shn,.hy-th em .hy-shn){color:rgba(239,232,217,.85)!important}
 html.vt .bk-board .bk-k b,html.vt .bk-board .bk-k span{font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important}
 html.vt .bk-board .bk-k b{font-weight:400!important}
 /* the book's compositions plate: «сохранить», «не сохранять», «вернуть как было», «✓ сохранено» as the constructor's capsules */
@@ -695,9 +683,7 @@ html.vt-swap body *,html.vt-swap body *::before,html.vt-swap body *::after{trans
 /* v364: the compositions' plate — the photo strip's twin: its name standing on the left, the little spreads in a row, one button */
 html.vt .rk-hy .hy-cp{display:flex!important;align-items:center!important;gap:14px!important;padding:10px 14px 8px!important;cursor:default}
 html.vt .rk-hy .hy-cp .hy-cp-k{display:block!important;writing-mode:vertical-rl;rotate:180deg;white-space:normal;text-align:center;flex:none;margin-right:0;font:400 14px/1.3 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;letter-spacing:.2em;text-transform:uppercase;color:var(--vt-gr);max-height:100%}
-html.vt[data-vt="g"] .rk-hy .hy-cp .hy-cp-k{color:#EFE8D9}
 html.vt .rk-hy .hy-cp .hy-cp-rail{display:block!important;flex:1;min-width:0;height:100%}
-html.vt .rk-hy .hy-cp .hy-cp-in{align-items:center!important}
 html.vt .rk-hy .hy-cp :is(.hy-cp-t,.hy-cp-x){display:none!important}
 html.vt .rk-hy .hy-cp .hy-cp-ask{display:inline-flex!important;align-items:center;justify-content:center;flex:none;height:44px;padding:0 18px!important;border-radius:23px!important;border:1px solid var(--vt-keyb)!important;background:var(--vt-key)!important;color:var(--vt-gr)!important;
   font:400 16px 'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important;white-space:nowrap;cursor:pointer;opacity:1!important;box-shadow:var(--vt-sh);transition:box-shadow .45s ease,opacity .45s ease}
@@ -705,12 +691,10 @@ html.vt .rk-hy .hy-cp .hy-cp-ask:is(:hover,.on){box-shadow:0 0 0 2px #173A2B,var
 html.vt .rk-hy .hy-cp .hy-cp-ask.dim{opacity:.55!important;pointer-events:none}
 html.vt[data-vt="g"] .rk-hy .hy-cp .hy-cp-ask{background:rgba(8,22,14,.35)!important;border-color:rgba(239,232,217,.45)!important;color:#EFE8D9!important}
 html.vt[data-vt="g"] .rk-hy .hy-cp .hy-cp-ask:is(:hover,.on){box-shadow:0 0 0 1.5px #FFFDF6,0 0 3px rgba(255,253,246,.95),0 0 9px rgba(255,248,228,.6),0 0 20px rgba(255,242,214,.28)}
-html.vt .rk-hy .hy-cp.picking .hy-cp-ask{display:none!important}
-html.vt .rk-hy .hy-cp .hy-cp-k{order:0}html.vt .rk-hy .hy-cp .hy-cp-ask{order:1}html.vt .rk-hy .hy-cp .hy-cp-rail{order:2}html.vt .rk-hy .hy-cp .hy-cp-say{order:3}html.vt .rk-hy .hy-cp .hy-cp-col{order:1}/* v386: «оставить / не надо» stand at the plate's start, by its button — at its end they were under the curtain */
+html.vt .rk-hy .hy-cp.picking .hy-cp-ask{display:none!important}html.vt .rk-hy .hy-cp .hy-cp-ask{order:1}html.vt .rk-hy .hy-cp .hy-cp-rail{order:2}html.vt .rk-hy .hy-cp .hy-cp-say{order:3}html.vt .rk-hy .hy-cp .hy-cp-col{order:1}/* v386: «оставить / не надо» stand at the plate's start, by its button — at its end they were under the curtain */
 /* v389: the plate's keys stand in one column, one under another, all of one size; when one set gives way to the other (a composition
    tried: «оставить / не надо») the new keys come in softly in the same place — nothing jumps */
 html.vt .rk-hy .hy-cp .hy-cp-col{display:flex;flex-direction:column;gap:8px;align-self:center;flex:none;width:210px}
 html.vt .rk-hy .hy-cp .hy-cp-col :is(.hy-cp-ask,.hy-cp-ok,.hy-cp-no,.hy-cp-back){width:100%;box-sizing:border-box;margin:0!important;position:relative;inset:auto;justify-content:center;text-align:center;align-self:stretch;animation:hyCpIn .45s cubic-bezier(.37,0,.63,1)}
 html.vt .rk-hy .hy-cp .hy-cp-col .hy-cp-acts{gap:8px;align-self:stretch;animation:hyCpIn .45s cubic-bezier(.37,0,.63,1)}
-html.vt .rk-hy .hy-cp .hy-cp-col .hy-cp-ch{text-align:center}
 @keyframes hyCpIn{from{opacity:0}to{opacity:1}}

@@ -49,7 +49,6 @@ html.sh-shell.sh-is-night .ar-sun{opacity:0}html.sh-shell.sh-is-night .ar-beam{o
 /* 1 · the record: the disc and its label turn; the shine stands still over them; the middle hole goes through */
 .ar-vinyl{aspect-ratio:1}
 .ar-spin{position:relative;height:100%;aspect-ratio:1;will-change:transform;-webkit-mask:radial-gradient(circle,transparent 2.1%,#000 2.5%);mask:radial-gradient(circle,transparent 2.1%,#000 2.5%)}
-.ar-spin>img:first-child{width:100%;height:100%}
 .ar-label{position:absolute;left:28.4%;top:28.4%;width:43.2%;height:43.2%;filter:sepia(.15) brightness(.97)}
 .ar-shine{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.85;pointer-events:none;-webkit-mask:radial-gradient(circle,transparent 2.1%,#000 2.5%);mask:radial-gradient(circle,transparent 2.1%,#000 2.5%)}
 .ar-vinyl .ar-lt{-webkit-mask:radial-gradient(circle,transparent 2.1%,#000 2.5% 49.6%,transparent 50%);mask:radial-gradient(circle,transparent 2.1%,#000 2.5% 49.6%,transparent 50%)}
@@ -71,23 +70,7 @@ html.sh-shell.sh-is-night .ar-waves{stroke:rgba(232,196,140,.7)}
 .ar-it:is(:hover,.hov) .ar-letter{translate:0 calc(var(--ar-vh)*-.26)}
 /* 4 · the sheet with corrections: the writing is text; a red line is drawn under one line, then a tick */
 
-
-
-
-
-
-
-
 /* 5 · the telephone: its screen exactly; it wakes softly, a small card rises on it */
-
-
-
-
-
-
-
-
-
 
 /* at night: the things lie in the lamp's light, the words in its colour (the heading clearly seen) */
 html.sh-shell.sh-is-night .ar-board{--ar-ink:#f2e2c4;--ar-sub:#dcc39a}

@@ -47,10 +47,8 @@ html.vt:not([data-vtm="write"]) .vt-cap{pointer-events:none}
 .vt-cap-ref{all:unset;box-sizing:border-box;width:34px;height:34px;border-radius:50%;border:1px solid rgba(23,58,43,.6);display:grid;place-items:center;cursor:pointer;color:#1f2e27;transition:background-color .3s,border-color .8s,color .8s}
 .vt-cap-ref svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .vt-cap-ref:hover{background:rgba(23,58,43,.08)}
-.vt-cap-ref.stale{background:#173A2B;color:#F3EEE4;border-color:#173A2B}
 html.vt[data-vt="g"] .vt-cap,html.vt[data-vt="g"] .vt-cap-ref{color:#F3EEE4}
 html.vt[data-vt="g"] .vt-cap-ref{border-color:rgba(239,232,217,.6)}
-html.vt[data-vt="g"] .vt-cap-ref.stale{background:#F3EEE4;color:#173A2B}
 
 /* the boy over «Так ляжет»: no words, above the keys, a soft shadow; the mouse goes through him */
 html.vt[data-vtm="write"] .bk-kite.plate{z-index:2147483130!important;pointer-events:none!important}
@@ -60,7 +58,6 @@ html.vt .bk-kite span{display:none!important}
 /* the chapter's name stands in the caption's line («с. 22–23 · Глава 1 · Корни»), not glued over the row */
 html.vt .rk-hy .hy-chn{visibility:hidden!important}
 html.vt .rk-hy .hy-th em .hy-chc{font-weight:600;color:#173A2B;font-family:inherit;letter-spacing:inherit;transition:color .8s}
-html.vt[data-vt="g"] .rk-hy .hy-th em .hy-chc{color:#F3EEE4}
 /* the thumbnails fade out at the top and the bottom of their frame — a still mask, there from the first frame */
 html.vt .rk-hy .hy-left .hy-grid{-webkit-mask-image:linear-gradient(transparent 0,#000 22px,#000 calc(100% - 40px),transparent 100%);mask-image:linear-gradient(transparent 0,#000 22px,#000 calc(100% - 40px),transparent 100%)}
 /* the middle column's words: darker and a little larger */
@@ -123,7 +120,6 @@ html.vt .vt-ref{display:inline-flex!important}
 html.vt[data-vtm="write"] .shell.oc-ready.wp-on .vt-ref{opacity:1}
 html.vt:not([data-vtm="write"]) .vt-ref{pointer-events:none}
 html.vt[data-vt="g"] .vt-ref{background:transparent;box-shadow:none}
-html.vt[data-vt="g"] .vt-ref.stale{background:#F3EEE4}
 /* «назад / вперёд» in «Рукопись»: round keys as the others, the arrow large, the word under it; seen by day and by night */
 html.vt .rk-hy .hy-hist{gap:4px}
 html.vt .rk-hy .hy-hist button{width:auto;gap:5px;padding:0;color:#173A2B;background:none!important;transform:none!important}
@@ -131,7 +127,6 @@ html.vt .rk-hy .hy-hist button svg{box-sizing:border-box;border-radius:50%;backg
 html.vt .rk-hy .hy-hist button b{font-size:13px!important;color:inherit}
 html.vt .rk-hy .hy-hist button:hover:not([disabled]) svg{background:#173A2B;border-color:#173A2B}
 html.vt .rk-hy .hy-hist button[disabled]{opacity:.6}
-html.vt[data-vt="g"] .rk-hy .hy-hist button{color:#EFE8D9}
 html.vt[data-vt="g"] .rk-hy .hy-hist button svg{border-color:rgba(239,232,217,.6)}
 html.vt[data-vt="g"] .rk-hy .hy-hist button:hover:not([disabled]) svg{background:#F3EEE4;border-color:#F3EEE4}
 /* the thumbnail you are on stands out: in the evening the others are a little muted, the chosen one keeps its full light and a
@@ -176,7 +171,6 @@ html.vt[data-vtm="write"] .vt-whide{all:unset;position:fixed;z-index:19;height:4
   background:#F7F3EB;border:1px solid rgba(23,58,43,.55);color:#173A2B;font:400 17px 'OcTenor','PTSerifCy','PT Serif',sans-serif;box-shadow:0 4px 8px rgba(30,20,10,.16);transition:background-color .35s,color .35s,opacity .45s}
 html.vt[data-vtm="write"] .vt-whide .a{}
 html.vt[data-vtm="write"] .vt-ref{translate:calc(-100% - 10px) 0!important}
-html.vt[data-vt="g"][data-vtm="write"] :is(.vt-whide,.vt-ref){background:#0d2419!important;color:#EFE8D9!important;border:1px solid rgba(239,232,217,.6)!important}
 
 /* the plates' light, over the evening's shade, drawn like the logo's glow: a bright thin line a little inside the rim, its light
    going both ways (out over the rim, in over the green) */
@@ -185,8 +179,6 @@ html.vt[data-vt="g"][data-vtm="write"] :is(.vt-whide,.vt-ref){background:#0d2419
   box-shadow:0 0 2px rgba(255,252,240,.95),0 0 6px rgba(255,246,222,.62),0 0 14px rgba(255,240,210,.32),inset 0 0 2px rgba(255,252,240,.95),inset 0 0 6px rgba(255,246,222,.55),inset 0 0 16px rgba(255,240,210,.24)}
 html:not([data-vt="g"]) .vt-ledo{opacity:0!important}
 /* the evening's light: the lamps light the sides, the medallion lights the middle (a soft pool under it, the corners in shade) */
-.vt-ldim{}
-.vt-lglow{}
 /* the medallion is the lamp: a wider halo of the same colour as its pool */
 html.vt[data-vt="g"] #vtTop .med{}
 /* the grain itself */
@@ -201,9 +193,7 @@ html[data-vt="g"] .vt-mveil{background:rgba(0,0,0,.34)}
 html.vt-menu .shell>*:not(.oc-chpick):not(.vt-bkch):not(.vt-mveil),html.vt-menu body>:is(#vtTop,#vtFrame,.vt-ledo,.vt-ledbox){filter:blur(3px);transition:filter .45s ease}
 /* by day a cream board with the double green line, in the evening a green one with the plates' light at its rim */
 html.vt:not([data-vt="g"]) :is(.oc-chpick,.vt-bkch){--vt-pan:#FBF8F1;--vt-panb:#173A2B;--vt-panink:#173A2B;--vt-sep:rgba(23,58,43,.14)}
-html.vt:not([data-vt="g"]).vt .oc-chpick.oc-chpick,html.vt:not([data-vt="g"]) .vt-bkch.vt-bkch{box-shadow:inset 0 0 0 6px #FBF8F1,inset 0 0 0 7.5px rgba(23,58,43,.85),inset 0 0 0 10px #FBF8F1,inset 0 0 0 10.8px rgba(23,58,43,.45),0 18px 40px rgba(20,30,22,.25),0 2px 6px rgba(20,30,22,.15)!important}
 html.vt:not([data-vt="g"]).vt .oc-chpick.oc-chpick::before,html.vt:not([data-vt="g"]) .vt-bkch.vt-bkch::before{color:#173A2B!important}
-html.vt:not([data-vt="g"]) :is(.oc-chpick,.vt-bkch) .cp-go,html.vt:not([data-vt="g"]) :is(.oc-chpick,.vt-bkch) .cp-fold{color:#22332b!important}
 html.vt:not([data-vt="g"]) :is(.oc-chpick,.vt-bkch) .cp-row:hover,html.vt:not([data-vt="g"]) :is(.oc-chpick,.vt-bkch) .cp-row.cur{background:rgba(23,58,43,.07)!important}
 html.vt:not([data-vt="g"]) :is(.oc-chpick,.vt-bkch) .cp-row.cur .cp-go::before,html.vt:not([data-vt="g"]) :is(.oc-chpick,.vt-bkch) .cp-row.cur .cp-go::after{background:#173A2B!important;box-shadow:0 0 0 2px rgba(23,58,43,.12)!important}
 html.vt[data-vt="g"].vt .oc-chpick.oc-chpick,html.vt[data-vt="g"] .vt-bkch.vt-bkch,html.vt[data-vt="g"] .bk-cmenu.bk-cmenu{background:#0f271c!important;--vt-pan:#0f271c;
@@ -226,8 +216,6 @@ html.vt .bk-stripv .bk-th em :is(b,span,small){flex-shrink:0;overflow:visible!im
 
 /* the name plaque: on the cream mat it is the mat's own colour (green letters); on the green mat it stays light */
 html.vt[data-vt="g"]:not([data-vtd="1"]) #vtFrame .vt-plq::before{opacity:0!important}
-html.vt[data-vt="g"]:not([data-vtd="1"]) #vtFrame .vt-plq b{color:#173A2B!important}
-html.vt[data-vt="g"]:not([data-vtd="1"]) #vtFrame .vt-plq i{color:#2f3a34!important}
 
 /* «Рукопись»: «назад/вперёд» 40 px in the wider column; the evening keys dark, lit under the hand like the open one */
 html.vt .rk-hy .hy-hist button svg{width:40px!important;height:40px!important;padding:9px!important}
@@ -295,7 +283,6 @@ html.vt[data-vtm="write"] :is(.vt-ref,.vt-whide){left:var(--e-btx)!important;bor
 html.vt[data-vtm="write"] .vt-whide{top:calc(var(--e-bb) - 78px)!important}
 html.vt[data-vtm="write"] .vt-ref{top:calc(var(--e-bb) - 168px)!important}
 html.vt[data-vtm="write"] .vt-whide .a{font-size:22px;line-height:.8}
-html.vt[data-vtm="write"] .vt-cap{}
 /* the «нажмите на шарик» hint lay over the right lamp: it goes under the balloon's tag */
 html.vt .oc-ball-hint{translate:0 74px}
 /* «Книга» (v367): by day no green fill — the green glowing ring rises smoothly round the whole key, edge to edge, as on the keys and the sheet's buttons */
@@ -305,7 +292,6 @@ html.vt:not([data-vt="g"]) .bk-keys button.bk-k:hover::after{opacity:1}
 html.vt:not([data-vt="g"]) .bk-keys button.bk-k.bk-k:hover{background:none!important}
 html.vt:not([data-vt="g"]) .bk-keys button.bk-k:hover,html.vt:not([data-vt="g"]) .bk-keys button.bk-k:hover *{opacity:1!important}
 /* the compositions' menu by day: cream with the double green line, as the other menus */
-html.vt:not([data-vt="g"]) .bk-cmenu.bk-cmenu{box-shadow:inset 0 0 0 6px #FBF8F1,inset 0 0 0 7.5px rgba(23,58,43,.85),inset 0 0 0 10px #FBF8F1,inset 0 0 0 10.8px rgba(23,58,43,.45),0 18px 40px rgba(20,30,22,.25)!important}
 /* bevel v2: in place of the thin inner line, a 13 px cut edge sloping down to the brass — light on the top/left faces, shade on the bottom/right */
 #vtFrame .line.l2{opacity:0}
 #vtFrame .vt-bevel{left:40px!important;right:40px!important;top:40px!important;bottom:76px!important;border-radius:50px!important;border-width:13px!important;
@@ -320,7 +306,6 @@ html.vt[data-vtm="write"] .vt-cap-t{display:none!important}
 html.vt[data-vtm="write"] .vt-cap{top:calc(var(--e-reft) + 12px)!important;width:auto!important}
 html.vt[data-vtm="write"] :is(.vt-ref,.vt-whide){all:unset;position:fixed!important;z-index:19;top:var(--e-reft)!important;width:auto!important;height:auto!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;
   display:flex!important;align-items:center;cursor:pointer;translate:-50% 0!important;font-family:'OcTenor','PTSerifCy',serif;letter-spacing:.02em;color:var(--vt-ink)}
-html.vt[data-vtm="write"] .vt-whide{}
 html.vt[data-vtm="write"] .vt-ref{left:calc(var(--e-pcx) + 150px)!important}
 html.vt[data-vtm="write"] .vt-whide .a{display:none}
 html.vt[data-vtm="write"] :is(.vt-ref,.vt-whide) .i{width:46px;height:46px;border-radius:50%;box-sizing:border-box;display:grid;place-items:center;background:var(--vt-key);border:1px solid var(--vt-keyb);color:var(--vt-gr);box-shadow:inset 0 2px 5px rgba(20,40,30,.28),var(--vt-sh);transition:background-color .5s ease,border-color .5s ease,box-shadow .5s ease,color .5s ease}
@@ -389,29 +374,23 @@ html.vt[data-vt="g"] body>.vt-curt::before{content:"";position:absolute;inset:0;
 /* lit cloth: no grain, plain and closer to the cloth's own tone (supporting light, not a floodlight) */
 .vt-lit{background:rgb(40,84,60)!important}
 /* one curtain, right; over the plates' edge, a little further in; a real cast shadow as under the balloon */
-html.vt body>.vt-curt.l{}
-body>.vt-curt.r{}
 html.vt[data-vt="g"] body>.vt-curt.r{}
 /* ===== m21 ===== */
 html.vt .vt-hot{display:none!important}
 /* curtain above the LED rings of the plates (the rim goes under the cloth), still under the mat and the lamps */
 body>.vt-curt{z-index:2147483108!important}
-body>.vt-curt.r{}
 /* evening: the cloth is broken up by the lamp's light (lit upper folds, lower part sinks into the room's shade) */
 html.vt[data-vt="g"] body>.vt-curt::before{background:radial-gradient(ellipse 150px 380px at 70% 20%,rgba(150,210,170,.42),transparent 100%)!important}
 html.vt[data-vt="g"] body>.vt-curt::after{}
 /* day: the cream cloth stays light — only a soft edge shade */
-html.vt:not([data-vt="g"]) body>.vt-curt::after{}
 /* control variant: curtain on the left, by the clock (class vt-cl) */
 html.vt-cl body>.vt-curt.r{display:none!important}
 html.vt-cl body>.vt-curt.l{display:block!important;width:160px!important;transform:none;filter:drop-shadow(18px 10px 12px rgba(40,30,15,.38)) drop-shadow(5px 3px 4px rgba(40,30,15,.3))!important}
 html.vt-cl[data-vt="g"] body>.vt-curt.l{filter:drop-shadow(18px 10px 12px rgba(0,0,0,.55)) drop-shadow(5px 3px 4px rgba(0,0,0,.45))!important}
 html.vt-cl[data-vt="g"] body>.vt-curt.l::before{background:radial-gradient(ellipse 150px 380px at 70% 20%,rgba(150,210,170,.42),transparent 100%)!important}
 /* v361: the curtain's cast shadow a little darker (day and evening); the cloth itself untouched */
-html.vt body>.vt-curt.r{}
 html.vt[data-vt="g"] body>.vt-curt.r{}
-/* v361: the «так ляжет» pull tab sits clear of the curtain (curtain 160 wide from the right edge) */
-html.vt[data-vtm="write"] .vt-wtab{}/* v362: its right edge tucked under the curtain */
+/* v361: the «так ляжет» pull tab sits clear of the curtain (curtain 160 wide from the right edge) *//* v362: its right edge tucked under the curtain */
 /* v361: the plates' LED line lies on the rim itself (not 3px inside it), following the plate's rounding exactly */
 .vt-ledo::before{inset:0!important}
 
@@ -471,7 +450,6 @@ html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover)::after{}
 /* v362: no «обновить» — the breathing tab does it; an open page refreshes itself when the writing pauses */
 html.vt .vt-cap-ref.vt-ref{display:none!important}
 /* v362: the tab is always visible — its line glows softly at rest and breathes to full when there is something new; its word bright */
-html.vt[data-vtm="write"] .vt-wtab::after{}
 @keyframes vtBreath2{0%,100%{opacity:.6}50%{opacity:1}}
 html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover)::after{}
 html.vt[data-vtm="write"] .vt-wtab:hover::after{}
@@ -492,10 +470,8 @@ html.vt:not([data-vt="g"]) .bk-cmenu button.cur::before,html.vt:not([data-vt="g"
 html.vt:not([data-vt="g"]) .bk-cmenu button.cur{background:rgba(23,58,43,.07)!important}
 /* ===== v362: readable text — the constructor's own words at least 13–15 px and nearly opaque (the book's pages are not touched) ===== */
 html.vt .vt-col-h{font-size:15px!important;opacity:1!important}
-html.vt[data-vtm="write"] .vt-wtab .t{}
 html.vt .vt-plq i{font-size:13px!important;opacity:1!important}
 html.vt .rk-hy :is(.hy-th>.hy-shn,.hy-th em .hy-shn,.hy-th em small){font-size:14px!important;opacity:1!important}
-html.vt[data-vt="g"] .rk-hy :is(.hy-th>.hy-shn,.hy-th em .hy-shn,.hy-th em small){color:rgba(239,232,217,.95)!important}
 html.vt:not([data-vt="g"]) .rk-hy :is(.hy-th>.hy-shn,.hy-th em .hy-shn,.hy-th em small){color:#2A2A26!important}
 html.vt .rk-hy :is(.hy-kick,.hy-fs-k){font-size:14px!important;opacity:1!important}
 html.vt .rk-hy .hy-pl .hy-kick{margin-top:34px}/* v364: below the pendulum's bob */
@@ -517,11 +493,9 @@ html.vt[data-vt="g"].vt .oc-chpick.oc-chpick,html.vt[data-vt="g"] .vt-bkch.vt-bk
    the editor has the most free room — they come in deepest; the book in between; the manuscript as it was (160) */
 html.vt body>.vt-curt.l{display:block!important;transform:none;}
 html.vt[data-vt="g"] body>.vt-curt.l{}
-html.vt body>.vt-curt{}
 html.vt body>.vt-curt.l,html.vt body>.vt-curt.r{width:160px!important}
 html.vt[data-vtm="write"] body>.vt-curt.l,html.vt[data-vtm="write"] body>.vt-curt.r{width:250px!important}
-html.vt[data-vtm="book"] body>.vt-curt.l,html.vt[data-vtm="book"] body>.vt-curt.r{width:250px!important}/* v365: the book as deep as the editor */
-html.vt[data-vtm="write"] .vt-wtab{}/* its edge still tucked under the deeper curtain */
+html.vt[data-vtm="book"] body>.vt-curt.l,html.vt[data-vtm="book"] body>.vt-curt.r{width:250px!important}/* v365: the book as deep as the editor *//* its edge still tucked under the deeper curtain */
 /* the shadows all fall the same way — right and down, from the window on the left */
 html.vt{--vt-sh:4px 6px 10px rgba(60,40,10,.18)}
 html.vt[data-vt="g"]{--vt-sh:4px 6px 12px rgba(0,0,0,.45)}
@@ -557,7 +531,6 @@ html.vt .rk-hy .hy-kc:hover .k::after,html.vt :is(#vtTop .vk.on,#vtTop .tag.cur,
 html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover)::after{animation:none!important}
 html.vt[data-vtm="write"] .vt-wtab::before{content:"";position:absolute;inset:-2px;border-radius:inherit;border:1.5px solid var(--vt-rc);box-shadow:var(--vt-rg),inset 0 0 0 .6px var(--vt-rc);opacity:0;filter:opacity(1);transition:filter .45s cubic-bezier(.37,0,.63,1);pointer-events:none;z-index:3}
 @keyframes vtBreath3{0%,100%{opacity:0}50%{opacity:1}}
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse::before{}
 html.vt[data-vtm="write"] .vt-wtab:hover::before{filter:opacity(0)}
 html.vt[data-vtm="write"] .vt-wtab::after{opacity:.6!important}
 html.vt[data-vtm="write"] .vt-wtab:hover::after{opacity:1!important}
@@ -574,7 +547,6 @@ html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover) .ax{animation:vtBreath3 
 html.vt[data-vtm="write"] .vt-wtab:hover .ax{}
 html.vt[data-vtm="write"] .vt-wtab:hover .ax{border-color:var(--vt-rc)!important}
 /* the ring's breath and the arrow's breath start together (both stop while pointed at, both start again from dark) */
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse::before{}
 html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover)::before{animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite}
 /* curtains: the right one hangs upside down so the two are not twins; its lamp light stays at the top and its dark at the bottom.
    The blur under a menu or the notes no longer drops their shadows: blur and shadow are one filter, and the same list at rest
@@ -595,7 +567,6 @@ html.vt[data-vt="g"]:is(.vt-nv,.vt-menu) body>.vt-curt.r.r{filter:blur(3px) drop
 html.vt:not(#q1).vt :is(.oc-chpick.oc-chpick,.vt-bkch.vt-bkch,.bk-cmenu.bk-cmenu){border:9px solid transparent!important;background:var(--vt-pan,#173A2B)!important;padding:0 10px 14px!important;outline-offset:-5.5px;
   box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 10px rgba(255,248,228,.14),0 18px 40px rgba(0,0,0,.45)!important}
 html.vt:not(#q1):not([data-vt="g"]).vt :is(.oc-chpick.oc-chpick,.vt-bkch.vt-bkch,.bk-cmenu.bk-cmenu){--vt-mring:rgba(23,58,43,.9);--vt-mglow:rgba(23,58,43,.08);box-shadow:0 0 0 1px rgba(23,58,43,.12),0 18px 40px rgba(20,30,22,.22)!important}
-html.vt[data-vt="g"] .bk-cmenu.bk-cmenu{--vt-pan:#0f271c}
 html.vt:not([data-vt="g"]) .bk-cmenu.bk-cmenu{--vt-pan:#FBF8F1;background:#FBF8F1!important;color:#22332b}
 html.vt:not(#q1).vt :is(.oc-chpick.oc-chpick,.vt-bkch.vt-bkch)::before{position:sticky;top:0;z-index:2;background-color:var(--vt-pan)!important;background-image:linear-gradient(var(--vt-panink),var(--vt-panink))!important;background-position:50% 100%!important;background-size:62% 2px!important;background-repeat:no-repeat!important;
   margin:0 -10px 18px!important;padding:18px 16px 13px!important;box-shadow:0 18px 0 var(--vt-pan)}
@@ -607,7 +578,6 @@ html.vt:not(#q1):not(#q2):not(#q3) #vtFrame .vt-plq::before{opacity:1!important;
 html.vt:not(#q1):not(#q2):not(#q3):is([data-vt="b"],[data-vt="g"][data-vtd="1"]) #vtFrame .vt-plq b{color:#F4F0E7!important}
 html.vt:not(#q1):not(#q2):not(#q3):is([data-vt="b"],[data-vt="g"][data-vtd="1"]) #vtFrame .vt-plq i{color:#E6DECE!important}
 html.vt:not(#q1):not(#q2):not(#q3):not([data-vt="b"]):not([data-vtd="1"]) #vtFrame .vt-plq b{color:#173A2B!important}
-html.vt:not(#q1):not(#q2):not(#q3):not([data-vt="b"]):not([data-vtd="1"]) #vtFrame .vt-plq i{color:#2f3a34!important}
 html.vt #vtFrame .vt-plq{align-items:center!important}
 html.vt #vtFrame .vt-plq b{font:400 29px/1 'OcFreehand',serif!important;letter-spacing:0!important;}
 /* the thin scroll bar inside a menu read as a second, broken line next to the ring: hidden (the list still scrolls by wheel and touch) */
@@ -702,7 +672,6 @@ html.vt:not(#q1) .rk-hy .hy-nice::after{inset:3px!important;border:0!important;b
 html.vt:not(#q1) :is(.rk-hy .hy-fc,.rk-hy .hy-fc *,.rd-tip,.oc-say,.oc-say *,.oc-ball-hint){font-family:'OcTenor','PTSerifCy','PT Serif',sans-serif!important;font-style:normal!important}
 /* the book's name is the heading of the plate: bigger than «История семьи», the plate keeps its height (it may grow only in width for a long name) */
 html.vt:not(#q1) #vtFrame .vt-plq{white-space:nowrap}
-html.vt:not(#q1) #vtFrame .vt-plq b{}
 html.vt:not(#q1) #vtFrame .vt-plq i{font-size:11px!important;letter-spacing:.3em}
 /* v367: the little spreads have NO line around them at rest (on a dark cover it drew stripes where nothing is); on hover the same glowing ring as the keys rises smoothly, together with the spread brightening */
 html.vt:not(#q1):not(#q2) .rk-hy .hy-th:not(.cur):not(.hy-new),html.vt:not(#q1):not(#q2) .bk-board .bk-th:not(.cur){outline-color:transparent!important}
@@ -750,7 +719,6 @@ html.vt:not(#q1) .wp-keys .wp-item:hover .key::before{background:var(--vt-key)!i
 html.vt:not(#q1) .wp-keys .key::before{transition:border-color .45s cubic-bezier(.37,0,.63,1),box-shadow .45s cubic-bezier(.37,0,.63,1)!important}
 html.vt:not(#q1) .wp-keys .wp-item:hover .key .cap svg,html.vt:not(#q1) .wp-keys .wp-item:hover .key .cap svg *{color:var(--vt-gr)!important;stroke:var(--vt-gr)!important}
 html.vt[data-vt="g"]:not(#q1) .wp-keys .wp-item:hover .key .cap svg,html.vt[data-vt="g"]:not(#q1) .wp-keys .wp-item:hover .key .cap svg *{color:#FBF7EE!important;stroke:#FBF7EE!important}
-html.vt .wp-keys .key .cap svg{}
 html.vt:not([data-vt="g"]) .wp-keys .wp-item:hover .key .cap svg{filter:drop-shadow(0 0 1px rgba(23,58,43,.85)) drop-shadow(0 0 4px rgba(23,58,43,.45)) drop-shadow(0 0 10px rgba(23,58,43,.25))}
 html.vt[data-vt="g"] .wp-keys .wp-item:hover .key .cap svg{filter:drop-shadow(0 0 1px rgba(255,250,236,.9)) drop-shadow(0 0 5px rgba(255,244,214,.45)) drop-shadow(0 0 12px rgba(255,238,200,.35))}
 /* v367: the top keys stand on one horizontal axis with the medallion and «начало книги / все главы» (their centres were 40 px higher) */
@@ -804,7 +772,6 @@ html.vt:not(#q1) .rk-hy :is(.hy-fs-k,.hy-cp-k){font-family:'OcTenor','PTSerifCy'
 .vt-drape{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;opacity:0;transition:opacity .6s ease,filter .45s ease}
 html.vt.vt-drape-on .vt-drape{opacity:1;transition:filter .45s ease}/* v384: no fade-in — they begin at nothing and slide out (the fade ate the slide) */
 html.vt.vt-drape-on body>.vt-curt:is(.l.l,.r.r){display:none!important}
-html.vt.vt-drape-on .vt-lglow{}
 /* what floats over the frame on a screen goes while the curtains are shut, and comes back as they open */
 html.vt :is(.wc-w,.wc-add,.wp-note,.ar-nav,#writingPromptRestore,.oc-ball-hint,.hy-bigtg){transition:opacity .35s ease}
 html.vt.vt-cu :is(.wc-w,.wc-add,.wp-note,.ar-nav,#writingPromptRestore,.oc-ball-hint,.hy-bigtg){opacity:0!important;pointer-events:none!important}
@@ -889,7 +856,6 @@ html.vt .vt-drape.vt-drape{filter:blur(0px) drop-shadow(0 0 30px rgba(40,30,15,.
 html.vt[data-vt="g"] .vt-drape.vt-drape{filter:blur(0px) drop-shadow(0 0 34px rgba(0,0,0,.78)) drop-shadow(0 0 11px rgba(0,0,0,.6)) drop-shadow(0 0 3px rgba(0,0,0,.45))}/* v389: the same list as behind a menu (with blur), so the change between them runs softly */
 /* «Продолжить книгу» / «Начать новую книгу»: the constructor's own keys — a light neon ring that rises under the hand */
 #vtStart .vs-bt button{font-family:'OcTenor',sans-serif!important;font-weight:500!important}
-#vtStart .vs-bt .vs-go,#vtStart .vs-bt .vs-nw{color:#FCFDF6!important;background:transparent!important}
 /* one letter for the whole constructor (Manrope, under the old name OcTenor) + Cormorant for the headings of the windows (Freehand only on the plate) */
 html.vt:not(#q1) :is(.vt-modal,.vt-modal *:not(h3),.oc-ball-hint,.vt-modal button){font-family:'OcTenor',sans-serif!important;font-style:normal!important}
 html.vt:not(#q1) .vt-modal h3{font:500 36px/1.1 'CormorantCy',Georgia,serif!important;letter-spacing:0!important;text-indent:0!important;text-transform:none!important}

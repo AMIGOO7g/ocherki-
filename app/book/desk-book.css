@@ -136,7 +136,6 @@ html.sh-shell.sh-is-night .bk-board .bk-th.cur{outline-color:rgba(214,170,110,.9
 .bk-kite{position:fixed;left:50%;top:50%;z-index:2147483095;translate:-50% -46%;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .4s ease}
 .bk-kite.on{opacity:1}
 /* v285: the boy stands still (he floated up and down) */
-.bk-kite img{width:min(320px,34vw);height:auto}
 @keyframes bkKite{0%,100%{transform:none}50%{transform:translateY(-5px) rotate(-1.4deg)}}
 .bk-kite span{font:italic 24px/1.2 'CormorantCy',Georgia,serif;color:#ecd3a4;letter-spacing:.03em;animation:bkKiteT 1.8s ease-in-out infinite;will-change:opacity}
 @keyframes bkKiteT{0%,100%{opacity:.5}50%{opacity:1}}
@@ -147,7 +146,6 @@ html.sh-shell:not(.sh-is-night) .bk-kite span{color:#6e4a22}
 .bk-kite[data-kid="umbrella"] img,.bk-kite[data-kid="pier"] img{filter:none!important;opacity:.85;transform-origin:50% 100%}
 html.sh-shell.sh-is-night .bk-kite[data-kid="umbrella"] img,html.sh-shell.sh-is-night .bk-kite[data-kid="pier"] img,html.sh-shell.sh-is-evening .bk-kite[data-kid="umbrella"] img,html.sh-shell.sh-is-evening .bk-kite[data-kid="pier"] img{filter:invert(.86) sepia(.6) brightness(1.05)!important}
 /* v258: the boy over the writing sheet: a soft veil of light under him, so he reads clearly over the text */
-.bk-kite{padding:46px 70px 38px}
 .bk-kite::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(246,238,224,.96),rgba(240,230,212,.88) 55%,rgba(236,224,204,0) 100%);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask:radial-gradient(closest-side,#000 62%,transparent 100%);mask:radial-gradient(closest-side,#000 62%,transparent 100%)}
 html.sh-shell.sh-is-night .bk-kite::before,html.sh-shell.sh-is-evening .bk-kite::before{background:radial-gradient(closest-side,rgba(28,18,10,.92),rgba(28,18,10,.8) 55%,rgba(28,18,10,0) 100%)}
@@ -202,8 +200,6 @@ html.sh-shell.sh-is-night .bk-board .bk-vtab{color:#ecd6b0}
 .bk-board .bkv-arr:hover{opacity:1}
 .bk-board .bkv-arr.off{opacity:.18;cursor:default}
 .bk-board .bkv-side{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-left:8px;padding-top:4px;font:14px Georgia,serif;color:#5b4633}
-.bk-board .bkv-side button{all:unset;cursor:pointer;font:italic 16px 'CormorantCy',Georgia,serif;color:#5b3a1c;text-decoration:underline dotted;text-underline-offset:4px}
-.bk-board .bkv-side .bkv-ok{color:#8a4a16;font-weight:600}
 .bk-board .bkv-side .bkv-ok:disabled{opacity:.35;cursor:default}
 .bk-board .bkv-say{position:absolute;left:0;right:0;top:142px;text-align:center;font:italic 16px 'CormorantCy',Georgia,serif;color:#3a2614}
 .bk-board .bkv-say b{color:#8a4a16}
@@ -229,7 +225,6 @@ html.oc-kite-keep .shell.wp-on .wp-pane>*,html.oc-kite-over .shell.wp-on .wp-pan
    arrows on the bar are gone (the row is the way to change a composition) */
 html.bk-on body .wc .bkc{display:none!important}
 .bk-board .bk-vars{align-items:flex-start;gap:12px;padding-top:0;--tw:112px}
-.bk-board .bkv-row{gap:16px}
 .bk-board .bk-vars .bkv{width:var(--tw);height:56px}
 .bk-board .bk-vars .bkv em{top:calc(100% + 4px);max-width:calc(var(--tw) + 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:italic 13px/1.2 'CormorantCy',Georgia,serif!important}
 .bk-board .bk-vars .bkv em b{font:600 10px Georgia,serif;letter-spacing:.14em}
@@ -249,7 +244,6 @@ html.sh-shell.sh-is-night .bk-board .bkv-side .bkv-say{color:#ecd6b0}
 .bk-board .bk-vars .bkv:not(.wait):not(.none):not(.cur):hover{scale:1.05;opacity:1}
 .bk-board .bk-vars .bkv.cur{scale:1.08;outline:2px solid rgba(150,105,60,.9);outline-offset:4px;opacity:1}
 .bk-board .bk-vars .bkv:not(.cur){opacity:.6}
-.bk-board .bkv-side,.bk-board .bkv-side button,.bk-board .bkv-side .bkv-say,.bk-board .bk-vars .bkv em{color:#2e1d0e!important;text-shadow:0 0 3px #f4ecdc,0 0 8px #f4ecdc,0 0 14px rgba(244,236,220,.9)}
 html.sh-shell.sh-is-night .bk-board :is(.bkv-side,.bkv-side button,.bkv-side .bkv-say,.bk-vars .bkv em){color:#f2dfbd!important;text-shadow:0 0 3px #1a120b,0 0 8px #1a120b,0 0 14px rgba(26,18,11,.9)}
 /* v277: the old rail of the book's designs (before the book on the desk) never shows — on a narrower screen it stood as a dark bar
    at the right, over «Так ляжет» */
@@ -267,7 +261,6 @@ html body .book-design-shell{display:none!important}
 .bk-board .bk-vars .bkv em b{color:#7a3e10!important}
 .bk-board .bkv-side{background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98);border:2px solid #a57a4e;border-radius:12px;padding:6px 12px 7px;box-shadow:0 0 0 1px rgba(62,42,29,.6),inset 0 2px 5px rgba(70,45,25,.3),0 4px 8px rgba(60,40,20,.22)}
 .bk-board .bkv-side,.bk-board .bkv-side *{text-shadow:none!important;color:#2e1d0e!important}
-.bk-board .bkv-side .bkv-ok{color:#7a3e10!important}
 .bk-board .bkv-side:not(:has(.bkv-say:not(:empty))):not(:has(.bkv-cnt:not(:empty))){display:none}
 .bk-board .bk-vars.picking .bkv-side,.bk-board .bk-vars.own .bkv-side{display:flex!important}
 html.sh-shell.sh-is-night .bk-board :is(.bkv-side,.bkv-side *,.bk-vars .bkv em){color:#2e1d0e!important;text-shadow:none!important}
@@ -306,8 +299,6 @@ html.sh-shell.sh-is-night .bk-board .bk-vars .bkv.cur{outline-color:rgba(240,200
 /* the words of the plate (how many, «сохранить · не сохранять», «вернуть как было») at its right, and as much room left empty at
    its left: the little spreads stand in the plate's middle */
 .bk-board .bk-vars{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);column-gap:14px!important;align-items:start!important}
-.bk-board .bk-vars>.bkv-arr[data-d="-1"]{grid-column:2}.bk-board .bk-vars>.bkv-row{grid-column:3}.bk-board .bk-vars>.bkv-arr[data-d="1"]{grid-column:4}
-.bk-board .bk-vars>.bkv-side{grid-column:5;grid-row:1;min-width:150px!important;margin:0!important}
 /* v285 — the cover as it will be bound: the back cover and the spine at the front cover's left (they come and go softly) */
 .bk-spread .bk-wrap{position:absolute;top:0;height:100%;display:flex;z-index:3;opacity:0;pointer-events:none;transition:opacity .45s ease;
   box-shadow:1px 2px 3px rgba(60,40,20,.35),22px 18px 30px -6px rgba(60,40,20,.34),48px 36px 60px -20px rgba(60,40,20,.22)}
@@ -394,7 +385,6 @@ html.bk-on body .wc [data-c="wrap"]{display:grid!important}
 html.sh-shell.sh-is-night .bk-board .bk-vars .bkv.wait{background:linear-gradient(100deg,rgba(255,230,190,0) 20%,rgba(255,230,190,.12) 45%,rgba(255,230,190,0) 70%) 0 0/250% 100%,rgba(255,230,190,.05)!important;box-shadow:inset 0 0 0 1px rgba(232,210,174,.18)!important}
 /* v290: while the variants are laid out the boy with the kite stands at the plate's foot (the words «подбираю варианты…» are gone);
    he fades in only after a moment (a quick list does not blink him) and goes when the last little spread has come */
-html body .bk-board .bk-vars.kite-room{padding-bottom:104px!important}
 html body .bk-board .bk-vars:not(.kite-room) .bkv-load{display:none!important}
 html body .bk-board .bk-vars .bkv-load{position:absolute!important;left:0;right:0;bottom:16px;display:flex!important;justify-content:center;pointer-events:none;opacity:0;max-height:none;transition:opacity .6s ease}
 html body .bk-board .bk-vars .bkv-load img{width:min(118px,64%);height:auto;transform-origin:50% 100%;filter:brightness(.36) sepia(.5);opacity:.8}
@@ -415,10 +405,8 @@ html.bk-to-rk :is(.ws-ttl,.wp-keys,.ws-left>:is(.ws-rib,.ws-s,.ws-pbar,input)){o
 /* v288 — the compositions' plate: the first little spread a little lower (it came close under the plate's name); the captions, the
    count, «изменится только этот разворот» and «вернуть как было» in the name's own letter and colour (not the cursive); «сохранить»
    and «не сохранять» as two plain keys that are seen; a ✓ for a second once a composition is kept */
-html body .bk-board .bk-vars{padding-top:54px!important}
 html body .bk-board .bk-vars :is(.bkv em,.bkv-side .bkv-say,.bkv-side .bkv-cnt,.bkv-side .bkv-back,.bkv-load){font:500 13px/1.3 'CormorantCy',Georgia,serif!important;font-style:normal!important;letter-spacing:.06em;color:#6a4a2e!important;text-shadow:none!important}
 html body .bk-board .bk-vars .bkv-side .bkv-say b{font-weight:700;color:#6a4a2e}
-html body .bk-board .bk-vars .bkv-side .bkv-back{text-decoration:underline dotted;text-underline-offset:4px}
 html body .bk-board .bk-vars .bkv em{color:#2e1d0e!important}
 html body .bk-board .bk-vars .bkv.cur em{color:#3a2614!important;font-weight:600!important}
 html body .bk-board .bk-vars .bkv-side{transition:opacity .25s ease}
@@ -427,9 +415,7 @@ html body .bk-board .bk-vars .bkv-side .bkv-acts{gap:7px;padding:4px 0 2px}
 html body .bk-board .bk-vars.picking .bkv-acts{max-height:90px}
 html body .bk-board .bk-vars .bkv-side .bkv-acts button{all:unset;box-sizing:border-box;cursor:pointer;min-width:128px;text-align:center;padding:6px 16px;border-radius:999px;
   font:600 13px/1.2 Georgia,serif!important;font-style:normal!important;letter-spacing:.02em;text-decoration:none;text-shadow:none!important;transition:background-color .2s ease,color .2s ease,box-shadow .2s ease}
-html body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-ok{background:#6b3c14;color:#fbf3e4!important;box-shadow:0 1px 3px rgba(60,35,15,.35)}
 html body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-ok:hover{background:#7d4818}
-html body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-no{background:rgba(255,250,240,.45);color:#4a2e16!important;box-shadow:inset 0 0 0 1.5px #8a5a2e}
 html body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-no:hover{background:rgba(255,250,240,.75)}
 html.sh-shell.sh-is-night body .bk-board .bk-vars :is(.bkv em,.bkv-side .bkv-say,.bkv-side .bkv-say b,.bkv-side .bkv-cnt,.bkv-side .bkv-back,.bkv-load){color:#c9b08a!important}
 html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv.cur em{color:#ecd6b0!important}
@@ -450,9 +436,7 @@ html body .bk-board .bk-vars .bkv-side :is(.bkv-ok,.bkv-no,.bkv-back),html body 
   box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 2px 5px rgba(70,45,25,.32),0 3px 7px rgba(60,40,20,.22);
   font:600 14px/1.25 'CormorantCy',Georgia,serif!important;letter-spacing:.04em;text-decoration:none!important;color:#3a2614!important;
   transition:translate .25s ease,color 2.45s cubic-bezier(.37,0,.63,1)}
-html body .bk-board .bk-vars .bkv-side .bkv-acts .bkv-ok{color:#7a3e10!important}
 html body .bk-board .bk-vars .bkv-side .bkv-back{display:none;min-width:0;padding:5px 14px;margin-top:4px;font-weight:500!important}
-html body .bk-board .bk-vars .bkv-side .bkv-back::after{content:none}
 html body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back)::before,html body .bk-board .bk-vars .bkv-done::before{content:"";position:absolute;inset:0;border-radius:11px;z-index:-1;pointer-events:none;
   background:radial-gradient(circle,#25221e,#1d1b18 72%,#191714);box-shadow:inset 0 2px 5px rgba(0,0,0,.5);opacity:0;transition:opacity 2.45s cubic-bezier(.37,0,.63,1)}
 html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-side :is(.bkv-acts button,.bkv-back)::before,html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-done::before{opacity:1}
@@ -466,7 +450,6 @@ html body .bk-board .bk-vars .bkv-done.on{opacity:1;translate:-50% 0}
 html body .bk-board .bk-vars.own:not(.picking) .bkv-back{display:block;max-height:40px;animation:bkvIn .45s cubic-bezier(.37,0,.63,1)}
 @keyframes bkvIn{from{opacity:0}to{opacity:1}}
 html body .bk-board .bk-vars .bkv-side .bkv-acts :is(.bkv-ok,.bkv-no),html.sh-shell.sh-is-night body .bk-board .bk-vars .bkv-side .bkv-acts :is(.bkv-ok,.bkv-no),html body .bk-board .bk-vars .bkv-side .bkv-acts :is(.bkv-ok,.bkv-no):hover{background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box}
-html body .bk-board .bk-vars .bkv-side .bkv-acts :is(.bkv-ok,.bkv-no){box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 2px 5px rgba(70,45,25,.32),0 3px 7px rgba(60,40,20,.22)}
 /* v289 — the compositions' plate's drum: what it held lies a moment in a still layer inside it and rolls down past its edge */
 html body .bk-board .bk-vars{overflow:hidden}
 html body .bk-board .bk-vars>.bkv-gh{position:absolute;inset:0;pointer-events:none;z-index:1}

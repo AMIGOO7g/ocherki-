@@ -28,7 +28,6 @@ html body .shell.has-entered.has-entered:not(.is-open) .bottom-left{left:40px!im
 .shell.ui-boot.boot-menus .book-map-shell.is-positioned,.shell.ui-boot.boot-menus .book-design-shell,.shell.ui-boot.boot-paper .editor-paper-wrap,.shell.ui-boot.boot-keyboard .editor-keyboard-wrap{transform:translate3d(0,0,0) !important}
 .shell.ui-boot .book-map-shell.is-positioned,.shell.ui-boot .book-design-shell{visibility:visible !important;pointer-events:none !important}
 .shell.ui-boot.boot-menus .book-map-shell.is-positioned,.shell.ui-boot.boot-menus .book-design-shell{pointer-events:auto !important}
-.book-map-note{}
 #soundToggleBtn.is-active .cap{box-shadow:0 0 0 1px rgba(224,149,74,.38),0 10px 24px rgba(0,0,0,.18)}
 .shell.ui-boot .mode-controls,.shell.ui-boot .project-actions,.shell.ui-boot .project-top,.shell.ui-boot .power-dock,.shell.ui-boot .book-map-shell.is-positioned,.shell.ui-boot .book-design-shell,.shell.ui-boot .editor-paper-wrap,.shell.ui-boot .editor-keyboard-wrap{transition-duration:1.12s !important}
 @font-face{font-family:"Sign That S";src:url("../../assets/fonts/SignThatS.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap;}
@@ -39,7 +38,6 @@ html body .shell.has-entered.has-entered:not(.is-open) .bottom-left{left:40px!im
 .shell.ui-boot.boot-paper #editorPaperWrap{transform:translate3d(0,0,0) !important}
 .writing-prompt{transform:translate3d(0,0,0) scale(1.045)}
 .writing-prompt.is-visible{transform:translate3d(0,0,0) scale(1)}
-.hanging-tip{max-width:calc(100vw - 28px) !important}
 .sound-panel{position:fixed;left:248px;top:104px;z-index:13080;min-width:180px;padding:12px 14px;background:rgba(27,20,14,.92);border:1px solid rgba(226,155,83,.20);box-shadow:0 18px 46px rgba(0,0,0,.28);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .24s ease,transform .24s ease;backdrop-filter:blur(12px)}
 .sound-panel.open{opacity:1;transform:translateY(0);pointer-events:auto}
 .sound-panel-title{font:italic 15px/1.2 Georgia,serif;color:rgba(245,229,207,.88);margin-bottom:9px}
@@ -48,7 +46,6 @@ html body .shell.has-entered.has-entered:not(.is-open) .bottom-left{left:40px!im
 .sound-panel button.off::after{content:'выкл';opacity:.32}
 .sound-panel button:hover{color:#fff}
 .shell:not(.is-night) .sound-panel{background:rgba(63,43,28,.92)}
-.book-map-note{}
 .project-name,#projectTitle{text-transform:none!important}
 .shell.ui-boot:not(.boot-paper) #editorPaperWrap{transition:none!important;transform:translateX(calc(100vw + 180px))!important}
 .shell.ui-boot.boot-paper #editorPaperWrap{transition:transform .82s cubic-bezier(.22,.72,.18,1)!important}
@@ -57,7 +54,6 @@ html body .shell.has-entered.has-entered:not(.is-open) .bottom-left{left:40px!im
              transform 1.35s cubic-bezier(.18,.78,.24,1) !important}
 .shell.is-open .power-dock{left:20px!important;top:44px!important;transform:translate(0,0)!important}
 .shell.is-open .power-copy,.shell.has-entered .power-copy{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-.book-map-note,.book-build-hint{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif!important;font-style:italic!important;font-weight:400!important;text-transform:none!important;letter-spacing:.01em!important}
 .book-map-note{font-size:14px!important;line-height:1.42!important;opacity:.72!important}
 .book-build-hint{font-size:14px!important;line-height:1.42!important;opacity:.72!important}
 .okp{position:fixed;inset:0;z-index:2147483500;opacity:0;pointer-events:none;transition:opacity 1.1s ease;background:radial-gradient(ellipse 55% 60% at 50% 46%,rgba(150,80,30,.45),transparent 72%),radial-gradient(ellipse 110% 100% at 50% 50%,#2a160a,#0b0604 72%)}
