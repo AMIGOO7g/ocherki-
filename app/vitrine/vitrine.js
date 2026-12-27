@@ -344,9 +344,16 @@
   // pressed again, the view that was before. The choice stays, as the one in «Ещё».
   frame.addEventListener('click',e=>{const l=e.target.closest('.vt-lamp');if(!l)return;const V=window.OCHERKI_VITRINE;let prev='b';try{prev=localStorage.getItem('ocVtBeforeEve')||'b';}catch(_){}
     /* v367: the lamp goes round all four looks, so the person chooses the design by the light itself: evening (light mat) → fully dark → day (dark mat) → fully light → evening … */void prev;const ring=['g','d','b','v'],cur=H.dataset.vtd?'d':(H.dataset.vt||'b');V.setView(ring[(ring.indexOf(cur)+1)%ring.length]);
-    frame.querySelectorAll('.vt-lamp').forEach((x,i)=>{try{x.animate([{rotate:'0deg'},{rotate:(i?-1.6:1.6)+'deg'},{rotate:(i?1:-1)+'deg'},{rotate:(i?-.45:.45)+'deg'},{rotate:'0deg'}],{duration:2400,easing:'ease-in-out',composite:'add'});}catch(_){}});});
-  // the hand over a lamp: it sways a little (it can be touched)
-  frame.addEventListener('pointerover',e=>{const l=e.target.closest('.vt-lamp');if(!l||l.contains(e.relatedTarget)||l._sw)return;l._sw=1;try{l.animate([{rotate:'0deg'},{rotate:'1.1deg'},{rotate:'-.7deg'},{rotate:'.3deg'},{rotate:'0deg'}],{duration:1800,easing:'ease-in-out',composite:'add'}).onfinish=()=>{l._sw=0;};}catch(_){l._sw=0;}});
+    lampPush(l,e.clientX,5.6);});
+  /* v396: the hand over a lamp, or a press on it: only that lamp swings, as a heavy pendulum — it moves at once, one swing flows into the next
+     and dies away (the old keyframed sway stopped at every turn, so it seemed to hang, then jerk) */
+  function lampPush(l,x,amp){const r=l.getBoundingClientRect(),dir=x<r.left+r.width/2?1:-1;let o=l._pend;
+    if(!o){o=l._pend={a:0,v:0,raf:0,t:0};}o.v=Math.max(-7,Math.min(7,o.v+dir*amp));if(o.raf)return;
+    /* by the clock, not by frames (deg, deg/s): one full swing 1.8 s, it dies away over about four */const W2=(2*Math.PI/1.8)**2,K=2*.32;
+    const step=t=>{const dt=Math.min(.05,o.t?(t-o.t)/1000:1/60);o.t=t;for(let n=0;n<4;n++){const h=dt/4;o.v+=(-W2*o.a-K*o.v)*h;o.a+=o.v*h;}
+      if(Math.abs(o.a)<.004&&Math.abs(o.v)<.02){o.a=0;o.v=0;o.t=0;l.style.rotate='';o.raf=0;return;}l.style.rotate=o.a.toFixed(3)+'deg';o.raf=requestAnimationFrame(step);};
+    o.raf=requestAnimationFrame(step);}
+  frame.addEventListener('pointerover',e=>{const l=e.target.closest('.vt-lamp');if(!l||l.contains(e.relatedTarget))return;lampPush(l,e.clientX,3.8);});
   if(document.body)boot();else addEventListener('DOMContentLoaded',boot);
 
   // ——— the entry ———

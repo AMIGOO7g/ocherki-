@@ -61,7 +61,11 @@
   /* v395: the column grows and shrinks smoothly with the number of photos (it jumped from sheet to sheet); its height is measured as it
      would stand and then eased to it (capped by the sheet's height; past four photos the list scrolls) */
   function fitCol(){if(!col)return;const h0=col.offsetHeight;/* read where it stands mid-way, then the old easing goes */col.getAnimations().forEach(a=>{if(a.effect?.getKeyframes?.().some(k=>k.height))a.cancel();});col.style.height='auto';const h1=col.offsetHeight;col.style.height=h1+'px';
-    if(h0&&Math.abs(h1-h0)>=1)col.animate([{height:h0+'px'},{height:h1+'px'}],{duration:520,easing:'cubic-bezier(.22,.75,.25,1)'});}
+    if(h0&&Math.abs(h1-h0)>=1){const T={duration:520,easing:'cubic-bezier(.22,.75,.25,1)'};col.animate([{height:h0+'px'},{height:h1+'px'}],T);
+      /* v396: its evening ring grows with it in the same movement (it caught up only after the plate had stopped) */
+      const o=col._vtLed;if(o&&H.dataset.vt==='g'){const r=col.getBoundingClientRect();o.getAnimations().forEach(a=>{if(a.effect?.getKeyframes?.().some(k=>k.height))a.cancel();});
+        Object.assign(o.style,{left:Math.round(r.left)+'px',top:Math.round(r.top)+'px',width:Math.round(r.width)+'px',height:h1+'px'});o._k='';
+        try{o.animate([{height:h0+'px'},{height:h1+'px'}],T);}catch(_){}col._ledHold=performance.now()+540;}}}
   // the caption row mirrors «Так ляжет»'s own caption, its ‹ 1 из 2 › and its «обновить» (stale = lit)
   function syncCap(){if(!cap)return;const t=$('.wp-cap')?.textContent?.trim()||'так ляжет в книге';const ct=cap.querySelector('.vt-cap-t');if(ct.textContent!==t)ct.textContent=t;
     const pg=$('.wp-pg'),pgs=cap.querySelector('.vt-cap-pg');pgs.classList.toggle('on',!!pg?.classList.contains('on'));const n=pg?.querySelector('span')?.textContent||'';const ps=pgs.querySelector('span');if(ps.textContent!==n)ps.textContent=n;
