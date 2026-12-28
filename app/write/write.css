@@ -1148,7 +1148,7 @@ html.sh-shell.sh-is-night .oc-tune{background:linear-gradient(180deg,#2b2119,#22
 html.sh-shell.sh-is-night .oc-tune b{color:#e8d2ae}html.sh-shell.sh-is-night .oc-tune i{color:#c9a679}html.sh-shell.sh-is-night .oc-tune button{color:#e8cfa6}
 html.sh-shell.sh-is-night .oc-tune button:hover{background:rgba(255,220,170,.12)}
 
-/* v397 — «Мои книги» and «Служебное»: windows of the workshop (its paper, its dark green, its neon); the rest goes soft behind */
+/* v397 — «Служебное»: a window of the workshop (its paper, its dark green, its neon); the rest goes soft behind */
 .oc-shelf-veil{position:fixed;inset:0;z-index:2147483240;visibility:hidden}
 .oc-shelf-veil.on{visibility:visible}
 .oc-shelf{--sh-pan:#F7F3EB;--sh-ink:#2A2A26;--sh-head:#173A2B;--sh-line:rgba(23,58,43,.22);position:fixed;left:50%;top:50%;z-index:2147483250;translate:-50% calc(-50% + 14px);box-sizing:border-box;width:min(1120px,calc(100vw - 160px));padding:22px 70px 34px;border-radius:18px;
@@ -1159,49 +1159,67 @@ html[data-vt="g"] .oc-shelf{--sh-pan:#0f271c;--sh-ink:#EFE8D9;--sh-head:#EFE8D9;
 .oc-shelf h3{margin:0 0 18px;text-align:center;font:500 36px/1.1 'CormorantCy',Georgia,serif;color:var(--sh-head)}
 .oc-shelf h3::after{content:"";display:block;width:180px;height:2px;margin:10px auto 0;background:var(--sh-head);opacity:.9}
 .oc-shelf .sh-x{all:unset;cursor:pointer;position:absolute;right:18px;top:18px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--sh-ink)}
-.oc-shelf .sh-x svg,.oc-shelf .sh-ar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
-.oc-shelf :is(.sh-x,.sh-ar,.sh-del)::after,.oc-shelf .sh-cov::after,.oc-shelf .op::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--vt-rc,#173A2B);box-shadow:var(--vt-rg,none);opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.37,0,.63,1)}
-.oc-shelf :is(.sh-x,.sh-ar,.sh-del,.op):hover::after,.oc-shelf .sh-cov:hover::after,.oc-shelf .sh-bk.cur .sh-cov::after{opacity:1}
-/* the row: as many books as the window holds; the arrows come when there are more */
-.oc-shelf .sh-win{overflow:hidden;margin:0 -12px;padding:14px 12px 6px}
-.oc-shelf .sh-row{display:flex;gap:28px;width:max-content;min-width:100%;justify-content:center}
-.oc-shelf .sh-ar{all:unset;cursor:pointer;position:absolute;top:calc(50% + 10px);translate:0 -50%;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--sh-ink);box-shadow:inset 0 0 0 1px var(--sh-line);opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.37,0,.63,1)}
-.oc-shelf .sh-ar.l{left:12px}.oc-shelf .sh-ar.r{right:12px}
-.oc-shelf .sh-ar.on{opacity:1;pointer-events:auto}
-.oc-shelf .sh-bk{flex:none;width:170px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .42s ease,scale .42s ease}
-.oc-shelf .sh-bk.gone{opacity:0;scale:.92}
-/* a book: its cover as it is, always in the light; a soft shadow under it and the spine's fold at the left */
-.oc-shelf .sh-cov{all:unset;position:relative;cursor:pointer;box-sizing:border-box;width:150px;height:212px;border-radius:3px 5px 5px 3px;background:#FBF8F1;
-  box-shadow:inset 3px 0 0 rgba(0,0,0,.06),0 1px 2px rgba(20,30,22,.22),0 10px 18px -6px rgba(20,30,22,.3);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;
-  transition:translate .45s cubic-bezier(.22,.75,.25,1)}
-.oc-shelf .sh-cov::after{inset:-7px;border-radius:9px}
-.oc-shelf .sh-cov:hover{translate:0 -4px}
-.oc-shelf .sh-cov strong{font:500 21px/1.2 'CormorantCy',Georgia,serif;color:#2A2A26}
-.oc-shelf .sh-cv{position:absolute;inset:0;overflow:hidden;border-radius:inherit;container-type:inline-size;pointer-events:none}
-.oc-shelf .sh-cv>.bd-page-mini{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;overflow:hidden}
-.oc-shelf .sh-cv .page-canvas{transform-origin:0 0}
-.oc-shelf .sh-row{align-items:flex-start}
-.oc-shelf .sh-t{margin-top:8px;max-width:170px;text-align:center;font:500 19px/1.2 'CormorantCy',Georgia,serif;color:var(--sh-ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.oc-shelf .sh-d{font-size:13px;opacity:.7}
-.oc-shelf .sh-bk.cur .sh-d{opacity:1;color:var(--sh-head)}
-/* «+ новая книга»: a dashed place for a book */
-.oc-shelf .sh-new .sh-cov{background:none;box-shadow:inset 0 0 0 1.5px var(--sh-line);flex-direction:column;gap:6px;color:var(--sh-ink)}
-.oc-shelf .sh-new .sh-cov span{font:300 46px/1 'CormorantCy',Georgia,serif}
-.oc-shelf .sh-new .sh-cov em{font:400 16px/1.2 'OcTenor','PTSerifCy',sans-serif;font-style:normal}
-.oc-shelf .sh-new .sh-cov[hidden],.oc-shelf .sh-ask[hidden],.oc-shelf .sh-sure[hidden]{display:none}
-.oc-shelf .sh-ask{width:150px;height:212px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--sh-line)}
-.oc-shelf .sh-ask input{all:unset;border-bottom:1px solid var(--sh-line);padding:4px 0;font:400 16px 'OcTenor','PTSerifCy',sans-serif;color:var(--sh-ink)}
-/* the key «убрать» hangs on its thread under the book, and sways a little under the hand */
-.oc-shelf .sh-hk{display:flex;flex-direction:column;align-items:center;margin-top:2px;transform-origin:50% 0}
-.oc-shelf .sh-hk .th{width:1px;height:16px;background:var(--sh-ink);opacity:.45}
-.oc-shelf .sh-del{all:unset;position:relative;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--sh-ink);color:var(--sh-ink)}
-.oc-shelf .sh-del svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.oc-shelf .sh-hk span{margin-top:4px;font-size:14px}
-.oc-shelf .sh-hk:has(.sh-del:hover){animation:shSway 1.6s cubic-bezier(.37,0,.63,1)}
+.oc-shelf .sh-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+:is(.oc-shelf,.oc-bks) :is(.sh-x,.sh-ar,.sh-del,.op)::after,.oc-bks .sh-cov::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--vt-rc,#173A2B);box-shadow:var(--vt-rg,none);opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.37,0,.63,1)}
+:is(.oc-shelf,.oc-bks) :is(.sh-x,.sh-ar,.sh-del,.op):hover::after{opacity:1}
+:is(.oc-shelf,.oc-bks) .op{all:unset;position:relative;cursor:pointer;display:inline-block;margin:3px;padding:7px 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--sh-line);font:400 15px/1.2 'OcTenor','PTSerifCy',sans-serif;color:var(--sh-ink)}
+
+/* v402 — «Мои книги»: a screen of its own behind the curtains, as the other three — no window, no frame: the books stand in the middle
+   of the workshop on one line, each in its own shadow; the screen underneath is hidden while the shelf stands (behind the shut cloth) */
+html.bks-on :is(#editorPaperWrap .editor-paper,.power-copy,.power-copy *,.power-dock,.power-dock *,.ws-left,#writingPrompt,.wp-keys,.ws-ttl,.wp-pane,.photo-stack,.wc,.wc-add,.vt-col,.vt-tl,.rk-board,.bk-board,.bkv-kite,.vt-bktray,.vt-ledbox,#vtTop .ht,.oc-nveil){visibility:hidden!important}
+html.bks-on #v35SheetFrame{visibility:hidden!important}
+.oc-bks{--sh-ink:var(--vt-ink,#2A2A26);--sh-line:rgba(42,42,38,.28);position:fixed;inset:0;z-index:2147483080;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:max(280px,31vh);/* below the medallion's lamp on every screen */box-sizing:border-box;
+  visibility:hidden;pointer-events:none;color:var(--sh-ink);font:400 15px/1.35 'OcTenor','PTSerifCy','PT Serif',sans-serif}
+.oc-bks.on{visibility:visible;pointer-events:auto}
+html.vt[data-vt="g"] .oc-bks{--sh-ink:#FBF7EE;--sh-line:rgba(251,247,238,.3)}
+.oc-bks h3{margin:0 0 clamp(4px,3vh,44px);text-align:center;font:500 clamp(30px,4.2vh,46px)/1.1 'CormorantCy',Georgia,serif;color:var(--sh-ink);letter-spacing:.01em}
+/* the row: as many books as the window holds; the arrows come when there are more (the wheel moves it too) */
+.oc-bks .sh-win{overflow:hidden;max-width:calc(100vw - 640px);padding:28px 24px 0}/* between the open curtains */
+.oc-bks .sh-win.ovf{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent)}/* more books than it holds: the row melts at its ends, under the arrows */
+.oc-bks .sh-row{display:flex;align-items:flex-start;gap:36px;width:max-content;min-width:100%;justify-content:center}
+.oc-bks .sh-ar{all:unset;cursor:pointer;position:absolute;top:calc(50% + 60px);translate:0 -50%;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#FBF8F1;color:#2A2A26;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.37,0,.63,1)}
+.oc-bks .sh-ar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.oc-bks .sh-ar.l{left:276px}.oc-bks .sh-ar.r{right:276px}
+.oc-bks .sh-ar.on{opacity:1;pointer-events:auto}
+.oc-bks .sh-bk{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .42s ease,scale .42s ease}
+.oc-bks .sh-bk.gone{opacity:0;scale:.92}
+/* a book: its cover as it is, in the light; its own soft shadow and the spine's fold at the left; over it the top edge lying flat —
+   the leaves seen from above, as thick as the book has pages */
+.oc-bks .sh-cov{all:unset;position:relative;cursor:pointer;box-sizing:border-box;width:clamp(130px,19vh,220px);height:clamp(198px,28vh,310px);border-radius:2px 4px 4px 2px;background:#FBF8F1;
+  box-shadow:inset 3px 0 0 rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.25),0 18px 30px -10px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;
+  filter:brightness(.96);transition:translate .45s cubic-bezier(.22,.75,.25,1),filter .45s cubic-bezier(.37,0,.63,1)}
+.oc-bks .sh-cov::after{inset:-8px;border-radius:9px}
+.oc-bks .sh-cov:hover{translate:0 -5px;filter:brightness(1.06)}
+.oc-bks .sh-cov:hover::after,.oc-bks .sh-bk.cur .sh-cov::after{opacity:1}
+.oc-bks .sh-bk.cur .sh-cov{filter:brightness(1.02)}.oc-bks .sh-bk.cur .sh-cov:hover{filter:brightness(1.08)}
+.oc-bks .sh-top{position:absolute;left:0;right:0;bottom:100%;height:var(--t,8px);pointer-events:none;
+  background:repeating-linear-gradient(0deg,#F4EEE1 0 1px,#E6DDCB 1px 2px);clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.08)}
+.oc-bks .sh-new .sh-top{display:none}
+.oc-bks .sh-cov strong{font:500 21px/1.2 'CormorantCy',Georgia,serif;color:#2A2A26}
+.oc-bks .sh-cv{position:absolute;inset:0;overflow:hidden;border-radius:inherit;container-type:inline-size;pointer-events:none}
+.oc-bks .sh-cv>.bd-page-mini{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;overflow:hidden}
+.oc-bks .sh-cv .page-canvas{transform-origin:0 0}
+.oc-bks .sh-t{margin-top:12px;max-width:clamp(130px,19vh,220px);text-align:center;font:500 20px/1.2 'CormorantCy',Georgia,serif;color:var(--sh-ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.oc-bks .sh-d{font-size:14px;opacity:.75}
+.oc-bks .sh-bk.cur .sh-d{opacity:1}
+/* «+ новая книга»: an empty place for a book */
+.oc-bks .sh-new .sh-cov{background:none;box-shadow:inset 0 0 0 1.5px var(--sh-line);filter:none;flex-direction:column;gap:6px;color:var(--sh-ink)}
+.oc-bks .sh-new .sh-cov span{font:300 52px/1 'CormorantCy',Georgia,serif}
+.oc-bks .sh-new .sh-cov em{font:400 17px/1.2 'OcTenor','PTSerifCy',sans-serif;font-style:normal}
+.oc-bks .sh-new .sh-cov[hidden],.oc-bks .sh-ask[hidden],.oc-bks .sh-sure[hidden]{display:none}
+.oc-bks .sh-ask{width:clamp(130px,19vh,220px);box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:16px;border-radius:5px;background:#FBF8F1;color:#2A2A26;--sh-ink:#2A2A26;--sh-line:rgba(42,42,38,.28)}
+.oc-bks .sh-ask input{all:unset;border-bottom:1px solid var(--sh-line);padding:4px 0;font:400 17px 'OcTenor','PTSerifCy',sans-serif;color:#2A2A26}
+/* the key «убрать» hangs on its thread under the book — every key on one line; it sways a little under the hand */
+.oc-bks .sh-hk{display:flex;flex-direction:column;align-items:center;margin-top:2px;min-height:78px;transform-origin:50% 0}
+.oc-bks .sh-hk .th{width:1px;height:16px;background:var(--sh-ink);opacity:.45}
+.oc-bks .sh-del{all:unset;position:relative;cursor:pointer;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#FBF8F1;color:#2A2A26;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+.oc-bks .sh-del svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.oc-bks .sh-hk span{margin-top:5px;font-size:14px}
+.oc-bks .sh-hk:not(.sh-none):hover{animation:shSway 1.6s cubic-bezier(.37,0,.63,1)}
 @keyframes shSway{0%{rotate:0deg}25%{rotate:3deg}55%{rotate:-2deg}80%{rotate:1deg}100%{rotate:0deg}}
-.oc-shelf .sh-bk.asking .sh-hk{display:none}
-.oc-shelf .sh-sure{text-align:center;font-size:14px}.oc-shelf .sh-sure p{margin:6px 0 8px}
-.oc-shelf .op{all:unset;position:relative;cursor:pointer;display:inline-block;margin:3px;padding:7px 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--sh-line);font:400 15px/1.2 'OcTenor','PTSerifCy',sans-serif;color:var(--sh-ink)}
+.oc-bks .sh-bk.asking .sh-hk{display:none}
+.oc-bks .sh-sure{min-height:78px;text-align:center;font-size:14px}.oc-bks .sh-sure p{margin:6px 0 8px}
+.oc-bks .sh-sure .op{background:#FBF8F1;color:#2A2A26;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 /* «Служебное»: the file's keys in one column */
 .oc-svc{width:min(520px,calc(100vw - 160px));padding:22px 40px 30px}
 .oc-svc .sh-file{display:flex;flex-direction:column;align-items:center;gap:6px}
