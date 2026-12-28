@@ -2547,11 +2547,11 @@
     secs.forEach(sec=>{if(sec.type!=='chapter')return;const g=secSig(sec);if(first||!warmSig.has(sec.id)){if(!warmSig.has(sec.id))warmSig.set(sec.id,first?g:'');}if(warmSig.get(sec.id)!==g)changed=true;});
     if(!changed)return;lastEdit=performance.now();clearTimeout(warmT);warmT=setTimeout(runWarm,1600);}
   const idle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):setTimeout(f,60));
-  function runWarm(){if(warmBusy)return;if(performance.now()-lastEdit<1400||document.hidden){clearTimeout(warmT);warmT=setTimeout(runWarm,900);return;}
+  function runWarm(){if(warmBusy)return;if(performance.now()-lastEdit<1400||document.hidden||window.__ocEntryBusy||(document.fonts&&document.fonts.status!=='loaded')){/* v407: not while the room comes in, nor before the fonts (measured without them the pages are measured again) */clearTimeout(warmT);warmT=setTimeout(runWarm,900);return;}
     const secs=(structure&&structure.sections)||[];const next=secs.find(sec=>sec.type==='chapter'&&sec.included!==false&&warmSig.get(sec.id)!==secSig(sec));
     if(!next){warmT=setTimeout(()=>{if(performance.now()-lastEdit<2500||document.hidden||document.documentElement.dataset.vtm&&document.documentElement.dataset.vtm!=='write')return;if(window.OC_CAM?.flying?.())return;
       try{if(!(bookFresh()&&window.__ocherkiPeekSig===peekSig()))quietAssemble();}catch(_){}},2600);return;}
-    warmBusy=true;idle(()=>{try{const g=secSig(next);const t0=performance.now();warmChapter(next.id);warmSig.set(next.id,g);window.OCHERKI_JOURNAL?.add?.('книга','глава «'+String(next.title||'').slice(0,40)+'» разложена в фоне: '+(Math.round(performance.now()-t0)/1000).toFixed(1)+' с',0);}catch(_){}
+    warmBusy=true;idle(()=>{if(window.__ocEntryBusy){warmBusy=false;warmT=setTimeout(runWarm,700);return;}try{const g=secSig(next);const t0=performance.now();warmChapter(next.id);warmSig.set(next.id,g);window.OCHERKI_JOURNAL?.add?.('книга','глава «'+String(next.title||'').slice(0,40)+'» разложена в фоне: '+(Math.round(performance.now()-t0)/1000).toFixed(1)+' с',0);}catch(_){}
       warmBusy=false;warmT=setTimeout(runWarm,120);});}
   function quietAssemble(){if(!structure)return false;
     if(!bookFresh()||window.__ocherkiPeekSig!==peekSig()){window.__ocherkiQuietBuild=true;
@@ -2634,7 +2634,7 @@
     // v257: an empty sheet of a chapter (a new episode, a sheet laid on the desk) is shown where it will stand — in its chapter, in
     // the episode's own dress, with a quiet line in place of its words (it was shown as a new chapter)
     let stand=null;{const pi=(sec.pages||[]).findIndex(p=>(p.uid||p.id)===uid),tp=sec.pages[pi];const empty=tp&&(!String(tp.text||'').trim()||tp.sample===true||String(tp.text||'').startsWith('ТЕКСТ-ОБРАЗЕЦ'));
-      if(sec.type==='chapter'&&pi>0&&empty){stand=ocDeep(sec);const q=stand.pages[pi];q.text=q.type==='part'?'XX\n\nвек\n\nВремя больших перемен — переезды, войны, новые города. Семья прошла через него вместе.':q.type==='document'?'Здесь будет документ.':'Летом пятьдесят второго года семья переехала к морю. Дом стоял на самом краю посёлка, за ним начинались виноградники, и по утрам оттуда тянуло сырой землёй и дымом. Бабушка вставала раньше всех, ставила на плиту большой медный чайник и ждала, пока проснутся дети. Дед уходил в мастерскую ещё затемно, и к завтраку на подоконнике уже лежала новая игрушка — паровоз, лодка или деревянная птица.\n\nТак начнётся ваш эпизод: сверху — его название и строка от руки, ниже — ваш рассказ в две колонки. Слева встанет фото эпизода с подписью или цитата из него.';q.userEdited=true;q.sample=false;q.semanticHtml='';
+      if(sec.type==='chapter'&&pi>0&&empty){stand=ocDeep(sec);const q=stand.pages[pi];q.text=q.type==='part'?'XX\n\nвек\n\nВремя больших перемен — переезды, войны, новые города. Семья прошла через него вместе.\n\nЧасть первая\n\n1900 — 1960':q.type==='document'?'Здесь будет документ.':'Летом пятьдесят второго года семья переехала к морю. Дом стоял на самом краю посёлка, за ним начинались виноградники, и по утрам оттуда тянуло сырой землёй и дымом. Бабушка вставала раньше всех, ставила на плиту большой медный чайник и ждала, пока проснутся дети. Дед уходил в мастерскую ещё затемно, и к завтраку на подоконнике уже лежала новая игрушка — паровоз, лодка или деревянная птица.\n\nТак начнётся ваш эпизод: сверху — его название и строка от руки, ниже — ваш рассказ в две колонки. Слева встанет фото эпизода с подписью или цитата из него.';q.userEdited=true;q.sample=false;q.semanticHtml='';
         // v258: the book gives an episode its own opening spread only after enough of the chapter: for the look of a new episode the
         // chapter before it is filled out, here only
         if(q.type!=='document'&&q.type!=='part'&&q.isEpisodeStart!==false){q.isEpisodeStart=true;/* v313: the sample has a name too */{const bare=String(q.episode||'').replace(/^\s*Эпизод\s+\d+[.:]?\s*/iu,'').trim();if(!bare||/^новый эпизод$/iu.test(bare))q.episode=(String(q.episode||'').match(/^\s*Эпизод\s+\d+/iu)?.[0]||'Эпизод')+'. Лето у моря';}const before=stand.pages.slice(0,pi).map(x=>String(x.text||'')).join(' ').length;
@@ -2646,7 +2646,7 @@
       const untouched=tp&&((tp.sample===true&&!tp.userEdited)||!String(tp.text||'').replace(/\s+/g,''));
       const SAMPLE={dedication:'Тем, кто хранил наши письма и фотографии, — с любовью.\n\nАвтор книги\n\nНаталье — супруге\nИвану — сыну\nМарии — внучке',
         epigraph:'«Мы живы, пока нас помнят.»\n\nНародная мудрость',
-        part:'XX\n\nвек\n\nВремя больших перемен — переезды, войны, новые города. Семья прошла через него вместе.'};
+        part:'XX\n\nвек\n\nВремя больших перемен — переезды, войны, новые города. Семья прошла через него вместе.\n\nЧасть первая\n\n1900 — 1960'};
       let auto='';try{auto=document.getElementById('v35SheetFrame')?.contentWindow?.__ocAutoSamples?.[sec.id]||'';}catch(_){}
       const sampleText=String(tp?.text||'').replace(/\s+/g,'')?String(tp.text):(SAMPLE[sec.id]||SAMPLE[sec.type]||auto);
       if(untouched&&sampleText){stand=ocDeep(sec);stand.included=true;const q=stand.pages[pi];q.text=sampleText;q.sample=false;q.userEdited=true;q.included=true;asSample=true;}}

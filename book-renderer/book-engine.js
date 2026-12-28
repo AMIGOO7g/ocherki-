@@ -705,6 +705,13 @@
   function assembleExactText(structure, meta) {
     if (typeof meta.paginateText !== 'function') throw new Error('Для сборки необходим измеритель DOM.');
     const P = pageFactory();
+    /* v407: a new book with nothing written yet is shown as the sample book — each untouched sheet with its own sample (long text,
+       photographs, a hero's name, a part's lines); from the first own word anywhere in the chapters the samples leave the book */
+    {const untouched=page=>page&&page.sample===true&&!page.userEdited;
+      const written=(structure?.sections||[]).some(section=>section&&section.included!==false&&section.type==='chapter'&&(section.pages||[]).some(page=>page&&page.included!==false&&page.type!=='part'&&page.type!=='hero'&&!untouched(page)&&String(page.text||'').trim()));
+      if(!written&&(structure?.sections||[]).some(section=>(section?.pages||[]).some(page=>untouched(page)&&page.sampleBook)))
+        structure=Object.assign({},structure,{sections:structure.sections.map(section=>!section?section:Object.assign({},section,{pages:(section.pages||[]).map(page=>untouched(page)&&page.sampleBook
+          ?Object.assign({},page,page.sampleBook,{sample:false,userEdited:true,sampleShown:true,semanticHtml:'',photos:(page.photos||[]).length?page.photos:(page.sampleBook.photos||[])}):page)}))});}
     const sections = (structure?.sections || []).filter(section => section && section.included !== false);
     // a chapter is numbered as in the constructor (its place among all the chapters), even when an empty chapter before it stays out of the book
     // v285: «Так ляжет» lays out one chapter alone and passes its place in the whole book (meta.chapterNoBase)
@@ -1055,7 +1062,7 @@
     // dark spreads: more than one a chapter is allowed, but never closer than three spreads to the last one
     /* v405 (the author): dark spreads are a pause the book may have often — two light spreads between them are enough (it was
        three); after four light ones a dark one is laid whenever the photograph allows */
-    let lastDarkAt=-99;const darkOk=()=>spreads.length-lastDarkAt>2,darkDue=()=>spreads.length-lastDarkAt>4;
+    let lastDarkAt=-99;const darkOk=()=>spreads.length-lastDarkAt>2,darkDue=()=>spreads.length-lastDarkAt>3;
     // v277: the accents' cycle goes on from chapter to chapter (it began anew in each, and short chapters never reached the
     // margin notes — one note in a book of thirty text pages); a dark page of text takes a margin note every other time
     let bookCycleStep=0,darkNotes=0;
