@@ -8,16 +8,28 @@
 <style>
 :root{--book-page-w:1000px;--book-page-h:1000px;--green:#173A2B;--paper:#fbf7ef;--ink:#2e2e2c}
 html,body{margin:0;height:100%;background:var(--green);overflow:hidden;font-family:'Manrope','Inter',system-ui,sans-serif;color:var(--ink)}
-/* верх: крупные кнопки со словами */
+button{font-family:inherit}
+/* верх: главы, листание, «Посмотреть» */
 #bar{position:fixed;left:0;right:0;top:0;height:78px;display:flex;align-items:center;justify-content:center;gap:12px;z-index:10}
-#bar button,#pick button,#figtools button{font:500 17px/1 inherit;font-family:inherit;color:var(--ink);background:var(--paper);border:0;border-radius:999px;padding:13px 22px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:background .25s,color .25s,opacity .25s}
-#bar button:hover,#pick button:hover,#figtools button:hover{background:#fff}
-#bar button.go{background:var(--paper);box-shadow:0 0 0 2px var(--paper),0 2px 10px rgba(0,0,0,.3)}
-#bar button[disabled]{opacity:.45;cursor:default}
+.btn{font:500 17px/1 inherit;font-family:inherit;color:var(--ink);background:var(--paper);border:0;border-radius:999px;padding:13px 22px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:background .25s,opacity .25s}
+.btn:hover{background:#fff}
+.btn[disabled]{opacity:.45;cursor:default}
 #bar .sep{width:18px}
-#bar select{font:500 17px inherit;font-family:inherit;padding:12px 16px;border-radius:999px;border:0;background:var(--paper);color:var(--ink);max-width:320px}
-body.book #bar .w{display:none} body:not(.book) #bar .b{display:none}
-#hint{position:fixed;left:0;right:0;bottom:14px;text-align:center;color:rgba(251,247,239,.7);font-size:15px;z-index:10;transition:opacity .4s}
+body.book #bar .w,body.book #tools{opacity:0;pointer-events:none} body:not(.book) #bar .b{display:none}
+#bar .w,#tools{transition:opacity .4s}
+/* список глав */
+#chapmenu{position:fixed;top:72px;left:50%;transform:translate(-50%,-8px);min-width:360px;max-height:70vh;overflow:auto;background:var(--paper);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.4);padding:8px;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#chapmenu.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#chapmenu button{display:block;width:100%;text-align:left;font:500 18px/1.3 inherit;font-family:inherit;color:var(--ink);background:none;border:0;border-radius:12px;padding:13px 18px;cursor:pointer}
+#chapmenu button:hover{background:rgba(23,58,43,.08)}
+#chapmenu button.part{font-size:15px;letter-spacing:.06em;color:#6d665b}
+/* полоса снизу: что добавить туда, где курсор */
+#tools{position:fixed;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:10px;z-index:10}
+#tools button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:98px;padding:9px 14px 10px;border:0;border-radius:16px;background:var(--paper);color:var(--ink);font:500 15px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:background .25s}
+#tools button:hover{background:#fff}
+#tools svg{width:26px;height:26px;fill:none;stroke:#3a3a37;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#hint{position:fixed;left:0;right:0;bottom:84px;text-align:center;color:rgba(251,247,239,.85);font-size:15px;z-index:10;transition:opacity .5s;pointer-events:none}
+body.book #hint{bottom:18px}
 /* разворот: 2000×1000 в мерках книги, уменьшен под экран */
 #spread{position:fixed;left:0;top:0;width:2000px;height:1000px;transform-origin:0 0}
 .pg{position:absolute;top:0;width:1000px;height:1000px;background:var(--paper);overflow:hidden}
@@ -28,37 +40,69 @@ body.book #bar .w{display:none} body:not(.book) #bar .b{display:none}
 #shadow{position:absolute;inset:0;box-shadow:0 26px 60px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.3);pointer-events:none}
 /* окно текста: левая страница с 70, правая с 1091 (поля 70 снаружи, 91 у корешка); колонка = страница */
 #win{position:absolute;left:70px;top:56px;width:1860px;height:874px;overflow:clip;z-index:2}
-.fl{height:874px;width:839px;column-width:839px;column-gap:182px;column-fill:auto;outline:none;transform:translateX(0);
-  font:400 13.5px/1.6 'PTSerifCy',Georgia,serif;color:#181714;caret-color:var(--green)}
+.fl{position:relative;height:874px;width:839px;outline:none;transform:translateX(0);font:400 13.5px/1.6 'PTSerifCy',Georgia,serif;color:#181714;caret-color:var(--green)}
+/* каждая глава — свой кусок страниц: пересчитывается только та, где пишут */
+.fl .ck{position:absolute;top:0;left:0;height:874px;width:839px;column-width:839px;column-gap:182px;column-fill:auto}
 .fl p{margin:0 0 14px;text-align:justify;hyphens:auto}
-.fl p:empty::before{content:'Пишите здесь…';color:#bdb6a8}
-.fl h2{font:700 27px/1.2 'CormorantCy',Georgia,serif;margin:38px 0 28px;text-align:left;break-after:avoid}
-.fl h3.ep{font:600 30px/1.2 'CormorantCy',Georgia,serif;text-align:center;margin:34px 0 6px;break-after:avoid}
+.fl p:empty::before,.fl p:has(>br:only-child)::before{content:'Пишите здесь…';color:#bdb6a8}
+.fl [data-ph]:empty::before{content:attr(data-ph);color:#bdb6a8}
+/* глава всегда с новой страницы */
+.fl h2{font:700 27px/1.2 'CormorantCy',Georgia,serif;margin:38px 0 28px;text-align:left;break-after:avoid;clear:both}
+.fl h2:empty::before{content:'Название главы';color:#bdb6a8}
+.fl h3.ep{font:600 30px/1.2 'CormorantCy',Georgia,serif;text-align:center;margin:34px 0 6px;break-after:avoid;clear:both}
 .fl h3.ep:empty::before{content:'Название эпизода';color:#bdb6a8}
 .fl p.epl{font:24px/1.3 'SignThatS','CormorantCy',serif;text-align:center;color:#4a4540;margin:0 0 26px;break-after:avoid}
 .fl p.epl:empty::before{content:'строка прописью: год, место';color:#bdb6a8}
-.fl figure{margin:6px 0 18px;break-inside:avoid;cursor:pointer;position:relative;clear:both}
-.fl figure.small{clear:right}
-.fl figure img{display:block;width:100%;filter:grayscale(1);pointer-events:none}
+/* пояснение к слову */
+.fl .fn{border-bottom:1.5px dotted #6d665b;cursor:pointer}
+.fl .fn::after{content:'*';font-size:.75em;vertical-align:super;color:#6d665b}
+/* фото: в черновике все одного размера — сбоку от текста; как ляжет в книге, решает режиссёр */
+.fl figure{margin:4px 0 12px 26px;float:right;clear:right;max-width:46%;break-inside:avoid;cursor:pointer;position:relative}
+.fl figure img{display:block;max-width:100%;max-height:290px;width:auto;filter:grayscale(1);pointer-events:none}
 .fl figure figcaption{font:italic 12.5px/1.4 'PTSerifCy',Georgia,serif;color:#776e62;margin-top:7px;outline:none}
 .fl figure figcaption:empty::before{content:'подпись к фото';color:#c9c2b5}
-.fl figure.small{float:right;width:46%;margin:4px 0 12px 26px}
-.fl figure.half img{height:400px;object-fit:cover}
-.fl figure.page{break-before:column;break-after:column;height:874px;margin:0}
-.fl figure.page img{height:820px;object-fit:cover}
-.fl figure.doc{background:#f1ece2;padding:14px;box-sizing:border-box}
-.fl figure.doc img{filter:none}
+/* несколько фото подряд — рядком на всю ширину */
+.fl .row{display:flex;flex-wrap:wrap;gap:14px 18px;margin:6px 0 16px;clear:both}
+.fl .row figure{float:none;max-width:none;margin:0}
+.fl .row figure img{max-height:190px}
+/* письмо или документ: скан и расшифровка */
+.fl figure.doc{float:none;max-width:none;margin:10px 0 18px;background:#f1ece2;padding:16px 18px;clear:both}
+.fl figure.doc img{filter:none;max-height:360px;margin:0 auto 4px}
+.fl figure.doc .dt{margin-top:10px;font-style:italic;white-space:pre-wrap;outline:none;cursor:text}
+.fl figure.doc .noscan{font-size:12.5px;color:#9a9284;margin-bottom:6px}
+/* герой: портрет и три строки под ним */
+.fl figure.hero{float:none;max-width:none;margin:14px 0 20px;text-align:center;clear:both}
+.fl figure.hero img{max-height:340px;margin:0 auto}
+.fl figure.hero .hn{font:30px/1.2 'SignThatS','CormorantCy',serif;margin-top:12px;outline:none;cursor:text}
+.fl figure.hero .hy{font:13px/1.4 'PTSerifCy',Georgia,serif;letter-spacing:.2em;margin-top:6px;outline:none;cursor:text}
+.fl figure.hero .hr{font:italic 17px/1.3 'CormorantCy',Georgia,serif;color:#6d665b;margin-top:6px;outline:none;cursor:text}
 .fl figure.sel{outline:3px solid var(--green);outline-offset:4px}
+/* часть: своя страница */
+.fl .ck.part{columns:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.fl .part>div{outline:none;min-width:200px;cursor:text}
+.fl .part .pk{font:15px/1.3 'PTSerifCy',Georgia,serif;letter-spacing:.3em;text-transform:uppercase;color:#6d665b}
+.fl .part .pb{font:600 110px/1 'CormorantCy',Georgia,serif}
+.fl .part .ps{font:italic 26px/1.2 'CormorantCy',Georgia,serif;color:#4a4540}
+.fl .part .pd{font:16px/1.6 'PTSerifCy',Georgia,serif;max-width:520px;color:#3a3732}
+.fl .part .py{font:13px/1.3 'PTSerifCy',Georgia,serif;letter-spacing:.2em;color:#6d665b}
 /* инструменты фото */
 #figtools{position:fixed;display:none;gap:8px;z-index:20;padding:8px;border-radius:999px;background:rgba(23,58,43,.92)}
-#figtools button.on{background:var(--green);color:var(--paper);box-shadow:0 0 0 2px var(--paper)}
+#figtools .btn.on{background:var(--green);color:var(--paper);box-shadow:0 0 0 2px var(--paper)}
 /* выбор фото */
 #pick{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:min(1200px,94vw);background:var(--paper);border-radius:22px 22px 0 0;padding:18px 22px 22px;z-index:30;transition:transform .45s cubic-bezier(.2,.7,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.35)}
 #pick.on{transform:translate(-50%,0)}
-#pick .t{font:600 19px inherit;font-family:inherit;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+#pick .t{font:600 19px inherit;font-family:inherit;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 #pick .row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
 #pick .row img{height:120px;border-radius:4px;cursor:pointer;filter:grayscale(1);box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
 #pick .row img:hover{transform:translateY(-3px)}
+/* карточка пояснения и вопрос */
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);width:min(560px,92vw);background:var(--paper);border-radius:22px;padding:24px 26px;z-index:35;box-shadow:0 20px 60px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.card.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.card .t{font:600 20px/1.3 inherit;font-family:inherit;margin:0 0 14px}
+.card textarea{width:100%;box-sizing:border-box;height:120px;font:16px/1.5 'PTSerifCy',Georgia,serif;border:1.5px solid #d8d0c2;border-radius:12px;padding:12px;background:#fff;resize:none;outline:none}
+.card textarea:focus{border-color:var(--green)}
+.card .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.card .btn.main{background:var(--green);color:var(--paper)}
 /* готовая книга */
 #bookv{position:absolute;inset:0;display:none;z-index:4}
 body.book #bookv{display:block} body.book #win{visibility:hidden}
@@ -81,17 +125,14 @@ body.shut #dl,body.shut #dr{transform:none}
 </head>
 <body>
 <div id="bar">
-  <select id="chap" class="w" title="Глава"></select>
-  <button id="prev">‹ Назад</button>
-  <button id="next">Вперёд ›</button>
-  <span class="sep w"></span>
-  <button class="w" id="addPhoto">+ Фото сюда</button>
-  <button class="w" id="addDoc">+ Письмо или документ</button>
-  <button class="w" id="addEp">+ Новый эпизод</button>
+  <button class="btn" id="chapbtn">Главы ▾</button>
+  <button class="btn" id="prev">‹ Назад</button>
+  <button class="btn" id="next">Вперёд ›</button>
   <span class="sep"></span>
-  <button class="w go" id="look">Посмотреть в книге</button>
-  <button class="b go" id="back">Писать дальше</button>
+  <button class="btn w" id="look">Посмотреть в книге</button>
+  <button class="btn b" id="back">Писать дальше</button>
 </div>
+<div id="chapmenu"></div>
 <div id="spread">
   <div id="shadow"></div>
   <div class="pg l"><span class="fol" id="fl"></span></div>
@@ -100,9 +141,21 @@ body.shut #dl,body.shut #dr{transform:none}
   <div id="bookv"></div>
   <div id="gut"></div>
 </div>
-<div id="figtools"><button data-s="small">в тексте</button><button data-s="half">полстраницы</button><button data-s="page">целая страница</button><button class="x" data-s="del">убрать</button></div>
-<div id="pick"><div class="t"><span id="pickT">Выберите фото</span><button id="pickX">закрыть</button></div><div class="row" id="pickRow"></div></div>
-<div id="hint">Пишите прямо на странице. Текст сам переходит на следующий разворот. Уголок страницы можно потянуть рукой.</div>
+<div id="tools">
+  <button data-a="photo"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.6"/></svg>Фото</button>
+  <button data-a="ep"><svg viewBox="0 0 24 24"><path d="M6 6h12M9 10h6M4 15h16M4 19h12"/></svg>Эпизод</button>
+  <button data-a="chap"><svg viewBox="0 0 24 24"><path d="M3 5.5c3.2-1.2 6.4-1 9 1 2.6-2 5.8-2.2 9-1v13c-3.2-1.2-6.4-1-9 1-2.6-2-5.8-2.2-9-1z"/><path d="M12 6.5v13"/></svg>Глава</button>
+  <button data-a="part"><svg viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4-5 4z"/></svg>Часть</button>
+  <button data-a="doc"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>Письмо</button>
+  <button data-a="hero"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 3.8-6 7-6s6 2 7 6"/></svg>Герой</button>
+  <button data-a="note"><svg viewBox="0 0 24 24"><path d="M12 4v7M8.8 5.8l6.4 3.4M15.2 5.8l-6.4 3.4"/><path d="M5 15h14M5 19h9"/></svg>Пояснение</button>
+</div>
+<div id="figtools"><button class="btn" data-s="hero">Это герой</button><button class="btn" data-s="del">Убрать</button></div>
+<div id="pick"><div class="t"><span id="pickT">Выберите фото</span><span><button class="btn" id="pickNo" hidden>Без скана</button> <button class="btn" id="pickX">Закрыть</button></span></div><div class="row" id="pickRow"></div></div>
+<div class="card" id="note"><div class="t" id="noteT"></div><textarea id="noteX" placeholder="Что это значит — коротко, своими словами"></textarea>
+  <div class="row"><button class="btn" id="noteDel">Убрать пояснение</button><button class="btn main" id="noteOk">Готово</button></div></div>
+<div class="card" id="ask"><div class="t" id="askT"></div><div class="row"><button class="btn" id="askNo">Отмена</button><button class="btn main" id="askYes">Да</button></div></div>
+<div id="hint"></div>
 <div class="drape" id="dl"></div><div class="drape" id="dr"></div>
 <!-- кнопки, которые нажимает уголок страницы (так устроено перелистывание в книге) -->
 <button id="bookPreviewPrev" hidden></button><button id="bookPreviewNext" hidden></button>
@@ -119,17 +172,31 @@ body.shut #dl,body.shut #dr{transform:none}
 const $=id=>document.getElementById(id);
 const flow=$('flow'),win=$('win'),spread=$('spread'),bookv=$('bookv');
 const STRIDE=1021; // колонка 839 + промежуток 182: одна колонка = одна страница
-let scale=1,X0=0,Y0=0,cur=0,flipping=false,mode='write',rec=null,chap=null,photos=[],bookSpreads=[],bcur=0,savedRange=null,selFig=null;
+let scale=1,X0=0,Y0=0,cur=0,flipping=false,mode='write',rec=null,photos=[],bookSpreads=[],bcur=0,savedRange=null,selFig=null;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').replace(/[\u00AD\u200B-\u200D\uFEFF]/g,'').replace(/\*/g,'').replace(/\s+/g,' ').trim();
+const WRITE_HINT='Пишите прямо на странице. Текст сам переходит на следующий разворот. Снизу — что добавить туда, где курсор.';
+
+// ——— подсказка: появляется и плавно уходит
+let hintT=0;function hint(t,ms){const h=$('hint');h.textContent=t;h.style.opacity=1;clearTimeout(hintT);if(ms)hintT=setTimeout(()=>h.style.opacity=0,ms);}
+// ——— неон «посмотри сюда»: вспыхнул и плавно ушёл
+function flash(el){if(!el)return;el.animate([{boxShadow:'0 0 0 0 rgba(31,122,82,0)'},{boxShadow:'0 0 0 4px rgba(31,122,82,.35),0 0 24px 8px rgba(31,122,82,.28)',offset:.18},{boxShadow:'0 0 0 0 rgba(31,122,82,0)'}],{duration:1900,easing:'ease-out'});}
 
 // ——— размер под экран
-function fit(){const vw=innerWidth,vh=innerHeight;scale=Math.min((vw-80)/2000,(vh-150)/1000);X0=Math.round((vw-2000*scale)/2);Y0=Math.round(88+(vh-130-1000*scale)/2);
+function fit(){const vw=innerWidth,vh=innerHeight;scale=Math.min((vw-80)/2000,(vh-78-118)/1000);X0=Math.round((vw-2000*scale)/2);Y0=Math.round(80+(vh-78-118-1000*scale)/2);
   spread.style.transform=`translate(${X0}px,${Y0}px) scale(${scale})`;const bb=document.querySelector('.bq-book');Object.assign(bb.style,{left:X0+'px',top:Y0+'px',width:2000*scale+'px',height:1000*scale+'px'});placeTools();}
 addEventListener('resize',fit);
 
-// ——— сколько страниц в черновике
-function pageCount(){const r=document.createRange();r.selectNodeContents(flow);r.collapse(false);let x=0;const rs=[...flow.querySelectorAll('p,h2,h3,figure')].map(e=>e.getBoundingClientRect()).filter(q=>q.width>0);
-  const w0=win.getBoundingClientRect().left;rs.forEach(q=>{x=Math.max(x,(q.right-w0)/scale+cur*2*STRIDE);});return Math.max(1,Math.floor((x-1)/STRIDE)+1);}
+// ——— страницы черновика
+function pageOf(el){const q=(el.getClientRects?.()[0])||el.getBoundingClientRect();return Math.max(0,Math.floor(((q.left-win.getBoundingClientRect().left)/scale+cur*2*STRIDE)/STRIDE));}
+const cks=()=>[...flow.querySelectorAll(':scope>.ck')];
+function pagesOf(ck){if(ck.classList.contains('part'))return 1;const o=ck.getBoundingClientRect().left;let n=1;const last=ck.lastElementChild;
+  [last,last?.previousElementSibling].forEach(e=>{if(!e)return;const rs=e.getClientRects();if(!rs.length)return;n=Math.max(n,Math.floor(((rs[rs.length-1].right-o)/scale-1)/STRIDE)+1);});
+  ck.querySelectorAll(':scope>figure,:scope>.row').forEach(e=>{const q=e.getBoundingClientRect();if(q.width)n=Math.max(n,Math.floor(((q.right-o)/scale-1)/STRIDE)+1);});return n;}
+let total=1;function relayout(){let acc=0;cks().forEach(ck=>{ck._at=acc;ck.style.left=acc*STRIDE+'px';ck._n=pagesOf(ck);acc+=ck._n;});total=Math.max(1,acc);}
+let relT=0;function relayoutSoon(){cancelAnimationFrame(relT);relT=requestAnimationFrame(relayout);}
+function pageCount(){return total;}
+const ckOf=n=>{let e=n&&(n.nodeType===1?n:n.parentElement);return e?.closest?.('.ck')||null;};
 function spreadsN(){return mode==='write'?Math.max(1,Math.ceil(pageCount()/2)):bookSpreads.length;}
 function folios(){if(mode==='write'){$('fl').textContent=2*cur+1;$('fr').textContent=2*cur+2;}else{$('fl').textContent='';$('fr').textContent='';}
   const n=spreadsN(),c=mode==='write'?cur:bcur;$('prev').disabled=c<=0;$('next').disabled=c>=n-1;
@@ -140,19 +207,20 @@ function showWrite(i){cur=i;flow.style.transform=`translateX(${-2*i*STRIDE}px)`;
 function snapWrite(pageIdx){const W=1000*scale,o=document.createElement('div');o.style.cssText=`width:${W}px;height:${W}px;background:#fbf7ef;overflow:hidden`;
   const inner=document.createElement('div');inner.style.cssText='position:absolute;left:0;top:0;width:1000px;height:1000px;transform-origin:0 0;transform:scale('+scale+');background:#fbf7ef';
   const left=pageIdx%2===0;const box=document.createElement('div');box.style.cssText=`position:absolute;left:${left?70:91}px;top:56px;width:839px;height:874px;overflow:hidden`;
-  const f=flow.cloneNode(true);f.removeAttribute('id');f.removeAttribute('contenteditable');f.style.cssText=flow.style.cssText+';transform:translateX('+(-pageIdx*STRIDE)+'px)';
+  const ck=cks().find(c=>pageIdx>=c._at&&pageIdx<c._at+c._n);const f=document.createElement('div');f.className='fl';
+  if(ck){const c=ck.cloneNode(true);c.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));c.style.left=-(pageIdx-ck._at)*STRIDE+'px';f.appendChild(c);}
   box.appendChild(f);inner.appendChild(box);inner.insertAdjacentHTML('beforeend',`<span style="position:absolute;bottom:30px;${left?'left':'right'}:70px;font:12px/1 'PTSerifCy',Georgia,serif;letter-spacing:.12em;color:#776e62">${pageIdx+1}</span>`);
   o.appendChild(inner);return o;}
 function snapBook(i,side){const sp=bookSpreads[i];const pg=sp&&sp[side];if(!pg)return null;const W=1000*scale,o=document.createElement('div');o.style.cssText=`width:${W}px;height:${W}px;background:#fff;overflow:hidden`;
   const inner=document.createElement('div');inner.style.cssText='position:absolute;left:0;top:0;width:1000px;height:1000px;transform-origin:0 0;transform:scale('+scale+')';inner.innerHTML=pg.html;o.appendChild(inner);return o;}
 
 // ——— перелистывание: физика книги из конструктора
-function turnTo(to){if(flipping)return;const n=spreadsN();to=Math.max(0,Math.min(n-1,to));const from=mode==='write'?cur:bcur;if(to===from)return;const fwd=to>from;hideTools();
+function turnTo(to,after){if(flipping)return;const n=spreadsN();to=Math.max(0,Math.min(n-1,to));const from=mode==='write'?cur:bcur;if(to===from){after&&after();return;}const fwd=to>from;hideTools();
   const snap=(i,s)=>mode==='write'?snapWrite(2*i+(s==='right'?1:0)):snapBook(i,s);
   const oldL=snap(from,'left'),oldR=snap(from,'right');flipping=true;
   if(mode==='write')showWrite(to);else showBook(to);
   const newL=snap(to,'left'),newR=snap(to,'right');
-  const done=()=>{flipping=false;folios();placeTools();};
+  const done=()=>{flipping=false;folios();placeTools();after&&after();};
   let ok=false;try{ok=!!window.OCHERKI_CURL?.({forward:fwd,oldL,oldR,newL,newR,X0,Y0,S:1000*scale,H:1000*scale,lift:.15,soft:true,flatGutter:true,back:()=>{mode==='write'?showWrite(from):showBook(from);},done});}catch(e){console.error(e);ok=false;}
   if(!ok)done();}
 const turn=d=>turnTo((mode==='write'?cur:bcur)+d);
@@ -163,89 +231,178 @@ addEventListener('keydown',e=>{if(mode==='book'&&(e.key==='ArrowRight'||e.key===
 function caretPage(){const s=getSelection();if(!s.rangeCount||!flow.contains(s.anchorNode))return null;const r=s.getRangeAt(0).cloneRange();let q=r.getClientRects()[0];
   if(!q){const e=(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);q=e.getBoundingClientRect();}
   const x=(q.left-win.getBoundingClientRect().left)/scale+cur*2*STRIDE;return Math.max(0,Math.floor(x/STRIDE));}
-let followT=0;function follow(){clearTimeout(followT);followT=setTimeout(()=>{if(mode!=='write'||flipping)return;const p=caretPage();if(p==null)return;const want=Math.floor(p/2);if(want!==cur)turnTo(want);else folios();},120);}
-flow.addEventListener('input',()=>{ensureP();follow();});document.addEventListener('selectionchange',()=>{if(mode==='write')follow();});
-function ensureP(){if(!flow.firstElementChild){flow.innerHTML='<p><br></p>';}}
+let followT=0;function follow(after){clearTimeout(followT);followT=setTimeout(()=>{if(mode!=='write'||flipping)return;relayout();const p=caretPage();if(p==null){after&&after();return;}const want=Math.floor(p/2);if(want!==cur)turnTo(want,after);else{folios();after&&after();}},120);}
+flow.addEventListener('input',()=>{ensureP();relayout();follow();});flow.addEventListener('load',relayoutSoon,true);document.addEventListener('selectionchange',()=>{if(mode==='write'){keep();follow();}});
+function ensureP(){if(!flow.querySelector('.ck')){flow.innerHTML='<div class="ck"><h2>Глава 1. </h2><p><br></p></div>';relayout();}}
+function keep(){const s=getSelection();if(s.rangeCount&&flow.contains(s.anchorNode))savedRange=s.getRangeAt(0).cloneRange();}
+function caretTo(node,atEnd){const host=(node.nodeType===1?node:node.parentElement).closest('[contenteditable="true"]')||flow;host.focus({preventScroll:true});const r=document.createRange();r.selectNodeContents(node);r.collapse(!atEnd);const s=getSelection();s.removeAllRanges();s.addRange(r);savedRange=r.cloneRange();}
+// вставка из Word и почты — только текст, абзацами
+flow.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain')||'';const ps=t.replace(/\r/g,'').split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean);
+  if(ps.length<=1)document.execCommand('insertText',false,ps[0]||'');else document.execCommand('insertHTML',false,ps.map(p=>`<p>${esc(p)}</p>`).join(''));});
+document.querySelectorAll('#bar button,#tools button,#figtools button').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
 
-// ——— фото
-function photoNode(ph,size,kind){const f=document.createElement('figure');f.contentEditable='false';f.className=(size||'small')+(kind==='doc'?' doc':'');f.dataset.id=ph.id;
-  f.innerHTML=`<img src="${esc(ph.src)}" alt=""><figcaption contenteditable="true">${esc(ph.caption||'')}</figcaption>`;return f;}
-function blockAtCaret(){const r=savedRange;let n=r&&flow.contains(r.startContainer)?r.startContainer:null;if(n&&n.nodeType!==1)n=n.parentElement;while(n&&n.parentElement!==flow)n=n.parentElement;return n||flow.lastElementChild;}
-flow.addEventListener('keyup',keep);flow.addEventListener('mouseup',keep);function keep(){const s=getSelection();if(s.rangeCount&&flow.contains(s.anchorNode))savedRange=s.getRangeAt(0).cloneRange();}
-document.querySelectorAll('#bar button').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
+// ——— где курсор: блок верхнего уровня и глава
+function blockAtCaret(){const r=savedRange;let n=r&&flow.contains(r.startContainer)?r.startContainer:null;if(n&&n.nodeType!==1)n=n.parentElement;while(n&&!n.parentElement?.classList.contains('ck'))n=n.parentElement;return n||cks().at(-1)?.lastElementChild||null;}
+// разрезать абзац по курсору: вернёт новый абзац с текстом после курсора (или null, если курсор в конце)
+function splitAtCaret(){const r=savedRange;if(!r)return null;const b=blockAtCaret();if(!b||b.tagName!=='P'||b.classList.contains('epl')||!b.contains(r.startContainer))return null;
+  const tail=document.createRange();tail.setStart(r.startContainer,r.startOffset);tail.setEnd(b,b.childNodes.length);
+  if(!norm(tail.toString()))return null;const frag=tail.extractContents();const p=document.createElement('p');p.appendChild(frag);b.after(p);if(!norm(b.textContent))b.innerHTML='<br>';return p;}
+
+// ——— фото, письмо, герой
+function photoNode(ph,kind){const f=document.createElement('figure');f.contentEditable='false';f.dataset.id=ph.id||'';
+  const img=ph.src?`<img src="${esc(ph.src)}" alt="">`:'';
+  if(kind==='doc'){f.className='doc';f.innerHTML=(img||'<div class="noscan">скан не добавлен — можно без него</div>')+`<figcaption contenteditable="true">${esc(ph.caption||'')}</figcaption><div class="dt" contenteditable="true" data-ph="расшифровка письма — как написано">${esc(ph.docText||'')}</div>`;f.querySelector('figcaption').dataset.ph='что это за письмо или документ';return f;}
+  if(kind==='hero'){f.className='hero';f.innerHTML=img+`<div class="hn" contenteditable="true" data-ph="Имя героя">${esc(ph.heroName||'')}</div><div class="hy" contenteditable="true" data-ph="годы жизни">${esc(ph.heroYears||'')}</div><div class="hr" contenteditable="true" data-ph="кто он в семье">${esc(ph.heroRole||'')}</div>`;return f;}
+  f.innerHTML=img+`<figcaption contenteditable="true">${esc(ph.caption||'')}</figcaption>`;return f;}
 let pickKind='photo';
-function openPick(kind){pickKind=kind;$('pickT').textContent=kind==='doc'?'Выберите скан письма или документа':'Выберите фото — оно встанет после абзаца, где курсор';
+function openPick(kind){pickKind=kind;$('pickT').textContent=kind==='doc'?'Выберите скан письма или документа':kind==='hero'?'Выберите портрет героя':'Выберите фото — оно встанет у абзаца, где курсор';$('pickNo').hidden=kind!=='doc';
   $('pickRow').innerHTML=photos.map((p,i)=>`<img data-i="${i}" src="${esc(p.src)}" alt="">`).join('');$('pick').classList.add('on');}
-$('addPhoto').onclick=()=>openPick('photo');$('addDoc').onclick=()=>openPick('doc');$('pickX').onclick=()=>$('pick').classList.remove('on');
-$('pickRow').onclick=e=>{const im=e.target.closest('img');if(!im)return;const ph=photos[+im.dataset.i];const at=blockAtCaret();const f=photoNode(ph,pickKind==='doc'?'half':'small',pickKind==='doc'?'doc':'');
-  if(at)at.after(f);else flow.appendChild(f);$('pick').classList.remove('on');selectFig(f);
-  f.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease-out'});setTimeout(follow,60);};
+$('pickX').onclick=()=>$('pick').classList.remove('on');
+function insertFig(ph){const at=blockAtCaret();const f=photoNode(ph,pickKind);
+  const tail=pickKind==='photo'?null:splitAtCaret();const anchor=tail?tail.previousElementSibling:at;if(anchor)anchor.after(f);else (cks().at(-1)||flow).appendChild(f);
+  $('pick').classList.remove('on');selectFig(null);
+  const focusEl=f.querySelector(pickKind==='hero'?'.hn':pickKind==='doc'?'figcaption':'figcaption');caretTo(focusEl);follow(()=>flash(f));}
+$('pickRow').onclick=e=>{const im=e.target.closest('img');if(!im)return;insertFig(Object.assign({},photos[+im.dataset.i]));};
+$('pickNo').onclick=()=>insertFig({id:'doc-'+Date.now()});
 function selectFig(f){if(selFig)selFig.classList.remove('sel');selFig=f;if(f){f.classList.add('sel');placeTools();}else hideTools();}
-flow.addEventListener('click',e=>{const f=e.target.closest('figure');if(f&&!e.target.closest('figcaption'))selectFig(f);else if(!e.target.closest('figure'))selectFig(null);});
+flow.addEventListener('click',e=>{const fn=e.target.closest('.fn');if(fn){openNote(fn);return;}const f=e.target.closest('figure'),ed=e.target.closest('[contenteditable="true"]');if(f&&!(ed&&f.contains(ed)))selectFig(f);else if(!f)selectFig(null);});
 function hideTools(){$('figtools').style.display='none';}
 function placeTools(){const t=$('figtools');if(!selFig||mode!=='write'||!flow.contains(selFig)){t.style.display='none';return;}const q=selFig.getBoundingClientRect(),w=win.getBoundingClientRect();
   if(q.right<w.left||q.left>w.right){t.style.display='none';return;}t.style.display='flex';const tw=t.offsetWidth;
   t.style.left=Math.max(10,Math.min(innerWidth-tw-10,q.left+q.width/2-tw/2))+'px';t.style.top=Math.max(84,q.top+12)+'px';
-  t.querySelectorAll('button[data-s]').forEach(b=>b.classList.toggle('on',selFig.classList.contains(b.dataset.s)));}
-$('figtools').addEventListener('mousedown',e=>e.preventDefault());
-$('figtools').onclick=e=>{const b=e.target.closest('button');if(!b||!selFig)return;const s=b.dataset.s;
-  if(s==='del'){const f=selFig;selectFig(null);f.animate([{opacity:1},{opacity:0}],{duration:300}).onfinish=()=>{f.remove();follow();};return;}
-  selFig.classList.remove('small','half','page');selFig.classList.add(s);requestAnimationFrame(()=>{placeTools();follow();});};
+  const hb=t.querySelector('[data-s="hero"]');hb.hidden=selFig.classList.contains('doc')||!selFig.querySelector('img');hb.textContent=selFig.classList.contains('hero')?'Не герой':'Это герой';}
+$('figtools').onclick=e=>{const b=e.target.closest('button');if(!b||!selFig)return;const f=selFig,s=b.dataset.s;
+  if(s==='del'){selectFig(null);f.animate([{opacity:1},{opacity:0}],{duration:300}).onfinish=()=>{f.remove();follow();};return;}
+  const ph=Object.assign({},photos.find(p=>p.id===f.dataset.id)||{},{src:f.querySelector('img')?.src,caption:f.querySelector('figcaption')?.textContent||''});
+  const n=photoNode(ph,f.classList.contains('hero')?'photo':'hero');f.replaceWith(n);selectFig(null);if(n.classList.contains('hero'))caretTo(n.querySelector('.hn'));follow(()=>flash(n));};
 
-// ——— новый эпизод: заголовок и строка прописью прямо в тексте
-$('addEp').onclick=()=>{const at=blockAtCaret();const h=document.createElement('h3');h.className='ep';const l=document.createElement('p');l.className='epl';const p=document.createElement('p');p.innerHTML='<br>';
-  if(at)at.after(h,l,p);else flow.append(h,l,p);const r=document.createRange();r.setStart(h,0);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);flow.focus();savedRange=r.cloneRange();follow();};
+// ——— эпизод: заголовок и строка прописью прямо в тексте; абзац режется по курсору
+function addEpisode(){const at=blockAtCaret();const tail=splitAtCaret();const h=document.createElement('h3');h.className='ep';const l=document.createElement('p');l.className='epl';
+  const anchor=tail?tail.previousElementSibling:at;if(anchor)anchor.after(h,l);else (cks().at(-1)||flow).append(h,l);if(!tail){const p=document.createElement('p');p.innerHTML='<br>';l.after(p);}
+  caretTo(h);follow(()=>flash(h));}
+// ——— глава: в конце — новая страница; посреди текста — делим главу, сначала спросив
+function chapterCount(){return flow.querySelectorAll('.ck>h2').length;}
+function newChapterAfter(ck,moved){const c=document.createElement('div');c.className='ck';const h=document.createElement('h2');h.textContent='Глава '+(chapterCount()+1)+'. ';c.appendChild(h);
+  if(moved&&moved.length)c.append(...moved);else{const p=document.createElement('p');p.innerHTML='<br>';c.appendChild(p);}if(ck)ck.after(c);else flow.appendChild(c);relayout();caretTo(h,true);follow(()=>flash(h));}
+function addChapter(){const at=blockAtCaret();if(!at){newChapterAfter(cks().at(-1));return;}const ck=ckOf(at),end=ck.lastElementChild;
+  const r=savedRange,b=at;const tailText=b.tagName==='P'&&r&&b.contains(r.startContainer)?(()=>{const t=document.createRange();t.setStart(r.startContainer,r.startOffset);t.setEnd(b,b.childNodes.length);return norm(t.toString());})():'';
+  if(end===at&&!tailText){newChapterAfter(ck);return;}
+  ask('Разделить главу здесь? Всё, что ниже курсора, станет новой главой.',()=>{const tail=splitAtCaret();const moved=[];let n=tail||at.nextElementSibling;while(n){moved.push(n);n=n.nextElementSibling;}newChapterAfter(ck,moved);});}
+// ——— часть: своя страница перед главой, где курсор
+function partNode(v){const d=document.createElement('div');d.className='ck part';d.contentEditable='false';v=v||[];
+  d.innerHTML=`<div class="pk" contenteditable="true" data-ph="Часть первая">${esc(v[3]||'')}</div><div class="pb" contenteditable="true" data-ph="XX">${esc(v[0]||'')}</div><div class="ps" contenteditable="true" data-ph="век">${esc(v[1]||'')}</div><div class="pd" contenteditable="true" data-ph="о чём эта часть — одна-две строки">${esc(v[2]||'')}</div><div class="py" contenteditable="true" data-ph="1900 — 1960">${esc(v[4]||'')}</div>`;return d;}
+function addPart(){const at=blockAtCaret();let ck=ckOf(at)||cks()[0];if(ck&&ck.classList.contains('part')){caretTo(ck.querySelector('.pk'));follow(()=>flash(ck));return;}const d=partNode();
+  if(ck){const prev=ck.previousElementSibling;if(prev&&prev.matches('.part')){caretTo(prev.querySelector('.pk'));follow(()=>flash(prev));hint('Перед этой главой часть уже есть.',4000);return;}ck.before(d);}else flow.appendChild(d);
+  relayout();caretTo(d.querySelector('.pk'));follow(()=>flash(d));hint('Часть встала перед главой. С неё начнётся новая часть книги.',4000);}
+// ——— пояснение: к слову, где стоит курсор (выделять не нужно)
+let noteEl=null;
+function wordAtCaret(){const s=getSelection();let r=s.rangeCount&&flow.contains(s.anchorNode)?s.getRangeAt(0):savedRange;if(!r)return null;r=r.cloneRange();
+  if(!r.collapsed&&r.startContainer===r.endContainer&&r.startContainer.nodeType===3&&norm(r.toString()))return r;
+  const n=r.startContainer;if(n.nodeType!==3)return null;const t=n.data,L=/[\p{L}\p{N}-]/u;let a=r.startOffset,b=r.startOffset;
+  while(a>0&&L.test(t[a-1]))a--;while(b<t.length&&L.test(t[b]))b++;if(a===b){// курсор сразу после пробела — берём слово перед ним
+    let c=a;while(c>0&&!L.test(t[c-1]))c--;b=c;a=c;while(a>0&&L.test(t[a-1]))a--;}
+  if(a===b)return null;const w=document.createRange();w.setStart(n,a);w.setEnd(n,b);return w;}
+function addNote(){const ex=savedRange&&(savedRange.startContainer.parentElement?.closest?.('.fn'));if(ex){openNote(ex);return;}
+  const w=wordAtCaret();if(!w||w.startContainer.parentElement.closest('h2,h3,.epl,figure,.part')){hint('Поставьте курсор на слово в тексте, которое нужно пояснить, и нажмите «Пояснение».',5000);return;}
+  const sp=document.createElement('span');sp.className='fn';w.surroundContents(sp);openNote(sp,true);}
+function openNote(sp,fresh){noteEl=sp;noteEl._fresh=!!fresh;$('noteT').textContent='Пояснение к слову «'+norm(sp.textContent)+'»';$('noteX').value=sp.dataset.note||'';$('note').classList.add('on');setTimeout(()=>$('noteX').focus(),60);}
+function closeNote(){$('note').classList.remove('on');const sp=noteEl;noteEl=null;if(sp){const r=document.createRange();r.setStartAfter(sp);r.collapse(true);flow.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(r);savedRange=r.cloneRange();}}
+function unwrap(sp){const p=sp.parentNode;while(sp.firstChild)p.insertBefore(sp.firstChild,sp);sp.remove();p.normalize();}
+$('noteOk').onclick=()=>{const sp=noteEl;const v=$('noteX').value.trim();if(!v){closeNote();unwrap(sp);return;}sp.dataset.note=v;closeNote();flash(sp);};
+$('noteDel').onclick=()=>{const sp=noteEl;closeNote();unwrap(sp);};
+// ——— вопрос крупными кнопками
+let askYes=null;function ask(t,yes){$('askT').textContent=t;askYes=yes;$('ask').classList.add('on');}
+$('askNo').onclick=()=>{$('ask').classList.remove('on');askYes=null;};$('askYes').onclick=()=>{$('ask').classList.remove('on');const f=askYes;askYes=null;f&&f();};
+// ——— полоса снизу
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b||mode!=='write'||flipping)return;const a=b.dataset.a;
+  if(a==='photo'||a==='doc'||a==='hero')openPick(a);else if(a==='ep')addEpisode();else if(a==='chap')addChapter();else if(a==='part')addPart();else if(a==='note')addNote();};
 
-// ——— глава из книги в черновик
+// ——— главы: список, нажал — книга перелистнулась к главе
+$('chapbtn').onclick=()=>{const m=$('chapmenu');if(m.classList.contains('on')){m.classList.remove('on');return;}
+  if(mode==='book'){m.innerHTML=bookChapters.map((c,i)=>`<button data-b="${c.at}">${esc(c.title)}</button>`).join('');}
+  else m.innerHTML=cks().map(c=>c.matches('.part')?c:c.querySelector('h2')||c).map((h,i)=>h.matches('.part')?`<button class="part" data-i="${i}">${esc(norm(h.querySelector('.pk').textContent)||'Часть')} · ${esc(norm(h.querySelector('.pb').textContent))} ${esc(norm(h.querySelector('.ps').textContent))}</button>`:`<button data-i="${i}">${esc(norm(h.textContent)||'Новая глава')}</button>`).join('');
+  m.classList.add('on');};
+$('chapmenu').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('chapmenu').classList.remove('on');
+  if(b.dataset.b!=null){turnTo(+b.dataset.b);return;}const c=cks()[+b.dataset.i];const h=c.matches('.part')?c:(c.querySelector('h2')||c);const p=c._at;turnTo(p>>1,()=>{caretTo(h.matches('.part')?h.querySelector('.pk'):h,true);flash(h);});};
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#chapmenu,#chapbtn'))$('chapmenu').classList.remove('on');});
+
+// ——— книга → черновик
 function paras(t){return String(t||'').replace(/^ТЕКСТ-ОБРАЗЕЦ\s*/,'').split(/\n{2,}/).map(s=>s.trim()).filter(Boolean);}
-function loadChapter(sec){chap=sec;const out=[];out.push(`<h2>${esc(sec.title||'Глава')}</h2>`);
-  (sec.pages||[]).forEach(pg=>{if(pg.included===false)return;const ps=paras(pg.sample?'' :pg.text);
-    if(pg.type==='document'){(pg.photos||[]).slice(0,1).forEach(ph=>out.push(photoNode(Object.assign({},ph,{caption:ph.caption||pg.title}),'half','doc').outerHTML));ps.forEach(t=>out.push(`<p>${esc(t)}</p>`));return;}
-    if(pg.type==='hero'){const ph=(pg.photos||[])[0];if(ph)out.push(photoNode(Object.assign({},ph,{caption:ph.caption||pg.heroName||pg.title}),'page').outerHTML);ps.forEach(t=>out.push(`<p>${esc(t)}</p>`));return;}
-    if(pg.isEpisodeStart&&pg.episode&&out.length>1){out.push(`<h3 class="ep">${esc(pg.episode)}</h3><p class="epl">${esc(pg.episodeLine||'')}</p>`);}
-    const phs=(pg.photos||[]).filter(p=>p&&p.src&&!p.isDocument);/* фото листа — равномерно по его тексту, как у режиссёра */const at=j=>Math.max(0,Math.floor((j+1)*ps.length/(phs.length+1))-1);ps.forEach((t,i)=>{out.push(`<p>${esc(t)}</p>`);phs.forEach((ph,j)=>{if(at(j)===i)out.push(photoNode(ph,'small').outerHTML);});});
-    if(!ps.length)phs.forEach(ph=>out.push(photoNode(ph,'small').outerHTML));});
-  if(out.length===1)out.push('<p><br></p>');flow.innerHTML=out.join('');showWrite(0);}
+function withNotes(t,notes){let h=esc(t);(notes||[]).forEach(n=>{const w=esc(n.word);let k=0;h=h.replace(new RegExp('(^|[^\\p{L}\\p{N}])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\p{L}\\p{N}])','gu'),(m,a,b)=>k++===(n.occ||0)?`${a}<span class="fn" data-note="${esc(n.text)}">${b}</span>`:m);});return h;}
+function loadBook(secs){const out=[];
+  secs.forEach(sec=>{
+    if(sec.type==='part'){const v=String(sec.pages?.[0]?.sample?'':sec.pages?.[0]?.text||'').split(/\n{2,}/).map(s=>s.trim());out.push(partNode(v).outerHTML);return;}
+    out.push(`<div class="ck"><h2>${esc(sec.title||'Глава')}</h2>`);let first=true;
+    (sec.pages||[]).forEach(pg=>{if(pg.included===false)return;const ps=paras(pg.sample?'':pg.text);const notes=pg.footnotes||[];
+      if(pg.type==='document'){const ph=(pg.photos||[])[0]||{id:'doc-'+out.length};out.push(photoNode(Object.assign({},ph,{caption:ph.caption||pg.title||'',docText:ps.join('\n\n')}),'doc').outerHTML);return;}
+      if(pg.isEpisodeStart&&pg.episode&&!first){out.push(`<h3 class="ep">${esc(pg.episode)}</h3><p class="epl">${esc(pg.episodeLine||'')}</p>`);}first=false;
+      const phs=(pg.photos||[]).filter(p=>p&&p.src&&!p.isDocument);/* фото листа — равномерно по его тексту, как у режиссёра */
+      const at=j=>Math.max(0,Math.floor((j+1)*ps.length/(phs.length+1))-1);const fig=ph=>photoNode(ph,ph.portraitHero?'hero':'photo').outerHTML;
+      const put=list=>{const plain=list.filter(ph=>!ph.portraitHero),heroes=list.filter(ph=>ph.portraitHero);heroes.forEach(ph=>out.push(fig(ph)));
+        if(plain.length>1)out.push(`<div class="row" contenteditable="false">${plain.map(fig).join('')}</div>`);else plain.forEach(ph=>out.push(fig(ph)));};
+      ps.forEach((t,i)=>{out.push(`<p>${withNotes(t,notes)}</p>`);put(phs.filter((ph,j)=>at(j)===i));});
+      if(!ps.length)put(phs);});out.push('</div>');});
+  if(!out.length)out.push('<div class="ck"><h2>Глава 1. </h2><p><br></p></div>');flow.innerHTML=out.join('');relayout();showWrite(0);}
 
-// ——— «Посмотреть в книге»: этот черновик раскладывает настоящий режиссёр
-function draftToSection(){const title=(flow.querySelector('h2')?.textContent||chap?.title||'Глава').trim();const pages=[];let cur0={type:'chapter',title,episode:'',isEpisodeStart:true,text:[],photos:[]};
-  const push=()=>{if(cur0.text.length||cur0.photos.length||cur0.type==='chapter')pages.push(cur0);};
-  const byId=id=>photos.find(p=>p.id===id)||{};
-  [...flow.children].forEach(el=>{
-    if(el.tagName==='H2')return;
-    if(el.matches('h3.ep')){push();cur0={type:'text',title,episode:el.textContent.trim()||'Новый эпизод',isEpisodeStart:true,episodeLine:'',text:[],photos:[]};return;}
-    if(el.matches('p.epl')){cur0.episodeLine=el.textContent.trim();return;}
-    if(el.tagName==='FIGURE'){const ph=Object.assign({},byId(el.dataset.id),{caption:el.querySelector('figcaption')?.textContent.trim()||''});
-      if(el.classList.contains('doc')){push();pages.push({type:'document',bookRole:'document',title:ph.caption||'Документ',episode:cur0.episode,text:'',explanation:'',photos:[Object.assign(ph,{isDocument:true})]});cur0={type:'text',title,episode:cur0.episode,isEpisodeStart:false,text:[],photos:[]};return;}
+// ——— черновик → книга: этот черновик раскладывает настоящий режиссёр
+function draftToSections(){const secs=[];let sec=null,cur0=null,n=0;const byId=id=>photos.find(p=>p.id===id)||{};
+  const page=(o)=>Object.assign({uid:'d'+(++n),id:'d'+n,included:true,photoOffset:0,text:[],photos:[],footnotes:[]},o);
+  const push=()=>{if(sec&&cur0&&(cur0.text.length||cur0.photos.length||cur0.type==='chapter'))sec.pages.push(cur0);};
+  const close=()=>{push();if(sec)secs.push(sec);sec=null;cur0=null;};
+  const fnOf=(el,prefix)=>[...el.querySelectorAll('.fn')].filter(s=>s.dataset.note).map(s=>{const w=norm(s.textContent);const r=document.createRange();r.setStart(el,0);r.setEndBefore(s);
+    const before=prefix+r.toString();let occ=0;const re=new RegExp('(^|[^\\p{L}\\p{N}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','gu');while(re.exec(before))occ++;return {id:'fn'+(++n),word:w,occ,text:s.dataset.note};});
+  [...flow.querySelectorAll(':scope>.ck,:scope>.ck>*')].forEach(el=>{
+    if(el.matches('.ck:not(.part)'))return;
+    if(el.matches('.part')){close();const v=['.pb','.ps','.pd','.pk','.py'].map(c=>norm(el.querySelector(c)?.textContent));secs.push({id:'part'+(++n),type:'part',title:'Часть',pages:[page({type:'part',title:'Часть',text:v.join('\n\n')})]});return;}
+    if(el.tagName==='H2'){close();const title=norm(el.textContent)||'Глава';sec={id:'ch'+(++n),type:'chapter',title,pages:[]};cur0=page({type:'chapter',title,episode:'',isEpisodeStart:true});return;}
+    if(!sec){sec={id:'ch'+(++n),type:'chapter',title:'Глава',pages:[]};cur0=page({type:'chapter',title:'Глава',isEpisodeStart:true});}
+    const title=sec.title;
+    if(el.matches('h3.ep')){push();cur0=page({type:'text',title,episode:norm(el.textContent)||'Новый эпизод',isEpisodeStart:true,episodeLine:''});return;}
+    if(el.matches('p.epl')){cur0.episodeLine=norm(el.textContent);return;}
+    if(el.matches('.row')){[...el.querySelectorAll('figure')].forEach((f,i)=>{const base=byId(f.dataset.id);const ph=Object.assign({},base,{src:f.querySelector('img')?.getAttribute('src')||'',caption:norm(f.querySelector('figcaption')?.textContent)});delete ph.portraitHero;
+      if(i===0){push();cur0=page({type:'text',title,episode:cur0.episode,isEpisodeStart:false,photos:[ph]});}else cur0.photos.push(ph);});return;}
+    if(el.tagName==='FIGURE'){const base=byId(el.dataset.id);const src=el.querySelector('img')?.getAttribute('src')||'';
+      if(el.classList.contains('doc')){push();const ph=src?[Object.assign({},base,{src,isDocument:true,caption:norm(el.querySelector('figcaption')?.textContent)})]:[];
+        sec.pages.push(page({type:'document',bookRole:'document',title:norm(el.querySelector('figcaption')?.textContent)||'Письмо',episode:cur0.episode,text:String(el.querySelector('.dt')?.innerText||'').trim(),photos:ph}));
+        cur0=page({type:'text',title,episode:cur0.episode,isEpisodeStart:false});return;}
+      const ph=Object.assign({},base,{src});
+      if(el.classList.contains('hero'))Object.assign(ph,{portraitHero:true,heroName:norm(el.querySelector('.hn')?.textContent),heroYears:norm(el.querySelector('.hy')?.textContent),heroRole:norm(el.querySelector('.hr')?.textContent),caption:base.caption||norm(el.querySelector('.hn')?.textContent)});
+      else{ph.caption=norm(el.querySelector('figcaption')?.textContent);delete ph.portraitHero;}
       // фото держится за своё место: дальше текст идёт новым куском, фото — в его начале
-      push();cur0={type:'text',title,episode:cur0.episode,isEpisodeStart:false,text:[],photos:[ph]};return;}
-    const t=el.textContent.trim();if(t)cur0.text.push(t);});
-  push();return {id:chap?.id||'proba',type:'chapter',title,pages:pages.map((p,i)=>Object.assign({uid:'d'+i,id:'d'+i,included:true,photoOffset:0},p,{text:p.text instanceof Array?p.text.join('\n\n'):p.text}))};}
-async function build(){const sec=draftToSection();const meta=Object.assign({},rec?.meta||{},{format:'square'});let ex=null;
-  for(let i=0;i<30;i++){try{ex=window.OcherkiLayoutPagination.build({sections:[sec],meta},meta);break;}catch(e){if(!/шрифт/i.test(e.message))throw e;await document.fonts.ready;await new Promise(r=>setTimeout(r,150));}}
+      push();cur0=page({type:'text',title,episode:cur0.episode,isEpisodeStart:false,photos:[ph]});return;}
+    const t=norm(el.textContent);if(!t)return;const prefix=cur0.text.length?cur0.text.join('\n\n')+'\n\n':'';cur0.footnotes.push(...fnOf(el,prefix));cur0.text.push(t);});
+  close();secs.forEach(s=>s.pages.forEach(p=>{if(Array.isArray(p.text))p.text=p.text.join('\n\n');}));return secs;}
+let bookChapters=[];
+async function build(){const secs=draftToSections();const meta=Object.assign({},rec?.meta||{},{format:'square'});let ex=null;
+  for(let i=0;i<30;i++){try{ex=window.OcherkiLayoutPagination.build({sections:secs,meta},meta);break;}catch(e){if(!/шрифт/i.test(e.message))throw e;await document.fonts.ready;await new Promise(r=>setTimeout(r,150));}}
   if(!ex?.ready)throw new Error(ex?.message||'книга не собралась');
-  const mine=ex.spreads.filter(s=>[s.left,s.right].some(p=>p&&p.sectionId===sec.id));
-  bookSpreads=mine.map(s=>{const o={};['left','right'].forEach(side=>{const p=s[side];o[side]=p?{html:window.OcherkiLayoutPagination.renderPage(p,side,Object.assign({},meta,{photoMode:'color',bookPhotoMode:'as-is'}))}:null;});return o;});}
+  const ids=new Set(secs.map(s=>s.id)),title=Object.fromEntries(secs.map(s=>[s.id,s.type==='part'?'Часть · '+(s.pages[0].text.split('\n\n')[0]||''):s.title]));
+  const mine=ex.spreads.filter(s=>[s.left,s.right].some(p=>p&&ids.has(p.sectionId)));const tpl=document.createElement('template');bookChapters=[];
+  bookSpreads=mine.map((s,i)=>{const o={text:''};['left','right'].forEach(side=>{const p=s[side];if(!p)return;o[side]={html:window.OcherkiLayoutPagination.renderPage(p,side,Object.assign({},meta,{photoMode:'color',bookPhotoMode:'as-is'}))};tpl.innerHTML=o[side].html;o.text+=' '+norm(tpl.content.textContent);
+    if(p.sectionId&&ids.has(p.sectionId)&&!bookChapters.some(c=>c.id===p.sectionId))bookChapters.push({id:p.sectionId,title:title[p.sectionId],at:i});});o.text=norm(o.text);return o;});}
 function showBook(i){bcur=i;const sp=bookSpreads[i]||{};bookv.innerHTML=['left','right'].map(s=>sp[s]?`<div class="host ${s==='left'?'l':'r'}">${sp[s].html}</div>`:'').join('');folios();}
+// абзац ↔ разворот: ищем начало абзаца в тексте разворота
+const key=el=>norm(el.textContent).slice(0,40);
+function spreadOfBlock(el){if(!el)return 0;let b=el;while(b&&(b.tagName!=='P'||b.classList.contains('epl')||key(b).length<12))b=b.previousElementSibling;if(!b)return 0;const k=key(b);const i=bookSpreads.findIndex(s=>s.text.includes(k));return i<0?0:i;}
+function blockOfSpread(i){const ps=[...flow.querySelectorAll('.ck>p:not(.epl)')].filter(p=>key(p).length>=12);for(let j=i;j>=0;j--){const t=bookSpreads[j]?.text||'';const hit=ps.find(p=>t.includes(key(p)));if(hit)return hit;}return flow.querySelector('.ck>*');}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-$('look').onclick=async()=>{if(flipping)return;hideTools();document.body.classList.add('shut');const t0=performance.now();let err=null;
+$('look').onclick=async()=>{if(flipping)return;hideTools();$('chapmenu').classList.remove('on');const here=blockAtCaret()||flow.querySelector('.ck>*');document.body.classList.add('shut');const t0=performance.now();let err=null;
   try{await wait(780);await build();}catch(e){err=e;console.error(e);}
-  if(err){document.body.classList.remove('shut');alert('Не получилось разложить: '+err.message);return;}
-  mode='book';document.body.classList.add('book');showBook(Math.min(bookSpreads.length-1,1));$('hint').textContent='Это та же глава, разложенная режиссёром. Собрана за '+Math.round(performance.now()-t0-780)+' мс.';
+  if(err){document.body.classList.remove('shut');hint('Не получилось разложить: '+err.message,6000);return;}
+  mode='book';document.body.classList.add('book');showBook(spreadOfBlock(here));hint('Это ваша книга, разложенная режиссёром. Собрана за '+Math.round(performance.now()-t0-780)+' мс. «Писать дальше» вернёт на это же место.');
   await wait(120);document.body.classList.remove('shut');};
-$('back').onclick=async()=>{if(flipping)return;document.body.classList.add('shut');await wait(780);mode='write';document.body.classList.remove('book');bookv.innerHTML='';showWrite(cur);
-  $('hint').textContent='Пишите прямо на странице. Текст сам переходит на следующий разворот. Уголок страницы можно потянуть рукой.';await wait(120);document.body.classList.remove('shut');flow.focus();};
+$('back').onclick=async()=>{if(flipping)return;$('chapmenu').classList.remove('on');document.body.classList.add('shut');await wait(780);const b=blockOfSpread(bcur);mode='write';document.body.classList.remove('book');bookv.innerHTML='';
+  showWrite(0);const p=pageOf(b);showWrite(p>>1);caretTo(b);hint(WRITE_HINT,6000);await wait(120);document.body.classList.remove('shut');flash(b);};
 
 // ——— книга: ваша (только чтение) или образец
 const SAMPLE=['semya','babushka-kuhnya','pokos','chasy','soldat','pismo','para','deti','portret-babushka','portret-muzhchina'];
 async function start(){fit();let secs=[];
   try{const id=localStorage.getItem('ocherkiActiveBook');if(id&&window.OcherkiStore)rec=await window.OcherkiStore.load(id);}catch(_){rec=null;}
-  if(rec?.sections)secs=rec.sections.filter(s=>s&&s.type==='chapter');
+  if(rec?.sections)secs=rec.sections.filter(s=>s&&(s.type==='chapter'||s.type==='part'));
   const seen=new Set();(rec?.sections||[]).forEach(s=>(s.pages||[]).forEach(p=>(p.photos||[]).forEach(ph=>{if(ph&&ph.src&&!seen.has(ph.id||ph.src)){seen.add(ph.id||ph.src);photos.push(Object.assign({id:ph.id||('p'+photos.length)},ph));}})));
   SAMPLE.forEach(n=>photos.push({id:'sample-'+n,src:'../assets/sample/photos/'+n+'.jpg',caption:'',colorKind:'bw'}));
-  if(!secs.length)secs=[{id:'proba',type:'chapter',title:'Глава 1. Дом у реки',pages:[{type:'chapter',isEpisodeStart:true,text:'Дом стоял на высоком берегу, у самой излучины. Его поставил прадед Пётр сразу после свадьбы, и с тех пор каждое поколение что-нибудь к нему прибавляло.\n\nЛетом в доме жило человек пятнадцать. Спали на сеновале, на печи, на сундуках.',photos:[]}]}];
-  $('chap').innerHTML=secs.map((s,i)=>`<option value="${i}">${esc(s.title||('Глава '+(i+1)))}</option>`).join('');$('chap').onchange=()=>loadChapter(secs[+$('chap').value]);
-  loadChapter(secs[0]);await document.fonts.ready;showWrite(0);flow.focus();}
+  if(!secs.some(s=>s.type==='chapter'))secs=[{id:'proba',type:'chapter',title:'Глава 1. Дом у реки',pages:[{type:'chapter',isEpisodeStart:true,text:'Дом стоял на высоком берегу, у самой излучины. Его поставил прадед Пётр сразу после свадьбы, и с тех пор каждое поколение что-нибудь к нему прибавляло.\n\nЛетом в доме жило человек пятнадцать. Спали на сеновале, на печи, на сундуках.',photos:[]}]}];
+  loadBook(secs);await document.fonts.ready;relayout();showWrite(0);caretTo(flow.querySelector('.ck>p:not(.epl)')||flow.querySelector('.ck>*'),true);hint(WRITE_HINT,8000);}
 start();
 })();
 </script>
