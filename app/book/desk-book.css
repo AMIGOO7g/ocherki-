@@ -1,6 +1,6 @@
 /* «Книга» (v236) — the book on the same desk; see desk-book.js */
-.bk-board{position:fixed;inset:0;z-index:2147483080;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s;font-family:'CormorantCy',Georgia,serif}
-.bk-board.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.bk-board{position:fixed;inset:0;z-index:2147483080;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s,filter .45s ease;font-family:'CormorantCy',Georgia,serif}
+.bk-board.on{opacity:1;visibility:visible;transition:opacity .45s ease,filter .45s ease}
 /* (coming from the editor the book is there at once: «Так ляжет» is seen going to its place, nothing fades) */
 .bk-board.on.bk-now{transition:none}
 .bk-board.on>*{pointer-events:auto}
@@ -464,7 +464,7 @@ html.sh-shell.sh-is-night .bk-board .bk-vars .bkv.dev{animation-name:bkvPaperN}
 html body .bk-board .bk-vars .bkv-load{position:relative!important;left:auto;right:auto;bottom:auto;display:block!important;flex:none;height:0;margin:0;opacity:1!important;transition:height .5s cubic-bezier(.3,.7,.3,1)!important}
 html body .bk-board .bk-vars.kite-room.vbusy:not(.empty) .bkv-load{height:108px}
 html body .bk-board .bk-vars.kite-room{padding-bottom:16px!important}
-.bkv-kite{position:fixed;left:0;top:0;z-index:2147483090;width:300px;pointer-events:none;opacity:0;transition:opacity .7s ease}
+.bkv-kite{position:fixed;left:0;top:0;z-index:2147483090;width:300px;pointer-events:none;opacity:0;transition:opacity .7s ease,filter .45s ease}
 .bkv-kite.on{opacity:1;transition:opacity .5s ease}
 /* v295: he looks left, into the plate */
 .bkv-kite img{transform:scaleX(-1)}

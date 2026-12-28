@@ -13,8 +13,8 @@
   // Geometry of the group (its own coordinates; the whole group is moved and scaled).
   const P1=118,L=350,P2=528,PY=18,PB=0,KY=40,GAP=58,W=700;
   // v168: one row of keys over the middle of the sheet — the book's work on the left of the angel, everything else on the right
-  const RL=[['write','pen','Писать',-266],['manuscript','ms','Рукопись',-188],["book","book","Книга",-110]],RR=[['archive','arch','Архив семьи',110],['shelf','shelf','Мои книги',188],['more','more','Ещё',266]];
-  const ED=[['write','pen','Писать'],['manuscript','ms','Рукопись'],["book","book","Книга"],['shelf','shelf','Мои книги']];
+  const RL=[['write','pen','Пишу',-266],['manuscript','ms','Раскладываю',-188],["book","book","Книга",-110]],RR=[['archive','arch','Архив семьи',110],['shelf','shelf','Мои книги',188],['more','more','Ещё',266]];
+  const ED=[['write','pen','Пишу'],['manuscript','ms','Раскладываю'],["book","book","Книга"],['shelf','shelf','Мои книги']];
   // v141: the archive's own rooms hang under «Архив семьи»; «Ещё» lives by the music now
   const AR=[['voice','vinyl','Голоса'],['photo','photos','Фото'],['note','texts','Тексты'],['letter','letter','Письма'],['record','mic','Запись'],['week','q','Вопрос\nнедели']];
   const top=document.createElement('div');top.className='oct';top.setAttribute('role','navigation');top.setAttribute('aria-label','Разделы');

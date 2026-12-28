@@ -534,7 +534,14 @@
   // v292: the compositions are laid out only when asked — the hand comes onto their plate (or presses it). Laid out by themselves
   // after a pause, each took 1–2 s of the page, and the next turn of the leaf fell into it: the spread blinked
   function vAuto(){if(!isOpen||vars.hidden)return;if(busy||flipping){vAuto.t=setTimeout(vAuto,400);return;}vAsk(false);}
-  let vWant='';const vAsk=(h)=>{if(h!==false)vByHand=true;const key=vars.dataset.key;if(!key||vWant===key)return;if(h===false)vByHand=false;vWant=key;vars.classList.remove('vask');vfill();};
+  let vWant='';const vAsk=(h)=>{if(h!==false)vByHand=true;const key=vars.dataset.key;if(!key||vWant===key)return;if(h===false)vByHand=false;vWant=key;vgrow(()=>vars.classList.remove('vask'));vfill();};
+  /* v400: the frames the press brings come one after another from the top, as the variants come in «Рукопись», and the plate grows to
+     hold them softly meanwhile (they all came at once and the plate jumped to its new height) */
+  function vgrow(apply){const calm=isOpen&&!vars.hidden&&vars.getClientRects().length&&!matchMedia('(prefers-reduced-motion: reduce)').matches;if(!calm){apply();return;}
+    const h0=vars.getBoundingClientRect().height,had=new Set(vrow.querySelectorAll('.bkv'));const vis0=new Set([...had].filter(b=>b.getClientRects().length));apply();vplace();const h1=vars.getBoundingClientRect().height;
+    const fresh=[...vrow.querySelectorAll('.bkv')].filter(b=>!vis0.has(b)&&b.getClientRects().length),st=140,EASE='cubic-bezier(.4,0,.2,1)';
+    fresh.forEach((b,k)=>{try{b.animate([{opacity:0,translate:'0 -10px'},{opacity:1,translate:'0 0'}],{duration:520,delay:80+k*st,easing:EASE,fill:'backwards'});}catch(_){}});
+    if(Math.abs(h1-h0)>1)try{vars.animate([{height:h0+'px',minHeight:'0px'},{height:h1+'px',minHeight:'0px'}],{duration:520+Math.max(0,fresh.length-1)*st,easing:'cubic-bezier(.45,.05,.3,1)'});}catch(_){}}
   /* v300: only on the button «Загрузить другие варианты» (laid out by themselves, or as the hand passed over the plate, they held
      the page as the leaf turned); what was laid out stays for the spread until the book is laid out anew (it was laid out again on
      each return) */
@@ -669,7 +676,7 @@
   const slideDx=side=>geo?side*-(geo.col+geo.air+36):0;
   // v357: in the workshop the menu of compositions comes out from under the book — from its right edge, slowly
   function varsIn(){if(!document.documentElement.classList.contains('vt'))return slideIn(vars,-1,0);if(vars.hidden)return;
-    try{vars.animate([{transform:'translateX(100%)',clipPath:'inset(-40px -40px -40px 100% round 18px)',opacity:0},{opacity:1,offset:.25},{transform:'translateX(0)',clipPath:'inset(-40px -40px -40px 0 round 18px)',opacity:1}],{duration:800,easing:'cubic-bezier(.4,0,.2,1)'});}catch(_){}vlight(380);}
+    try{vars.animate([{transform:'translateX(100%)',clipPath:'inset(-40px -40px -40px 100% round 18px)',opacity:0},{opacity:1,offset:.08},{transform:'translateX(0)',clipPath:'inset(-40px -40px -40px 0 round 18px)',opacity:1}],{duration:800,easing:'cubic-bezier(.4,0,.2,1)'});}catch(_){}vlight(380);}
   function slideIn(el,side,delay){if(!geo||el.hidden)return;try{el.animate([{translate:`${slideDx(side)}px 0px`,opacity:0},{opacity:0,offset:.12},{opacity:1,offset:.6},{translate:'0px 0px',opacity:1}],
     {duration:640,delay:delay||0,easing:'cubic-bezier(.22,.7,.25,1)',fill:'backwards'});}catch(_){}}
   let tucks=[];

@@ -11,7 +11,7 @@
     archive:'<rect x="3.5" y="5" width="17" height="4.5" rx="1"/><path d="M5 9.5v9.5h14V9.5"/><path d="M10 13h4"/>',
     shelf:'<path d="M4.5 4.5h3.5v15H4.5zM9.5 4.5H13v15H9.5z"/><path d="M14.6 5.6l3.3-.9 3.1 14.1-3.3.8z"/><path d="M4.5 8h3.5M9.5 8H13"/>',
     more:'<circle cx="6" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="18" cy="12" r="1.1"/>'};
-  const KEYS=[['write','Писать',-550],['manuscript','Рукопись',-445],['book','Книга',-340],['archive','Архив семьи',340],['shelf','Мои книги',445],['more','Ещё',550]];
+  const KEYS=[['write','Пишу',-550],['manuscript','Раскладываю',-445],['book','Книга',-340],['archive','Архив семьи',340],['shelf','Мои книги',445],['more','Ещё',550]];
   const IN_TOP=60; // the top edge of the window in the mat (the mat: 60 at the sides and top, 96 at the bottom with the signature)
 
   // ——— which screen is open: the old keys know (their glowing key) ———
@@ -101,7 +101,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();/* v382: measured where the stage stands, not where its entry movement carries it (the sheet was re-placed at every frame of its rise: it «looked for its place» in steps) */const ty=parseFloat(String(getComputedStyle(st).translate||'').split(' ')[1])||0;const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-(sr.top-ty))*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261227-v399';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261228-v400';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -336,7 +336,7 @@
   const cascade=()=>{const p=$('.oc-chpick:not(.vt-bkch)');if(!p||p._vt)return;p._vt=1;let was=false;
     new MutationObserver(()=>{const on=p.classList.contains('on');if(!on&&was)p._closedAt=performance.now();if(on&&!was){let i=0;p.querySelectorAll('.cp-row').forEach(r=>{if(r.offsetParent===null)return;try{r.animate([{opacity:0},{opacity:1}],{duration:380,delay:Math.min(i++,16)*38,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'});}catch(_){}});}was=on;}).observe(p,{attributes:true,attributeFilter:['class']});};
   const boot=()=>{document.body.appendChild(frame);document.body.appendChild(bkch);document.body.appendChild(top);{const hm=top.querySelector('.hm');hm.insertBefore(clock,hm.querySelector('.med'));}document.body.appendChild(more);document.body.appendChild(view);putVig();tick();glow();sync();
-    document.body.appendChild(think);setInterval(thinkLoop,200);setInterval(glow,20000);setInterval(tick,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});setInterval(sync,400);/* v399: the screen behind the curtains takes its place the moment they begin to part (it waited for the next 400 ms look: the editor's sheet settled with the curtains already open) */addEventListener('vt-drape-open',()=>{try{sync();}catch(_){}});addEventListener('resize',sync);holdSheet(15000);$('#v35SheetFrame')?.addEventListener('load',()=>holdSheet(6000));cascade();setTimeout(cascade,1500);
+    document.body.appendChild(think);setInterval(thinkLoop,200);setInterval(glow,20000);setInterval(tick,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});setInterval(sync,400);/* v399: the screen behind the curtains takes its place the moment they begin to part (it waited for the next 400 ms look: the editor's sheet settled with the curtains already open) */addEventListener('vt-drape-open',()=>{try{sync();}catch(_){}/* v400: as they part, the key of the screen behind grows a little, its neon flares and it settles */setTimeout(()=>{const k=$('#vtTop .vk.on');if(!k||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const g=getComputedStyle(k).getPropertyValue('--vt-rg').trim(),e='cubic-bezier(.37,0,.63,1)';try{k.animate([{scale:1},{scale:1.13,offset:.35},{scale:1}],{duration:1100,easing:e});if(g)k.animate([{boxShadow:'none'},{boxShadow:g,offset:.3},{boxShadow:'none'}],{duration:1600,easing:e,pseudoElement:'::after'});}catch(_){}},380);});addEventListener('resize',sync);holdSheet(15000);$('#v35SheetFrame')?.addEventListener('load',()=>holdSheet(6000));cascade();setTimeout(cascade,1500);
     // the light stays day: the views are chosen by the person, not by the hour
     try{if(window.OCHERKI_LIGHT?.()!=='day')window.OCHERKI_SET_LIGHT?.('day');}catch(_){}};
   // v354: a lamp is a switch — pressed, the evening comes (the dark view Г: lamps lit, the light round the mat's edge);

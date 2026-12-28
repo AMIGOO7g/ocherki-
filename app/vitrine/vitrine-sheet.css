@@ -49,6 +49,8 @@ html.vtf body .sheet.ghost.is-pulling::after{display:none!important}
 #activeSheet .paper>:is(.oc-cam,.vt-tl) svg{width:16px!important;height:16px!important;flex:none;fill:none;stroke:currentColor;stroke-width:1.5}
 #activeSheet .paper>:is(.oc-cam,.vt-tl):hover{background:#EFE9DD}
 #activeSheet .paper>.vt-tl.on{background:#173A2B;color:#F3EEE4!important;border-color:#173A2B!important}
+/* v400: their old places at the sheet's top are empty — the microphone and «Aa» stood there still, twice with the row below (they stay for the row to press) */
+.topbar :is(#voiceBtn,#textBtn){visibility:hidden!important;pointer-events:none!important}
 #activeSheet .paper>.vt-tl.mic::after{content:'голос'}
 #activeSheet .paper>.vt-tl.fn::after{content:'пояснение'}
 #activeSheet .paper>.vt-tl.aa::after{content:'шрифт'}

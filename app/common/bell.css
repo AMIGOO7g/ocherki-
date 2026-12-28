@@ -1,5 +1,5 @@
 /* v293 — the balloon with the notes (see bell.js) */
-.oc-ball-cv{position:fixed;right:0;top:0;width:320px;height:100vh;z-index:2147483140;pointer-events:none}
+.oc-ball-cv{position:fixed;right:0;top:0;width:320px;height:100vh;z-index:2147483140;pointer-events:none;transition:filter .45s ease}
 /* v294: the whole drawing swings a little about the balloon's top, on the compositor — it goes on while the page is busy (it stood still) */
 .oc-ball-cv{transform-origin:calc(100% - 45px) 4px;animation:ocBallSway 4.6s ease-in-out infinite alternate;will-change:transform}
 @keyframes ocBallSway{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg)}}

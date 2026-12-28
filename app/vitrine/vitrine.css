@@ -400,6 +400,7 @@ html.vt .hy-th .hy-tr{box-shadow:6px 12px 18px -6px rgba(70,45,20,.35)!important
 html.vt .rk-hy .hy-th.cur:not(.hy-new){outline:0}
 html.vt .rk-hy .hy-th:not(.hy-tgt)::after,html.vt .rk-hy .hy-th::before{content:"";position:absolute;inset:-6px;border-radius:4px;pointer-events:none;border:2px solid var(--vt-rc);box-shadow:var(--vt-rg);opacity:0;transition:opacity .45s ease}
 html.vt .rk-hy .hy-th.cur:not(.hy-new):not(.hy-tgt)::after,html.vt .rk-hy .hy-th.hy-lit:not(.hy-tgt)::after,html.vt .rk-hy .hy-th.hy-blank:not(.hy-tgt)::after{opacity:1}/* v396: an empty new sheet keeps its neon while it is empty (it lit, then went out and was lost) */
+html.vt .rk-hy .hy-th.hy-pulse:not(.hy-tgt)::after{animation:hyPulse 2.6s cubic-bezier(.37,0,.63,1) 4}@keyframes hyPulse{0%,100%{opacity:1}50%{opacity:.18}}
 html.vt .rk-hy .hy-th::before{border-color:var(--vt-rc);box-shadow:var(--vt-rg),inset 0 0 0 .6px var(--vt-rc);z-index:1;transition:opacity 1.4s cubic-bezier(.37,0,.63,1)}
 html.vt .rk-hy .hy-th.hy-here::before{opacity:1;transition-duration:.35s}
 html.vt[data-vt="g"] .hy-th .hy-tl,html.vt[data-vt="g"] .hy-th .hy-tr{box-shadow:0 12px 20px -6px rgba(0,0,0,.55)!important}

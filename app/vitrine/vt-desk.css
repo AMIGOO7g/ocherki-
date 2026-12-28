@@ -74,7 +74,8 @@ html.vt[data-vt="g"] :is(.bk-girl,.bk-kite) img{filter:brightness(0) invert(.94)
 
 /* ——— «Книга»: the menu of compositions on the left slides out smoothly when the spread has others (it was put in at once) ——— */
 /* v357: the menu of compositions comes out from under the book (from its right edge, the book's side), slowly, and goes back the same way */
-html.vt body .bk-board .bk-vars{clip-path:inset(-40px -40px -40px 0 round 18px);transition:clip-path .8s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.4,0,.2,1),opacity .35s ease,visibility 0s,background-color .8s,border-color .8s,box-shadow .8s}
+/* v400: it comes out from under the book already lit, its light with it (it faded in as it came: its left part dim, then lighting) */
+html.vt body .bk-board .bk-vars{clip-path:inset(-40px -40px -40px 0 round 18px);transition:clip-path .8s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.4,0,.2,1),opacity .1s ease,visibility 0s,background-color .8s,border-color .8s,box-shadow .8s}
 html.vt body .bk-board .bk-vars.empty{opacity:0;transform:translateX(100%);clip-path:inset(-40px -40px -40px 100% round 18px);visibility:hidden;pointer-events:none;transition:clip-path .6s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.4,0,.2,1),opacity .3s ease .3s,visibility 0s linear .6s}
 
 /* ——— the evening (Г) light ——— */
@@ -191,6 +192,8 @@ html.vt.vt .oc-chpick.oc-chpick,html.vt.vt .oc-chpick.oc-chpick.on,html.vt .vt-b
 html.vt-menu .vt-mveil{opacity:1}
 html[data-vt="g"] .vt-mveil{background:rgba(0,0,0,.34)}
 html.vt-menu .shell>*:not(.oc-chpick):not(.vt-bkch):not(.vt-mveil),html.vt-menu body>:is(#vtTop,#vtFrame,.vt-ledo,.vt-ledbox){filter:blur(3px);transition:filter .45s ease}
+/* v400: the book, its little spreads, the plates and the balloon go into the blur with the rest under a menu or a card (they live outside the shell and stayed sharp); their own transitions carry the filter both ways */
+html.vt:is(.vt-nv,.vt-menu) body>:is(.rk-board,.bk-board,.oc-ball-cv,.bkv-kite,.vt-full){filter:blur(3px)}
 /* by day a cream board with the double green line, in the evening a green one with the plates' light at its rim */
 html.vt:not([data-vt="g"]) :is(.oc-chpick,.vt-bkch){--vt-pan:#FBF8F1;--vt-panb:#173A2B;--vt-panink:#173A2B;--vt-sep:rgba(23,58,43,.14)}
 html.vt:not([data-vt="g"]).vt .oc-chpick.oc-chpick::before,html.vt:not([data-vt="g"]) .vt-bkch.vt-bkch::before{color:#173A2B!important}
@@ -966,6 +969,10 @@ html.vt .bk-girl.pdf.vt-gl span{font-size:17px!important;white-space:nowrap}
 #vtStart .vs-c{position:relative}
 #vtStart .vs-enter{all:unset;position:fixed;left:50%;top:50%;translate:-50% -50%;cursor:pointer;box-sizing:border-box;min-width:260px;height:56px;padding:0 30px;border-radius:28px;text-align:center;font:500 19px/56px 'OcTenor','Manrope',sans-serif;color:#FCFDF6;white-space:nowrap;box-shadow:0 0 0 1.5px rgba(252,253,246,.5);opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s linear .9s,box-shadow .45s ease}
 #vtStart.gate.gon .vs-enter{opacity:1;visibility:visible;transition:opacity 1.2s ease .5s,visibility 0s,box-shadow .45s ease}
+/* v400: it breathes our neon softly while it waits to be pressed (a glow of its own under the hover's, so nothing jumps when the hand comes) */
+#vtStart .vs-enter::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 1.5px rgba(252,253,246,.55),0 0 12px 2px rgba(220,240,228,.36),0 0 30px 5px rgba(220,240,228,.15);opacity:0}
+#vtStart.gate.gon .vs-enter::before{animation:vsBreath 2.8s cubic-bezier(.37,0,.63,1) 1.8s infinite}
+@keyframes vsBreath{0%,100%{opacity:0}50%{opacity:1}}
 #vtStart .vs-enter:hover,#vtStart .vs-enter:focus-visible{outline:none;box-shadow:0 0 0 1.5px rgba(252,253,246,.97),0 0 14px 2px rgba(220,240,228,.45),0 0 34px 6px rgba(220,240,228,.2)}
 #vtStart.gate .vs-nm,#vtStart.gate .vs-ln{opacity:0!important}
 /* «Очерки жизни» right under the name in the logo, a thin line under it, the greeting's two lines closer */

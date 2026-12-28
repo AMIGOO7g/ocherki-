@@ -120,14 +120,17 @@
   function ledHole(e,on){const b=ledBox();if(!on){b.style.clipPath='';return;}const sp=e.matches('.bk-board .bk-vars')&&document.querySelector('.bk-board .bk-spread');if(!sp){b.style.clipPath='';return;}
     const r=sp.getBoundingClientRect(),L=Math.round(r.left),T=Math.round(r.top),R=Math.round(r.right),B=Math.round(r.bottom);
     b.style.clipPath=`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${L}px ${T}px,${R}px ${T}px,${R}px ${B}px,${L}px ${B}px,${L}px ${T}px)`;}
-  function ledSlide(e,o){const tr=e.getAnimations().filter(a=>a.playState==='running'&&/^(transform|clip-path)$/.test(a.transitionProperty||''));
-    if(!tr.some(a=>a.transitionProperty==='transform'))return false;if(o._mv&&tr.every(a=>o._mv.has(a)))return true;
-    const cs=getComputedStyle(e),m=new DOMMatrixReadOnly(cs.transform==='none'?undefined:cs.transform),r=e.getBoundingClientRect();
+  /* v400: a plate moved by a script's own motion (the compositions' plate sliding out in «Книга») takes its light with it, lit, as one
+     moved by a transition does (the light stood where the plate would stop and came on only after it: its left part dark, then lighting) */
+  const LEDP=['transform','clipPath','translate'],kfOf=a=>{try{return a.effect?.getKeyframes?.()||[];}catch(_){return [];}};
+  function ledSlide(e,o){const tr=e.getAnimations().filter(a=>a.playState==='running'&&(a.transitionProperty?/^(transform|clip-path)$/.test(a.transitionProperty):kfOf(a).some(k=>LEDP.some(p=>p in k))));
+    if(!tr.some(a=>a.transitionProperty?a.transitionProperty==='transform':kfOf(a).some(k=>'transform' in k||'translate' in k)))return false;if(o._mv&&tr.every(a=>o._mv.has(a)))return true;
+    const cs=getComputedStyle(e),m=new DOMMatrixReadOnly(cs.transform==='none'?undefined:cs.transform),tl=cs.translate&&cs.translate!=='none'?cs.translate.split(' ').map(parseFloat):[0,0],r0=e.getBoundingClientRect(),r={left:r0.left-(tl[0]||0),top:r0.top-(tl[1]||0),width:r0.width,height:r0.height};
     o.getAnimations().forEach(a=>a.cancel());o._mv=new WeakSet(tr);o._k='';ledHole(e,true);
-    const opT=e.getAnimations().find(a=>a.transitionProperty==='opacity'),fin=opT?+(opT.effect.getKeyframes().slice(-1)[0]?.opacity??cs.opacity):+cs.opacity,op=(e.parentElement?effOp(e.parentElement):1)*fin;
+    const opT=e.getAnimations().find(a=>a.transitionProperty==='opacity'),opW=tr.find(a=>!a.transitionProperty&&kfOf(a).some(k=>'opacity' in k)),fin=opT?+(opT.effect.getKeyframes().slice(-1)[0]?.opacity??cs.opacity):opW?+(kfOf(opW).slice(-1)[0]?.opacity??1):+cs.opacity,op=(e.parentElement?effOp(e.parentElement):1)*fin;
     /* its light fades as the plate fades, in the same time (it took 1.6 s: a ring stood where the plate had gone) */if(opT){const t=opT.effect.getTiming();o.style.setProperty('transition-duration',t.duration+'ms','important');o.style.setProperty('transition-delay',Math.max(0,t.delay-(opT.currentTime||0))+'ms','important');}
     Object.assign(o.style,{left:Math.round(r.left-m.m41)+'px',top:Math.round(r.top-m.m42)+'px',width:Math.round(r.width/(m.a||1))+'px',height:Math.round(r.height/(m.d||1))+'px',borderRadius:cs.borderTopLeftRadius,opacity:Math.max(0,Math.min(1,op)).toFixed(2)});
-    tr.forEach(a=>{const pr=a.transitionProperty==='clip-path'?'clipPath':'transform';const kf=a.effect.getKeyframes().map(k=>({offset:k.offset,easing:k.easing,[pr]:k[pr]}));const t=a.effect.getTiming();
+    tr.forEach(a=>{const pr=a.transitionProperty?[a.transitionProperty==='clip-path'?'clipPath':'transform']:[...LEDP,'opacity'];const kf=kfOf(a).map(k=>{const f={offset:k.offset,easing:k.easing};pr.forEach(p=>{if(p in k)f[p]=k[p];});return f;});const t=a.effect.getTiming();
       try{const b=o.animate(kf,{duration:t.duration,delay:t.delay,easing:t.easing});b.currentTime=a.currentTime;b.onfinish=()=>{o._k='';o._mv=null;ledHole(e,false);o.style.removeProperty('transition-duration');o.style.removeProperty('transition-delay');dirty=true;ask();};}catch(_){}});
     hot=Math.max(hot,performance.now()+200);return true;}
   function ledRings(){if(H.dataset.vt!=='g'){document.querySelectorAll('.vt-ledo').forEach(e=>{e.style.opacity='0';e._k='';});return;}

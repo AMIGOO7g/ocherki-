@@ -5,7 +5,7 @@
 @property --sc{syntax:'<number>';inherits:true;initial-value:1}
 .rk-board{position:fixed;inset:0;z-index:2147483080;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s;
   font-family:'CormorantCy',Georgia,serif;color:#3a2614}
-html.rk-shown .rk-board{opacity:1;visibility:visible;transition:opacity .3s ease}
+html.rk-shown .rk-board{opacity:1;visibility:visible;transition:opacity .3s ease,filter .45s ease}
 .rk-board button{all:unset;cursor:pointer}
 /* the desk's own sheet and clean stack are put away while the middle sheet and the pile lie over them (they come back first on
    the way out); «Так ляжет» goes aside (rukopis.js), the clock and the signature stay */

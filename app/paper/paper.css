@@ -6,10 +6,12 @@ html.sh-is-night{--pp-glow:255,160,80;--pp-gmax:.7}
 .pp-cv.pp-gl{z-index:2147483201}
 .pp-back{position:fixed;z-index:2147483210;opacity:0;pointer-events:none;transition:opacity .5s ease}
 .pp-back.on{opacity:1;pointer-events:auto}
-.pp-back button{position:relative;overflow:hidden;font:15px/1 'CormorantCy',Georgia,serif;border:0;border-radius:16px;padding:8px 14px 9px;cursor:pointer;color:#3a250e;
-  background:linear-gradient(160deg,var(--pp-b1),var(--pp-b2) 60%,#b48242);box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5);white-space:nowrap}
-.pp-back button:hover{filter:brightness(1.06)}
-.pp-back .bar{position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:1px;background:rgba(58,37,14,.45);transform-origin:left}
+/* v400: «вернуть» in the constructor's own key look — paper, a dark-green line, graphite words (it was a golden brass plate) */
+.pp-back button{position:relative;overflow:hidden;font:400 15px/1 'OcTenor','PTSerifCy','PT Serif',sans-serif;border:1px solid var(--vt-keyb,rgba(23,58,43,.75));border-radius:18px;padding:9px 18px 10px;cursor:pointer;color:var(--vt-ink,#22332b);
+  background:var(--vt-key,#F7F3EB);box-shadow:var(--vt-sh,4px 6px 10px rgba(60,40,10,.18));white-space:nowrap;transition:box-shadow .45s ease}
+.pp-back button:hover{box-shadow:0 0 0 1px var(--vt-keyb,rgba(23,58,43,.75)),var(--vt-sh,4px 6px 10px rgba(60,40,10,.18))}
+.pp-back .bar{position:absolute;left:14px;right:14px;bottom:4px;height:1.5px;border-radius:1px;background:currentColor;opacity:.45;transform-origin:left}
+html[data-vt="g"] .pp-back button{background:rgba(8,22,14,.72);border-color:rgba(239,232,217,.55);color:#EFE8D9}
 .pp-timer{position:fixed;z-index:2147483205;pointer-events:none;opacity:0;transition:opacity .5s}
 .pp-timer.on{opacity:1}
 .pp-timer circle{fill:none;stroke:rgba(var(--pp-glow),.85);stroke-width:2.5;stroke-linecap:round}
