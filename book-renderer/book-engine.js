@@ -713,7 +713,10 @@
     const rawChapters = sections.filter(section => section.type === 'chapter');
     const chapters = rawChapters.map((section, chapterIndex) => {
       // v313: a «Часть» sheet inside a chapter carries no text of the chapter — it opens a part spread where the next sheet begins
-      const allPages = (section.pages || []).filter(page => page && page.included !== false);
+      // v403: the pale sample of a sheet nobody wrote on is never printed (its photographs are)
+      const untouchedSample = page => page.sample === true && !page.userEdited;
+      const allPages = (section.pages || []).filter(page => page && page.included !== false && !(untouchedSample(page) && !(page.photos || []).length))
+        .map(page => untouchedSample(page) ? Object.assign({}, page, { text: '', semanticHtml: '' }) : page);
       const pages = allPages.filter(page => page.type !== 'part');
       const first = pages[0] || {};
       let end = 0, previousText='', previousLabel=cleanTitle(first.episode||'',''), runIndex=0;
@@ -1130,11 +1133,19 @@
       const heroIndex = pinned>=0 ? pinned : firstPageIndex!=null ? firstPageIndex : chapter.photos.findIndex(photo=>openingFits(photo,1.05));
       /* v332: the opening the author left without a photograph stays without one (no other photo is pulled onto it) */const openBare=chapter.pages?.[0]?.noPhotoOpen===true&&pinned<0;
       const photoIndex = openBare ? -1 : heroIndex >= 0 ? heroIndex : chapter.photos.findIndex(photo=>heroEligible(photo)&&!isPortraitHero(photo));
-      const openingQuote = String(chapter.first.quote || chapter.first.pullQuote || chapter.title);
+      // v403: with no quote of the author's, a phrase of the chapter's own text stands on the opening (it was the chapter's name —
+      // the page looked empty); a very short chapter (a few lines) without a photograph opens on a quiet blank page instead
+      const textPhrase = (() => { const all = []; for (const item of new Intl.Segmenter('ru', { granularity: 'sentence' }).segment(String(chapter.text || '').slice(0, 4000))) {
+        const sentence = item.segment.trim(), n = wordCount(sentence); if (n >= 6 && n <= 24 && /^[\p{Lu}«]/u.test(sentence) && /[.!?…»]$/u.test(sentence)) all.push({ sentence, n }); }
+        return (all.find(item => item.n >= 9 && item.n <= 18) || all[0])?.sentence || ''; })();
+      const authorQuote = String(chapter.first.quote || chapter.first.pullQuote || '').trim();
+      const openingQuote = authorQuote || textPhrase || chapter.title;
+      const tinyChapter = !authorQuote && wordCount(chapter.text) <= 60;
       const left = photoIndex >= 0
         ? P('chapter',{layout:'chapter-photo',master:'D01-CHAPTER-PHOTO',sectionId:chapter.sectionId,source:chapter,photoIndex,chapterNo:chapterNoOf(chapter.sectionId),title:chapter.title})
         : chapter.openingLeftVariant==='initial'
           ? P('chapter-initial',{layout:'chapter-initial',master:'D01-CHAPTER-INITIAL',sectionId:chapter.sectionId,source:chapter,initialLetter:chapter.title,initialText:chapter.openingInitialText||openingQuote,quote:openingQuote})
+          : tinyChapter ? P('blank',{meta:bookMeta,sectionId:chapter.sectionId})
           : P('quote',{layout:'quote',master:'D01-QUOTE',sectionId:chapter.sectionId,source:chapter,quote:openingQuote,quoteTone:'light'});
       const usedPhotoIndices=new Set(),usedPhotoSources=new Set();
       if(photoIndex>=0){usedPhotoIndices.add(photoIndex);usedPhotoSources.add(photoKey(chapter.photos[photoIndex]));}
@@ -1240,8 +1251,11 @@
           dateWatermark:input.dateWatermark||input.eraDate||''
         });
         if(['important','important-margin'].includes(rhythm)){
-          // v128: three handwritten lines a page at least; the director gives each chapter its own measure (3, 4 or 5).
-          page.handwrittenCount=rhythm==='important-margin'?3:[3,4,5,3,4][index%5];
+          // v403 (the author): handwritten sentences are many or none — seven on a spread of text (four on the left page, three on
+          // the right), five on a page that faces a photograph or a quote; always an odd number on the spread (it was 3–5 a page,
+          // one page in the spread only)
+          const hwSide=extra.rhythmSide||side;
+          page.handwrittenCount=hwSide==='left'?4:hwSide==='right'&&rhythm==='important-margin'?3:5;
           page.accentZone=accentZones[accentBeat%accentZones.length];
           page.accentColumn=accentBeat%2===0?'right':'left';
           accentBeat++;
@@ -1255,7 +1269,7 @@
       // an empty page: it is left out and its photos close the chapter.
       // v327: the second spread is always there — with no words left after the opening page its left page is a quote
       if(!fixedText.text&&ctxPhoto&&(secondaryPhoto||ctxNote)){
-        const q=String(fixedInput.quote||fixedInput.pullQuote||chapter.first.quote||chapter.first.pullQuote||chapter.title||'').trim();
+        const q=String(fixedInput.quote||fixedInput.pullQuote||chapter.first.quote||chapter.first.pullQuote||textPhrase||chapter.title||'').trim();
         if(q)fixedText=P('quote',{layout:'quote',master:'D01-QUOTE',sectionId:chapter.sectionId,source:chapter,quote:q,quoteTone:'light',ctxQuoteFill:true});
       }
       const detail=(fixedText.text||fixedText.ctxQuoteFill)&&ctxPhoto&&(secondaryPhoto||ctxNote)?P('ctx-detail-sq',{

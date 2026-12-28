@@ -116,6 +116,14 @@ const initialParas=[
 ];
 
 
+/* v403 «Впиши»: every sheet the author adds to a chapter comes with its own pale sample (it went only with a new chapter); it goes
+   at the first letter and is never printed */
+const SHEET_SAMPLES={
+  episode:[`Эпизод — это один случай из жизни: переезд, свадьба, первая работа, лето у бабушки. Вспомните, с чего всё началось.`,
+    `Расскажите, кто был рядом, что запомнилось больше всего — запах, слово, вещь. Из таких подробностей и складывается живая история.`],
+  page:[`Здесь рассказ продолжается. Пишите так, как рассказали бы за семейным столом, — просто и подробно.`,
+    `Если к этому месту есть фотография, положите её на этот лист: в книге она встанет рядом с этими строками.`]
+};
 const AUTO_PAGE_SAMPLES={
   about:'Эта книга не претендует на полную точность: в ней собраны рассказы родных и очевидцев, письма и семейные фотографии. Память у каждого своя, и в этом её ценность.',
   title:`Очерки жизни
@@ -846,6 +854,8 @@ function textFromEditor(){
       return title+(no?' ................................ '+no:'');
     }).filter(Boolean).join('\n');
   }
+  // v403: a sheet still showing only its pale sample keeps the sample (leaving the sheet wrote it back empty)
+  {const cp=currentPage();if(cp?.sample===true&&String(cp.text||'').startsWith(SAMPLE_PREFIX)&&editor.querySelector('[data-sample]')&&![...editor.children].some(node=>!node.hasAttribute?.('data-sample')&&String(node.textContent||'').trim()))return String(cp.text);}
   if(window.OcherkiEditorSourceBridge) return window.OcherkiEditorSourceBridge.semanticText(editor);
   const blocks=[...editor.children].map(node=>String(node.textContent||'').replace(/\u00ad/g,'').trim()).filter(Boolean);
   if(blocks.length) return blocks.join('\n\n');
@@ -2224,7 +2234,9 @@ function addPage(){
   writeEditorToPage();
   const sec=currentSection();
   const at=sec.active+1;
-  sec.pages.splice(at,0,makeSiblingPage(currentPage(),true,{userCreated:true}));
+  const np=makeSiblingPage(currentPage(),true,{userCreated:true});
+  if(sec.type==='chapter'&&np.type!=='document'){np.sample=true;np.text=SAMPLE_PREFIX+'\n\n'+SHEET_SAMPLES.page.join('\n\n');}
+  sec.pages.splice(at,0,np);
   render();
   animatePageChange(at);
   caretInNewSheet();
@@ -2861,7 +2873,7 @@ function addEpisode(opts){
   const uid='page_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
   // v212: an episode taken from the desk's stack is born with its name and its «когда · где» (they were written in after it)
   const nm=String(opts?.title||'').trim()||'Новый эпизод',wh=[String(opts?.when||'').trim(),String(opts?.where||'').trim()];
-  sec.pages.splice(at,0,{uid,id:uid,type:'text',title:nm,episode:`Эпизод ${next}. ${nm}`,text:'',photos:[],photoOffset:0,dropCapPreference:'auto',isEpisodeStart:true,included:true,userCreated:true,
+  sec.pages.splice(at,0,{uid,id:uid,type:'text',title:nm,episode:`Эпизод ${next}. ${nm}`,sample:true,text:SAMPLE_PREFIX+'\n\n'+SHEET_SAMPLES.episode.join('\n\n'),photos:[],photoOffset:0,dropCapPreference:'auto',isEpisodeStart:true,included:true,userCreated:true,
     ...(wh[0]?{episodeWhen:wh[0]}:{}),...(wh[1]?{episodeWhere:wh[1]}:{}),...(wh[0]||wh[1]?{episodeLine:wh.filter(Boolean).join(' · ')}:{})});
   sec.included=true;
   sec.active=at;renumberEpisodes(sec);

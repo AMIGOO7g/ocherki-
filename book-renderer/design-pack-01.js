@@ -1679,9 +1679,9 @@
         const bands=[.2,.5,.8],firstBand=Math.max(0,['top','middle','bottom'].indexOf(targetZone)),secondBand=(firstBand+1+((seed>>4)&1))%3;
         const jitter=shift=>((seed>>shift)%1000)/1000*.16-.08;
         const ratios=[bands[firstBand]+jitter(6),bands[secondBand]+jitter(16)];
-        // v128: a page carries at least three handwritten lines (the director gives some chapters more):
+        // v128: a page carries at least three handwritten lines; v403: up to five a page (seven on a spread) —
         // the phrases share the two columns and stand at different heights.
-        const total=Math.max(2,Math.min(6,Number(page.handwrittenCount)||2)),perColumn=[Math.ceil(total/2),Math.floor(total/2)];
+        const total=Math.max(2,Math.min(5,Number(page.handwrittenCount)||2)),perColumn=[Math.ceil(total/2),Math.floor(total/2)];
         const spread=(count,offset)=>count<=1?[ratios[offset]]:Array.from({length:count},(_,k)=>Math.min(.9,Math.max(.1,(k+(offset?.75:.35))/count+jitter(6+k*5+offset*3)*.5)));
         for(const index of columns){
           const text=cells[index]||'',zones=manual?[targetZone]:spread(perColumn[columns.indexOf(index)],columns.indexOf(index));
