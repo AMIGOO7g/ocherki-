@@ -1110,13 +1110,15 @@
       const at=cur;cpSync();
       const lay=res=>{if(n0!==cpN||!cpOpen||cpAt!==at)return;cp.classList.remove('busy');kitePlace(false);cpSay.textContent='';cp.classList.remove('said');
         if(!res.n){cpSay.textContent='других композиций у этого разворота нет';cp.classList.add('said');setTimeout(()=>{if(n0===cpN&&cpOpen)cpClose();},1600);return;}
-        const list=[{id:c.now,label:''},...res.vars];cpIn.innerHTML=list.map(x=>cpCard(x.id,x.label,x.id===c.now)).join('');
-        const t=BKo()?.thumb?.(cur),b0=cpIn.querySelector('.hy-cv.now');if(t&&b0){const tt=t.single&&!t.right&&t.left?{...t,left:'',right:t.left}:t;cpMini(b0,tt);}
-        cpIn.querySelectorAll('.hy-cv').forEach((b,k)=>{/* v386: they light up one after another, softly (all came at once) */b.animate([{opacity:0},{opacity:1}],{duration:700,delay:80+k*160,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});
+        /* v401: the present one, already standing, stays as it is — only the others come (it was laid anew with them and blinked) */
+        const keep=cpIn.dataset.n===String(n0)?cpIn.querySelector('.hy-cv.now'):null;if(keep){[...cpIn.children].forEach(x=>{if(x!==keep)x.remove();});keep.insertAdjacentHTML('afterend',res.vars.map(x=>cpCard(x.id,x.label,false)).join(''));}
+        else{const list=[{id:c.now,label:''},...res.vars];cpIn.innerHTML=list.map(x=>cpCard(x.id,x.label,x.id===c.now)).join('');
+          const t=BKo()?.thumb?.(cur),b0=cpIn.querySelector('.hy-cv.now');if(t&&b0){const tt=t.single&&!t.right&&t.left?{...t,left:'',right:t.left}:t;cpMini(b0,tt);}}
+        cpIn.querySelectorAll('.hy-cv').forEach((b,k)=>{/* v386: they light up one after another, softly (all came at once) */if(b!==keep)b.animate([{opacity:0},{opacity:1}],{duration:700,delay:80+(keep?k-1:k)*160,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});
           /* v332: each card comes with its picture already in it (empty striped cards stood first) */const v=res.vars[k-1];if(v)cpMini(b,{...v.mini,single:v.single});});
         cpArrows();};
       if(cpKnown.has(cpKey(at)))lay(cpKnown.get(cpKey(at)));
-      else{/* v332: no empty cards while the variants are sought — the present one and the boy with the kite */cpIn.innerHTML=cpCard(c.now,'',true);
+      else{/* v332: no empty cards while the variants are sought — the present one and the boy with the kite */cpIn.innerHTML=cpCard(c.now,'',true);cpIn.dataset.n=String(n0);
         const t=BKo()?.thumb?.(cur),b0=cpIn.querySelector('.hy-cv.now');if(t&&b0)cpMini(b0,t);cp.classList.add('busy');setTimeout(()=>{if(n0===cpN&&cpOpen)kitePlace(true);},200);
         clearTimeout(cpProbeT);cpProbeRun(at,res=>setTimeout(()=>lay(res),cpIn.querySelector('.hy-cv.ph')?250:0));}}
     /* v328: more than four — arrows at the plate's ends move along by one */

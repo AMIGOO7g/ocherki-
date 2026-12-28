@@ -643,9 +643,9 @@ html.sh-shell.sh-is-night .rk-hy .hy-adv p{color:#f0dfc0}
 .rk-hy .hy-fold{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:var(--fg,14px);transform-origin:50% 0;z-index:6;pointer-events:none;visibility:hidden;transition:visibility 0s linear .7s}
 .rk-hy .hy-fold.on{visibility:visible;pointer-events:auto;transition-delay:0s}
 .rk-hy .hy-fold .hy-kc{opacity:0;translate:0 -26px;scale:.94;transition:opacity .34s cubic-bezier(.37,0,.63,1),translate .4s cubic-bezier(.4,0,.6,1),scale .4s cubic-bezier(.4,0,.6,1)}/* v398: gathered up quickly, the last first */
-.rk-hy .hy-fold.on .hy-kc{opacity:1;translate:0 0;scale:1;transition:opacity .8s cubic-bezier(.37,0,.63,1),translate 1s cubic-bezier(.22,.75,.25,1),scale 1s cubic-bezier(.22,.75,.25,1)}/* v396: laid out unhurried, one after another */
+.rk-hy .hy-fold.on .hy-kc{opacity:1;translate:0 0;scale:1;transition:opacity .45s cubic-bezier(.37,0,.63,1),translate .55s cubic-bezier(.22,.75,.25,1),scale .55s cubic-bezier(.22,.75,.25,1)}/* v396: laid out one after another; v401: about twice as quick (it was 1.7 s to the last) */
 /* one after another, as the variants come; going, the last goes first */
-.rk-hy .hy-fold.on .hy-kc:nth-child(1){transition-delay:.1s}.rk-hy .hy-fold.on .hy-kc:nth-child(2){transition-delay:.26s}.rk-hy .hy-fold.on .hy-kc:nth-child(3){transition-delay:.42s}.rk-hy .hy-fold.on .hy-kc:nth-child(4){transition-delay:.58s}.rk-hy .hy-fold.on .hy-kc:nth-child(5){transition-delay:.74s}
+.rk-hy .hy-fold.on .hy-kc:nth-child(1){transition-delay:.05s}.rk-hy .hy-fold.on .hy-kc:nth-child(2){transition-delay:.13s}.rk-hy .hy-fold.on .hy-kc:nth-child(3){transition-delay:.21s}.rk-hy .hy-fold.on .hy-kc:nth-child(4){transition-delay:.29s}.rk-hy .hy-fold.on .hy-kc:nth-child(5){transition-delay:.37s}
 .rk-hy .hy-fold:not(.on) .hy-kc:nth-child(4){transition-delay:.05s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(3){transition-delay:.1s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(2){transition-delay:.15s}.rk-hy .hy-fold:not(.on) .hy-kc:nth-child(1){transition-delay:.2s}
 /* while they lie there «назад / вперёд» and «удалить» step aside, and come back after the five are gathered */
 .rk-hy .hy-pl :is(.hy-hist,.hy-keys>.hy-kc[data-a="del"]){transition:opacity .34s cubic-bezier(.37,0,.63,1) .4s}

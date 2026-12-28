@@ -1453,7 +1453,7 @@ html body .oc-barcat .oc-catw.alert .ck-t{animation:ckTailF .9s ease-in-out}
 /* v292: «заменить фото» asked for by a note */
 /* v400: it flares in our neon — dark green by day, white light at night (it was the old orange): a ring of light over it breathes four times */
 .ph .ph-rep.ph-rep-want{position:relative;border-radius:999px}
-.ph .ph-rep.ph-rep-want::before{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;border:1.5px solid var(--vt-rc,#173A2B);box-shadow:var(--vt-rg,0 0 6px rgba(23,58,43,.4));opacity:0;animation:phRepWant 1.3s cubic-bezier(.37,0,.63,1) 4}
+.ph .ph-rep.ph-rep-want::before{content:"";position:absolute;inset:-5px -10px;border-radius:inherit;pointer-events:none;border:1.5px solid var(--vt-rc,#173A2B);box-shadow:var(--vt-rg,0 0 6px rgba(23,58,43,.4));opacity:0;animation:phRepWant 1.3s cubic-bezier(.37,0,.63,1) 4}
 @keyframes phRepWant{0%,100%{opacity:0}50%{opacity:1}}
 /* v297: the clock is not there before the desk comes in (it showed at once, before everything, over the verse) — it comes last */
 html:not(.oc-shown) body .shell .bottom-left.bottom-left.bottom-left.bottom-left .master-clock.master-clock{opacity:0!important}

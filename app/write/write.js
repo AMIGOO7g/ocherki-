@@ -814,7 +814,10 @@
     // without them gives the stack back to the kind it showed before
     const wantPile=()=>{const want=window.__ocPileWant;if(!want)return false;const at=list().findIndex(r=>String(r?.id||'')===String(want));if(at<0)return false;
       window.__ocPileWant=null;idx=at;/* v292: the note said «заменить»: the photograph's card comes up at once, «заменить фото» lit on it */const rep=window.__ocPileRep;window.__ocPileRep=false;
-      setTimeout(()=>{if(rep&&left.classList.contains('ph-sheet')){openTop('rep');return;}top.classList.remove('ws-want');void top.offsetWidth;top.classList.add('ws-want');setTimeout(()=>top.classList.remove('ws-want'),2600);},rep?1100:700);return true;};
+      /* v401: behind the curtains nothing is played: the card flies out once they have parted on «Пишу» (it stood there already when they opened) */
+      const fire=()=>{if(document.documentElement.classList.contains('vt-cu')){addEventListener('vt-drape-open',()=>setTimeout(fire,rep?650:450),{once:true});return;}
+        if(rep&&left.classList.contains('ph-sheet')){openTop('rep');return;}top.classList.remove('ws-want');void top.offsetWidth;top.classList.add('ws-want');setTimeout(()=>top.classList.remove('ws-want'),2600);};
+      setTimeout(fire,rep?1100:700);return true;};
     setInterval(()=>{const o=OC();if(!o?.sheetKey)return;const key=o.sheetKey(),n=list().length;
       try{FW2().document.documentElement.classList.toggle('oc-pile-out',shell.classList.contains('oc-ws'));}catch(_){}
       if(key!==lastKey){const first=!lastKey;lastKey=key;lastN=n;idx=0;

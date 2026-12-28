@@ -490,9 +490,9 @@
   // 5 on a wide one), the arrows leaf the rest
   function vplace(){if(!geo)return;const [pw,ph]=BK()?.size?.()||[1,1],tw=geo.tw,th=Math.round(tw/2*ph/pw),item=th+34;
     // where the column comes near the screen's edge the workshop's name in the corner steps back while the book is open
-    const KITE_H=150,x=geo.left-geo.air-geo.col,hmax=Math.min(Math.max(geo.h,innerHeight-geo.top-150),innerHeight-geo.top-26),fit0=Math.max(1,Math.floor((hmax-150)/item)),fit=hmax-150-fit0*item>=KITE_H||fit0<=3?fit0:fit0-1;/* v290: room at the foot for the boy with the kite — while at least three little spreads stay */H.classList.toggle('bk-edge',x<120);let per=Math.max(1,Math.min(geo.narrow?3:5,fit));/* v296: the boy always has his room inside the plate (on a lower screen one little spread fewer: he stood outside it) */while(per>2&&hmax-150-per*item<KITE_H)per--;PER=per;vars.classList.toggle('kite-room',hmax-150-per*item>=KITE_H);
+    const KITE_H=150,x=geo.left-geo.air-geo.col,hmax=Math.min(Math.min(Math.max(geo.h,innerHeight-geo.top-150),innerHeight-geo.top-26),geo.h)/* v401: the plate is the book's height and never changes; the places are counted inside it (they were counted for the window: the last was cut off and the plate jumped) */,fit0=Math.max(1,Math.floor((hmax-150)/item)),fit=hmax-150-fit0*item>=KITE_H||fit0<=3?fit0:fit0-1;/* v290: room at the foot for the boy with the kite — while at least three little spreads stay */H.classList.toggle('bk-edge',x<120);let per=Math.max(1,Math.min(geo.narrow?3:5,fit));/* v296: the boy always has his room inside the plate (on a lower screen one little spread fewer: he stood outside it) */while(per>2&&hmax-150-per*item<KITE_H)per--;PER=per;vars.classList.toggle('kite-room',hmax-150-per*item>=KITE_H);
     vars.style.setProperty('--tw',tw+'px');vars.style.setProperty('--th',th+'px');
-    Object.assign(vars.style,{left:x+'px',top:geo.top+'px',bottom:'',minHeight:Math.min(hmax,geo.h)+'px'});vars.style.setProperty('width',geo.col+'px','important');}
+    Object.assign(vars.style,{left:x+'px',top:geo.top+'px',bottom:'',minHeight:hmax+'px',height:hmax+'px'});vars.style.setProperty('width',geo.col+'px','important');}
   function vstate(){/* v289: of the spread the plate shows (while a leaf turns it still shows the one it came from: «вернуть как было» went and came back) */const va=vars.dataset.at!==undefined&&vars.dataset.at!==''&&vars.dataset.key?+vars.dataset.at:cur,own=BK()?.own?.(va)||'auto',picking=!!vpick&&vpick!==vnow;vars.classList.toggle('picking',picking);vars.classList.toggle('own',own!=='auto'&&!picking);
     if(!picking)vsay.textContent='';}
   // v287: the frames come at once — «сейчас» and an empty frame for each other composition, with a quiet «подбираю варианты…»; each
@@ -517,7 +517,7 @@
     const fin=()=>{el.remove();const from=vpage*PER,part=vlist.slice(from,from+PER);if(!part.length&&vpage>0){vpage--;vdraw();return;}
       part.forEach((x,k)=>{if(vrow.querySelector(`.bkv[data-id="${CSS.escape(x.id)}"]`))return;const t=document.createElement('div');t.innerHTML=vbtn(x);const b=t.firstChild;vrow.appendChild(b);try{b.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:420,easing:'cubic-bezier(.3,.6,.3,1)'});}catch(_){} });
       vars.classList.toggle('empty',vlist.length<=1&&!!vrow.querySelector('.bkv.now')&&vlist.every(x=>x.id===vnow));vcount();vfromCache();vfill();};
-    try{const a=el.animate([{opacity:1,height:h+'px',marginBottom:mb+'px'},{opacity:0,height:'0px',marginBottom:'0px',offset:1}],{duration:420,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'});a.onfinish=fin;}catch(_){fin();}}
+    /* v401: a repeat was never seen — it closes up unseen */try{const a=el.animate([{opacity:0,height:h+'px',marginBottom:mb+'px'},{opacity:0,height:'0px',marginBottom:'0px',offset:1}],{duration:420,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'});a.onfinish=fin;}catch(_){fin();}}
   function vdraw(){const from=vpage*PER,part=vlist.slice(from,from+PER);vars.classList.toggle('empty',!vlist.length);vars.classList.remove('wait');
     vrow.classList.remove('loading');
     vrow.innerHTML=part.map(vbtn).join('');vcount();
@@ -534,14 +534,9 @@
   // v292: the compositions are laid out only when asked — the hand comes onto their plate (or presses it). Laid out by themselves
   // after a pause, each took 1–2 s of the page, and the next turn of the leaf fell into it: the spread blinked
   function vAuto(){if(!isOpen||vars.hidden)return;if(busy||flipping){vAuto.t=setTimeout(vAuto,400);return;}vAsk(false);}
-  let vWant='';const vAsk=(h)=>{if(h!==false)vByHand=true;const key=vars.dataset.key;if(!key||vWant===key)return;if(h===false)vByHand=false;vWant=key;vgrow(()=>vars.classList.remove('vask'));vfill();};
+  let vWant='';const vAsk=(h)=>{if(h!==false)vByHand=true;const key=vars.dataset.key;if(!key||vWant===key)return;if(h===false)vByHand=false;vWant=key;vars.classList.remove('vask');vfill();};
   /* v400: the frames the press brings come one after another from the top, as the variants come in «Рукопись», and the plate grows to
      hold them softly meanwhile (they all came at once and the plate jumped to its new height) */
-  function vgrow(apply){const calm=isOpen&&!vars.hidden&&vars.getClientRects().length&&!matchMedia('(prefers-reduced-motion: reduce)').matches;if(!calm){apply();return;}
-    const h0=vars.getBoundingClientRect().height,had=new Set(vrow.querySelectorAll('.bkv'));const vis0=new Set([...had].filter(b=>b.getClientRects().length));apply();vplace();const h1=vars.getBoundingClientRect().height;
-    const fresh=[...vrow.querySelectorAll('.bkv')].filter(b=>!vis0.has(b)&&b.getClientRects().length),st=140,EASE='cubic-bezier(.4,0,.2,1)';
-    fresh.forEach((b,k)=>{try{b.animate([{opacity:0,translate:'0 -10px'},{opacity:1,translate:'0 0'}],{duration:520,delay:80+k*st,easing:EASE,fill:'backwards'});}catch(_){}});
-    if(Math.abs(h1-h0)>1)try{vars.animate([{height:h0+'px',minHeight:'0px'},{height:h1+'px',minHeight:'0px'}],{duration:520+Math.max(0,fresh.length-1)*st,easing:'cubic-bezier(.45,.05,.3,1)'});}catch(_){}}
   /* v300: only on the button «Загрузить другие варианты» (laid out by themselves, or as the hand passed over the plate, they held
      the page as the leaf turned); what was laid out stays for the spread until the book is laid out anew (it was laid out again on
      each return) */
@@ -692,6 +687,8 @@
   function photoHome(id){/* v315: the editor's own sheets first (the book may not have been laid out yet: «заменить» went nowhere) */let st=null;try{st=window.OCHERKI_MANUSCRIPT?.structure?.()||null;}catch(_){}st=st||window.__ocherkiLastStructure;if(!id||!st)return null;for(const sec of st.sections||[])for(const pg of sec.pages||[])if((pg.photos||[]).some(ph=>String(ph?.id||'')===String(id)))return {sectionId:sec.id,pageUid:pg.uid||pg.id};
     if(String(id)==='cover'){const sec=(st.sections||[]).find(x=>x.id==='cover'),pg=sec?.pages?.[0];if(pg)return {sectionId:'cover',pageUid:pg.uid||pg.id};}return null;}
   let noteGo=null,notesPg=0;
+  /* v401: a note's way to the editor goes as the keys go — the curtains close and open on «Пишу» (it closed the book straight, the old way) */
+  const toWrite=()=>{const f=window.OCHERKI_SET_MODE;if(f&&document.documentElement.classList.contains('vt'))f('write');else close('write');};
   // v291: one name for each note, shared with the bell (it rings for a new one and lights it here)
   const noteId=r=>String(r.code||'')+':'+String(r.photoId||r.word||r.title||r.sectionId||'');
   function noteLit(id){if(!id||notes.hidden)return false;const n=[...notes.querySelectorAll('.bkn')].find(x=>x.dataset.id===id);if(!n)return false;
@@ -700,11 +697,11 @@
   // what the bell's own plate asks of a note while the book is closed or open: the same as the book's plate does
   function noteDo(a,d){d=d||{};
     if(a==='keep'){const set=okSet();set.add(String(d.p||''));try{localStorage.setItem(okKey,JSON.stringify([...set]));}catch(_){}if(isOpen)syncNotes();return;}
-    const goSheet=g=>{if(!g)return;if(isOpen){noteGo=g;close('write');}else{send({action:'select',sectionId:g.sectionId,pageUid:g.pageUid});window.OCHERKI_MANUSCRIPT?.preset?.(g.pageUid);/* v318: from «Рукопись» the way goes to the editor first (it stayed open over the photo) */if(window.OCHERKI_MANUSCRIPT?.isOpen?.())window.OCHERKI_SET_MODE?.('write');}};
+    const goSheet=g=>{if(!g)return;if(isOpen){noteGo=g;toWrite();}else{send({action:'select',sectionId:g.sectionId,pageUid:g.pageUid});window.OCHERKI_MANUSCRIPT?.preset?.(g.pageUid);/* v318: from «Рукопись» the way goes to the editor first (it stayed open over the photo) */if(window.OCHERKI_MANUSCRIPT?.isOpen?.())window.OCHERKI_SET_MODE?.('write');}};
     if(a==='text'&&d.ph){const home=photoHome(d.ph);if(home){window.__ocPileWant=d.ph;window.__ocPileRep=true;setTimeout(()=>{if(window.__ocPileWant===d.ph)window.__ocPileWant=null;},9000);goSheet(home);return;}}
     if((a==='go'||a==='text')&&d.sec){const sec=(window.__ocherkiLastStructure?.sections||[]).find(x=>x.id===d.sec),pg=sec?.pages?.[0];if(pg){goSheet({sectionId:sec.id,pageUid:pg.uid||pg.id});return;}}
     const s=+d.s;if(!(s>=0))return;
-    if(isOpen){if(s!==cur)turnTo(s);if(a==='text')setTimeout(()=>close('write'),s!==cur?900:0);return;}
+    if(isOpen){if(s!==cur)turnTo(s);if(a==='text')setTimeout(toWrite,s!==cur?900:0);return;}
     if(a==='see'){open();const t0=performance.now();const w=()=>{if(isOpen&&!busy){if(s!==cur)turnTo(s);return;}if(performance.now()-t0<20000)setTimeout(w,250);};setTimeout(w,400);}}
   function syncNotes(){const list=(BK()?.report?.()||[]).filter(r=>!(/^PHOTO_(TOO_SMALL|COULD_BE_BETTER)$/.test(r.code)&&okSet().has(String(r.photoId||''))));const tipsN=(window.__ocherkiBookTips||[]).filter(t=>!okSet().has('tip:'+t.text)).length;
     if(!isOpen||busy||!(list.length||tipsN)||!geo){notes.hidden=true;notes.dataset.h='';return;}
@@ -736,8 +733,8 @@
     if(!b){notes.querySelectorAll('.bkn').forEach(x=>x.classList.toggle('open',x===n&&!x.classList.contains('open')));return;}
     if(b.dataset.a==='keep'){const set=okSet();set.add(b.dataset.p);try{localStorage.setItem(okKey,JSON.stringify([...set]));}catch(_){}syncNotes();return;}
     // v289: «заменить» opens the very sheet that holds the photograph, its stack turned to it and lit (not the spread's own sheet)
-    if(b.dataset.a==='go'&&n.dataset.sec){const sec=(window.__ocherkiLastStructure?.sections||[]).find(x=>x.id===n.dataset.sec),pg=sec?.pages?.[0];if(pg)noteGo={sectionId:sec.id,pageUid:pg.uid||pg.id};close('write');return;}
-    if(b.dataset.a==='text'&&n.dataset.ph){const home=photoHome(n.dataset.ph);if(home){noteGo=home;window.__ocPileWant=n.dataset.ph;window.__ocPileRep=true;setTimeout(()=>{if(window.__ocPileWant===n.dataset.ph)window.__ocPileWant=null;},9000);close('write');return;}}
+    if(b.dataset.a==='go'&&n.dataset.sec){const sec=(window.__ocherkiLastStructure?.sections||[]).find(x=>x.id===n.dataset.sec),pg=sec?.pages?.[0];if(pg)noteGo={sectionId:sec.id,pageUid:pg.uid||pg.id};toWrite();return;}
+    if(b.dataset.a==='text'&&n.dataset.ph){const home=photoHome(n.dataset.ph);if(home){noteGo=home;window.__ocPileWant=n.dataset.ph;window.__ocPileRep=true;setTimeout(()=>{if(window.__ocPileWant===n.dataset.ph)window.__ocPileWant=null;},9000);toWrite();return;}}
     if(s>=0&&s!==cur)turnTo(s);if(b.dataset.a==='text')setTimeout(()=>close('write'),s>=0&&s!==cur?900:0);});
   setInterval(()=>{if(isOpen&&!busy&&!flipping)syncNotes();},1500);
   addEventListener('click',e=>{if(!isOpen)return;const b=e.target.closest?.('.wc .bkc');if(!b){if(!cmenu.hidden&&!cmenu.contains(e.target))cmenu.hidden=true;return;}
