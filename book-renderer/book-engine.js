@@ -717,7 +717,8 @@
       const untouchedSample = page => page.sample === true && !page.userEdited;
       const allPages = (section.pages || []).filter(page => page && page.included !== false && !(untouchedSample(page) && !(page.photos || []).length))
         .map(page => untouchedSample(page) ? Object.assign({}, page, { text: '', semanticHtml: '' }) : page);
-      const pages = allPages.filter(page => page.type !== 'part');
+      // v405: a «Герой» sheet carries no text of the chapter either — it opens the hero's spread where the next sheet begins
+      const pages = allPages.filter(page => page.type !== 'part' && page.type !== 'hero');
       const first = pages[0] || {};
       let end = 0, previousText='', previousLabel=cleanTitle(first.episode||'',''), runIndex=0;
       const chapterName = cleanTitle(section.title || first.title, '');
@@ -750,13 +751,16 @@
       const innerParts = [];
       // v320: a hero's portrait put on a part's sheet belongs to the sheet after the part (the part keeps its own spread)
       const partHeroes = page => { const out = []; for (let q = allPages.indexOf(page) - 1; q >= 0 && allPages[q].type === 'part'; q--) out.unshift(...(allPages[q].photos || []).filter(photo => photo?.portraitHero === true && imageSource(photo))); return out; };
-      allPages.forEach((page, index) => { if (page.type !== 'part') return; const [sign, title, text, top, foot] = String(page.text || '').replace(/\r/g,'').split(/\n{2,}/).map(value => value.trim()).concat(['','','','','']);
+      allPages.forEach((page, index) => { if (page.type !== 'part' && page.type !== 'hero') return; const [sign, title, text, top, foot] = String(page.text || '').replace(/\r/g,'').split(/\n{2,}/).map(value => value.trim()).concat(['','','','','']);
+        /* v405: the hero's fields — name, years, role, a line — and the photograph laid on the sheet as the portrait */
+        const hero = page.type === 'hero' ? { name: sign, years: title, role: text, note: top } : null;
         const photos = (page.photos || []).filter(photo => imageSource(photo) && photo.portraitHero !== true && photo.outOfBook !== true /* v333: taken off to the strip */); /* v320: a hero's portrait goes on to the sheet after the part */
         if (!(sign || title || text || photos.length) || page.sample === true) return;
         const next = allPages.slice(index + 1).find(other => other.type !== 'part' && runs.some(run => run.page === other && run.end > run.start));
         const run = next && runs.find(r => r.page === next);
         /* v314: a part standing last in its chapter is printed at the chapter's end (it was never printed) */
-        if (run && run.start > 0) innerParts.push({ at: run.start, page, sign, title, text, top, foot, photos, allIndex: index }); else if (!next && index > 0) innerParts.push({ at: Number.MAX_SAFE_INTEGER, page, sign, title, text, top, foot, photos }); });
+        if (hero && !(hero.name || hero.years || hero.role || photos.length)) return;
+        if (run && run.start > 0) innerParts.push({ at: run.start, page, sign, title, text, top, foot, photos, hero, allIndex: index }); else if (!next && index > 0) innerParts.push({ at: Number.MAX_SAFE_INTEGER, page, sign, title, text, top, foot, photos, hero }); });
       return {
         sectionId: section.id, sourcePageUid: first.uid, runs, innerParts,
         title: cleanTitle(section.title || first.title, `Глава ${chapterIndex + 1}`),
@@ -1046,7 +1050,9 @@
     // photos the chapters could not hold go to «Фотоальбом» at the end of the book (meta.photoAlbum === false keeps the old closing spreads)
     const albumPhotos=[];
     // dark spreads: more than one a chapter is allowed, but never closer than three spreads to the last one
-    let lastDarkAt=-99;const darkOk=()=>spreads.length-lastDarkAt>3;
+    /* v405 (the author): dark spreads are a pause the book may have often — two light spreads between them are enough (it was
+       three); after four light ones a dark one is laid whenever the photograph allows */
+    let lastDarkAt=-99;const darkOk=()=>spreads.length-lastDarkAt>2,darkDue=()=>spreads.length-lastDarkAt>4;
     // v277: the accents' cycle goes on from chapter to chapter (it began anew in each, and short chapters never reached the
     // margin notes — one note in a book of thirty text pages); a dark page of text takes a margin note every other time
     let bookCycleStep=0,darkNotes=0;
@@ -1292,6 +1298,13 @@
       // P01 — the hero's portrait (the author ticked «Портрет героя»): portrait
       // on the left, a short name/years/role block on the right; variants
       // rotate B → A → C.
+      /* v405: the spread of a «Герой» sheet — the portrait (the sheet's photograph) on the left, or the light page left empty, and the
+         name in hand, the years and the role on the right (light by default) */
+      const heroSpread=pt=>{const uid=pt.page.uid||pt.page.id,h=pt.hero,src={photos:pt.photos,title:''};
+        const shared={sectionId:chapter.sectionId,sourcePageUid:uid,source:src,photoIndex:0,p01Variant:'A',pageFormat:meta.format||'square',title:chapter.title};
+        const left=pt.photos.length?P('p01-portrait',{...shared,layout:'p01-portrait',master:'D01-P01-PORTRAIT'}):P('blank',{meta:bookMeta,sectionId:chapter.sectionId,sourcePageUid:uid});
+        const right=P('p01-text',{...shared,layout:'p01-text',master:'D01-P01-TEXT',heroName:h.name,heroYears:h.years,heroRole:h.role,heroNote:h.note});
+        return {id:`d01_hero_${uid}`,master:'D01-SPREAD-P01',sectionId:chapter.sectionId,left,right,fixedRhythm:true,beat:'p01'};};
       const placePortrait=(photoIndex,nameHint)=>{
         const photo=chapter.photos[photoIndex];
         // The dark variant is only for a portrait whose edges are already
@@ -1494,6 +1507,7 @@
             const src=pos=>Number(chapter.photos[pos]._sourcePageIndex??-1);
             const before=pi<0?[]:usablePhotoIndices.filter(pos=>!usedPhotoIndices.has(pos)&&!usedPhotoSources.has(photoKey(chapter.photos[pos]))&&!chapter.photos[pos]._episodeOpening&&src(pos)>=0&&src(pos)<pi);
             /* v333: by the same rule as before an episode */if(before.length)layBefore(before,null);}
+          if(pt.hero){spreads.push(heroSpread(pt));textSpreadStreak=0;continue;}
           const right=P('part',{master:'D01-PART',sectionId:chapter.sectionId,sourcePageUid:uid,partSign:pt.sign,partTitle:pt.title,partText:pt.text,partTop:pt.top,partFoot:pt.foot,meta:bookMeta});
           const left=pt.photos.length?P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,sourcePageUid:uid,source:{photos:pt.photos,title:''},photoIndex:0,title:''}):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:rest,avoidAccents:usedAccents.slice()});
           spreads.push({id:`d01_ipart_${uid}`,master:'D01-SPREAD-PART',sectionId:chapter.sectionId,left,right});continue;}
@@ -1628,14 +1642,16 @@
           if(keepOrder&&unused.length){const first=unused[0],own=eligible.filter(([candidate])=>beatTakes(candidate,first)&&!['rail','t12','t07'].includes(candidate)||(['panorama','hspread'].includes(candidate)&&spreadable.includes(first)));if(own.length)eligible.splice(0,eligible.length,...own);}
           const beatOptionsByPhoto={};
           unused.forEach(photoPosition=>{const id=chapter.photos[photoPosition]?.id;if(id)beatOptionsByPhoto[id]=beatOptions.filter(candidate=>beatTakes(candidate,photoPosition));});
-          let pick=photoBeatRandom()*eligible.reduce((sum,[,weight])=>sum+weight,0);
+          const darkPool=darkDue()?eligible.filter(([candidate])=>['darkside','darkfade','darkgrad','darkpair'].includes(candidate)):[];
+          const pool=darkPool.length?darkPool:eligible;
+          let pick=photoBeatRandom()*pool.reduce((sum,[,weight])=>sum+weight,0);
           // meta.forcePhotoBeat lets acceptance checks request one beat when it is eligible.
           const forcedQueue=Array.isArray(meta.forcePhotoBeat)?forcedBeatQueue:[meta.forcePhotoBeat];
           // The author's choice from «Сменить композицию» (kept on the photo as
           // layoutPreference) wins whenever that composition fits here.
           const authorChoice=unused.map(photoPosition=>[photoPosition,String(chapter.photos[photoPosition]?.layoutPreference||'')]).map(([photoPosition,choice])=>beatTakes(choice,photoPosition)&&eligible.find(([candidate])=>candidate===choice)).find(Boolean);
           const forced=forcedQueue.map(wanted=>eligible.find(([candidate])=>candidate===wanted)).find(Boolean)||authorChoice||(portraitHeroes.length&&(!unused.length||portraitHeroes[0]<Math.min(...unused))?['p01',0]:null); // v305: the hero's portrait waits its turn in the stack — photos laid before it go first
-          const beat=(forced||eligible.find(([,weight])=>(pick-=weight)<0)||eligible.at(-1)||['single'])[0];
+          const beat=(forced||pool.find(([,weight])=>(pick-=weight)<0)||pool.at(-1)||['single'])[0];
           if(Array.isArray(meta.forcePhotoBeat)&&forcedBeatQueue.includes(beat))forcedBeatQueue.splice(forcedBeatQueue.indexOf(beat),1);
           lastPhotoBeat=beat;recentPhotoBeats=[...recentPhotoBeats,beat].slice(-3);
           if(beat==='p01'){
@@ -1874,6 +1890,7 @@
       balanceChapterEnding();
       /* v314: parts left after the chapter's words (one set last) open their spread here */
       (episodes||[]).filter(item=>item&&item.isPart&&!item.opened).forEach(item=>{item.opened=true;const pt=item.part,uid=pt.page.uid||pt.page.id;
+        if(pt.hero){spreads.push(heroSpread(pt));return;}
         const right=P('part',{master:'D01-PART',sectionId:chapter.sectionId,sourcePageUid:uid,partSign:pt.sign,partTitle:pt.title,partText:pt.text,partTop:pt.top,partFoot:pt.foot,meta:bookMeta});
         const left=pt.photos.length?P('large-photo',{layout:'photo-fullspread',master:'D01-LARGE-PHOTO',sectionId:chapter.sectionId,sourcePageUid:uid,source:{photos:pt.photos,title:''},photoIndex:0,title:''}):P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:chapter.text,avoidAccents:usedAccents.slice()});
         spreads.push({id:`d01_ipart_${uid}`,master:'D01-SPREAD-PART',sectionId:chapter.sectionId,left,right});});

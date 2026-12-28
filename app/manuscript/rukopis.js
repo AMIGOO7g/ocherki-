@@ -591,7 +591,7 @@
        pointing at a spread lights all the spreads of its sheet */
     function sheetName(o){if(!o)return '';const sc=secs().find(x=>x.id===o.sectionId),pages=sc?.pages||[],k=pages.findIndex(q=>(q.uid||q.id)===o.pageUid),g=pages[k];if(!g)return '';
       const cut=t=>{t=String(t||'').replace(/^\s*(Эпизод|Глава)\s*\d+[.:]?\s*/iu,'').replace(/^["«]|["»]$/g,'').trim();return t.length>26?t.slice(0,25).trim()+'…':t;};
-      if(g.type==='part')return 'Часть'+(cut(g.title)&&cut(g.title)!=='Часть'?' · '+cut(g.title):'');if(g.type==='document'||g.bookRole==='document')return 'Документ';
+      if(g.type==='part')return 'Часть'+(cut(g.title)&&cut(g.title)!=='Часть'?' · '+cut(g.title):'');if(g.type==='hero')return 'Герой'+(cut(String(g.text||'').split(/\n{2,}/)[0])?' · '+cut(String(g.text||'').split(/\n{2,}/)[0]):'');if(g.type==='document'||g.bookRole==='document')return 'Документ';
       const ep=cut(g.episode)||(g.isEpisodeStart?cut(g.title):'');if(ep&&ep!=='Новый эпизод')return (k===0?'':'Эп. · ')+ep;return k===0?'Начало главы':'Лист '+(k+1);}
     function sheetMarks(){if(!on)return;let prev=null,tone=0;[...grid.children].forEach(t=>{const i=t.dataset.i;if(i==null||t.classList.contains('hy-empty'))return;const x=info[+i],key=x?.ch&&x.own?.pageUid?x.own.pageUid:'';
         /* v330: no coloured bands under the little spreads; the sheet's name stands in the line of its page numbers (it stood under them, over the next row) */

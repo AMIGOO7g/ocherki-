@@ -3308,7 +3308,10 @@
     if(el.error){el.error.hidden=true;el.error.textContent='';}
     el.progress?.classList.remove('show');
     const low=lowResolutionPhotoCount();
-    if(el.note)el.note.textContent=low?`PDF будет создан напрямую. Фотографий с невысоким исходным разрешением: ${low}. Они не блокируют экспорт.`:'Файл будет создан напрямую. Диалог печати не используется.';
+    /* v405: sheets still holding only the pale sample are not printed — the author is told before the file is made */
+    let samples=0;try{const w=frame?.contentWindow,secs=w?.eval?.('sections')||[];secs.forEach(sec=>{if(sec?.type!=='chapter'||sec.included===false)return;(sec.pages||[]).forEach(pg=>{if(pg&&pg.included!==false&&pg.sample===true&&!pg.userEdited&&!(pg.photos||[]).length)samples++;});});}catch(_){}
+    const sampleNote=samples?` Листов с образцом, которые вы ещё не вписали: ${samples} — в книгу они не войдут.`:'';
+    if(el.note)el.note.textContent=(low?`PDF будет создан напрямую. Фотографий с невысоким исходным разрешением: ${low}. Они не блокируют экспорт.`:'Файл будет создан напрямую. Диалог печати не используется.')+sampleNote;
     el.modal?.setAttribute('aria-hidden','false');el.modal?.classList.add('open');
   }
   function closePdfExport(){const el=pdfElements();el.modal?.classList.remove('open');el.modal?.setAttribute('aria-hidden','true');}

@@ -29,6 +29,8 @@ const MULTI_FIELD_PLACEHOLDERS={
   dedication:['Текст посвящения','От кого (необязательно)','Имена через запятую: Фёдору, Сотирии, Николаю'],
   part:['XIX','Название части','Несколько строк о времени (необязательно)','Мелкая строка вверху страницы (необязательно)','Мелкая строка внизу страницы (необязательно)'],
   epigraph:['Текст цитаты','Источник или автор (необязательно)'],
+  // v405: «Герой» — a person's spread inside a chapter: the portrait (the photo on this sheet) and the name in hand with the years
+  hero:['Имя и фамилия','Годы жизни: 1921 — 1998','Кто он или она — одной строкой (необязательно)','Тихая строка внизу (необязательно)'],
   colophon:['Составитель','Дизайн и вёрстка','Год издания','Место издания']
 };
 // v255: the fields in the order they stand on the page, and a quiet note above each saying what the line is
@@ -40,6 +42,7 @@ const MULTI_FIELD_LABELS={
   dedication:['Посвящение','Подпись — например, автор (необязательно)','Имена — через запятую; в книге мало имён встанут столбиком, много — строкой'],
   part:['Знак — век, год или слово: XIX, 1941, Детство','Название части','О времени — несколько строк'],
   epigraph:['Цитата','Источник'],
+  hero:['Имя — в книге встанет прописью','Годы жизни','Кто он или она','Строка внизу страницы'],
   colophon:['Составитель','Дизайн и вёрстка','Год издания','Место издания']
 };
 function multiFieldOrder(t){const n=(MULTI_FIELD_PLACEHOLDERS[t]||[]).length;return MULTI_FIELD_ORDER[t]||Array.from({length:n},(_,i)=>i);}
@@ -239,7 +242,12 @@ const sections=[
   title:'Глава 1. Начало',
   type:'chapter',
   active:0,
-  pages:[{type:'chapter',title:'Глава 1. Начало',episode:'Эпизод 1. Первые воспоминания',sample:true,text:SAMPLE_PREFIX+'\n\n'+initialParas.join('\n\n'),photos:[],photoOffset:0,isEpisodeStart:true,included:true}]
+  /* v405: a new book stands as a ladder — the chapter's opening, a sheet of text, a sheet for photographs, a hero, a new episode —
+     each with a pale sample that goes at the first letter; a sheet never written is not printed */
+  pages:[{type:'chapter',title:'Глава 1. Начало',episode:'Эпизод 1. Первые воспоминания',sample:true,text:SAMPLE_PREFIX+'\n\n'+initialParas.join('\n\n'),photos:[],photoOffset:0,isEpisodeStart:true,included:true},
+    {type:'text',title:'Глава 1. Начало',episode:'',sample:true,text:'ТЕКСТ-ОБРАЗЕЦ\n\nЗдесь рассказ продолжается. Пишите так, как рассказали бы внукам за столом: кто был рядом, что говорили, чем пахло в доме.\n\nЕсли к этому месту есть фотография, положите её на этот лист: в книге она встанет рядом с этими строками.',photos:[],photoOffset:0,included:true},
+    {type:'hero',title:'Герой',episode:'',sample:true,text:'',photos:[],photoOffset:0,included:true},
+    {type:'text',title:'Глава 1. Начало',episode:'Эпизод 2. Новый случай',sample:true,text:'ТЕКСТ-ОБРАЗЕЦ\n\nЭпизод — это один случай из жизни: переезд, свадьба, первая работа, лето у бабушки. Вспомните, с чего всё началось.',photos:[],photoOffset:0,isEpisodeStart:true,included:true}]
  },
  {
   id:'timeline',
@@ -932,7 +940,7 @@ function canHavePhotos(page){
   const sid=currentSection()?.id;
   const autoPhotoIds=new Set(['cover','title','contents','about','dedication','epigraph','intro','author','afterword','thanks','back-cover','final','recipes']);
   if(autoPhotoIds.has(sid))return true;
-  return ['chapter','intro','text','photo','document','map','recipes','endpaper','part'].includes(page.type); // v306: a part takes a photo (left of its page)
+  return ['chapter','intro','text','photo','document','map','recipes','endpaper','part','hero'].includes(page.type); // v306: a part takes a photo (left of its page)
 }
 
 function normalizeCurrentSection(){
@@ -1170,12 +1178,12 @@ function updateStack(){
 /* v315: a ribbon on each sheet of the stack says what the sheet is — глава (gold, with its number), часть (bordeaux), эпизод (muted green),
    документ (grey); a plain sheet has none */
 function sheetKindV315(sec,p,i){if(!sec||!p)return'';if(sec.type==='part')return'part';if(sec.type!=='chapter')return'';
-  if(p.type==='document'||p.bookRole==='document')return'doc';if(i===0)return'chapter';if(p.isEpisodeStart===true)return'episode';return'';}
+  if(p.type==='document'||p.bookRole==='document')return'doc';if(p.type==='hero')return'hero';if(i===0)return'chapter';if(p.isEpisodeStart===true)return'episode';return'';}
 function ribbonsV315(){/* v316: index tabs, as on an address book — each sheet's own tab comes out from under it at its right edge, one step
   lower than the sheet over it (a staircase), all of one paper; a press on a sheet's tab opens it (the ribbons of v315 are gone) */
   try{const sec=currentSection(),pages=currentPages(),act=document.getElementById('activeSheet');
   const name=i=>{const p=pages[i];if(!sec||!p)return'';const k=sheetKindV315(sec,p,i);
-    if(k==='part')return'Часть';if(k==='chapter')return`Глава ${chapterNumberFor(sec)||''}`.trim();if(k==='doc')return'Документ';
+    if(k==='part')return'Часть';if(k==='chapter')return`Глава ${chapterNumberFor(sec)||''}`.trim();if(k==='doc')return'Документ';if(k==='hero')return'Герой';
     if(k==='episode'){const m=String(p.episode||'').match(/^Эпизод\s*(\d+)/i);return m?`Эпизод ${m[1]}`:'Эпизод';}
     if(sec.type!=='chapter')return String(sec.title||'').slice(0,16);return`Лист ${i+1}`;};
   const put=(el,i,depth)=>{if(!el)return;el.querySelector(':scope>.kind-ribbon')?.remove();let t=el.querySelector(':scope>.kind-tab');const label=i==null?'':name(i);
@@ -1235,7 +1243,7 @@ function render(){setTimeout(()=>{try{paintNoteMarksSoon();}catch(_){}},60);rest
   {const sec=currentSection(),first=(sec?.pages||[]).find(q=>q&&q.type!=='document'&&q.bookRole!=='document');
     episodeLabel.dataset.ph=isChapter&&first===p?'подзаголовок главы — его напечатают под названием':'Название эпизода';}
   /* v313: a «Часть» sheet inside a chapter has no episode name line above it */
-  episodeRow?.classList.toggle('oc-ispart',p?.type==='part');
+  episodeRow?.classList.toggle('oc-ispart',p?.type==='part'||p?.type==='hero');
   // v211: under an episode's name, its «когда · где» (the line the book prints under it)
   {let el=episodeLabel.nextElementSibling;if(!el||!el.classList.contains('episode-sub')){el=document.createElement('div');el.className='episode-sub';episodeLabel.after(el);}
     el.textContent=isChapter&&p.isEpisodeStart?String(p.episodeLine||'').trim():'';
