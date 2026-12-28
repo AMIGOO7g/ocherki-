@@ -2594,7 +2594,8 @@ body .dpk-page.dpk-p01-c .dpk-p01-portrait::after{
      multiply exactly like intersected masks, and print as vector gradients. */
   content:''!important;position:absolute!important;inset:-1px!important;pointer-events:none!important;
   background:linear-gradient(to right,#121110 0,rgba(18,17,16,0) 22%,rgba(18,17,16,0) 78%,#121110 100%),linear-gradient(to bottom,#121110 0,rgba(18,17,16,0) 16%,rgba(18,17,16,0) 80%,#121110 100%)!important}
-body .dpk-page.dpk-p01 .dpk-p01-block{position:absolute!important;left:12%!important;right:12%!important;top:38%!important;text-align:center!important}
+/* v404: the name, years and role stand on the page's middle (their block was centred at 44.5% — the author saw it sit high) */
+body .dpk-page.dpk-p01 .dpk-p01-block{position:absolute!important;left:12%!important;right:12%!important;top:50%!important;transform:translateY(-50%)!important;text-align:center!important}
 body .dpk-page.dpk-p01 .dpk-p01-name{margin:0!important;font:400 40px/1.15 'CormorantCy',Georgia,serif!important;letter-spacing:.02em!important;color:#2a2826!important}
 body .dpk-page.dpk-p01 .dpk-p01-years{margin:18px 0 0!important;font:400 17px/1.3 'PTSerifCy',Georgia,serif!important;letter-spacing:.32em!important;color:#6a645c!important}
 body .dpk-page.dpk-p01 .dpk-p01-role{margin:16px 0 0!important;font:italic 400 24px/1.3 'CormorantCy',Georgia,serif!important;color:#8a7454!important}

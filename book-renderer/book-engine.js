@@ -1338,7 +1338,14 @@
       let darkFadeInserted=false;
       /* v328: a photograph belongs to its sheet — it is never laid before the text has reached its sheet, nor past an episode */
       const reachedSheet=()=>{let k=0;for(const run of chapter.runs){if(run.start<=sourceOffset){const q=chapter.pages.indexOf(run.page);if(q>k)k=q;}}return k;};
-      const reached=photoPosition=>{const q=Number(chapter.photos[photoPosition]?._sourcePageIndex??0);return q<=reachedSheet()&&q<nextWall();};
+      /* v403 step 2: a photograph is anchored to a place in its sheet's text — the sheet's photographs share its text evenly (the first
+         at the sheet's start); it is laid when the text has come within a page of that place, never long before or after it, so a
+         change elsewhere in the chapter does not carry it to another spread (it could come out anywhere once its sheet began) */
+      const anchorOf=(()=>{const at=new Map(),bySheet=new Map();usablePhotoIndices.forEach(position=>{const q=Number(chapter.photos[position]?._sourcePageIndex??0);if(!bySheet.has(q))bySheet.set(q,[]);bySheet.get(q).push(position);});
+        bySheet.forEach((list,q)=>{const run=chapter.runs.find(r=>chapter.pages.indexOf(r.page)===q)||[...chapter.runs].reverse().find(r=>chapter.pages.indexOf(r.page)<q);const start=run?(chapter.pages.indexOf(run.page)===q?run.start:run.end):0,len=run&&chapter.pages.indexOf(run.page)===q?Math.max(0,run.end-run.start):0;
+          list.forEach((position,j)=>at.set(position,start+Math.round(len*j/list.length)));});return position=>at.get(position)??0;})();
+      const anchorAhead=3900;
+      const reached=photoPosition=>{const q=Number(chapter.photos[photoPosition]?._sourcePageIndex??0);return q<=reachedSheet()&&q<nextWall()&&anchorOf(photoPosition)<=sourceOffset+anchorAhead;};
       const nextVisualPhoto=()=>{
         const wall=nextWall();const unused=usablePhotoIndices.find(photoPosition=>reached(photoPosition)&&!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition]))&&!isPortraitHero(chapter.photos[photoPosition])&&!(Number(chapter.photos[photoPosition]._sourcePageIndex??-1)>=wall));
         if(unused!=null){usedPhotoIndices.add(unused);usedPhotoSources.add(photoKey(chapter.photos[unused]));return unused;}
@@ -1538,7 +1545,9 @@
         // whole text spreads, so they do not pile up after the last text.
         const photoPressure=unusedNow.length/1.6>Math.max(1,rest.length/3900);
         // A demo/acceptance book with a list of required beats places them without waiting for text spreads.
-        if(photoBeatAvailable&&(textSpreadStreak>=textSpreadsBetweenPhotos||lastTextWithPhoto||photoPressure||forcedBeatQueue.length>0)){
+        // v403: a photograph whose place in the text has come is laid at once (after one spread of text), not when the rhythm's turn comes
+        const anchorDue=textSpreadStreak>=1&&unusedNow.some(photoPosition=>!isPortraitHero(chapter.photos[photoPosition])&&anchorOf(photoPosition)<=sourceOffset);
+        if(photoBeatAvailable&&(textSpreadStreak>=textSpreadsBetweenPhotos||anchorDue||lastTextWithPhoto||photoPressure||forcedBeatQueue.length>0)){
           const free=usablePhotoIndices.filter(photoPosition=>reached(photoPosition)&&!usedPhotoIndices.has(photoPosition)&&!usedPhotoSources.has(photoKey(chapter.photos[photoPosition])));
           const portraitHeroes=free.filter(photoPosition=>isPortraitHero(chapter.photos[photoPosition])&&!chapter.photos[photoPosition]._episodeOpening);
           const unused=free.filter(photoPosition=>!portraitHeroes.includes(photoPosition));
