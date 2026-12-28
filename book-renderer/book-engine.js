@@ -711,10 +711,13 @@
     const chapterNoOf = id => sections.filter(section => section.type === 'chapter').findIndex(section => section.id === id) + 1 + (Number(meta.chapterNoBase) || 0);
     const byId = id => sections.find(section => section.id === id);
     const rawChapters = sections.filter(section => section.type === 'chapter');
+    // v403: the pale sample of a sheet nobody wrote on is never printed (its photographs are). v406: while nothing in the chapters
+    // is written yet (a new book) the samples stay — the book is shown as a sample, else there was no book at all
+    const isUntouched = page => page.sample === true && !page.userEdited;
+    const anyWritten = rawChapters.some(section => (section.pages || []).some(page => page && page.included !== false && page.type !== 'part' && page.type !== 'hero' && !isUntouched(page) && String(page.text || '').trim()));
     const chapters = rawChapters.map((section, chapterIndex) => {
       // v313: a «Часть» sheet inside a chapter carries no text of the chapter — it opens a part spread where the next sheet begins
-      // v403: the pale sample of a sheet nobody wrote on is never printed (its photographs are)
-      const untouchedSample = page => page.sample === true && !page.userEdited;
+      const untouchedSample = page => anyWritten && isUntouched(page);
       const allPages = (section.pages || []).filter(page => page && page.included !== false && !(untouchedSample(page) && !(page.photos || []).length))
         .map(page => untouchedSample(page) ? Object.assign({}, page, { text: '', semanticHtml: '' }) : page);
       // v405: a «Герой» sheet carries no text of the chapter either — it opens the hero's spread where the next sheet begins
