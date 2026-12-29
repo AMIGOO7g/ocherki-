@@ -79,7 +79,7 @@
     if(b.classList.contains('tag')){
       const md=H.dataset.vtm,ar=e.target.closest('.ar[data-d]');/* v399: the whole left or right half of the tag turns (only the little arrow did) */let dir=ar?+ar.dataset.d:0;if(!dir&&b.querySelector('.ar[data-d]')){const r=b.getBoundingClientRect();dir=e.clientX<r.left+r.width/2?-1:1;}
       if(md==='manuscript'){if(b.dataset.t==='back'&&dir)window.OCHERKI_MANUSCRIPT?.chStep?.(dir);return;}
-      if(md==='book'){const d=window.OCHERKI_DESKBOOK;if(b.dataset.t==='back'){if(dir)d?.turn?.(dir);}else bkchToggle();return;}
+      if(md==='book'){const d=window.OC_NAV?.()||window.OCHERKI_DESKBOOK;if(b.dataset.t==='back'){if(dir)d?.turn?.(dir);}else bkchToggle();return;}
       if(b.dataset.t==='back'){const f=$('#v35SheetFrame');try{f.contentDocument.getElementById('backBtn')?.click();}catch(_){}}
       else{const p=$('.oc-chpick');/* it was closed by this very press (the old list closes itself on any press outside it) */if(!(p&&p._closedAt&&performance.now()-p._closedAt<600))$('.wc.wc-w .ch-pick')?.click();}
       return;}
@@ -102,7 +102,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();/* v382: measured where the stage stands, not where its entry movement carries it (the sheet was re-placed at every frame of its rise: it «looked for its place» in steps) */const ty=parseFloat(String(getComputedStyle(st).translate||'').split(' ')[1])||0;const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-(sr.top-ty))*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261228-v407';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261229-v408';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -196,7 +196,7 @@
     if(md==='manuscript'){const ms=window.OCHERKI_MANUSCRIPT;
       const c=ms?.chNow?.();tagSet(tagL,'ms',TWO);tagTx(tagL,c?.name||'');tagL.classList.toggle('off',!c);tagDim(c?.prev,c?.next);
       tagR.classList.remove('cur');tagR.classList.add('off');return;}
-    const d=window.OCHERKI_DESKBOOK,n=d?.state?.().n||0,c=d?.cur?.()??0;
+    const d=window.OC_NAV?.()||window.OCHERKI_DESKBOOK,n=d?.state?.().n||0,c=d?.cur?.()??0;
     tagSet(tagL,'bk',TWO);tagTx(tagL,n?`${c+1} из ${n}`:'');tagL.classList.toggle('off',!n);tagDim(c>0,c<n-1);
     tagSet(tagR,'bk','<span class="tx">главы</span><span class="ar dn">▾</span>');tagR.classList.toggle('cur',bkch.classList.contains('on'));tagR.classList.toggle('off',!(n&&d?.chapters?.().length));}
   // the book's strip of little spreads lies on a recessed tray of its own (the strip itself fades at its ends)
@@ -219,11 +219,11 @@
   const bkch=mk('div','oc-chpick vt-bkch');bkch.setAttribute('role','menu');
   const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function bkchShow(on){if(!on){if(bkch.classList.contains('on')){bkch.classList.remove('on');bkch._closedAt=performance.now();}return;}
-    const d=window.OCHERKI_DESKBOOK,L=d?.chapters?.()||[];if(!L.length)return;const c=d.cur();let here=-1;L.forEach((x,q)=>{if(x.i<=c)here=q;});
+    const d=window.OC_NAV?.()||window.OCHERKI_DESKBOOK,L=d?.chapters?.()||[];if(!L.length)return;const c=d.cur();let here=-1;L.forEach((x,q)=>{if(x.i<=c)here=q;});
     bkch.innerHTML=L.map((x,q)=>`<div class="cp-row ch${q===here?' cur':''}"><button type="button" class="cp-go" data-bi="${x.i}">${escH(x.word)}${x.name?' · '+escH(x.name):''}</button></div>`).join('');
     bkch.classList.add('on');let i=0;bkch.querySelectorAll('.cp-row').forEach(r=>{try{r.animate([{opacity:0,translate:'0px -8px'},{opacity:1,translate:'0px 0px'}],{duration:380,delay:Math.min(i++,16)*38,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'});}catch(_){}});}
   function bkchToggle(){if(bkch.classList.contains('on'))return bkchShow(false);if(bkch._closedAt&&performance.now()-bkch._closedAt<600)return;bkchShow(true);}
-  bkch.addEventListener('click',e=>{const g=e.target.closest('.cp-go[data-bi]');if(!g)return;e.stopPropagation();bkchShow(false);window.OCHERKI_DESKBOOK?.turnTo?.(+g.dataset.bi);});
+  bkch.addEventListener('click',e=>{const g=e.target.closest('.cp-go[data-bi]');if(!g)return;e.stopPropagation();bkchShow(false);(window.OC_NAV?.()||window.OCHERKI_DESKBOOK)?.turnTo?.(+g.dataset.bi);});
   addEventListener('pointerdown',e=>{if(bkch.classList.contains('on')&&!e.target.closest?.('.vt-bkch,#vtTop .tag[data-t="chapters"]'))bkchShow(false);},true);
   let lastSync='';
   const sync=()=>{kiteFollow();const md=modeNow();if(H.dataset.vtm!==md){H.dataset.vtm=md;holdSheet(3500);}fitSheet();

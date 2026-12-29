@@ -1,0 +1,38 @@
+/* v408 — «Черновик» и «Дизайн» в «Листаю» (app/book/draft-dock.js) */
+/* язычки у штор: как «Так ляжет в книге» у редактора — «Черновик» у левой, «Дизайн» у правой */
+.vt-dtab{all:unset;position:fixed;z-index:30;top:50%;translate:0 -50%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 13px;box-sizing:border-box;cursor:pointer;
+  background:#F7F3EB;border:1px solid rgba(23,58,43,.55);font:600 13px/1.2 'OcTenor','PTSerifCy','PT Serif',sans-serif;color:#173A2B;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s cubic-bezier(.37,0,.63,1),visibility 0s .45s}
+.vt-dtab.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .45s cubic-bezier(.37,0,.63,1),visibility 0s}
+.vt-dtab .t{writing-mode:vertical-rl;rotate:180deg;letter-spacing:.18em;text-transform:uppercase}
+.vt-dtab .a{font-size:30px;line-height:1}
+.vt-dtab.l{left:250px;border-radius:0 16px 16px 0;border-left:0;box-shadow:4px 6px 14px rgba(30,20,10,.14)}
+.vt-dtab.r{right:250px;border-radius:16px 0 0 16px;border-right:0;box-shadow:-4px 6px 14px rgba(30,20,10,.14)}
+html.vt[data-vt="g"] .vt-dtab{color:#FFFDF6;background:rgba(8,22,14,.72);border-color:rgba(239,232,217,.6)}
+/* наведение — как у ключей: светлеет ободок, без заливки */
+.vt-dtab::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:1.5px solid var(--vt-rc,#173A2B);opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.37,0,.63,1)}
+.vt-dtab:hover{background:var(--vt-key,#F7F3EB);border-color:var(--vt-keyb,rgba(23,58,43,.55));box-shadow:0 0 0 1px var(--vt-keyb,rgba(23,58,43,.55)),var(--vt-sh,0 4px 10px rgba(30,20,10,.14))}
+.vt-dtab:hover::after{opacity:1}
+html.vt[data-vt="g"] .vt-dtab:hover{background:rgba(8,22,14,.42);color:#EFE8D9;border-color:rgba(239,232,217,.55);box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.28)}
+/* черновик лежит на месте разворота книги */
+.bk-board .bk-draft{position:absolute;border:0;background:transparent;z-index:3;visibility:hidden;box-shadow:0 14px 30px rgba(40,30,15,.28),0 2px 6px rgba(40,30,15,.18)}
+/* его кнопки — в лотке миниатюр, по одной на седьмую часть */
+.bk-board .bk-addbar{position:absolute;z-index:3;display:flex;align-items:stretch;visibility:hidden;box-sizing:border-box;padding:6px}
+/* a narrow book (small screen): the seven buttons stand in two rows, the icon beside the word, so no word runs into another */
+.bk-board .bk-addbar.narrow{flex-wrap:wrap;padding:4px}
+.bk-addbar.narrow button{flex:1 0 24%;flex-direction:row;gap:6px;font-size:13px}
+.bk-addbar.narrow svg{width:20px;height:20px}
+.bk-addbar.narrow button+button::before{display:none}
+.bk-addbar button{all:unset;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;position:relative;border-radius:12px;
+  font:17px 'OcTenor','PTSerifCy','PT Serif',sans-serif;color:#22332b}
+.bk-addbar button+button::before{content:"";position:absolute;left:0;top:14px;bottom:14px;border-left:1px solid rgba(23,58,43,.16)}
+.bk-addbar svg{width:30px;height:30px;fill:none;stroke:#2e2e2c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bk-addbar button::after{content:"";position:absolute;inset:4px;border-radius:12px;border:1.5px solid #173A2B;box-shadow:0 0 3px rgba(23,58,43,.7),0 0 10px rgba(23,58,43,.4),inset 0 0 3px rgba(23,58,43,.4);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+.bk-addbar button:hover::after{opacity:1}
+html.vt[data-vt="g"] .bk-addbar button{color:#EFE8D9}
+html.vt[data-vt="g"] .bk-addbar svg{stroke:#EFE8D9}
+html.vt[data-vt="g"] .bk-addbar button::after{border-color:#FFFDF6;box-shadow:0 0 3px rgba(255,253,246,.9),0 0 10px rgba(255,248,228,.5)}
+html.vt[data-vt="g"] .bk-addbar button+button::before{border-color:rgba(239,232,217,.2)}
+html:is(.dk-on,.dk-move) .bk-board :is(.bk-draft,.bk-addbar){visibility:visible}
+/* пока черновик в центре, книга и её плашки за шторой и не нажимаются */
+html.dk-on:not(.dk-move) .bk-board :is(.bk-spread,.bk-stripv,.bk-keys,.bk-vars,.bk-notes){visibility:hidden}

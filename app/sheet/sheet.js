@@ -447,7 +447,7 @@ function partPhotosV326(){
     const own=pg.photos.find(ph=>!ph.noOpen&&!ph.manualPlace)||null;const away=pg.photos.filter(ph=>ph!==own);if(!away.length)return;
     pg.photos=own?[own]:[];away.forEach(ph=>{const to=homeForPhotoV326(sec,pi,ph);if(!to){pg.photos.push(ph);return;}to.photos=Array.isArray(to.photos)?to.photos:[];to.photos.push(ph);to.userEdited=true;});});});
   sections.forEach(sec=>{if(sec.type!=='part'||(sec.pages||[]).length<2)return;sec.pages=sec.pages.filter(pg=>pg.type==='part'||String(pg.text||'').replace(/<[^>]*>|\s|&nbsp;/g,'').length||(pg.photos||[]).length);if(!sec.pages.length)sec.pages=[{type:'part',title:'Часть',text:'',photos:[]}];});}
-const HIST_ACTS_V326=new Set(['placeStillPhoto','replaceHero','setPartPhoto','addChapter','addAfter','addBefore','addPart','removePhotos','restorePhotos','addEpisode','addDocument','setPhotoLayout','reorderChapters','moveSection','reorderPages','swapPhotos','movePhoto','addStoryPage','addPageAt','addPhotos','deletePage','excludeSection','includeSection','movePage','addPage']);
+const HIST_ACTS_V326=new Set(['placeStillPhoto','replaceHero','setPartPhoto','addChapter','addAfter','addBefore','addPart','removePhotos','restorePhotos','addEpisode','addDocument','setPhotoLayout','reorderChapters','moveSection','reorderPages','swapPhotos','movePhoto','addStoryPage','addPageAt','addPhotos','deletePage','excludeSection','includeSection','movePage','addPage','draftReplace']);
 function cloneV326(v){if(Array.isArray(v))return v.map(cloneV326);if(v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype){const o={};for(const k in v)o[k]=cloneV326(v[k]);return o;}return v;}
 function mergePartsV314(){
   /* v315: a part stranded among the first pages (between the epigraph and the contents…) is not printed: it goes to the part that
@@ -3997,6 +3997,28 @@ window.addEventListener('message',e=>{
     else if(a === 'select') selectNode(d.sectionId, d.pageUid);
     else if(a === 'addPage') addPageFromHost();
     else if(a === 'addChapter') createChapter();
+    /* v408: the draft («Черновик» in «Листаю») hands back the chapters and parts as written there. The cover, the first and the last pages
+       stay as they are; a page keeps its own marks (its id, its flags) when its words begin as before; a page out of the book stays in its chapter */
+    else if(a === 'draftReplace' && Array.isArray(d.sections)){ try{saveEditor();}catch(_){}
+      const body=x=>x&&(x.type==='chapter'||x.type==='part');const first=sections.findIndex(body);let last=-1;sections.forEach((x,i)=>{if(body(x))last=i;});
+      const head=first<0?sections.filter(x=>!['back-endpaper','back-cover','colophon'].includes(x.type)):sections.slice(0,first),
+        mid=first<0?[]:sections.slice(first,last+1).filter(x=>!body(x)),tail=first<0?sections.filter(x=>['back-endpaper','back-cover','colophon'].includes(x.type)):sections.slice(last+1);
+      const k=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,48);
+      const oldSec=new Map(),oldPg=new Map();sections.filter(body).forEach(x=>{oldSec.set(x.id,x);(x.pages||[]).forEach(pg=>{const key=k(pg.sample?'':pg.text);if(key.length>=8&&!oldPg.has(key))oldPg.set(key,pg);});});
+      /* a chapter whose words, episodes, photographs and notes are all as they were stays exactly as it was (the draft cuts its pages
+         at each photograph — handing those cuts back would lay an untouched chapter out anew) */
+      const fp=x=>{if(!x)return '';const t=[],w=[];t.push('H:'+k(x.title));(x.pages||[]).forEach(pg=>{if(pg.included===false)return;if(pg.isEpisodeStart&&pg.episode)t.push('E:'+k(pg.episode)+'|'+k(pg.episodeLine));
+        w.push(String(pg.sample?'':pg.text||''));(pg.photos||[]).filter(ph=>ph&&ph.src).forEach(ph=>t.push('P:'+(ph.id||ph.src).slice(0,80)+(ph.portraitHero?'h':'|'+k(ph.caption))));(pg.footnotes||[]).forEach(f=>t.push('F:'+k(f.word)+'|'+k(f.text)));});
+        return w.join(' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+'\n'+t.sort().join('\n');};
+      const used=new Set(),fresh=d.sections.map(ns=>{const os=oldSec.get(ns.id);used.add(ns.id);if(os&&fp(os)===fp(ns))return os;
+        const pages=(ns.pages||[]).map((np,i)=>{let op=oldPg.get(k(np.text));
+          if(!op&&os&&i===0&&!String(np.text||'').trim()){const o0=(os.pages||[])[0];if(o0&&o0.sample)return o0;}
+          const pg=Object.assign({},op||{},np);if(op){pg.uid=op.uid||np.uid;pg.id=op.id||np.id;}if(op&&op.sample&&String(np.text||'').trim())delete pg.sample;return pg;});
+        if(os)(os.pages||[]).forEach(pg=>{if(pg.included===false)pages.push(pg);});
+        return Object.assign({},os||{},ns,{pages});});
+      sections.splice(0,sections.length,...head,...fresh,...mid,...tail);
+      activeSection=Math.max(0,Math.min(sections.length-1,activeSection));sections.forEach(x=>{if(!(x.active>=0&&x.active<(x.pages||[]).length))x.active=0;});
+      persistSoon(); render(); emitStructure(); parent?.postMessage({type:'OCHERKI_DRAFT_SAVED'},'*'); }
     /* v320: from «Рукопись»'s plate — a part before the chosen sheet (or before a chapter); photographs taken away and given back */
     else if(a === 'addAfter' || a === 'addBefore') { saveEditor(); const si = sections.findIndex(x => x.id === d.sectionId); if(si < 0) return;
       const sec = sections[si], pi = (sec.pages||[]).findIndex(p => (p.uid||p.id) === d.pageUid); activeSection = si; sec.active = Math.max(0, pi);

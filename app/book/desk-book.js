@@ -232,6 +232,8 @@
       if(window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(()=>requestAnimationFrame(done));else done();});}
   // v277: a corrected quote lays the book out anew — the open spread is shown from it
   addEventListener('ocherki-book-rebuilt',()=>{if(!isOpen||busy||flipping)return;try{n=BK().ready();buildStrip();show(Math.min(cur,n-1));plates();}catch(_){}});
+  /* v408: back from the draft — the book laid out anew (if the words changed) and opened at once on the spread asked for */
+  function jump(i,fresh){if(!isOpen)return false;try{if(fresh){n=BK().ready();buildStrip();}show(Math.max(0,Math.min(n-1,i|0)));plates();return true;}catch(err){console.warn('book jump',err);return false;}}
   const girl=document.createElement('div');girl.className='bk-girl';girl.innerHTML='<img data-late="assets/book/girl-run.webp" alt="" draggable="false"><span>Собирается книга</span>';document.body.appendChild(girl);
   // v264: the running girl also while the PDF is being made (the constructor thinking about a file)
   window.__ocherkiGirl=(v,text)=>{if(v||girl.classList.contains('pdf'))girl.querySelector('span').textContent=v&&text||'Собирается книга';girl.classList.toggle('pdf',!!v&&!!text);girl.classList.toggle('on',!!v);};
@@ -751,7 +753,7 @@
   setInterval(()=>{if(isOpen&&!busy)setTitle();},800);
   // a photograph framed anew by the hand: its little spread in the strip is drawn again
   addEventListener('ocherki-photo-framed',()=>{if(!isOpen)return;pre.list[cur]=null;filled.delete(cur);fillSome();});
-  window.OCHERKI_DESKBOOK={open,close,isOpen:()=>isOpen,turn,turnTo,cur:()=>cur,state:()=>({busy,flipping,n,wrapMode}),noteId,noteLit,noteDo,noteOpen:()=>{if(notes.hidden)return false;try{notes.animate([{filter:'brightness(1.06)'},{filter:'none'}],{duration:900});}catch(_){}return true;},noteOk:()=>okSet()};
+  window.OCHERKI_DESKBOOK={open,close,jump,isOpen:()=>isOpen,turn,turnTo,cur:()=>cur,state:()=>({busy,flipping,n,wrapMode}),noteId,noteLit,noteDo,noteOpen:()=>{if(notes.hidden)return false;try{notes.animate([{filter:'brightness(1.06)'},{filter:'none'}],{duration:900});}catch(_){}return true;},noteOk:()=>okSet()};
   /* v340: the book's chapters for «главы ▾» at the medallion — the first spread of each chapter, by its running title */
   {let memo=null;window.OCHERKI_DESKBOOK.chapters=()=>{const B=BK();if(!B||!n)return [];const sig=n+'|'+(B.sig?.()||'');if(memo&&memo.sig===sig)return memo.list;const list=[];let was='';
     for(let i=0;i<n;i++){let t='';try{t=String((B.spreadLite||B.spread).call(B,i)?.title||'');}catch(_){}const m=t.match(/^(Глава\s*\d+)\.?\s*(.*)$/i);const k=m?m[1].replace(/\s+/g,' '):'';if(k&&k!==was&&!list.some(x=>x.key===k))list.push({i,key:k,word:m[1],name:m[2]||''});was=k;}

@@ -121,6 +121,13 @@ body.shut #dl,body.shut #dr{transform:none}
 .bq-book .cl,.bq-book .cr{position:absolute;bottom:-14px;width:120px;height:120px;pointer-events:auto;cursor:grab}
 .bq-book .cl{left:-14px}.bq-book .cr{right:-14px}
 .bq-book .cl.off,.bq-book .cr.off{pointer-events:none}
+/* внутри конструктора: только разворот — верх, кнопки и шторы у конструктора свои */
+html.embed,html.embed body{background:transparent}
+html.embed :is(#bar,#chapmenu,#tools,#hint,.drape,#shadow){display:none}
+html.embed #pick{width:96vw}
+html.embed #pick .row img{height:84px}
+html.embed .card{width:min(520px,90vw);padding:18px 20px}
+html.embed .card textarea{height:84px}
 </style>
 </head>
 <body>
@@ -170,6 +177,7 @@ body.shut #dl,body.shut #dr{transform:none}
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
+const EMBED=/[?&]embed=1/.test(location.search);if(EMBED)document.documentElement.classList.add('embed');
 const flow=$('flow'),win=$('win'),spread=$('spread'),bookv=$('bookv');
 const STRIDE=1021; // колонка 839 + промежуток 182: одна колонка = одна страница
 let scale=1,X0=0,Y0=0,cur=0,flipping=false,mode='write',rec=null,photos=[],bookSpreads=[],bcur=0,savedRange=null,selFig=null;
@@ -183,7 +191,7 @@ let hintT=0;function hint(t,ms){const h=$('hint');h.textContent=t;h.style.opacit
 function flash(el){if(!el)return;el.animate([{boxShadow:'0 0 0 0 rgba(31,122,82,0)'},{boxShadow:'0 0 0 4px rgba(31,122,82,.35),0 0 24px 8px rgba(31,122,82,.28)',offset:.18},{boxShadow:'0 0 0 0 rgba(31,122,82,0)'}],{duration:1900,easing:'ease-out'});}
 
 // ——— размер под экран
-function fit(){const vw=innerWidth,vh=innerHeight;scale=Math.min((vw-80)/2000,(vh-78-118)/1000);X0=Math.round((vw-2000*scale)/2);Y0=Math.round(80+(vh-78-118-1000*scale)/2);
+function fit(){const vw=innerWidth,vh=innerHeight;if(EMBED){scale=Math.min(vw/2000,vh/1000);X0=Math.round((vw-2000*scale)/2);Y0=Math.round((vh-1000*scale)/2);}else{scale=Math.min((vw-80)/2000,(vh-78-118)/1000);X0=Math.round((vw-2000*scale)/2);Y0=Math.round(80+(vh-78-118-1000*scale)/2);}
   spread.style.transform=`translate(${X0}px,${Y0}px) scale(${scale})`;const bb=document.querySelector('.bq-book');Object.assign(bb.style,{left:X0+'px',top:Y0+'px',width:2000*scale+'px',height:1000*scale+'px'});placeTools();}
 addEventListener('resize',fit);
 
@@ -331,8 +339,8 @@ function paras(t){return String(t||'').replace(/^ТЕКСТ-ОБРАЗЕЦ\s*/,'
 function withNotes(t,notes){let h=esc(t);(notes||[]).forEach(n=>{const w=esc(n.word);let k=0;h=h.replace(new RegExp('(^|[^\\p{L}\\p{N}])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\p{L}\\p{N}])','gu'),(m,a,b)=>k++===(n.occ||0)?`${a}<span class="fn" data-note="${esc(n.text)}">${b}</span>`:m);});return h;}
 function loadBook(secs){const out=[];
   secs.forEach(sec=>{
-    if(sec.type==='part'){const v=String(sec.pages?.[0]?.sample?'':sec.pages?.[0]?.text||'').split(/\n{2,}/).map(s=>s.trim());out.push(partNode(v).outerHTML);return;}
-    out.push(`<div class="ck"><h2>${esc(sec.title||'Глава')}</h2>`);let first=true;
+    if(sec.type==='part'){const v=String(sec.pages?.[0]?.sample?'':sec.pages?.[0]?.text||'').split(/\n{2,}/).map(s=>s.trim());const pn=partNode(v);if(sec.id)pn.dataset.sid=sec.id;out.push(pn.outerHTML);return;}
+    const p0=(sec.pages||[]).find(pg=>pg.included!==false)||{};out.push(`<div class="ck" data-sid="${esc(sec.id||'')}" data-ep0="${esc(p0.episode||'')}" data-epl0="${esc(p0.episodeLine||'')}"><h2>${esc(sec.title||'Глава')}</h2>`);let first=true;
     (sec.pages||[]).forEach(pg=>{if(pg.included===false)return;const ps=paras(pg.sample?'':pg.text);const notes=pg.footnotes||[];
       if(pg.type==='document'){const ph=(pg.photos||[])[0]||{id:'doc-'+out.length};out.push(photoNode(Object.assign({},ph,{caption:ph.caption||pg.title||'',docText:ps.join('\n\n')}),'doc').outerHTML);return;}
       if(pg.isEpisodeStart&&pg.episode&&!first){out.push(`<h3 class="ep">${esc(pg.episode)}</h3><p class="epl">${esc(pg.episodeLine||'')}</p>`);}first=false;
@@ -352,9 +360,9 @@ function draftToSections(){const secs=[];let sec=null,cur0=null,n=0;const byId=i
   const fnOf=(el,prefix)=>[...el.querySelectorAll('.fn')].filter(s=>s.dataset.note).map(s=>{const w=norm(s.textContent);const r=document.createRange();r.setStart(el,0);r.setEndBefore(s);
     const before=prefix+r.toString();let occ=0;const re=new RegExp('(^|[^\\p{L}\\p{N}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','gu');while(re.exec(before))occ++;return {id:'fn'+(++n),word:w,occ,text:s.dataset.note};});
   [...flow.querySelectorAll(':scope>.ck,:scope>.ck>*')].forEach(el=>{
-    if(el.matches('.ck:not(.part)'))return;
-    if(el.matches('.part')){close();const v=['.pb','.ps','.pd','.pk','.py'].map(c=>norm(el.querySelector(c)?.textContent));secs.push({id:'part'+(++n),type:'part',title:'Часть',pages:[page({type:'part',title:'Часть',text:v.join('\n\n')})]});return;}
-    if(el.tagName==='H2'){close();const title=norm(el.textContent)||'Глава';sec={id:'ch'+(++n),type:'chapter',title,pages:[]};cur0=page({type:'chapter',title,episode:'',isEpisodeStart:true});return;}
+    if(el.matches('.ck:not(.part)')||el.parentElement.matches('.part'))return;
+    if(el.matches('.part')){close();const v=['.pb','.ps','.pd','.pk','.py'].map(c=>norm(el.querySelector(c)?.textContent));secs.push({id:el.dataset.sid||('part'+(++n)),type:'part',title:'Часть',pages:[page({type:'part',title:'Часть',text:v.join('\n\n')})]});return;}
+    if(el.tagName==='H2'){close();const title=norm(el.textContent)||'Глава';sec={id:el.parentElement.dataset.sid||('ch'+(++n)),type:'chapter',title,pages:[]};cur0=page({type:'chapter',title,episode:el.parentElement.dataset.ep0||'',episodeLine:el.parentElement.dataset.epl0||'',isEpisodeStart:true});return;}
     if(!sec){sec={id:'ch'+(++n),type:'chapter',title:'Глава',pages:[]};cur0=page({type:'chapter',title:'Глава',isEpisodeStart:true});}
     const title=sec.title;
     if(el.matches('h3.ep')){push();cur0=page({type:'text',title,episode:norm(el.textContent)||'Новый эпизод',isEpisodeStart:true,episodeLine:''});return;}
@@ -397,12 +405,39 @@ $('back').onclick=async()=>{if(flipping)return;$('chapmenu').classList.remove('o
 // ——— книга: ваша (только чтение) или образец
 const SAMPLE=['semya','babushka-kuhnya','pokos','chasy','soldat','pismo','para','deti','portret-babushka','portret-muzhchina'];
 async function start(){fit();let secs=[];
-  try{const id=localStorage.getItem('ocherkiActiveBook');if(id&&window.OcherkiStore)rec=await window.OcherkiStore.load(id);}catch(_){rec=null;}
+  if(EMBED){try{const st=parent.__ocherkiBook?.structure?.();if(st?.sections)rec={sections:st.sections,meta:st.meta||parent.OCHERKI_BOOK_META||{}};}catch(_){rec=null;}}
+  else try{const id=localStorage.getItem('ocherkiActiveBook');if(id&&window.OcherkiStore)rec=await window.OcherkiStore.load(id);}catch(_){rec=null;}
   if(rec?.sections)secs=rec.sections.filter(s=>s&&(s.type==='chapter'||s.type==='part'));
   const seen=new Set();(rec?.sections||[]).forEach(s=>(s.pages||[]).forEach(p=>(p.photos||[]).forEach(ph=>{if(ph&&ph.src&&!seen.has(ph.id||ph.src)){seen.add(ph.id||ph.src);photos.push(Object.assign({id:ph.id||('p'+photos.length)},ph));}})));
   SAMPLE.forEach(n=>photos.push({id:'sample-'+n,src:'../assets/sample/photos/'+n+'.jpg',caption:'',colorKind:'bw'}));
   if(!secs.some(s=>s.type==='chapter'))secs=[{id:'proba',type:'chapter',title:'Глава 1. Дом у реки',pages:[{type:'chapter',isEpisodeStart:true,text:'Дом стоял на высоком берегу, у самой излучины. Его поставил прадед Пётр сразу после свадьбы, и с тех пор каждое поколение что-нибудь к нему прибавляло.\n\nЛетом в доме жило человек пятнадцать. Спали на сеновале, на печи, на сундуках.',photos:[]}]}];
-  loadBook(secs);await document.fonts.ready;relayout();showWrite(0);caretTo(flow.querySelector('.ck>p:not(.epl)')||flow.querySelector('.ck>*'),true);hint(WRITE_HINT,8000);}
+  loadBook(secs);await document.fonts.ready;relayout();showWrite(0);caretTo(flow.querySelector('.ck>p:not(.epl)')||flow.querySelector('.ck>*'),true);if(!EMBED)hint(WRITE_HINT,8000);
+  loadedSig=sigNow();ready=true;try{parent.postMessage({type:'OC_DRAFT',ev:'ready'},'*');}catch(_){}}
+// ——— для конструктора: черновик внутри «Листаю» (язычки «Черновик» / «Дизайн», кнопки «Добавить», листание сверху)
+let loadedSig='',ready=false;/* what is written (not where the pages stand): the sections the draft would hand over */const sigNow=()=>{try{return JSON.stringify(draftToSections());}catch(_){return norm(flow.textContent);}};
+const tell=()=>{try{parent.postMessage({type:'OC_DRAFT',ev:'state'},'*');}catch(_){}};
+flow.addEventListener('input',()=>tell());
+const textKey=t=>norm(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+window.__draft={ready:()=>ready,
+  add(a){if(mode!=='write'||flipping)return;if(a==='photo'||a==='doc'||a==='hero')openPick(a);else if(a==='ep')addEpisode();else if(a==='chap')addChapter();else if(a==='part')addPart();else if(a==='note')addNote();},
+  n:()=>spreadsN(),cur:()=>cur,busy:()=>flipping,
+  turn(d){if(!flipping)turnTo(cur+d,tell);},turnTo(i){if(!flipping)turnTo(i,tell);},
+  chapters(){relayout();return cks().map(c=>{const part=c.matches('.part');const nm=part?[norm(c.querySelector('.pk')?.textContent)||'Часть',norm(c.querySelector('.pb')?.textContent)].filter(Boolean).join(' · '):norm(c.querySelector('h2')?.textContent)||'Новая глава';
+    const m=nm.match(/^(Глава\s*\d+)\.?\s*(.*)$/i);return {i:c._at>>1,word:m?m[1]:nm,name:m?m[2]:'',key:nm,part};});},
+  changed:()=>ready&&sigNow()!==loadedSig,
+  sections:()=>draftToSections(),
+  saved(){loadedSig=sigNow();},
+  reload(secs){photos.length=0;const seen=new Set();(secs||[]).forEach(s=>(s.pages||[]).forEach(p=>(p.photos||[]).forEach(ph=>{if(ph&&ph.src&&!seen.has(ph.id||ph.src)){seen.add(ph.id||ph.src);photos.push(Object.assign({id:ph.id||('p'+photos.length)},ph));}})));
+    SAMPLE.forEach(n=>photos.push({id:'sample-'+n,src:'../assets/sample/photos/'+n+'.jpg',caption:'',colorKind:'bw'}));
+    loadBook((secs||[]).filter(s=>s&&(s.type==='chapter'||s.type==='part')));relayout();loadedSig=sigNow();},
+  // где сейчас курсор: начало его абзаца (книга откроется на этом развороте)
+  caretText(){const b=blockAtCaret();let e=b;while(e&&(e.tagName!=='P'||e.classList.contains('epl')||norm(e.textContent).length<12))e=e.previousElementSibling;
+    if(!e){const pg=cur*2;e=[...flow.querySelectorAll('.ck>p:not(.epl)')].find(p=>norm(p.textContent).length>=12&&pageOf(p)>=pg);}return e?textKey(e.textContent).slice(0,60):'';},
+  // открыть черновик на месте разворота книги: первый абзац, чьё начало есть в тексте разворота
+  goText(t){const T=textKey(t);relayout();const ps=[...flow.querySelectorAll('.ck>p:not(.epl)')].filter(p=>textKey(p.textContent).length>=12);
+    const hit=ps.find(p=>T.includes(textKey(p.textContent).slice(0,40)));const b=hit||null;
+    if(!b){showWrite(0);return false;}const pg=pageOf(b);showWrite(pg>>1);caretTo(b);tell();return true;},
+  focus(){const b=blockAtCaret()||flow.querySelector('.ck>p');if(b)caretTo(b);}};
 start();
 })();
 </script>
