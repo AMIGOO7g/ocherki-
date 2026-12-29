@@ -257,7 +257,7 @@ function blockOnSpread(i){const c=[...flow.querySelectorAll('.fm [contenteditabl
 function caretHere(){if(mode!=='write')return;const p=caretPage();if(p!=null&&Math.floor(p/2)===cur)return;const b=blockOnSpread(cur);if(!b){const s=getSelection();if(s.rangeCount&&flow.contains(s.anchorNode))s.removeAllRanges();savedRange=null;return;}caretTo(b);keep();}
 let followT=0;function follow(after){clearTimeout(followT);followT=setTimeout(()=>{if(mode!=='write'||flipping)return;relayout();const p=caretPage();if(p==null){after&&after();return;}const want=Math.floor(p/2);if(want!==cur)turnTo(want,after);else{folios();after&&after();}},120);}
 /* v413: the draft follows the caret only when the person moved it (typing, a click, the keys) — never after a caret put there by the draft itself */
-let actAt=0;const act=()=>{actAt=performance.now();};flow.addEventListener('keydown',act,true);flow.addEventListener('pointerdown',act,true);
+let actAt=-1e9;/* v414: no press yet (at 0 the draft's first 0.7 s counted as a press: the caret set at its birth turned it to the first chapter) */const act=()=>{actAt=performance.now();};flow.addEventListener('keydown',act,true);flow.addEventListener('pointerdown',act,true);
 flow.addEventListener('input',()=>{act();ensureP();relayout();follow();});flow.addEventListener('load',relayoutSoon,true);document.addEventListener('selectionchange',()=>{if(mode!=='write')return;keep();if(performance.now()-actAt<700)follow();});
 function ensureP(){if(!flow.querySelector('.ck')){flow.innerHTML='<div class="ck"><h2></h2><p><br></p></div>';relayout();}}
 function keep(){const s=getSelection();if(s.rangeCount&&flow.contains(s.anchorNode))savedRange=s.getRangeAt(0).cloneRange();}

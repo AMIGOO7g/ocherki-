@@ -923,6 +923,8 @@ html.vt:not([data-vt="g"]) .vt-ldim{background:radial-gradient(ellipse 90% 85% a
 html.vt[data-vtm="write"] .v35-sheet-frame{height:calc(100% + 480px)!important}
 /* v375: the first entry: they wait unseen while the curtains come in */
 html.vt.vt-e0 :is(#editorStage,.vt-col,.vt-wtab){opacity:0!important;transition:none!important}
+/* v414: the entry opens on the draft: the book is opened behind, unseen, and the draft comes out once it stands aside */
+html.vt.dk-enter :is(#editorStage,.vt-col,.bk-board,.vt-wtab,.ms-flyer){opacity:0!important;transition:none!important}
 /* while «Так ляжет» is open «фото листа» stands where the lamp's line is: the line steps aside till it closes */
 html.vt.vt-wpo .vt-lhint.on{opacity:0}
 /* v377: the wash goes sooner, so the photo only grows brighter as it develops (it rose to 72 and sank back to 65 — brighter, then dimmer) */

@@ -691,7 +691,7 @@
     if(String(id)==='cover'){const sec=(st.sections||[]).find(x=>x.id==='cover'),pg=sec?.pages?.[0];if(pg)return {sectionId:'cover',pageUid:pg.uid||pg.id};}return null;}
   let noteGo=null,notesPg=0;
   /* v401: a note's way to the editor goes as the keys go — the curtains close and open on «Пишу» (it closed the book straight, the old way) */
-  const toWrite=()=>{const f=window.OCHERKI_SET_MODE;if(f&&document.documentElement.classList.contains('vt'))f('write');else close('write');};
+  /* v414: «Пишу» is gone in the room — the words are written in the draft, opened on the spread */const toWrite=()=>{if(window.OC_DOCK&&document.documentElement.classList.contains('vt')){window.OC_DOCK.toDraft();return;}const f=window.OCHERKI_SET_MODE;if(f&&document.documentElement.classList.contains('vt'))f('write');else close('write');};
   // v291: one name for each note, shared with the bell (it rings for a new one and lights it here)
   const noteId=r=>String(r.code||'')+':'+String(r.photoId||r.word||r.title||r.sectionId||'');
   function noteLit(id){if(!id||notes.hidden)return false;const n=[...notes.querySelectorAll('.bkn')].find(x=>x.dataset.id===id);if(!n)return false;

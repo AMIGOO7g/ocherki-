@@ -166,9 +166,7 @@
   /* v375: under the hand on «Рукопись» the small copies of the book's photographs start being made, so the strip and the little
      pages have them by the time the curtains open (it waited for them, and the cells stood empty) */
   function warmPics(){try{const T=window.OcScreen?.tiny,B=window.__ocherkiBook;if(!T||!B)return;(B.structure?.()?.sections||[]).forEach(s=>{if(s.included===false)return;(s.pages||[]).forEach(p=>(p.photos||[]).forEach(q=>{const u=q&&(q.screen||q.src);if(u)T(u);}));});}catch(_){}}
-  function warm(){try{const B=window.__ocherkiBook;if(!B||flying||!H.classList.contains('vt')||mode()!=='write'||B.fresh())return;B.ready();warmPics();}catch(_){}}
   /* v346: no idle laying-out in the background any more (it ran every few seconds and slowed the leafing and the typing) — only when the hand goes to the key */
-  addEventListener('pointerover',e=>{if(e.target?.closest?.('#vtTop .vk[data-k="manuscript"],#vtTop .vk[data-k="book"]'))oRAF(warm);},true);
   /* v379: as the constructor comes in, the little copies of every photograph are made at once (in the browser's background), so the first
      «Рукопись» does not wait for them behind the curtains */
   /* and the book is laid out once now, with its little spreads, so that the first «Рукопись» or «Книга» shows it at once (it was laid out

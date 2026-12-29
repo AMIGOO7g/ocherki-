@@ -1267,7 +1267,10 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
         // «Так ляжет» shows the other book's page at once (it kept the first book's)
         setTimeout(()=>document.querySelector('.wp-item.ref button')?.click(),250);setTimeout(part,700);};
       addEventListener('message',done);try{F.location.reload();}catch(_){location.reload();}setTimeout(part,12000);});});
-    curtains(md(),async()=>{show(false);if(md()!=='write'){C()?.raw?.('write');await settle('write');}await load();},()=>'write');};
+    /* v414: the room is the draft — behind the cloth the other book is laid out and opened, and its draft stands out on it */
+    curtains(md(),async()=>{show(false);if(md()!=='write'){C()?.raw?.('write');await settle('write');}await load();
+      await new Promise(r=>{const B=window.__ocherkiBook,op=()=>{C()?.raw?.('book');r();};try{if(B&&!B.fresh?.()&&window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(op,null,true);else op();}catch(_){op();}});
+      await window.OC_DOCK?.enter?.({instant:true});},()=>'book');};
   async function fill(){let books=[];try{books=await S()?.list()||[];}catch(_){}const cur=active();
     if(!books.some(b=>b.id===cur))books.unshift({id:cur,title:'Эта книга',savedAt:Date.now()});
     books.sort((a,b)=>(b.id===cur)-(a.id===cur)||(b.savedAt||0)-(a.savedAt||0));

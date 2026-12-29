@@ -5,13 +5,10 @@
   const $=(s,r=document)=>r.querySelector(s);
   const mk=(tag,cls,html,par)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(par)par.appendChild(e);return e;};
   const IC={
-    write:'<path d="M5 19l1.2-4.2L16.5 4.5a2 2 0 0 1 2.9 2.9L9.1 17.8z"/><path d="M14.8 6.2l3 3"/><path d="M5 19h14"/>',
-    manuscript:'<path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14.5 3.5V8H19"/><path d="M9.8 11.5h6.4M9.8 14.5h6.4M9.8 17.5h4"/>',
-    book:'<path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
     archive:'<rect x="3.5" y="5" width="17" height="4.5" rx="1"/><path d="M5 9.5v9.5h14V9.5"/><path d="M10 13h4"/>',
     shelf:'<path d="M4.5 4.5h3.5v15H4.5zM9.5 4.5H13v15H9.5z"/><path d="M14.6 5.6l3.3-.9 3.1 14.1-3.3.8z"/><path d="M4.5 8h3.5M9.5 8H13"/>',
     more:'<circle cx="6" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="18" cy="12" r="1.1"/>'};
-  const KEYS=[['write','Пишу',-550],['manuscript','Раскладываю',-445],['book','Листаю',-340],['archive','Архив семьи',340],['shelf','Мои книги',445],['more','Ещё',550]];
+  /* v414: «Пишу», «Раскладываю» and «Листаю» are gone — the room is the draft and the book */const KEYS=[['archive','Архив семьи',340],['shelf','Мои книги',445],['more','Ещё',550]];
   const IN_TOP=60; // the top edge of the window in the mat (the mat: 60 at the sides and top, 96 at the bottom with the signature)
 
   // ——— which screen is open: the old keys know (their glowing key) ———
@@ -75,11 +72,10 @@
   const oldKey=k=>$(`.oct button.k[data-k="${k}"]`);
   top.addEventListener('click',e=>{
     const b=e.target.closest('.vk,.lab,.med,.tag');if(!b)return;e.stopPropagation();
-    if(b.classList.contains('med')){oldKey('logo')?.click();return;}
+    if(b.classList.contains('med'))return;
     if(b.classList.contains('tag')){
       /* v413: while «Мои книги» is open, the tag does not turn the book hidden behind it */if(H.classList.contains('bks-on'))return;
       const md=H.dataset.vtm,ar=e.target.closest('.ar[data-d]');/* v399: the whole left or right half of the tag turns (only the little arrow did) */let dir=ar?+ar.dataset.d:0;if(!dir&&b.querySelector('.ar[data-d]')){const r=b.getBoundingClientRect();dir=e.clientX<r.left+r.width/2?-1:1;}
-      if(md==='manuscript'){if(b.dataset.t==='back'&&dir)window.OCHERKI_MANUSCRIPT?.chStep?.(dir);return;}
       if(md==='book'){const d=window.OC_NAV?.()||window.OCHERKI_DESKBOOK;if(b.dataset.t==='back'){if(dir)d?.turn?.(dir);}else bkchToggle();return;}
       if(b.dataset.t==='back'){const f=$('#v35SheetFrame');try{f.contentDocument.getElementById('backBtn')?.click();}catch(_){}}
       else{const p=$('.oc-chpick');/* it was closed by this very press (the old list closes itself on any press outside it) */if(!(p&&p._closedAt&&performance.now()-p._closedAt<600))$('.wc.wc-w .ch-pick')?.click();}
@@ -103,7 +99,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();/* v382: measured where the stage stands, not where its entry movement carries it (the sheet was re-placed at every frame of its rise: it «looked for its place» in steps) */const ty=parseFloat(String(getComputedStyle(st).translate||'').split(' ')[1])||0;const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-(sr.top-ty))*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261229-v413';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261229-v414';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -254,7 +250,7 @@
     // as in the old constructor: more keys drop on their own threads to the right of «Ещё», in the same row, and sway.
   // Where there is no room on the right, «Архив семьи» and «Мои книги» go up under the mat for the while, «Ещё» moves left to
   // where they were, and the keys come after it.
-  /* v367: «Письмо» lives in the balloon now, «Крупно» belonged to the old constructor (the size is always one) — both gone from «Ещё» *//* v375: «Вид» is gone — the lamp changes the view, round and round */const ML=[['write','Пишу'],['manuscript','Раскладываю'],['music','Музыка'],['tour','Знакомство'],['cine','Как это работает'],['mail','Написать'],['file','Служебное']];
+  /* v367: «Письмо» lives in the balloon now, «Крупно» belonged to the old constructor (the size is always one) — both gone from «Ещё» *//* v375: «Вид» is gone — the lamp changes the view, round and round */const ML=[['music','Музыка'],['tour','Знакомство'],['cine','Как это работает'],['mail','Написать'],['file','Служебное']];
   const more=mk('div','vt-more','<div class="rod"><i class="rh l"></i><i class="rh r"></i><i class="rb"></i></div>'+ML.map(([k,l])=>`<div class="mi hg" data-m="${k}"><i class="th" style="height:15px"></i><button type="button" class="vk" data-m="${k}" aria-label="${l==='Вид'?'Вид мастерской':l}">${sv(MI[k]||IC[k])}</button>${k==='music'?`<span class="lab trk"><b data-t="prev" role="button" aria-label="Предыдущая мелодия"><svg viewBox="0 0 24 24"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg></b><span data-m="music">${l}</span><b data-t="next" role="button" aria-label="Следующая мелодия"><svg viewBox="0 0 24 24"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg></b></span><b class="pp" data-t="pp" role="button" aria-label="Пауза"><svg class="ps" viewBox="0 0 24 24"><path d="M9 7v10M15 7v10"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M9.5 7.2v9.6l7.4-4.8z"/></svg></b>`:`<span class="lab" data-m="${k}">${l}</span>`}</div>`).join(''));
   more.querySelectorAll('.mi').forEach(g=>sway(g,[...g.querySelectorAll('.vk,.lab')]));
   let moreOn=false,mT=[];const mAn=[];
@@ -309,7 +305,6 @@
     const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;
     if(m==='music'){if(document.getElementById('musicBtn')?.getAttribute('aria-expanded')!=='true'){click('musicBtn');setTimeout(()=>{click('transportPlayBtn');setTimeout(markMusic,300);},120);}else{click('transportPlayBtn');setTimeout(markMusic,300);}return;}
     showMore(false);
-    /* v410: in «Листаю» the top keys are gone (tongues at the curtains): «Пишу» and «Раскладываю» wait in «Ещё» */if(m==='write'||m==='manuscript'){oldKey(m)?.click();return;}
     if(m==='cine'){window.OCHERKI_CINE?.play?.();return;}
     if(m==='view')openView();
     else if(m==='big')click('largeUiKey');

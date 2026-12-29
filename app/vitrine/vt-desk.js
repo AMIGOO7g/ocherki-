@@ -253,22 +253,18 @@
 })();
 /* v375: the first entry — the sheet, «фото листа» and the tab wait while the curtains come in; then the sheet with its plate rises
    from below and the tab looks out from under the right curtain */
-(()=>{const H=document.documentElement;H.classList.add('vt-e0','vt-dark0');let gone=false;
+(()=>{const H=document.documentElement;H.classList.add('vt-e0','vt-dark0','dk-enter');let gone=false;
   /* v377: in the evening the lamps light up last, slowly, once everything stands */const lit=()=>{if(!H.classList.contains('vt-dark0'))return;H.classList.add('vt-lampup');H.classList.remove('vt-dark0');setTimeout(()=>H.classList.remove('vt-lampup'),2200);};addEventListener('vt-entry-done',()=>setTimeout(lit,150),{once:true});
-  const go=()=>{if(gone)return;gone=true;const E='cubic-bezier(.2,.75,.25,1)';const w=H.dataset.vtm==='write';
-    if(!w||!H.classList.contains('vt')){H.classList.remove('vt-e0');dispatchEvent(new Event('vt-entry-done'));return;}
-    H.classList.add('vt-e1');H.classList.remove('vt-e0');
-    const st=document.getElementById('editorStage'),col=document.querySelector('.vt-col'),tab=document.querySelector('.vt-wtab');
-    /* v381: the movement is played by the graphics card — added onto the element's own place («add») it was played by the page,
-       frame by frame, and came up in steps; now the element's own place is written into the movement itself */
-    const own=(el,dx,dy)=>{const v=getComputedStyle(el).translate;const p=(!v||v==='none')?[]:v.split(' ');const x=p[0]||'0px',y=p[1]||'0px';
-      return [x==='0px'?dx+'px':`calc(${x} + ${dx}px)`,y==='0px'?dy+'px':`calc(${y} + ${dy}px)`].join(' ');};
-    const up=el=>[{translate:own(el,0,260),opacity:0},{translate:own(el,0,0),opacity:1}];
-    let a=null;try{if(st)a=st.animate(up(st),{duration:1100,easing:E});if(col)col.animate(up(col),{duration:1100,easing:E});
-      /* v377: the tab slides out from under the curtain, wholly hidden there at first; no fading (it faded while moving: «коряво») */
-      if(tab){const t2=tab.animate([{translate:own(tab,tab.offsetWidth+70,0)},{translate:own(tab,0,0)}],{duration:900,delay:900,easing:E,fill:'backwards'});a=t2;}}catch(_){}
-    const end=()=>{if(!H.classList.contains('vt-e1'))return;H.classList.remove('vt-e1');dispatchEvent(new Event('vt-entry-done'));};if(a)a.finished.then(end,end);else end();setTimeout(end,2300);};
+  /* v414: the room opens straight on the draft — behind it the book opens unseen (no camera, no sheet), then the draft comes out
+     from under the left curtain and its tongues after it (the sheet «Пишу» used to rise here) */
+  const go=()=>{if(gone)return;gone=true;
+    if(!H.classList.contains('vt')){H.classList.remove('vt-e0');dispatchEvent(new Event('vt-entry-done'));return;}
+    H.classList.remove('vt-e0');
+    let ended=false;const end=()=>{if(ended)return;ended=true;H.classList.remove('dk-enter');dispatchEvent(new Event('vt-entry-done'));};
+    const tryIn=()=>{if(!window.OC_DOCK){setTimeout(tryIn,60);return;}window.OC_DOCK.enter().then(end,end);};tryIn();setTimeout(end,16000);};
   addEventListener('vt-drape-in',()=>setTimeout(go,60),{once:true});
+  /* v414: the book is opened unseen while the keys and the lamps come (after the logo has gone), so the draft can come at once after the curtains */
+  {let opened=false;const openBook=()=>{if(opened)return;if(document.getElementById('vtStart')||window.__ocEntryBusy||!window.OC_CAM){setTimeout(openBook,120);return;}opened=true;/* laid out first, in steps (the curtains keep moving), so it opens as a ready book — no girl «Собирается книга», no wait for her */const op=()=>{try{if(H.dataset.vtm!=='book')window.OC_CAM.raw('book');}catch(e){console.warn('entry book',e);}};try{const B=window.__ocherkiBook;if(B&&!B.fresh?.()&&window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(op,null,true);else op();}catch(e){console.warn('entry layout',e);op();}};setTimeout(openBook,300);addEventListener('vt-drape-in',()=>{window.__ocEntryBusy=false;openBook();},{once:true});}
   /* without the curtains (no graphics card, or their pictures did not come) it goes as soon as the room is shown */
   /* v386: counted from leaving the start page */let t0=Date.now();(function wait(){if(gone)return;if(document.getElementById('vtStart'))t0=Date.now();const shown=H.classList.contains('oc-shown')&&!document.getElementById('vtStart');
     if(shown&&(!window.OC_DRAPE||(!window.OC_DRAPE.ok&&Date.now()-t0>8000)))setTimeout(go,600);else if(Date.now()-t0<90000)setTimeout(wait,200);else go();})();

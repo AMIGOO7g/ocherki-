@@ -52,7 +52,7 @@
       bar.classList.toggle('narrow',Wd<820);restB=restF;}
     if(!on&&!busy){if(frame.style.transform!==restF)frame.style.transform=restF;if(bar.style.transform!==restB)bar.style.transform=restB;}
     return {left:L,iw:bd.offsetWidth||innerWidth};}
-  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v413';
+  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v414';
     bd.appendChild(frame);bd.appendChild(bar);place();frame.addEventListener('load',()=>{W=frame.contentWindow;loadedFor=BK()?.structure?.()||null;});}
   const waitReady=async ms=>{const t0=performance.now();while(!(W&&W.__draft&&W.__draft.ready())&&performance.now()-t0<ms)await new Promise(r=>setTimeout(r,40));return !!(W&&W.__draft&&W.__draft.ready());};
   const textOf=html=>{const t=document.createElement('template');t.innerHTML=html||'';return t.content.textContent||'';};
@@ -94,6 +94,26 @@
     frame.animate([{transform:'translateX(0px)'},{transform:restF}],{duration:DUR,easing:EASE});bar.animate([{transform:'translateX(0px)'},{transform:restB}],{duration:DUR,delay:LAG,easing:EASE,fill:'backwards'});
     frame.style.transform=restF;bar.style.transform=restB;
     await new Promise(r=>setTimeout(r,DUR+LAG));back.forEach(a=>{try{a.cancel();}catch(_){}});shift=0;on=false;H.classList.remove('dk-on','dk-move');busy=false;}
+  /* v414: the way in — the room opens straight on the draft. Behind it the book is opened unseen and stands aside at once
+     (as it stands while the draft is out); the draft comes out from under the left curtain, its tongues after it */
+  /* only the book's own coming (the board and its spread) sets the draft's place; its plates come in unseen behind and are not waited for */
+  const moving=()=>[board(),spreadEl()].some(e=>e&&e.getAnimations().some(x=>x.playState==='running'&&isFinite(x.effect?.getComputedTiming?.().endTime)&&!anims.includes(x)));
+  async function enter(o={}){if(on||busy)return false;const t0=performance.now();
+    /* the book stands still first (placed while it was still coming in, the draft landed off its place and jumped there later) */while(!(bookOpen()&&!(D().state?.()||{}).busy&&(spreadEl()?.getBoundingClientRect().width||0)>100&&!moving())&&performance.now()-t0<15000)await new Promise(r=>setTimeout(r,60));
+    if(!bookOpen())return false;busy=true;make();
+    try{if(!await waitReady(8000)){busy=false;return false;}
+      const s=BK()?.structure?.();if(s&&s!==loadedFor){W.__draft.reload(s.sections||[]);loadedFor=s;}W.__draft.show?.(0);
+      /* the room takes its open look first (the book's plates and keys settle a few px with it), then the place is measured — the board stays unseen meanwhile */
+      const bd=board();bd.style.opacity='0';H.classList.add('dk-on');H.classList.remove('dk-enter');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,120))));
+      const r=place();if(!r){bd.style.opacity='';busy=false;return false;}const outX=(r.iw-CURT+GAP)-r.left;
+      stop();shift=outX;
+      anims=group().map(el=>{const x=`translateX(${outX/kOf(el)}px)`;return el.animate([{transform:x},{transform:x}],{duration:1,fill:'forwards',composite:'add'});});
+      frame.style.transform='translateX(0px)';bar.style.transform='translateX(0px)';bd.style.opacity='';
+      if(o.instant){on=true;busy=false;return true;}/* behind the closed curtains (another book from «Мои книги»): it stands in place at once */
+      const E='cubic-bezier(.2,.75,.25,1)',a=frame.animate([{transform:restF},{transform:'translateX(0px)'}],{duration:1100,easing:E});bar.animate([{transform:restB},{transform:'translateX(0px)'}],{duration:1100,delay:LAG,easing:E,fill:'backwards'});
+      await a.finished.catch(()=>{});on=true;try{frame.focus();W.__draft.focus();}catch(_){}
+    }catch(err){console.warn('draft enter',err);H.classList.remove('dk-on','dk-enter');stop();shift=0;on=false;place();}busy=false;return on;}
+  window.OC_DOCK={enter,toDraft,on:()=>on};
   tabL.addEventListener('pointerenter',()=>{if(!frame)make();});tabL.addEventListener('click',()=>{if(!on)toDraft();});tabR.addEventListener('click',()=>{if(on)toBook(false);});
   /* the hand on its way to «Дизайн»: the words go to the book and the book is laid out now, so that the press finds it ready */
   tabR.addEventListener('pointerenter',()=>{if(!on||busy||prep)return;prep=(async()=>{try{await save();if(dirty)BK().ready();}catch(_){}})().finally(()=>{prep=null;});});
