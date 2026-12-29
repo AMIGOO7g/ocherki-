@@ -37,7 +37,13 @@ body.book #hint{bottom:18px}
 .pg .fol{position:absolute;bottom:30px;font:12px/1 'PTSerifCy',Georgia,serif;letter-spacing:.12em;color:#776e62}
 .pg.l .fol{left:70px}.pg.r .fol{right:70px}
 #gut{position:absolute;left:calc(var(--pw) - 120px);top:0;width:240px;height:1000px;pointer-events:none;background:linear-gradient(90deg,rgba(30,18,8,0) 0,rgba(30,18,8,.06) 38%,rgba(30,18,8,.2) 47%,rgba(30,18,8,.3) 50%,rgba(30,18,8,.2) 53%,rgba(30,18,8,.06) 62%,rgba(30,18,8,0) 100%);z-index:3}
-#shadow{position:absolute;inset:0;box-shadow:0 26px 60px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.3);pointer-events:none}
+/* v417: the shadows are the book's (desk-book.css .bk-shd, valued in vitrine.css): one under each page, a closed cover's under itself only; --k keeps them
+   the book's size on screen whatever the draft's scale */
+.shd{position:absolute;top:0;width:var(--pw);height:1000px;pointer-events:none;opacity:0;
+  box-shadow:calc(2px*var(--k,1)) calc(3px*var(--k,1)) calc(6px*var(--k,1)) rgba(60,40,20,.22),calc(14px*var(--k,1)) calc(24px*var(--k,1)) calc(36px*var(--k,1)) calc(-6px*var(--k,1)) rgba(60,40,20,.3),calc(30px*var(--k,1)) calc(50px*var(--k,1)) calc(70px*var(--k,1)) calc(-30px*var(--k,1)) rgba(60,40,20,.22);
+  transition:opacity .5s ease,box-shadow 2.45s cubic-bezier(.37,0,.63,1)}
+.shd.l{left:0}.shd.r{left:var(--pw)}.shd.on{opacity:1}
+html.night .shd{box-shadow:0 calc(3px*var(--k,1)) calc(6px*var(--k,1)) rgba(0,0,0,.45),0 calc(26px*var(--k,1)) calc(40px*var(--k,1)) calc(-6px*var(--k,1)) rgba(0,0,0,.6),0 calc(60px*var(--k,1)) calc(80px*var(--k,1)) calc(-30px*var(--k,1)) rgba(0,0,0,.45)}
 /* окно текста: левая страница с 70, правая с 1091 (поля 70 снаружи, 91 у корешка); колонка = страница */
 #win{position:absolute;left:70px;top:56px;width:calc(2*var(--pw) - 140px);height:874px;overflow:clip;z-index:2}
 .fl{position:relative;height:874px;width:calc(var(--pw) - 161px);outline:none;transform:translateX(0);font:400 13.5px/1.6 'PTSerifCy',Georgia,serif;color:#181714;caret-color:var(--green)}
@@ -50,7 +56,7 @@ body.book #hint{bottom:18px}
 .fl .smp,.fl .smpv{opacity:.45}.fl figure.smp{opacity:.6}
 /* глава всегда с новой страницы */
 .fl h2{font:700 27px/1.2 'CormorantCy',Georgia,serif;margin:38px 0 28px;text-align:left;break-after:avoid;clear:both}
-.fl{counter-reset:chap}.fl .ck:not(.part)>h2{counter-increment:chap}.fl .ck:not(.part)>h2::before{content:'Глава ' counter(chap) '. ';color:inherit}
+/* v417: the number is written on the heading (a counter began anew on the turning leaf's copy: «Глава 1» on chapter 2, then «Глава 2») */.fl .ck:not(.part)>h2[data-n]::before{content:'Глава ' attr(data-n) '. ';color:inherit}
 .fl h2:empty::after{content:'Название главы';color:#bdb6a8}
 .fl h3.ep{font:600 30px/1.2 'CormorantCy',Georgia,serif;text-align:center;margin:34px 0 6px;break-after:avoid;clear:both}
 .fl .ck>h3.ep:not(h2+h3){break-before:column}
@@ -84,6 +90,14 @@ body.book #hint{bottom:18px}
 /* часть: своя страница */
 .fl .ck.fm{columns:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 0 30px;box-sizing:border-box}
 /* v411: обложка и титул — свои листы в начале черновика; только их строки, простые, с бледной подсказкой (уходит с первой буквой, стёр — вернулась) */
+.fl .fm.side{justify-content:flex-start;padding-top:40px}
+.fl .fm.side .gt{width:100%;max-width:600px;min-height:200px;text-align:left;white-space:pre-wrap;outline:none;font:17px/1.6 'PTSerifCy',Georgia,serif;color:#2e2e2c;margin-top:26px}
+.fl .fm.side .gt:empty::before{white-space:pre-wrap}
+.fl .fm.side .gt.auto{color:rgba(46,46,44,.45);text-align:center;font-style:italic}
+.fl .fm.side .inb{font:600 13px/1 Manrope,system-ui,sans-serif;letter-spacing:.08em;padding:10px 18px;border-radius:20px;border:1.5px solid #173A2B;background:transparent;color:#173A2B;cursor:pointer;transition:opacity .35s ease,color .35s ease,border-color .35s ease}
+.fl .fm.side.off .inb{border-color:rgba(46,46,44,.35);color:rgba(46,46,44,.6)}
+.fl .fm.side>.tg,.fl .fm.side>.gt{transition:opacity .45s ease}
+.fl .fm.side.off>.tg,.fl .fm.side.off>.gt{opacity:.35}
 .fl .fm .tg{font:600 11px/1 Manrope,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(46,46,44,.38);margin-bottom:46px}
 .fl .fm [contenteditable]{min-width:260px;max-width:760px;outline:none;font:22px/1.35 'PTSerifCy',Georgia,serif;color:#2e2e2c;margin:0 0 16px}
 .fl .fm .big{font:600 44px/1.15 'CormorantCy',Georgia,serif}
@@ -136,7 +150,7 @@ body.shut #dl,body.shut #dr{transform:none}
 .bq-book .cl.off,.bq-book .cr.off{pointer-events:none}
 /* внутри конструктора: только разворот — верх, кнопки и шторы у конструктора свои */
 html.embed,html.embed body{background:transparent}
-html.embed :is(#bar,#chapmenu,#tools,#hint,.drape,#shadow,#pick){display:none}
+html.embed :is(#bar,#chapmenu,#tools,#hint,.drape,#pick){display:none}
 html.embed .card{width:min(520px,90vw);padding:18px 20px}
 html.embed .card textarea{height:84px}
 </style>
@@ -152,7 +166,7 @@ html.embed .card textarea{height:84px}
 </div>
 <div id="chapmenu"></div>
 <div id="spread">
-  <div id="shadow"></div>
+  <i class="shd l" id="shL"></i><i class="shd r on" id="shR"></i>
   <div class="pg l"><span class="fol" id="fl"></span></div>
   <div class="pg r"><span class="fol" id="fr"></span></div>
   <div id="win"><div id="flow" class="fl" contenteditable="true" spellcheck="false"></div></div>
@@ -203,17 +217,22 @@ let hintT=0;function hint(t,ms){const h=$('hint');h.textContent=t;h.style.opacit
 function flash(el){if(!el)return;el.animate([{boxShadow:'0 0 0 0 rgba(31,122,82,0)'},{boxShadow:'0 0 0 4px rgba(31,122,82,.35),0 0 24px 8px rgba(31,122,82,.28)',offset:.18},{boxShadow:'0 0 0 0 rgba(31,122,82,0)'}],{duration:1900,easing:'ease-out'});}
 
 // ——— размер под экран
-function fit(){const vw=innerWidth,vh=innerHeight;if(EMBED){scale=Math.min(vw/(2*PW),vh/1000);X0=Math.round((vw-2*PW*scale)/2);Y0=Math.round((vh-1000*scale)/2);}else{scale=Math.min((vw-80)/(2*PW),(vh-78-118)/1000);X0=Math.round((vw-2*PW*scale)/2);Y0=Math.round(80+(vh-78-118-1000*scale)/2);}
-  spread.style.transform=`translate(${X0}px,${Y0}px) scale(${scale})`;const bb=document.querySelector('.bq-book');Object.assign(bb.style,{left:X0+'px',top:Y0+'px',width:2*PW*scale+'px',height:1000*scale+'px'});placeTools();}
+function fit(){const vw=innerWidth,vh=innerHeight;if(EMBED){/* the frame is the spread plus room right and below for the shadows */const M=+(window.frameElement?.dataset?.m||0);scale=Math.min((vw-M)/(2*PW),(vh-M)/1000);X0=Math.round((vw-M-2*PW*scale)/2);Y0=Math.round((vh-M-1000*scale)/2);}else{scale=Math.min((vw-80)/(2*PW),(vh-78-118)/1000);X0=Math.round((vw-2*PW*scale)/2);Y0=Math.round(80+(vh-78-118-1000*scale)/2);}
+  spread.style.transform=`translate(${X0}px,${Y0}px) scale(${scale})`;document.documentElement.style.setProperty('--k',String(1/scale));const bb=document.querySelector('.bq-book');Object.assign(bb.style,{left:X0+'px',top:Y0+'px',width:2*PW*scale+'px',height:1000*scale+'px'});placeTools();}
 addEventListener('resize',fit);
 
 // ——— страницы черновика
+/* v417: a block's first page is where relayout put it (measured, a sheet of the book's own pages read one page early) */const pg0=e=>Number.isFinite(e._at)?e._at:pageOf(e);
 function pageOf(el){const q=(el.getClientRects?.()[0])||el.getBoundingClientRect();return Math.max(0,Math.floor(((q.left-win.getBoundingClientRect().left)/scale+cur*2*STRIDE)/STRIDE));}
 const cks=()=>[...flow.querySelectorAll(':scope>.ck')];
 function pagesOf(ck){if(ck.classList.contains('part')||ck.classList.contains('fm'))return 1;const o=ck.getBoundingClientRect().left;let n=1;const last=ck.lastElementChild;
   [last,last?.previousElementSibling].forEach(e=>{if(!e)return;const rs=e.getClientRects();if(!rs.length)return;n=Math.max(n,Math.floor(((rs[rs.length-1].right-o)/scale-1)/STRIDE)+1);});
   ck.querySelectorAll(':scope>figure,:scope>.row').forEach(e=>{const q=e.getBoundingClientRect();if(q.width)n=Math.max(n,Math.floor(((q.right-o)/scale-1)/STRIDE)+1);});return n;}
-let total=1;function relayout(){let acc=0;cks().forEach(ck=>{if(ck.classList.contains('fm'))acc=Math.max(acc,ck.classList.contains('cover')?1:3);else acc+=acc&1;ck._at=acc;ck.style.left=acc*STRIDE+'px';ck._n=pagesOf(ck);acc+=ck._n;});total=Math.max(1,acc);}
+const PART_ORD=['первая','вторая','третья','четвёртая','пятая','шестая','седьмая','восьмая','девятая','десятая'];
+let total=1;function relayout(){let acc=0,ch=0,pt=0;cks().forEach(ck=>{
+  /* v417: each chapter its number, each part its own «Часть вторая…» (every empty part said «Часть первая») */
+  if(ck.classList.contains('part')){const k=ck.querySelector('.pk'),w='Часть '+(PART_ORD[pt]||String(pt+1));pt++;if(k&&k.dataset.ph!==w)k.dataset.ph=w;}
+  else if(!ck.classList.contains('fm')){const h=ck.querySelector(':scope>h2');if(h){ch++;if(h.dataset.n!==String(ch))h.dataset.n=ch;}}if(ck.classList.contains('fm')){if(!ck.classList.contains('side'))acc=Math.max(acc,ck.classList.contains('cover')?1:3);}else acc+=acc&1;ck._at=acc;ck.style.left=acc*STRIDE+'px';ck._n=pagesOf(ck);acc+=ck._n;});total=Math.max(1,acc);}
 let relT=0;function relayoutSoon(){cancelAnimationFrame(relT);relT=requestAnimationFrame(relayout);}
 function pageCount(){return total;}
 const ckOf=n=>{let e=n&&(n.nodeType===1?n:n.parentElement);return e?.closest?.('.ck')||null;};
@@ -221,7 +240,10 @@ function spreadsN(){return mode==='write'?Math.max(1,Math.ceil(pageCount()/2)):b
 function folios(){if(mode==='write'){$('fl').textContent=2*cur+1;$('fr').textContent=2*cur+2;}else{$('fl').textContent='';$('fr').textContent='';}
   const n=spreadsN(),c=mode==='write'?cur:bcur;$('prev').disabled=c<=0;$('next').disabled=c>=n-1;
   document.querySelector('.bq-book .cl').classList.toggle('off',c<=0);document.querySelector('.bq-book .cr').classList.toggle('off',c>=n-1);}
-function showWrite(i){cur=i;document.documentElement.classList.toggle('c0',i===0&&!!flow.querySelector('.fm.cover'));flow.style.transform=`translateX(${-2*i*STRIDE}px)`;folios();placeTools();}
+let holdC0=false;const shadows=()=>{const c0=document.documentElement.classList.contains('c0');$('shL').classList.toggle('on',!c0);$('shR').classList.add('on');};
+/* the workshop's evening (Г): the shadows fall straight down, as the book's */
+try{const H=parent.document.documentElement,nt=()=>document.documentElement.classList.toggle('night',H.dataset.vt==='g');nt();new MutationObserver(nt).observe(H,{attributes:true,attributeFilter:['data-vt']});}catch(_){}
+function showWrite(i){cur=i;/* v417: a cover being opened stays closed until its leaf is down (the left page came before the leaf) */if(!holdC0)document.documentElement.classList.toggle('c0',i===0&&!!flow.querySelector('.fm.cover'));if(!flipping)shadows();flow.style.transform=`translateX(${-2*i*STRIDE}px)`;folios();placeTools();}
 
 // ——— снимок одной страницы для перелистывания (тот же лист, что на экране)
 function snapWrite(pageIdx){const W=PW*scale,o=document.createElement('div');o.style.cssText=`width:${W}px;height:${1000*scale}px;background:#fbf7ef;overflow:hidden`;
@@ -239,9 +261,14 @@ function turnTo(to,after){if(flipping)return;const n=spreadsN();to=Math.max(0,Ma
   /* v411: a closed cover has no left page — the leaf does not carry a white one */
   const snap=(i,s)=>mode==='write'?(i===0&&s==='left'&&flow.querySelector('.fm.cover')?null:snapWrite(2*i+(s==='right'?1:0))):snapBook(i,s);
   const oldL=snap(from,'left'),oldR=snap(from,'right');flipping=true;
+  const H=document.documentElement,opening=mode==='write'&&H.classList.contains('c0')&&fwd;holdC0=opening;
   if(mode==='write')showWrite(to);else showBook(to);
   const newL=snap(to,'left'),newR=snap(to,'right');
-  const done=()=>{flipping=false;folios();placeTools();caretHere();after&&after();};
+  /* v417: the shadows follow the paper as in the book: the side the leaf rises from takes its new shadow as it rises, the side it comes down on as it comes */
+  const wantL=mode==='write'?!(to===0&&flow.querySelector('.fm.cover')):true,lift=fwd?$('shR'):$('shL'),land=fwd?$('shL'):$('shR'),liftOn=fwd?true:wantL,landOn=fwd?wantL:true;
+  const sT=[setTimeout(()=>lift.classList.toggle('on',liftOn),180),setTimeout(()=>{land.style.transition='opacity .56s cubic-bezier(.37,0,.63,1),box-shadow 2.45s cubic-bezier(.37,0,.63,1)';land.classList.toggle('on',landOn);setTimeout(()=>land.style.removeProperty('transition'),620);},500)];
+  const done=()=>{sT.forEach(clearTimeout);flipping=false;if(holdC0){holdC0=false;const els=[...document.querySelectorAll('.pg.l,#fr,#gut')];els.forEach(e=>e.style.transition='none');H.classList.remove('c0');void H.offsetWidth;requestAnimationFrame(()=>els.forEach(e=>e.style.removeProperty('transition')));}
+    shadows();folios();placeTools();caretHere();after&&after();};
   let ok=false;try{ok=!!window.OCHERKI_CURL?.({forward:fwd,oldL,oldR,newL,newR,X0,Y0,S:PW*scale,H:1000*scale,lift:.15,soft:true,flatGutter:true,back:()=>{mode==='write'?showWrite(from):showBook(from);},done});}catch(e){console.error(e);ok=false;}
   if(!ok)done();}
 const turn=d=>turnTo((mode==='write'?cur:bcur)+d);
@@ -337,7 +364,20 @@ function fpHtml(ph){return `<figure class="fp" contenteditable="false" data-id="
 function frontPhoto(kind){const d=flow.querySelector('.fm.'+kind);if(!d||!d._touched)return undefined;const f=d.querySelector('.fp');if(!f)return null;const base=photos.find(p=>p.id===f.dataset.id)||{};const o=Object.assign({},base,{src:f.dataset.src});if(/^\.\.\/assets\//.test(o.src))o.src=o.src.slice(3);return o;}
 function frontText(kind){const d=flow.querySelector('.fm.'+kind);if(!d)return null;const F=FM[kind],v=F.ph.map((_,i)=>norm(d.querySelector(`[data-fi="${i}"]`)?.textContent));
   return v.some(Boolean)?v.map(x=>x||FIELD_SKIP).join('\n\n'):'';}
-let frontSecs=[];
+let frontSecs=[],sideSecs={head:[],tail:[]};
+/* v417: the book's other sheets (about, intro, from the author, contents, thanks, dedication, epigraph; at the end the timeline… the
+   colophon, the back cover) — each its own sheet in the book's order, with the book's sample and a switch «в книге» on it */
+const SIDE_SKIP=new Set(['cover','title','chapter','part','endpaper','back-endpaper','inside-back-cover']);
+function splitSide(all){const body=x=>x&&(x.type==='chapter'||x.type==='part');const first=all.findIndex(body);let last=-1;all.forEach((x,i)=>{if(body(x))last=i;});
+  const ok=x=>x&&!SIDE_SKIP.has(x.type)&&!SIDE_SKIP.has(x.id);return {head:all.filter((x,i)=>ok(x)&&(first<0||i<first)),tail:all.filter((x,i)=>ok(x)&&first>=0&&i>last)};}
+const sampleOf=sec=>{let S={};try{S=parent.document.getElementById('v35SheetFrame')?.contentWindow?.OCHERKI_AUTO_SAMPLES||{};}catch(_){}const k=sec.id==='back-cover'?'backCover':sec.id;return String(S[k]||'').trim();};
+function sideNode(sec){const pg=(sec.pages||[])[0]||{};const on=sec.included!==false&&pg.included!==false;const auto=sec.type==='contents'||pg.autoContents;
+  const d=document.createElement('div');d.className='ck fm side'+(on?'':' off');d.dataset.sid=sec.id;d.contentEditable='false';
+  const own=pg.sample?'':String(pg.text||'').trim();
+  d.innerHTML=`<div class="tg">${esc(sec.title||'Лист')}</div><button type="button" class="inb" contenteditable="false" aria-pressed="${on}">${on?'в книге':'не в книге'}</button>`+
+    (auto?`<div class="gt auto">Соберётся само — из названий глав</div>`:`<div class="gt" contenteditable="true" data-ph="${esc(sampleOf(sec)||'Впишите текст этого листа')}">${esc(own)}</div>`);return d;}
+function sideState(){const o={};flow.querySelectorAll('.fm.side').forEach(d=>{const t=d.querySelector('.gt:not(.auto)');o[d.dataset.sid]={text:t?String(t.innerText||'').replace(/\u00a0/g,' ').replace(/\n{3,}/g,'\n\n').trim():null,included:!d.classList.contains('off')};});return o;}
+flow.addEventListener('click',e=>{const b=e.target.closest('.fm.side .inb');if(!b)return;e.preventDefault();const d=b.closest('.fm.side');const on=d.classList.toggle('off')===false;b.textContent=on?'в книге':'не в книге';b.setAttribute('aria-pressed',String(on));tell();});
 function partNode(v){const d=document.createElement('div');d.className='ck part';d.contentEditable='false';v=v||[];
   d.innerHTML=`<div class="pk" contenteditable="true" data-ph="Часть первая">${esc(v[3]||'')}</div><div class="pb" contenteditable="true" data-ph="XX">${esc(v[0]||'')}</div><div class="ps" contenteditable="true" data-ph="век">${esc(v[1]||'')}</div><div class="pd" contenteditable="true" data-ph="о чём эта часть — одна-две строки">${esc(v[2]||'')}</div><div class="py" contenteditable="true" data-ph="1900 — 1960">${esc(v[4]||'')}</div>`;return d;}
 function addPart(){const at=blockAtCaret();let ck=ckOf(at)||cks()[0];if(ck&&ck.classList.contains('part')){caretTo(ck.querySelector('.pk'));follow(()=>flash(ck));return;}const d=partNode();
@@ -404,6 +444,7 @@ function loadBook(secs){const out=[];
       ps.forEach((t,i)=>{out.push(`<p${S}>${withNotes(t,notes)}</p>`);put(phs.filter((ph,j)=>at(j)===i));});
       if(!ps.length)put(phs);});out.push('</div>');});
   if(!out.length)out.push('<div class="ck"><h2></h2><p><br></p></div>');
+  sideSecs.head.slice().reverse().forEach(sec=>out.unshift(sideNode(sec).outerHTML));sideSecs.tail.forEach(sec=>out.push(sideNode(sec).outerHTML));
   const fs=k=>frontSecs.find(x=>x&&x.type===k);['title','cover'].forEach(k=>{if(fs(k))out.unshift(frontNode(k,(fs(k).pages||[])[0]).outerHTML);});
   flow.innerHTML=out.join('');relayout();showWrite(0);}
 
@@ -463,14 +504,14 @@ const SAMPLE=['semya','babushka-kuhnya','pokos','chasy','soldat','pismo','para',
 async function start(){fit();let secs=[];
   if(EMBED){try{const st=parent.__ocherkiBook?.structure?.();if(st?.sections)rec={sections:st.sections,meta:st.meta||parent.OCHERKI_BOOK_META||{}};}catch(_){rec=null;}}
   else try{const id=localStorage.getItem('ocherkiActiveBook');if(id&&window.OcherkiStore)rec=await window.OcherkiStore.load(id);}catch(_){rec=null;}
-  if(rec?.sections){secs=rec.sections.filter(s=>s&&(s.type==='chapter'||s.type==='part'));frontSecs=rec.sections.filter(s=>s&&(s.type==='cover'||s.type==='title'));}
+  if(rec?.sections){secs=rec.sections.filter(s=>s&&(s.type==='chapter'||s.type==='part'));frontSecs=rec.sections.filter(s=>s&&(s.type==='cover'||s.type==='title'));sideSecs=splitSide(rec.sections);}
   const seen=new Set();(rec?.sections||[]).forEach(s=>(s.pages||[]).forEach(p=>(p.photos||[]).forEach(ph=>{if(ph&&ph.src&&!seen.has(ph.id||ph.src)){seen.add(ph.id||ph.src);photos.push(Object.assign({id:ph.id||('p'+photos.length)},ph));}})));
   SAMPLE.forEach(n=>photos.push({id:'sample-'+n,src:'../assets/sample/photos/'+n+'.jpg',caption:'',colorKind:'bw'}));
   if(!secs.some(s=>s.type==='chapter'))secs=[{id:'proba',type:'chapter',title:'Глава 1. Дом у реки',pages:[{type:'chapter',isEpisodeStart:true,text:'Дом стоял на высоком берегу, у самой излучины. Его поставил прадед Пётр сразу после свадьбы, и с тех пор каждое поколение что-нибудь к нему прибавляло.\n\nЛетом в доме жило человек пятнадцать. Спали на сеновале, на печи, на сундуках.',photos:[]}]}];
   loadBook(secs);await document.fonts.ready;relayout();showWrite(0);caretTo(flow.querySelector('.ck>p:not(.epl)')||flow.querySelector('.ck>*'),true);if(!EMBED)hint(WRITE_HINT,8000);
   loadedSig=sigNow();ready=true;try{parent.postMessage({type:'OC_DRAFT',ev:'ready'},'*');}catch(_){}}
 // ——— для конструктора: черновик внутри «Листаю» (язычки «Черновик» / «Дизайн», кнопки «Добавить», листание сверху)
-let loadedSig='',ready=false;/* what is written (not where the pages stand): the sections the draft would hand over */const sigNow=()=>{try{return JSON.stringify([draftToSections(),frontText('cover'),frontText('title'),frontPhoto('cover'),frontPhoto('title')]);}catch(_){return norm(flow.textContent);}};
+let loadedSig='',ready=false;/* what is written (not where the pages stand): the sections the draft would hand over */const sigNow=()=>{try{return JSON.stringify([draftToSections(),frontText('cover'),frontText('title'),frontPhoto('cover'),frontPhoto('title'),sideState()]);}catch(_){return norm(flow.textContent);}};
 const tell=()=>{try{parent.postMessage({type:'OC_DRAFT',ev:'state'},'*');}catch(_){}};
 /* v412: where the caret stands decides which tongues can add something there */
 let zoneK='';document.addEventListener('selectionchange',()=>{const z=JSON.stringify(window.__draft?.can?.()||null);if(z===zoneK)return;zoneK=z;try{parent.postMessage({type:'OC_DRAFT',ev:'zone'},'*');}catch(_){}});
@@ -498,13 +539,13 @@ window.__draft={ready:()=>ready,
   changed:()=>ready&&sigNow()!==loadedSig,
   sections:()=>draftToSections(),
   /* v411: the cover's and the title's lines as the editor keeps them (null — no such sheet in the draft) */
-  front:()=>({cover:frontText('cover'),title:frontText('title'),coverPhoto:frontPhoto('cover'),titlePhoto:frontPhoto('title')}),
+  front:()=>({cover:frontText('cover'),title:frontText('title'),coverPhoto:frontPhoto('cover'),titlePhoto:frontPhoto('title'),sheets:sideState()}),
   /* what the tongues may add where the caret stands: on the cover and the title — only a photo (the rest would not go into the book there) */
   can:()=>{const b=blockAtCaret();return b&&b.closest?.('.fm')?['photo']:null;},
   saved(){loadedSig=sigNow();},
   reload(secs){photos.length=0;const seen=new Set();(secs||[]).forEach(s=>(s.pages||[]).forEach(p=>(p.photos||[]).forEach(ph=>{if(ph&&ph.src&&!seen.has(ph.id||ph.src)){seen.add(ph.id||ph.src);photos.push(Object.assign({id:ph.id||('p'+photos.length)},ph));}})));
     SAMPLE.forEach(n=>photos.push({id:'sample-'+n,src:'../assets/sample/photos/'+n+'.jpg',caption:'',colorKind:'bw'}));
-    frontSecs=(secs||[]).filter(s=>s&&(s.type==='cover'||s.type==='title'));loadBook((secs||[]).filter(s=>s&&(s.type==='chapter'||s.type==='part')));relayout();loadedSig=sigNow();},
+    frontSecs=(secs||[]).filter(s=>s&&(s.type==='cover'||s.type==='title'));sideSecs=splitSide(secs||[]);loadBook((secs||[]).filter(s=>s&&(s.type==='chapter'||s.type==='part')));relayout();loadedSig=sigNow();},
   // где сейчас курсор: начало его абзаца (книга откроется на этом развороте)
   caretText(){const b=blockAtCaret();let e=b;while(e&&(e.tagName!=='P'||e.classList.contains('epl')||norm(e.textContent).length<12))e=e.previousElementSibling;
     if(!e){const pg=cur*2;e=[...flow.querySelectorAll('.ck>p:not(.epl)')].find(p=>norm(p.textContent).length>=12&&pageOf(p)>=pg);}return e?textKey(e.textContent).slice(0,60):'';},
@@ -513,10 +554,10 @@ window.__draft={ready:()=>ready,
     const hit=ps.find(p=>T.includes(textKey(p.textContent).slice(0,40)));const b=hit||null;
     /* v416: no paragraph of that spread begins here (photos, an opening, a part) — the caller places it by its section (it went to the cover) */if(!b)return false;const pg=pageOf(b);showWrite(pg>>1);caretTo(b);tell();return true;},
   /* v416: the shown spread by its section — its id and how far into it (for the spreads with no paragraph's start: photos, openings, parts) */
-  secAt(){relayout();const els=[...flow.querySelectorAll(':scope>[data-sid]')].filter(e=>e.getClientRects().length);let i=-1;els.forEach((e,j)=>{if((pageOf(e)>>1)<=cur)i=j;});if(i<0)return null;
-    const st=pageOf(els[i])>>1,nx=els[i+1]?pageOf(els[i+1])>>1:spreadsN();return {sid:els[i].dataset.sid,frac:Math.max(0,cur-st)/Math.max(1,nx-st)};},
+  secAt(){relayout();const els=[...flow.querySelectorAll(':scope>[data-sid]')].filter(e=>e.getClientRects().length);let i=-1;els.forEach((e,j)=>{if((pg0(e)>>1)<=cur)i=j;});{/* two sheets begin on this spread: the first of them */const f=els.findIndex(e=>(pg0(e)>>1)===cur);if(f>=0)i=f;}if(i<0)return null;
+    const st=pg0(els[i])>>1,nx=els[i+1]?pg0(els[i+1])>>1:spreadsN();return {sid:els[i].dataset.sid,frac:Math.max(0,cur-st)/Math.max(1,nx-st)};},
   goSec(sid,frac){relayout();const els=[...flow.querySelectorAll(':scope>[data-sid]')].filter(e=>e.getClientRects().length);const i=els.findIndex(e=>e.dataset.sid===sid);if(i<0)return false;
-    const st=pageOf(els[i])>>1,nx=els[i+1]?pageOf(els[i+1])>>1:spreadsN(),to=Math.max(st,Math.min(Math.max(st,nx-1),st+Math.round((frac||0)*Math.max(0,nx-st))));showWrite(to);const b=blockOnSpread(to);if(b)caretTo(b);tell();return true;},
+    const st=pg0(els[i])>>1,nx=els[i+1]?pg0(els[i+1])>>1:spreadsN(),to=Math.max(st,Math.min(Math.max(st,nx-1),st+Math.round((frac||0)*Math.max(0,nx-st))));showWrite(to);const b=blockOnSpread(to);if(b)caretTo(b);tell();return true;},
   /* the first paragraph whose start is on the shown spread (the caret may have stayed elsewhere) */
   spreadText(){relayout();const p=[...flow.querySelectorAll('.ck>p:not(.epl)')].find(e=>{if(!e.getClientRects().length)return false;const pg=pageOf(e);return pg>=2*cur&&pg<=2*cur+1&&textKey(e.textContent).length>=12;});return p?textKey(p.textContent).slice(0,60):'';},
   focus(){caretHere();}};

@@ -27,7 +27,7 @@ html.vt .vt-wtab.dk.r::before,html.vt .vt-wtab.dk.r::after{border-right-width:0!
 html.vt .vt-wtab.dk.l::before,html.vt .vt-wtab.dk.l::after{border-left-width:0!important;left:0!important;clip-path:inset(-40px -40px -40px 0)}
 /* черновик лежит на месте разворота книги; пока открыта книга — ждёт за левой шторой, уже нарисованный (свой слой) */
 /* v411: тень — по самим листам (у закрытой обложки она только под правой страницей) */
-.bk-board .bk-draft{position:absolute;border:0;background:transparent;z-index:3;will-change:transform;filter:drop-shadow(0 14px 15px rgba(40,30,15,.28)) drop-shadow(0 2px 3px rgba(40,30,15,.18))}
+.bk-board .bk-draft{position:absolute;border:0;background:transparent;z-index:3;will-change:transform}/* v417: the shadow is drawn in the draft itself, page by page, as the book's */
 /* v411: его кнопки — язычки, стоящие на нижнем краю паспарту, по центру под черновиком (уезжают и приезжают вместе с ним).
    Всегда горят; под рукой разгораются сильнее. Боковые язычки — у штор, эти — снизу и шире, со значком и словом в строку */
 .bk-board .bk-addbar{position:absolute;z-index:3;display:flex;align-items:flex-end;justify-content:center;gap:12px;visibility:hidden;will-change:transform;pointer-events:none}

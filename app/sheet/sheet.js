@@ -203,6 +203,8 @@ const AUTO_PAGE_SAMPLES={
 Место издания: —`,
   backCover:``
 };
+/* v417: the draft shows these samples on its sheets */
+window.OCHERKI_AUTO_SAMPLES=AUTO_PAGE_SAMPLES;
 
 const sections=[
  {
@@ -4024,6 +4026,11 @@ window.addEventListener('message',e=>{
         const keep=(pg.photos||[]).find(x=>x&&ph&&((x.id&&x.id===ph.id)||x.src===ph.src));pg.photos=ph?[Object.assign({},keep||{},ph)]:[];pg.photoOffset=0;pg.userEdited=true;});
       if(d.front)['cover','title'].forEach(t=>{const v=d.front[t];if(v==null)return;const sec=sections.find(x=>x&&x.type===t),pg=sec&&(sec.pages||[])[0];if(!pg)return;
         if(!String(v).replace(/\s+/g,'')){if(!pg.sample&&String(pg.text||'').replace(/\s+/g,'')){pg.text='';pg.sample=true;}return;}if(pg.text!==v||pg.sample){pg.text=v;delete pg.sample;pg.userEdited=true;}});
+      /* v417: the book's other sheets written or switched in the draft (empty — the sheet keeps its sample, which is not printed) */
+      if(d.front&&d.front.sheets)Object.entries(d.front.sheets).forEach(([id,v])=>{const sec=sections.find(x=>x&&x.id===id),pg=sec&&(sec.pages||[])[0];if(!pg||!v)return;
+        if(typeof v.included==='boolean'&&(sec.included!==false)!==v.included){sec.included=v.included;pg.included=v.included;}
+        if(v.text==null)return;const t=String(v.text);if(!t.replace(/\s+/g,'')){if(!pg.sample&&String(pg.text||'').replace(/\s+/g,'')){pg.text='';pg.sample=true;}return;}
+        if(pg.text!==t||pg.sample){pg.text=t;delete pg.sample;pg.userEdited=true;}});
       activeSection=Math.max(0,Math.min(sections.length-1,activeSection));sections.forEach(x=>{if(!(x.active>=0&&x.active<(x.pages||[]).length))x.active=0;});
       persistSoon(); render(); emitStructure(); parent?.postMessage({type:'OCHERKI_DRAFT_SAVED'},'*'); }
     /* v320: from «Рукопись»'s plate — a part before the chosen sheet (or before a chapter); photographs taken away and given back */

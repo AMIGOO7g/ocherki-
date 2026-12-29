@@ -42,9 +42,10 @@
      out, the draft and its plate wait behind the left curtain, already drawn (a layer of their own), so the move is only a slide:
      nothing is measured, drawn or shown during it. All measures are in the board's own pixels. */
   const GAP=64;let restF='',restB='';
+  const SHM=110;
   function place(){const bd=board(),sp=spreadEl();if(!bd||!sp||!frame)return null;const o=bd.getBoundingClientRect(),z=o.width/(bd.offsetWidth||o.width)||1,r=sp.getBoundingClientRect();
     if(r.width<100)return null;const L=(r.left-o.left)/z-shift,Tp=(r.top-o.top)/z,Wd=r.width/z,Ht=r.height/z;
-    const st={left:Math.round(L)+'px',top:Math.round(Tp)+'px',width:Math.round(Wd)+'px',height:Math.round(Ht)+'px'};for(const k in st)if(frame.style[k]!==st[k])frame.style[k]=st[k];
+    /* v417: room right and below for the pages' own shadows (drawn in the draft, as the book's) */const st={left:Math.round(L)+'px',top:Math.round(Tp)+'px',width:Math.round(Wd)+SHM+'px',height:Math.round(Ht)+SHM+'px'};frame.dataset.m=SHM;for(const k in st)if(frame.style[k]!==st[k])frame.style[k]=st[k];
     restF=`translateX(${Math.round(CURT-GAP-(L+Wd))}px)`;restB=restF;
     {const wn=document.querySelector('#vtFrame .win')?.getBoundingClientRect();const edge=wn?(wn.bottom-o.top)/z:Tp+Ht+140,TH=48;
       const sb={left:Math.round(L)+'px',top:Math.round(edge-TH)+'px',width:Math.round(Wd)+'px',height:TH+'px'};for(const k in sb)if(bar.style[k]!==sb[k])bar.style[k]=sb[k];
@@ -52,7 +53,7 @@
       bar.classList.toggle('narrow',Wd<820);restB=restF;}
     if(!on&&!busy){if(frame.style.transform!==restF)frame.style.transform=restF;if(bar.style.transform!==restB)bar.style.transform=restB;}
     return {left:L,iw:bd.offsetWidth||innerWidth};}
-  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v416';
+  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';/* v417: unseen until it comes out from behind the curtain (it stood on its place over the book while it loaded: a piece of the book blinked) */frame.style.visibility='hidden';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v417';
     bd.appendChild(frame);bd.appendChild(bar);place();frame.addEventListener('load',()=>{W=frame.contentWindow;loadedFor=BK()?.structure?.()||null;fmt();});}
   /* v416: the draft's pages take the book's format (an upright book had a square draft) */
   function fmt(){try{const z=BK()?.size?.();if(z&&z[0]>0&&z[1]>0)W?.__draft?.format?.(z[0]/z[1]);}catch(_){}}
@@ -89,7 +90,7 @@
     }catch(err){console.warn('draft open',err);H.classList.remove('dk-on','dk-move');stop();shift=0;on=false;place();}busy=false;}
   /* v416: the book's spread of each chapter and part, by its pages — the draft and the book find each other by section where no paragraph's start is there to find (photo spreads, openings, parts, empty chapters: both went to the cover) */
   function secStarts(){const secs=(BK()?.structure?.()?.sections)||[],out=[];let prev=-1;
-    secs.forEach(sec=>{if(!(sec&&(sec.type==='chapter'||sec.type==='part'))||sec.included===false)return;const pg=(sec.pages||[]).find(x=>x&&x.included!==false);let at=-1;
+    /* v417: every sheet the draft shows (the book's own pages too), not chapters and parts only */secs.forEach(sec=>{if(!sec||sec.included===false)return;const pg=(sec.pages||[]).find(x=>x&&x.included!==false);let at=-1;
       try{at=BK().secSpread?.(sec.id);if(!(at>=0)&&pg){const r=window.__ocherkiPeekPage?.(pg.uid||pg.id,-1,undefined,false,true);if(r)at=r.spread>=0?r.spread:-1;}}catch(_){}
       if(at>=0){if(at<prev)at=prev;prev=at;}out.push({sid:sec.id,at:at>=0?at:-1});});return out;}
   /* a section the book leaves out (an empty chapter or part) leads to the next one it has */
@@ -122,14 +123,14 @@
       const s=BK()?.structure?.();if(s&&s!==loadedFor){W.__draft.reload(s.sections||[]);loadedFor=s;}W.__draft.show?.(0);
       /* the room takes its open look first (the book's plates and keys settle a few px with it), then the place is measured — the board stays unseen meanwhile */
       const bd=board();bd.style.opacity='0';H.classList.add('dk-on');H.classList.remove('dk-enter');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,120))));
-      const r=place();if(!r){bd.style.opacity='';busy=false;return false;}const outX=(r.iw-CURT+GAP)-r.left;
+      const r=place();if(!r){bd.style.opacity='';busy=false;return false;}measureKb();placeTabs();const outX=(r.iw-CURT+GAP)-r.left;
       stop();shift=outX;
       anims=group().map(el=>{const x=`translateX(${outX/kOf(el)}px)`;return el.animate([{transform:x},{transform:x}],{duration:1,fill:'forwards',composite:'add'});});
-      frame.style.transform='translateX(0px)';bar.style.transform='translateX(0px)';bd.style.opacity='';
+      frame.style.transform='translateX(0px)';bar.style.transform='translateX(0px)';bd.style.opacity='';frame.style.visibility='';
       if(o.instant){on=true;busy=false;return true;}/* behind the closed curtains (another book from «Мои книги»): it stands in place at once */
       const E='cubic-bezier(.2,.75,.25,1)',a=frame.animate([{transform:restF},{transform:'translateX(0px)'}],{duration:1100,easing:E});bar.animate([{transform:restB},{transform:'translateX(0px)'}],{duration:1100,delay:LAG,easing:E,fill:'backwards'});
       await a.finished.catch(()=>{});on=true;try{frame.focus();W.__draft.focus();}catch(_){}
-    }catch(err){console.warn('draft enter',err);H.classList.remove('dk-on','dk-enter');stop();shift=0;on=false;place();}busy=false;return on;}
+    }catch(err){console.warn('draft enter',err);if(frame)frame.style.visibility='';H.classList.remove('dk-on','dk-enter');stop();shift=0;on=false;place();}busy=false;return on;}
   window.OC_DOCK={enter,toDraft,on:()=>on};
   tabL.addEventListener('pointerenter',()=>{if(!frame)make();});tabL.addEventListener('click',()=>{if(!on)toDraft();});tabR.addEventListener('click',()=>{if(on)toBook(false);});
   /* the hand on its way to «Дизайн»: the words go to the book and the book is laid out now, so that the press finds it ready */
@@ -138,18 +139,23 @@
   const nav={state:()=>({n:W?.__draft?.n?.()||0,busy:false,flipping:!!W?.__draft?.busy?.()}),cur:()=>W?.__draft?.cur?.()||0,turn:d=>W?.__draft?.turn?.(d),turnTo:i=>W?.__draft?.turnTo?.(i),chapters:()=>W?.__draft?.chapters?.()||[]};
   window.OC_NAV=()=>on?nav:null;
   // the tongues show only while the book stands open; leaving «Листаю» from the draft takes its words along
-  let pre=0,preAt=null,kbAt=0;(function loop(){try{const open=bookOpen();if(!open&&on)toBook(true);
+  let kbAt=0;
+  /* v417: the plates are measured (and the tongues set) also when the draft comes in — they stood at the book's middle, then slid down */
+  const measureKb=()=>{const k=Math.max(0,...[...document.querySelectorAll('.bk-board .bk-keys')].map(e=>e.getBoundingClientRect()).filter(q=>q.height>5).map(q=>q.bottom));if(k)kbAt=k;};
+  function placeTabs(){const sp=spreadEl();if(sp){const r=sp.getBoundingClientRect();
+        /* v412: the tongues stand lower, both sides alike, so that «Дизайн» does not lie on the plate at its side (below its lowest plate, 12 apart),
+           as far as the window lets all of them stand (on a small screen they stay at the book's middle) */
+        let c=Math.round(r.top+r.height/2);/* the plates' lowest edge, measured while nothing moves (and once as the draft comes in); they keep their height behind the draft */if(!busy)measureKb();const kb=kbAt,wb=document.querySelector('#vtFrame .win')?.getBoundingClientRect().bottom||innerHeight;
+        if(kb){const want=Math.round(kb+12+104),most=Math.round(wb-14-(104+14+170+14+170));if(want>c&&most>=want)c=want;}
+        /* an unseen tongue takes its height at once (one placed while still unseen slid down as it came in) */const put=(t,v)=>{if(t.style.top===v)return;if(+getComputedStyle(t).opacity<.05){t.style.transition='none';t.style.top=v;void t.offsetWidth;t.style.removeProperty('transition');}else t.style.top=v;};
+        const y=c+'px';put(tabL,y);put(tabR,y);
+        /* under the main tongue, 14 apart: «Ещё» (110 high) at the left, «Архив семьи» and «Мои книги» (170 high) at the right */
+        const y1=c+104+14,ys=[y1+55,y1+85,y1+170+14+85];SM.forEach((t,i)=>put(t,ys[i]+'px'));}}
+  let pre=0,preAt=null;(function loop(){try{const open=bookOpen();if(!open&&on)toBook(true);
       for(const t of [tabL,tabR,...SM])t.classList.toggle('on',open);tabL.classList.toggle('act',on);tabR.classList.toggle('act',!on);
       /* v409: the draft is made while the book rests — 2.5 s without a turn (made at 1.8 s it fell on the first turns and they stumbled) */
       if(open&&!frame&&pre!==Infinity){const B=BK(),c=B?.cur?.(),st=B?.state?.();if(st?.busy||c!==preAt){preAt=c;pre=performance.now();}else if(performance.now()-pre>2500){(window.requestIdleCallback||setTimeout)(make,{timeout:1500});pre=Infinity;}}
       if(frame&&!busy&&open)place();
-      if(open){const sp=spreadEl();if(sp){const r=sp.getBoundingClientRect();
-        /* v412: the tongues stand lower, both sides alike, so that «Дизайн» does not lie on the plate at its side (below its lowest plate, 12 apart),
-           as far as the window lets all of them stand (on a small screen they stay at the book's middle) */
-        let c=Math.round(r.top+r.height/2);/* measured while the book stands at rest with its plates; kept for the draft (the plates go away then — the tongues stand still) */if(!on&&!busy){const k=Math.max(0,...[...document.querySelectorAll('.bk-board .bk-keys')].map(e=>e.getBoundingClientRect()).filter(q=>q.height>5).map(q=>q.bottom));if(k)kbAt=k;}const kb=kbAt,wb=document.querySelector('#vtFrame .win')?.getBoundingClientRect().bottom||innerHeight;
-        if(kb){const want=Math.round(kb+12+104),most=Math.round(wb-14-(104+14+170+14+170));if(want>c&&most>=want)c=want;}
-        const y=c+'px';if(tabL.style.top!==y){tabL.style.top=y;tabR.style.top=y;}
-        /* under the main tongue, 14 apart: «Ещё» (110 high) at the left, «Архив семьи» and «Мои книги» (170 high) at the right */
-        const y1=c+104+14,ys=[y1+55,y1+85,y1+170+14+85];SM.forEach((t,i)=>{const v=ys[i]+'px';if(t.style.top!==v)t.style.top=v;});}}}catch(_){}
+      if(open)placeTabs();}catch(_){}
     setTimeout(loop,400);})();
 })();

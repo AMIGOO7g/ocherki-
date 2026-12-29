@@ -536,10 +536,11 @@ html.vt :is(#vtTop .lab,.wp-keys .lab,.vt-more .lab,.rk-hy .hy-kc b,.rk-hy .hy-k
 html.vt #vtTop .lab{font-size:14px}
 
 /* v354: what lies on the table casts a shadow on it (the spreads and the little spreads hung in the air): by day down-right, away
-   from the window, as the keys' and the balloon's; in the evening (Г) straight down, away from the lamps */
-html.vt:not([data-vt="g"]) .rk-hy .hy-sp:not(.single),html.vt:not([data-vt="g"]) .bk-board .bk-spread:not(.single){box-shadow:2px 3px 6px rgba(60,40,20,.22),14px 24px 36px -6px rgba(60,40,20,.3),30px 50px 70px -30px rgba(60,40,20,.22)!important}
+   from the window, as the keys' and the balloon's; in the evening (Г) straight down, away from the lamps. v417: the book's is drawn page by page
+   (.bk-shd: it follows the leaf; the whole spread's came at once when the cover opened and stayed on both pages going back) */
+html.vt:not([data-vt="g"]) .rk-hy .hy-sp:not(.single),html.vt:not([data-vt="g"]) .bk-board .bk-shd{box-shadow:2px 3px 6px rgba(60,40,20,.22),14px 24px 36px -6px rgba(60,40,20,.3),30px 50px 70px -30px rgba(60,40,20,.22)!important}
 html.vt:not([data-vt="g"]) .rk-hy .hy-th:not(.single):not(.hy-empty),html.vt:not([data-vt="g"]) .bk-board .bk-th:not(.single):not(.cur){box-shadow:1px 2px 3px rgba(60,40,20,.28),6px 10px 14px -2px rgba(60,40,20,.28)!important}
-html.vt[data-vt="g"] .rk-hy .hy-sp:not(.single),html.vt[data-vt="g"] .bk-board .bk-spread:not(.single){box-shadow:0 3px 6px rgba(0,0,0,.45),0 26px 40px -6px rgba(0,0,0,.6),0 60px 80px -30px rgba(0,0,0,.45)!important}
+html.vt[data-vt="g"] .rk-hy .hy-sp:not(.single),html.vt[data-vt="g"] .bk-board .bk-shd{box-shadow:0 3px 6px rgba(0,0,0,.45),0 26px 40px -6px rgba(0,0,0,.6),0 60px 80px -30px rgba(0,0,0,.45)!important}
 html.vt[data-vt="g"] .rk-hy .hy-th:not(.single):not(.hy-empty):not(.cur),html.vt[data-vt="g"] .bk-board .bk-th:not(.single):not(.cur){box-shadow:0 2px 3px rgba(0,0,0,.5),0 10px 16px -2px rgba(0,0,0,.5)!important}
 
 /* v354: the book's compositions column as the plates at the right — in Г dark and recessed, its words light — and its

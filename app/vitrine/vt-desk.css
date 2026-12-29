@@ -206,8 +206,8 @@ html.vt[data-vt="g"].vt .oc-chpick.oc-chpick,html.vt[data-vt="g"] .vt-bkch.vt-bk
 
 /* «Книга» as in v358, with air (vt-desk.js layBook) */
 html.vt .bk-board .bk-spread{translate:var(--bk-tx,0) var(--bk-ty,-50px)!important;scale:var(--bk-s,.96)!important;transform-origin:50% 0!important}
-html.vt .bk-stripv{translate:0 var(--bk-sty,-80px)!important;height:var(--bk-sth,172px)!important}
-html.vt .bk-stripv>.bk-strip{top:14px!important}
+/* v417: 20 more above the little spreads — the chosen one's neon was cut at the top by the strip's edge; they stand where they stood */html.vt .bk-stripv{translate:0 calc(var(--bk-sty,-80px) - 20px)!important;height:calc(var(--bk-sth,172px) + 20px)!important}
+html.vt .bk-stripv>.bk-strip{top:34px!important}
 html.vt .bk-board .bk-vars{left:var(--bk-vl)!important}
 html.vt .bk-board .bk-keys{left:var(--bk-kl)!important;right:auto!important}
 html.vt .bk-board .bk-kl{top:var(--bk-klt)!important}

@@ -1263,13 +1263,17 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   const go=id=>{if(busy){queued=()=>go(id);return;}keepCover();const fr=document.getElementById('v35SheetFrame'),F=fr?.contentWindow;
     const load=()=>new Promise(res=>{Promise.resolve(F?.__ocherkiPersistNow?.()).catch(()=>{}).then(()=>{try{localStorage.setItem('ocherkiActiveBook',id);}catch(_){}
       let ok=false;const part=()=>{if(ok)return;ok=true;removeEventListener('message',done);res();};
-      const done=e=>{if(e.data?.type!=='OCHERKI_STRUCTURE_STATE')return;
-        // «Так ляжет» shows the other book's page at once (it kept the first book's)
-        setTimeout(()=>document.querySelector('.wp-item.ref button')?.click(),250);setTimeout(part,700);};
-      addEventListener('message',done);try{F.location.reload();}catch(_){location.reload();}setTimeout(part,12000);});});
+      /* the book takes the other book's pages from the same word: wait till it has them and they stand still (laid out before, it showed the old book's or a half-made one) */
+      const old=window.__ocherkiBook?.structure?.(),t1=performance.now();const done=e=>{if(e.data?.type!=='OCHERKI_STRUCTURE_STATE')return;let seen=old,still=0;(function w(){const now=window.__ocherkiBook?.structure?.();if(now!==seen){seen=now;still=performance.now();}if((seen!==old&&performance.now()-still>250)||performance.now()-t1>3000)return part();setTimeout(w,20);})();};
+      /* v417: only the reloaded editor's word counts (the old one's came first: the book was opened on the old pages, then laid out again) */fr.addEventListener('load',()=>addEventListener('message',done),{once:true});try{F.location.reload();}catch(_){location.reload();}setTimeout(part,12000);});});
     /* v414: the room is the draft — behind the cloth the other book is laid out and opened, and its draft stands out on it */
-    curtains(md(),async()=>{show(false);if(md()!=='write'){C()?.raw?.('write');await settle('write');}await load();
-      await new Promise(r=>{const B=window.__ocherkiBook,op=()=>{C()?.raw?.('book');r();};try{if(B&&!B.fresh?.()&&window.__ocherkiBookInSteps)window.__ocherkiBookInSteps(op,null,true);else op();}catch(_){op();}});
+    /* v417: behind the closed cloth nothing is seen — the book is shut without waiting for the room to rest, and laid out at once (in
+       steps it took seconds: the curtains move in their own worker, a long step does not stop them) */
+    curtains(md(),async()=>{show(false);const D=window.OCHERKI_DESKBOOK;const kept=!!D?.isOpen?.();await load();
+      /* v417: the open book is not shut and opened again (seconds of its going and coming, unseen behind the cloth): the other book is laid
+         out at once and put in its place; only a shut book is opened */
+      {const B=window.__ocherkiBook;try{if(B&&!B.fresh?.())B.ready();}catch(_){}}
+      if(!(kept&&D.isOpen()&&D.jump(0,true))){window.__ocBookUnseen=true;C()?.raw?.('book');setTimeout(()=>{window.__ocBookUnseen=false;},3000);}
       await window.OC_DOCK?.enter?.({instant:true});},()=>'book');};
   async function fill(){let books=[];try{books=await S()?.list()||[];}catch(_){}const cur=active();
     if(!books.some(b=>b.id===cur))books.unshift({id:cur,title:'Эта книга',savedAt:Date.now()});
