@@ -160,14 +160,16 @@ html.vt[data-vtm="write"] .v35-sheet-frame{transition:translate .6s cubic-bezier
 html.vt[data-vtm="write"] .shell .wp-pane{transition:opacity .45s ease,visibility 0s}
 html.vt[data-vtm="write"]:not(.vt-wpo) .shell .wp-pane,html.vt:not(.vt-wpo) .vt-cap,html.vt:not(.vt-wpo) .vt-ref,html.vt:not(.vt-wpo) .vt-whide{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .25s ease,visibility 0s .25s!important}
 .vt-wtab,.vt-whide{display:none}
-html.vt[data-vtm="write"] .vt-wtab{all:unset;position:fixed;z-index:30;top:var(--e-tabt);translate:0 -50%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 13px;box-sizing:border-box;cursor:pointer;
+/* v409: «Черновик» / «Дизайн» in «Листаю» are the same tongue (class dk); there the editor's «так ляжет» stays hidden */
+html.vt[data-vtm="book"] .vt-wtab:not(.dk){display:none}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab{all:unset;position:fixed;z-index:30;top:var(--e-tabt);translate:0 -50%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 13px;box-sizing:border-box;cursor:pointer;
   border-radius:16px 0 0 16px;background:#F7F3EB;border:1px solid rgba(23,58,43,.55);border-right:0;font:400 13px/1.2 'OcTenor','PTSerifCy','PT Serif',sans-serif;box-shadow:-4px 6px 14px rgba(30,20,10,.14);}
-html.vt[data-vtm="write"] .vt-wtab .t{writing-mode:vertical-rl;rotate:180deg;letter-spacing:.18em;text-transform:uppercase}
-html.vt[data-vtm="write"] .vt-wtab .a{font-size:30px;line-height:1}
-html.vt[data-vtm="write"] .vt-wtab:hover{background:#173A2B;color:#F3EEE4}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .t{writing-mode:vertical-rl;rotate:180deg;letter-spacing:.18em;text-transform:uppercase}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .a{font-size:30px;line-height:1}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover{background:#173A2B;color:#F3EEE4}
 html.vt[data-vtm="write"].vt-wpo .vt-wtab{}
-html.vt[data-vt="g"][data-vtm="write"] .vt-wtab{border-color:rgba(239,232,217,.6)}
-html.vt[data-vt="g"][data-vtm="write"] .vt-wtab:hover{background:#F6F1E7;color:#173A2B;box-shadow:0 0 8px 1px rgba(255,250,236,.45),0 0 22px 4px rgba(255,250,236,.14)}
+html.vt[data-vt="g"]:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab{border-color:rgba(239,232,217,.6)}
+html.vt[data-vt="g"]:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover{background:#F6F1E7;color:#173A2B;box-shadow:0 0 8px 1px rgba(255,250,236,.45),0 0 22px 4px rgba(255,250,236,.14)}
 html.vt[data-vtm="write"] .vt-whide{all:unset;position:fixed;z-index:19;height:46px;padding:0 22px;border-radius:23px;box-sizing:border-box;cursor:pointer;align-items:center;gap:10px;
   background:#F7F3EB;border:1px solid rgba(23,58,43,.55);color:#173A2B;font:400 17px 'OcTenor','PTSerifCy','PT Serif',sans-serif;box-shadow:0 4px 8px rgba(30,20,10,.16);transition:background-color .35s,color .35s,opacity .45s}
 html.vt[data-vtm="write"] .vt-whide .a{}
@@ -244,16 +246,16 @@ html.vt[data-vt="g"] .vt-wall{opacity:1}
 /* the day↔evening change is slower and softer (was .8 s) */
 html.vt :is(.vt-ldim,.vt-ledo){transition-duration:1.6s!important}
 /* no thin light rim on the plates in the evening: only the LED (the two lines side by side read as glass) */
-html.vt[data-vt="g"] :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray){border-color:transparent!important}
+html.vt[data-vt="g"] :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.bk-board .bk-addbar){border-color:transparent!important}
 html.vt[data-vt="g"] .rk-hy.rk-hy .hy-cp{border-color:transparent!important}
 /* the plate under the hand lights up (smoothly); the others keep their calm light */
 .vt-ledo::before{transition:box-shadow .6s cubic-bezier(.37,0,.63,1),border-color .6s,opacity .6s}
 html[data-vt="g"] .vt-ledo:not(.hot)::before{border-color:rgba(255,252,240,.78);box-shadow:0 0 2px rgba(255,252,240,.7),0 0 6px rgba(255,246,222,.4),0 0 12px rgba(255,240,210,.18),inset 0 0 2px rgba(255,252,240,.7),inset 0 0 6px rgba(255,246,222,.32),inset 0 0 12px rgba(255,240,210,.12)}
 html[data-vt="g"] .vt-ledo.hot::before{border-color:#FFFDF6;box-shadow:0 0 3px rgba(255,253,246,1),0 0 9px rgba(255,248,228,.8),0 0 22px rgba(255,242,214,.45),inset 0 0 3px rgba(255,253,246,1),inset 0 0 9px rgba(255,248,228,.7),inset 0 0 24px rgba(255,242,214,.35)}
 /* by day the plate under the hand: its rim goes from grey-green to the deep green */
-html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray){transition:border-color .6s cubic-bezier(.37,0,.63,1),box-shadow .6s,outline-color .6s cubic-bezier(.37,0,.63,1);outline:1px solid transparent;outline-offset:-2px}
+html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.bk-board .bk-addbar){transition:border-color .6s cubic-bezier(.37,0,.63,1),box-shadow .6s,outline-color .6s cubic-bezier(.37,0,.63,1);outline:1px solid transparent;outline-offset:-2px}
 html.vt:not([data-vt="g"]) .rk-hy.rk-hy .hy-cp{transition:border-color .6s cubic-bezier(.37,0,.63,1),box-shadow .6s,outline-color .6s cubic-bezier(.37,0,.63,1);outline:1px solid transparent;outline-offset:-2px}
-html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray):hover{border-color:#173A2B!important;outline-color:#173A2B}/* v364: the rim doubles in thickness, no glow */
+html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.bk-board .bk-addbar):hover{border-color:#173A2B!important;outline-color:#173A2B}/* v364: the rim doubles in thickness, no glow */
 html.vt:not([data-vt="g"]) .rk-hy.rk-hy .hy-cp:hover{border-color:#173A2B!important;outline-color:#173A2B}/* v364: the rim doubles in thickness, no glow */
 /* the lamps hang lower (40 px): the rod is longer, it still goes in under the mat */
 /* the mat's bevel: the cut edge of a real passe-partout round the opening, just outside the brass hairline — lit from the top left */
@@ -449,15 +451,15 @@ html.vt:not([data-vt="g"]) #vtFrame .win{opacity:.24!important}
 
 /* v362: the tab breathes while the page can be refreshed (after writing): its line lights up and fades, about every 2.6 s */
 @keyframes vtBreath{0%,100%{opacity:0}50%{opacity:.95}}
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover)::after{}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab.vt-pulse:not(:hover)::after{}
 /* v362: no «обновить» — the breathing tab does it; an open page refreshes itself when the writing pauses */
 html.vt .vt-cap-ref.vt-ref{display:none!important}
 /* v362: the tab is always visible — its line glows softly at rest and breathes to full when there is something new; its word bright */
 @keyframes vtBreath2{0%,100%{opacity:.6}50%{opacity:1}}
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover)::after{}
-html.vt[data-vtm="write"] .vt-wtab:hover::after{}
-html.vt[data-vtm="write"] .vt-wtab{color:#173A2B!important;font-weight:600}
-html.vt[data-vt="g"][data-vtm="write"] .vt-wtab{color:#FFFDF6!important;background:rgba(8,22,14,.72)!important}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab.vt-pulse:not(:hover)::after{}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover::after{}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab{color:#173A2B!important;font-weight:600}
+html.vt[data-vt="g"]:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab{color:#FFFDF6!important;background:rgba(8,22,14,.72)!important}
 /* v362: the chapter menus and the book's small menus (format, photo, album, compositions) dressed as the plates: one rounded line,
    no double frame — by day a thin dark-green line, in the evening the same glowing cream LED line as the plates' */
 html.vt :is(.oc-chpick,.vt-bkch,.bk-cmenu).oc-chpick,html.vt .vt-bkch.vt-bkch,html.vt .bk-cmenu.bk-cmenu{border-radius:18px!important}
@@ -533,26 +535,26 @@ html.vt .rk-hy .hy-kc:hover .k::after,html.vt :is(#vtTop .vk.on,#vtTop .tag.cur,
 /* v396: «собрать красиво» while it has advice — its own neon ring breathes, as «так ляжет» does (no bordo, no number) */
 html.vt .rk-hy .hy-kc[data-a="nice"].hy-has:not(:hover) .k::after{border-width:1.5px!important;box-shadow:var(--vt-rg),inset 0 0 0 .6px var(--vt-rc)!important;animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite}
 /* v365: the tab's breath reaches exactly the hover look and fades; it lives on its own layer, so pointing at the tab only brings its steady ring up smoothly (the breath used to be cut and the light jumped) */
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover)::after{animation:none!important}
-html.vt[data-vtm="write"] .vt-wtab::before{content:"";position:absolute;inset:-2px;border-radius:inherit;border:1.5px solid var(--vt-rc);box-shadow:var(--vt-rg),inset 0 0 0 .6px var(--vt-rc);opacity:0;filter:opacity(1);transition:filter .45s cubic-bezier(.37,0,.63,1);pointer-events:none;z-index:3}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab.vt-pulse:not(:hover)::after{animation:none!important}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab::before{content:"";position:absolute;inset:-2px;border-radius:inherit;border:1.5px solid var(--vt-rc);box-shadow:var(--vt-rg),inset 0 0 0 .6px var(--vt-rc);opacity:0;filter:opacity(1);transition:filter .45s cubic-bezier(.37,0,.63,1);pointer-events:none;z-index:3}
 @keyframes vtBreath3{0%,100%{opacity:0}50%{opacity:1}}
-html.vt[data-vtm="write"] .vt-wtab:hover::before{filter:opacity(0)}
-html.vt[data-vtm="write"] .vt-wtab::after{opacity:.6!important}
-html.vt[data-vtm="write"] .vt-wtab:hover::after{opacity:1!important}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover::before{filter:opacity(0)}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab::after{opacity:.6!important}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover::after{opacity:1!important}
 /* v365: both lamps the same distance from the mat's edges (the right one stood 45 px further in, once to clear the balloon — it does not need to) */
 #vtFrame .vt-lamp.r{right:200px}
 
 /* ===== v366 ===== */
 /* the tab: while it breathes it goes fully out and fully up (its steady ring no longer stays at 60 %); an arrow outside, at its middle, breathes with it */
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover)::after{opacity:0!important}
-html.vt[data-vtm="write"] .vt-wtab .ax{position:absolute;left:-30px;top:50%;width:13px;height:13px;margin-top:-7px;box-sizing:border-box;border-left:2.5px solid var(--vt-rc);border-bottom:2.5px solid var(--vt-rc);rotate:45deg;
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab.vt-pulse:not(:hover)::after{opacity:0!important}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .ax{position:absolute;left:-30px;top:50%;width:13px;height:13px;margin-top:-7px;box-sizing:border-box;border-left:2.5px solid var(--vt-rc);border-bottom:2.5px solid var(--vt-rc);rotate:45deg;
   pointer-events:none}
-html.vt[data-vt="g"][data-vtm="write"] .vt-wtab .ax{--vt-rcg:rgba(255,246,222,.55)}
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover) .ax{animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite}
-html.vt[data-vtm="write"] .vt-wtab:hover .ax{}
-html.vt[data-vtm="write"] .vt-wtab:hover .ax{border-color:var(--vt-rc)!important}
+html.vt[data-vt="g"]:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .ax{--vt-rcg:rgba(255,246,222,.55)}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab.vt-pulse:not(:hover) .ax{animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover .ax{}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover .ax{border-color:var(--vt-rc)!important}
 /* the ring's breath and the arrow's breath start together (both stop while pointed at, both start again from dark) */
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover)::before{animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab.vt-pulse:not(:hover)::before{animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite}
 /* curtains: the right one hangs upside down so the two are not twins; its lamp light stays at the top and its dark at the bottom.
    The blur under a menu or the notes no longer drops their shadows: blur and shadow are one filter, and the same list at rest
    (blur 0) so it goes over smoothly */
@@ -693,21 +695,21 @@ html.vt:not(#q1) #vtFrame .vt-plq b{font-size:34px!important;line-height:36px!im
 /* v367: the scroll fade of the little spreads fades only top and bottom; sideways the mask repeats beyond the grid so a ring or its glow at the right edge is never cut */
 html.vt:not(#q1) .rk-hy .hy-left .hy-grid{-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-clip:no-clip;mask-clip:no-clip}
 /* v367: «так ляжет» — the hand never restarts the breathing: the breathing layers keep their rhythm under the hand, and the steady ring and arrow rise over them in .45 s, so there is no blink whatever the moment */
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse::before{animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite!important}
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse .ax{animation:none!important}
-html.vt[data-vtm="write"] .vt-wtab .ax{transition:opacity .45s cubic-bezier(.37,0,.63,1),filter .45s cubic-bezier(.37,0,.63,1)}
-html.vt[data-vtm="write"] .vt-wtab:not(.vt-pulse) .ax{opacity:.6}
-html.vt[data-vtm="write"] .vt-wtab .ax::before{content:"";position:absolute;left:-2.5px;bottom:-2.5px;width:13px;height:13px;box-sizing:border-box;border-left:2.5px solid var(--vt-rc);border-bottom:2.5px solid var(--vt-rc);opacity:0}
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover) .ax{opacity:0}
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse .ax::before{animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite}
-html.vt[data-vtm="write"] .vt-wtab .ax{overflow:visible}
-html.vt[data-vtm="write"] .vt-wtab:hover .ax{opacity:1!important;}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab.vt-pulse::before{animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite!important}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab.vt-pulse .ax{animation:none!important}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .ax{transition:opacity .45s cubic-bezier(.37,0,.63,1),filter .45s cubic-bezier(.37,0,.63,1)}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:not(.vt-pulse) .ax{opacity:.6}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .ax::before{content:"";position:absolute;left:-2.5px;bottom:-2.5px;width:13px;height:13px;box-sizing:border-box;border-left:2.5px solid var(--vt-rc);border-bottom:2.5px solid var(--vt-rc);opacity:0}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab.vt-pulse:not(:hover) .ax{opacity:0}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab.vt-pulse .ax::before{animation:vtBreath3 2.6s cubic-bezier(.37,0,.63,1) infinite}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .ax{overflow:visible}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover .ax{opacity:1!important;}
 /* the old «‹» inside the tab is gone: the words stand in the middle of the tab, the arrow lives outside */
-html.vt[data-vtm="write"] .vt-wtab>.a{display:none!important}
-html.vt[data-vtm="write"] .vt-wtab>.t{margin:0 auto!important;text-align:center}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab>.a{display:none!important}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab>.t{margin:0 auto!important;text-align:center}
 /* the words «так ляжет в книге» glow like the logo */
-html.vt[data-vtm="write"] .vt-wtab>.t{text-shadow:0 0 4px var(--vt-rcg,rgba(23,58,43,.3))}
-html.vt[data-vt="g"][data-vtm="write"] .vt-wtab>.t{text-shadow:0 0 1px rgba(255,250,236,.9),0 0 6px rgba(255,244,214,.55),0 0 14px rgba(255,238,200,.3)}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab>.t{text-shadow:0 0 4px var(--vt-rcg,rgba(23,58,43,.3))}
+html.vt[data-vt="g"]:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab>.t{text-shadow:0 0 1px rgba(255,250,236,.9),0 0 6px rgba(255,244,214,.55),0 0 14px rgba(255,238,200,.3)}
 
 /* v367: by day the icon inside a key lights up on hover too (dark green glow), rising together with the ring; in the evening it was already so */
 html.vt :is(#vtTop .vk,.vt-more .vk,.ws-tabs button,.vt-full) svg{transition:filter .45s cubic-bezier(.37,0,.63,1)}
@@ -842,17 +844,17 @@ html.vt[data-vt="g"] .vt-more .lab{background:#11291e;border-radius:999px;paddin
 html.vt[data-vt="g"] .vt-more .pp:not(#q1){background:#11291e;border-radius:50%}
 /* ===== v370: «так ляжет» — the arrow breathes together with the ring (it was hidden while the tab breathed and showed only under the
    hand); under the hand a steady arrow rises over the breathing one and the words light up; the words a size smaller ===== */
-html.vt[data-vtm="write"] .vt-wtab .ax.ax{opacity:1!important;filter:none}
-html.vt[data-vtm="write"] .vt-wtab:not(.vt-pulse) .ax::before{opacity:0}
-html.vt[data-vtm="write"] .vt-wtab .ax::after{content:"";position:absolute;left:-2.5px;bottom:-2.5px;width:13px;height:13px;box-sizing:border-box;border-left:2.5px solid var(--vt-rc);border-bottom:2.5px solid var(--vt-rc);opacity:.6;transition:opacity .45s cubic-bezier(.37,0,.63,1),filter .45s cubic-bezier(.37,0,.63,1)}
-html.vt[data-vtm="write"] .vt-wtab.vt-pulse:not(:hover) .ax::after{opacity:0}
-html.vt[data-vtm="write"] .vt-wtab:hover .ax::after{opacity:1;filter:drop-shadow(0 0 2px var(--vt-rc)) drop-shadow(0 0 7px var(--vt-rc))}
-html.vt[data-vtm="write"] .vt-wtab .t.t{font-size:13px!important;transition:text-shadow .45s cubic-bezier(.37,0,.63,1)}
-html.vt[data-vtm="write"] .vt-wtab:hover>.t.t{text-shadow:0 0 1px rgba(23,58,43,.9),0 0 6px rgba(23,58,43,.55),0 0 14px rgba(23,58,43,.35)!important}
-html.vt[data-vt="g"][data-vtm="write"] .vt-wtab:hover>.t.t{text-shadow:0 0 1px rgba(255,250,236,1),0 0 8px rgba(255,244,214,.85),0 0 18px rgba(255,238,200,.55)!important}
-html.vt[data-vtm="write"] .vt-wtab .ax.ax{border-color:transparent!important}/* v370: the arrow is drawn by its two layers (breathing / steady) */
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .ax.ax{opacity:1!important;filter:none}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:not(.vt-pulse) .ax::before{opacity:0}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .ax::after{content:"";position:absolute;left:-2.5px;bottom:-2.5px;width:13px;height:13px;box-sizing:border-box;border-left:2.5px solid var(--vt-rc);border-bottom:2.5px solid var(--vt-rc);opacity:.6;transition:opacity .45s cubic-bezier(.37,0,.63,1),filter .45s cubic-bezier(.37,0,.63,1)}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab.vt-pulse:not(:hover) .ax::after{opacity:0}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover .ax::after{opacity:1;filter:drop-shadow(0 0 2px var(--vt-rc)) drop-shadow(0 0 7px var(--vt-rc))}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .t.t{font-size:13px!important;transition:text-shadow .45s cubic-bezier(.37,0,.63,1)}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover>.t.t{text-shadow:0 0 1px rgba(23,58,43,.9),0 0 6px rgba(23,58,43,.55),0 0 14px rgba(23,58,43,.35)!important}
+html.vt[data-vt="g"]:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover>.t.t{text-shadow:0 0 1px rgba(255,250,236,1),0 0 8px rgba(255,244,214,.85),0 0 18px rgba(255,238,200,.55)!important}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .ax.ax{border-color:transparent!important}/* v370: the arrow is drawn by its two layers (breathing / steady) */
 html.vt.vt-say body>:is(.rk-board,.bk-board,.oc-ball-cv,.vt-full){filter:blur(3px);transition:filter .45s ease}/* v370: «Режиссёр доволен…» — the spreads and little spreads of «Рукопись» and «Книга» go into the blur too (they live outside the shell) */
-html.vt[data-vtm="write"] .vt-wtab:hover .ax.ax{filter:none!important}/* v370: the arrow glows by its own steady layer only (no heavy blot by day) */
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover .ax.ax{filter:none!important}/* v370: the arrow glows by its own steady layer only (no heavy blot by day) */
 /* v372: the spaced-out capital labels («фото листа», «композиции разворота», «фото книги», «собрать книгу») drawn closer together */
 html.vt:not(#q1):not(#q2) :is(.vt-col-h,.rk-hy .hy-fs-k,.rk-hy .hy-cp-k,.rk-hy .hy-kick,.hy-fs-k,.hy-kick){letter-spacing:.12em!important}
 /* ===== v373 ===== */
@@ -897,7 +899,7 @@ html.vt .vt-shd.vt-shd{display:none!important}/* v375: the old second shadow und
    again, all goes back. The movement is made by vt-desk.js in one piece; here nothing of it is left to transitions (they made steps) */
 html.vt[data-vtm="write"] .vt-wtab{right:auto!important;left:var(--e-tabx)!important;transition:background-color .45s ease,color .45s ease!important}
 html.vt[data-vtm="write"].vt-wpo .vt-wtab{opacity:1!important;pointer-events:auto!important}
-html.vt[data-vtm="write"] .vt-wtab .a{display:inline-block;transition:rotate 1.1s cubic-bezier(.55,.05,.3,1)}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .a{display:inline-block;transition:rotate 1.1s cubic-bezier(.55,.05,.3,1)}
 html.vt[data-vtm="write"].vt-wpo .vt-wtab .a{rotate:180deg}
 html.vt[data-vtm="write"].vt-wpo .vt-wtab .ax{rotate:225deg}
 html.vt[data-vtm="write"]:not(#q):not(#q2) :is(.shell .wp-pane,.vt-cap){transition:none!important;opacity:1!important;visibility:visible!important}

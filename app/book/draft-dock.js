@@ -13,20 +13,26 @@
     note:'<path d="M12 4v7M8.8 5.8l6.4 3.4M15.2 5.8l-6.4 3.4"/><path d="M5 15h14M5 19h9"/>'};
   const ROWS=[['photo','Фото'],['ep','Эпизод'],['chap','Глава'],['part','Часть'],['doc','Письмо'],['hero','Герой'],['note','Пояснение']];
   let frame=null,W=null,loadedFor=null,on=false,busy=false,saveT=0,anims=[],shift=0,dirty=false,prep=null;const T={};window.__ocDraftT=T;
-  const tab=(side,word,arrow)=>{const b=document.createElement('button');b.type='button';b.className='vt-dtab '+side;b.innerHTML=`<span class="a">${arrow}</span><span class="t">${word}</span>`;document.body.appendChild(b);return b;};
+  const tab=(side,word,arrow)=>{const b=document.createElement('button');b.type='button';b.className='vt-wtab dk '+side;b.innerHTML=`<span class="a">${arrow}</span><span class="t">${word}</span><i class="ax" aria-hidden="true"></i>`;(document.querySelector('.shell')||document.body).appendChild(b);return b;};
   const tabL=tab('l','черновик','›'),tabR=tab('r','дизайн','‹');
   const bar=document.createElement('div');bar.className='bk-addbar';bar.innerHTML=ROWS.map(([k,t])=>`<button type="button" data-a="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${t}</button>`).join('');
   bar.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||!on||busy)return;try{frame.focus();W?.__draft?.add(b.dataset.a);}catch(_){}});
   const board=()=>$('.bk-board'),spreadEl=()=>$('.bk-board .bk-spread'),strip=()=>$('.bk-stripv'),tray=()=>$('.vt-bktray');
   const bookOpen=()=>H.classList.contains('bk-on')&&H.dataset.vtm==='book'&&!!D()?.isOpen?.();
-  // the draft lies exactly where the book's spread lies; its buttons in the tray where the little spreads lie
-  /* all measures are in the board's own pixels: on a smaller screen the whole stage stands scaled down */
+  /* the draft lies exactly where the book's spread lies, its buttons' plate exactly where the thumbnails' plate lies. While the book is
+     out, the draft and its plate wait behind the left curtain, already drawn (a layer of their own), so the move is only a slide:
+     nothing is measured, drawn or shown during it. All measures are in the board's own pixels. */
+  const GAP=64;let restF='',restB='';
   function place(){const bd=board(),sp=spreadEl();if(!bd||!sp||!frame)return null;const o=bd.getBoundingClientRect(),z=o.width/(bd.offsetWidth||o.width)||1,r=sp.getBoundingClientRect(),tr=tray();
     if(r.width<100)return null;const L=(r.left-o.left)/z-shift,Tp=(r.top-o.top)/z,Wd=r.width/z,Ht=r.height/z;
     const st={left:Math.round(L)+'px',top:Math.round(Tp)+'px',width:Math.round(Wd)+'px',height:Math.round(Ht)+'px'};for(const k in st)if(frame.style[k]!==st[k])frame.style[k]=st[k];
-    if(tr&&tr.offsetWidth>100){const q=tr.getBoundingClientRect();Object.assign(bar.style,{left:Math.round((q.left-o.left)/z)+'px',top:Math.round((q.top-o.top)/z)+'px',width:Math.round(q.width/z)+'px',height:Math.round(q.height/z)+'px'});bar.classList.toggle('narrow',q.width/z<720);}
-    return {left:L,right:L+Wd,top:Tp,width:Wd,height:Ht,iw:bd.offsetWidth||innerWidth};}
-  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v408';
+    restF=`translateX(${Math.round(CURT-GAP-(L+Wd))}px)`;restB=restF;
+    if(tr&&tr.offsetWidth>100){const q=tr.getBoundingClientRect(),bl=(q.left-o.left)/z-shift,bw=q.width/z;
+      const sb={left:Math.round(bl)+'px',top:Math.round((q.top-o.top)/z)+'px',width:Math.round(bw)+'px',height:Math.round(q.height/z)+'px'};for(const k in sb)if(bar.style[k]!==sb[k])bar.style[k]=sb[k];
+      bar.classList.toggle('narrow',bw<720);restB=`translateX(${Math.round(CURT-GAP-(bl+bw))}px)`;}
+    if(!on&&!busy){if(frame.style.transform!==restF)frame.style.transform=restF;if(bar.style.transform!==restB)bar.style.transform=restB;}
+    return {left:L,iw:bd.offsetWidth||innerWidth};}
+  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v409';
     bd.appendChild(frame);bd.appendChild(bar);place();frame.addEventListener('load',()=>{W=frame.contentWindow;loadedFor=BK()?.structure?.()||null;});}
   const waitReady=async ms=>{const t0=performance.now();while(!(W&&W.__draft&&W.__draft.ready())&&performance.now()-t0<ms)await new Promise(r=>setTimeout(r,40));return !!(W&&W.__draft&&W.__draft.ready());};
   const textOf=html=>{const t=document.createElement('template');t.innerHTML=html||'';return t.content.textContent||'';};
@@ -40,44 +46,44 @@
   addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OC_DRAFT'||e.source!==W)return;if(d.ev==='state'&&on){clearTimeout(saveT);saveT=setTimeout(()=>{if(on&&!busy)save();},1800);}});
   // the spread stands scaled (CSS `scale`), and a transform moves it in its own scaled measure: the move is divided by that scale
   const kOf=el=>{const v=getComputedStyle(el).scale;const k=v&&v!=='none'?parseFloat(v):1;return k>0?k:1;};
-  const plates=()=>[...document.querySelectorAll('.bk-board .bk-keys,.bk-board .bk-vars,.bk-board .bk-notes')].filter(e=>!e.hidden);
+  // the whole book goes and comes as one: the spread, the thumbnails and their plate, the plates at its sides
+  const group=()=>[spreadEl(),strip(),tray(),...document.querySelectorAll('.bk-board .bk-keys,.bk-board .bk-vars,.bk-board .bk-notes')].filter(e=>e&&!e.hidden);
   const stop=()=>{anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];};
+  const slide=(el,a,b,keep)=>el.animate([{transform:a},{transform:b}],{duration:DUR,easing:EASE,fill:keep?'forwards':'none',composite:'add'});
   async function toDraft(){if(on||busy||!bookOpen())return;const st=D().state?.()||{};if(st.busy||st.flipping)return;busy=true;make();T.t0=performance.now();
     try{if(!await waitReady(6000)){busy=false;return;}
       T.ready=performance.now()-T.t0;const s=BK()?.structure?.();T.reload=0;if(s&&s!==loadedFor){const a=performance.now();W.__draft.reload(s.sections||[]);loadedFor=s;T.reload=performance.now()-a;}
       let txt='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),D().cur());txt=textOf(sp?.left)+' '+textOf(sp?.right);}catch(_){}{const a=performance.now();W.__draft.goText(txt);T.go=performance.now()-a;}
-      const r=place();if(!r){busy=false;return;}const iw=r.iw,inX=-(r.right-CURT+24),outX=(iw-CURT)-r.left+24;
-      H.classList.add('dk-on','dk-move');stop();shift=outX;T.start=performance.now()-T.t0;
-      anims.push(...[spreadEl(),strip()].filter(Boolean).map(el=>el.animate([{transform:'translateX(0)'},{transform:`translateX(${outX/kOf(el)}px)`}],{duration:DUR,easing:EASE,fill:'forwards'})));
-      anims.push(...plates().map(el=>el.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'})));
-      frame.animate([{transform:`translateX(${inX}px)`},{transform:'translateX(0)'}],{duration:DUR,easing:EASE});
-      bar.animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:DUR,easing:'ease-out'});
+      const r=place();if(!r){busy=false;return;}const outX=(r.iw-CURT+GAP)-r.left;T.start=performance.now()-T.t0;
+      H.classList.add('dk-on','dk-move');stop();shift=outX;
+      anims=group().map(el=>slide(el,'translateX(0px)',`translateX(${outX/kOf(el)}px)`,true));
+      frame.animate([{transform:restF},{transform:'translateX(0px)'}],{duration:DUR,easing:EASE});bar.animate([{transform:restB},{transform:'translateX(0px)'}],{duration:DUR,easing:EASE});
+      frame.style.transform='translateX(0px)';bar.style.transform='translateX(0px)';
       await new Promise(r=>setTimeout(r,DUR));on=true;H.classList.remove('dk-move');try{frame.focus();W.__draft.focus();}catch(_){}
-    }catch(err){console.warn('draft open',err);H.classList.remove('dk-on','dk-move');stop();on=false;}busy=false;}
+    }catch(err){console.warn('draft open',err);H.classList.remove('dk-on','dk-move');stop();shift=0;on=false;place();}busy=false;}
   async function toBook(instant){if(!on||busy)return;busy=true;let changed=false,k='';T.b0=performance.now();
     try{k=W.__draft.caretText();if(prep)await prep;await save();changed=dirty;dirty=false;T.save=performance.now()-T.b0;}catch(err){console.warn('draft back',err);}
-    if(instant){on=false;stop();shift=0;H.classList.remove('dk-on','dk-move');busy=false;return;}
+    if(instant){on=false;stop();shift=0;H.classList.remove('dk-on','dk-move');busy=false;place();return;}
     let at=D().cur();try{const n=changed?BK().ready():(D().state?.().n||0);
       if(k){const tries=[k.slice(0,40),k.slice(0,22)];outer:for(const q of tries){if(q.length<8)continue;for(let i=0;i<n;i++){let t='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),i);t=key(textOf(sp?.left)+' '+textOf(sp?.right));}catch(_){}if(t.includes(q)){at=i;break outer;}}}}
       {const a=performance.now();D().jump(at,changed);T.jump=performance.now()-a;}}catch(err){console.warn('draft → book',err);}T.bstart=performance.now()-T.b0;
-    const r=place();const iw=r?r.iw:innerWidth,inX=r?-(r.right-CURT+24):-900,outX=r?(iw-CURT)-r.left+24:900;
-    H.classList.add('dk-move');H.classList.remove('dk-on');
-    const back=[spreadEl(),strip()].filter(Boolean).map(el=>el.animate([{transform:`translateX(${outX/kOf(el)}px)`},{transform:'translateX(0)'}],{duration:DUR,easing:EASE}));stop();
-    shift=0;plates().forEach(el=>el.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:DUR,easing:'ease-out'}));
-    frame.animate([{transform:'translateX(0)'},{transform:`translateX(${inX}px)`}],{duration:DUR,easing:EASE});
-    bar.animate([{opacity:1},{opacity:0,offset:.5},{opacity:0}],{duration:DUR,easing:'ease-out'});
-    await new Promise(r=>setTimeout(r,DUR));back.forEach(a=>{try{a.cancel();}catch(_){}});on=false;H.classList.remove('dk-move');busy=false;}
-  tabL.addEventListener('click',()=>toDraft());tabR.addEventListener('click',()=>toBook(false));
+    const outX=shift;H.classList.add('dk-move');
+    const back=group().map(el=>slide(el,`translateX(${outX/kOf(el)}px)`,'translateX(0px)',false));stop();
+    frame.animate([{transform:'translateX(0px)'},{transform:restF}],{duration:DUR,easing:EASE});bar.animate([{transform:'translateX(0px)'},{transform:restB}],{duration:DUR,easing:EASE});
+    frame.style.transform=restF;bar.style.transform=restB;
+    await new Promise(r=>setTimeout(r,DUR));back.forEach(a=>{try{a.cancel();}catch(_){}});shift=0;on=false;H.classList.remove('dk-on','dk-move');busy=false;}
+  tabL.addEventListener('pointerenter',()=>{if(!frame)make();});tabL.addEventListener('click',()=>toDraft());tabR.addEventListener('click',()=>toBook(false));
   /* the hand on its way to «Дизайн»: the words go to the book and the book is laid out now, so that the press finds it ready */
   tabR.addEventListener('pointerenter',()=>{if(!on||busy||prep)return;prep=(async()=>{try{await save();if(dirty)BK().ready();}catch(_){}})().finally(()=>{prep=null;});});
   // the tags at the medallion turn the draft while it is out (‹ 3 из 12 ›, «главы ▾»)
   const nav={state:()=>({n:W?.__draft?.n?.()||0,busy:false,flipping:!!W?.__draft?.busy?.()}),cur:()=>W?.__draft?.cur?.()||0,turn:d=>W?.__draft?.turn?.(d),turnTo:i=>W?.__draft?.turnTo?.(i),chapters:()=>W?.__draft?.chapters?.()||[]};
   window.OC_NAV=()=>on?nav:null;
   // the tongues show only while the book stands open; leaving «Листаю» from the draft takes its words along
-  let pre=0;(function loop(){try{const open=bookOpen();if(!open&&on)toBook(true);
+  let pre=0,preAt=null;(function loop(){try{const open=bookOpen();if(!open&&on)toBook(true);
       const showL=open&&!on&&!busy&&!H.classList.contains('dk-move'),showR=open&&on&&!busy;tabL.classList.toggle('on',showL);tabR.classList.toggle('on',showR);
-      if(open&&!frame){if(!pre)pre=performance.now();else if(performance.now()-pre>1800){(window.requestIdleCallback||setTimeout)(make,{timeout:1500});pre=Infinity;}}
-      if(on||busy)place();
+      /* v409: the draft is made while the book rests — 2.5 s without a turn (made at 1.8 s it fell on the first turns and they stumbled) */
+      if(open&&!frame&&pre!==Infinity){const B=BK(),c=B?.cur?.(),st=B?.state?.();if(st?.busy||c!==preAt){preAt=c;pre=performance.now();}else if(performance.now()-pre>2500){(window.requestIdleCallback||setTimeout)(make,{timeout:1500});pre=Infinity;}}
+      if(frame&&!busy&&open)place();
       if(open){const sp=spreadEl();if(sp){const r=sp.getBoundingClientRect(),y=Math.round(r.top+r.height/2)+'px';if(tabL.style.top!==y){tabL.style.top=y;tabR.style.top=y;}}}}catch(_){}
-    setTimeout(loop,on||busy?120:400);})();
+    setTimeout(loop,400);})();
 })();

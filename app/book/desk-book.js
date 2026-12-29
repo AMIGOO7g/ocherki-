@@ -746,7 +746,7 @@
   cmenu.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;cmenu.hidden=true;compose(b.dataset.id);});
 
   // «Книга» on the bar's keys opens the book on the desk (before the old ways under it hear the press)
-  addEventListener('click',e=>{const k=e.target.closest?.('.oct .k[data-k="book"]');if(!k)return;e.preventDefault();e.stopImmediatePropagation();
+  addEventListener('click',e=>{const k=e.target.closest?.('.oct .k[data-k="book"]');/* v409: on «Мои книги» the shelf takes the press itself (it leaves through the curtains back to this book) */if(!k||window.OcherkiBookcase?.isOpen?.())return;e.preventDefault();e.stopImmediatePropagation();
     // from the archive: the archive goes first, then the book comes
     if(window.OCHERKI_ARCHIVE_DESK?.isOpen?.()){fromAr=true;window.OCHERKI_ARCHIVE_DESK.close(()=>{if(!isOpen)open();fromAr=false;},true);return;}/* v341: in the vitrine the camera carries us up to the book */if(!isOpen||window.OC_CAM?.flying?.()){/* v342: pressed again while the camera flies elsewhere — the book is where it ends */if(window.OC_CAM&&H.classList.contains('vt'))window.OC_CAM.go('book',t=>t==='book'?(isOpen||open()):window.OC_CAM.raw(t));else open();}},true);
   let fromAr=false;
