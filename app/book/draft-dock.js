@@ -52,7 +52,7 @@
       bar.classList.toggle('narrow',Wd<820);restB=restF;}
     if(!on&&!busy){if(frame.style.transform!==restF)frame.style.transform=restF;if(bar.style.transform!==restB)bar.style.transform=restB;}
     return {left:L,iw:bd.offsetWidth||innerWidth};}
-  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v414';
+  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v415';
     bd.appendChild(frame);bd.appendChild(bar);place();frame.addEventListener('load',()=>{W=frame.contentWindow;loadedFor=BK()?.structure?.()||null;});}
   const waitReady=async ms=>{const t0=performance.now();while(!(W&&W.__draft&&W.__draft.ready())&&performance.now()-t0<ms)await new Promise(r=>setTimeout(r,40));return !!(W&&W.__draft&&W.__draft.ready());};
   const textOf=html=>{const t=document.createElement('template');t.innerHTML=html||'';return t.content.textContent||'';};

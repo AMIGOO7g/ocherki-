@@ -2551,7 +2551,7 @@
     const secs=(structure&&structure.sections)||[];const next=secs.find(sec=>sec.type==='chapter'&&sec.included!==false&&warmSig.get(sec.id)!==secSig(sec));
     if(!next){warmT=setTimeout(()=>{if(performance.now()-lastEdit<2500||document.hidden||document.documentElement.dataset.vtm&&document.documentElement.dataset.vtm!=='write')return;if(window.OC_CAM?.flying?.())return;
       try{if(!(bookFresh()&&window.__ocherkiPeekSig===peekSig()))quietAssemble();}catch(_){}},2600);return;}
-    warmBusy=true;idle(()=>{if(window.__ocEntryBusy){warmBusy=false;warmT=setTimeout(runWarm,700);return;}try{const g=secSig(next);const t0=performance.now();warmChapter(next.id);warmSig.set(next.id,g);window.OCHERKI_JOURNAL?.add?.('книга','глава «'+String(next.title||'').slice(0,40)+'» разложена в фоне: '+(Math.round(performance.now()-t0)/1000).toFixed(1)+' с',0);}catch(_){}
+    warmBusy=true;idle(()=>{if(window.__ocEntryBusy||warmSig.get(next.id)===secSig(next)){warmBusy=false;warmT=setTimeout(runWarm,window.__ocEntryBusy?700:120);return;}try{const g=secSig(next);const t0=performance.now();warmChapter(next.id);warmSig.set(next.id,g);window.OCHERKI_JOURNAL?.add?.('книга','глава «'+String(next.title||'').slice(0,40)+'» разложена в фоне: '+(Math.round(performance.now()-t0)/1000).toFixed(1)+' с',0);}catch(_){}
       warmBusy=false;warmT=setTimeout(runWarm,120);});}
   function quietAssemble(){if(!structure)return false;
     if(!bookFresh()||window.__ocherkiPeekSig!==peekSig()){window.__ocherkiQuietBuild=true;
@@ -2574,16 +2574,22 @@
   // so the page never stops long enough for the browser to call it frozen and the boy with the kite keeps moving. The pages
   // measured in a step are kept, so each next step lays out again in a moment what was done and measures only what is new;
   // the last step is the whole book.
-  window.__ocherkiBookInSteps=(done,progress,quiet)=>{if(!quiet)window.__ocherkiHideFrameTools?.();if(!structure){done?.(false);return;}
-    if(bookFresh()&&window.__ocherkiPeekSig===peekSig()&&built&&!partialBook&&bookSpreads.length){done?.(true);return;}
-    const full=structure,secs=full.sections||[],chs=secs.filter(x=>x.type==='chapter'&&x.included!==false);const steps=[];
-    for(let k=2;k<chs.length;k*=2)steps.push(k);steps.push(chs.length);let i=0;
-    const next=()=>{const k=steps[i++];progress?.(Math.min(1,k/Math.max(1,chs.length)));
-      if(k>=chs.length){let ok=false;try{ok=quietAssemble();}catch(_){ok=false;}done?.(ok);return;}
-      const keep=new Set(chs.slice(0,k));structure=Object.assign({},full,{sections:secs.filter(x=>x.type!=='chapter'||keep.has(x))});window.__ocherkiQuietBuild=true;pinsOff++;
-      try{assemble();}catch(_){}finally{pinsOff--;structure=full;window.__ocherkiQuietBuild=false;window.__ocherkiLastStructure=full;partialBook=true;window.__ocherkiBuiltKey='';window.__ocherkiPeekSig='';}
-      setTimeout(()=>requestAnimationFrame(next),40);};
-    setTimeout(next,30);};
+  /* v414: laid out a chapter at a time (each its own short task, the room keeps moving between them; the book's halves built whole
+     stopped it for two seconds), held while the room's own pieces come in (__ocEntryBusy) and until the book's fonts are in (without
+     them a chapter is not laid out at all); the last step puts the book together from those chapters — a moment */
+  window.__ocherkiBookInSteps=(done,progress,quiet)=>{if(!quiet)window.__ocherkiHideFrameTools?.();const fin=ok=>{try{done?.(ok);}catch(_){}};
+    const isFresh=()=>bookFresh()&&window.__ocherkiPeekSig===peekSig()&&built&&!partialBook&&bookSpreads.length;
+    if(!structure){fin(false);return;}if(isFresh()){fin(true);return;}
+    const fonts=()=>{const f=window.OcherkiBookRenderer?.readyFonts;return f?Promise.resolve(f()).catch(()=>{}):Promise.resolve();};
+    const soon=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:300}):setTimeout(f,30));let tries=0;
+    const step=()=>{if(!structure){fin(false);return;}if(isFresh()){fin(true);return;}
+      if(window.__ocEntryBusy||document.hidden){setTimeout(step,150);return;}
+      soon(()=>{if(window.__ocEntryBusy){setTimeout(step,150);return;}
+        const chs=(structure.sections||[]).filter(x=>x.type==='chapter'&&x.included!==false),next=chs.find(sec=>warmSig.get(sec.id)!==secSig(sec));
+        if(next){const g=secSig(next);let ok=false;try{ok=warmChapter(next.id);}catch(_){}
+          if(ok||++tries>3){warmSig.set(next.id,g);tries=0;progress?.(chs.filter(x=>warmSig.get(x.id)===secSig(x)).length/Math.max(1,chs.length+1));setTimeout(step,60);}else fonts().then(()=>setTimeout(step,200));return;}
+        let ok=false;try{ok=quietAssemble();}catch(_){ok=false;}progress?.(1);fin(ok);});};
+    fonts().then(step);};
   const contentsStub=new Map();
   const peekEmpty=new Map();
   // v257: «Так ляжет» lays out only what the page needs — the book's first pages and the sheet's own part (a chapter, the

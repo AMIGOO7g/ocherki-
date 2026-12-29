@@ -143,12 +143,6 @@
           /* v369: they open only on a quiet screen — four smooth frames in a row (late work under an opening curtain made it stutter) */quiet(()=>{tl('quiet');/* v379: the journal gets each phase of the change, to measure it on the author's own computer */try{const g=k=>(TL.find(x=>x[0]===k)||[0,0])[1],f=x=>(x/1000).toFixed(1);window.OCHERKI_JOURNAL?.add('переход','→ '+({write:'Писать',manuscript:'Рукопись',book:'Книга'}[to]||to)+': до открытия штор '+f(performance.now()-t0+tClose)+' с (шторы '+f(tClose)+', новый экран '+f(g('at'))+', фото и место '+f(g('settled')-g('at'))+', тишина '+f(g('calm')-g('settled'))+', ровные кадры '+f(g('quiet')-g('calm'))+')',0);}catch(_){}window.__ocDrapeShut=false;H.classList.remove('vt-cu');D.open(to,()=>{flying=false;calmOff();unlight();const q=queued;queued=null;if(q)whenCalm(q);});});})();});});}
   // the book is laid out before the camera goes up to it (a book being laid out under a flying camera froze the flight); if that
   // takes longer than a moment the girl runs in the middle meanwhile
-  /* v394: the book is laid out once, quietly, soon after the entry (in the pauses between frames), so the first «Книга» does not
-     wait for it — on a slow computer that wait was the longest of all the changes */
-  {let warmed=false;const H0=document.documentElement;const tick=()=>{if(warmed)return;
-    if(document.getElementById('vtStart')||window.__ocEntryBusy||!H0.classList.contains('oc-barready')||flying||H0.classList.contains('vt-cu')){oST(tick,1500);return;}
-    warmed=true;oST(()=>{(window.requestIdleCallback||(f=>oST(f,60)))(()=>{if(flying)return;let fresh=0;try{fresh=window.__ocherkiBook?.fresh?.()||0;}catch(_){}const steps=window.__ocherkiBookInSteps;
-      if(fresh||!steps)return;try{steps(()=>{},null,true);}catch(_){}},{timeout:4000});},2500);};oST(tick,3000);}
   function prep(go){let fresh=0;try{fresh=window.__ocherkiBook?.fresh?.()||0;}catch(_){}const steps=window.__ocherkiBookInSteps;
     if(fresh||!steps)return go();
     flying=true;light('book');let shown=false;const t=oST(()=>{shown=true;window.__ocherkiGirl?.(true);},1200);
@@ -169,13 +163,13 @@
   /* v346: no idle laying-out in the background any more (it ran every few seconds and slowed the leafing and the typing) — only when the hand goes to the key */
   /* v379: as the constructor comes in, the little copies of every photograph are made at once (in the browser's background), so the first
      «Рукопись» does not wait for them behind the curtains */
-  /* and the book is laid out once now, with its little spreads, so that the first «Рукопись» or «Книга» shows it at once (it was laid out
+  /* and the book is laid out now (chapter by chapter), with its little spreads, so that the first «Рукопись» or «Книга» shows it at once (it was laid out
      behind the shut curtains: more than a second on a big book) */
   let warmN=0;function warmAll(){const idl=window.requestIdleCallback||(f=>oST(()=>f({timeRemaining:()=>10}),60));const again=()=>{if(++warmN<40)oST(warmAll,1000);};
-    idl(()=>{try{const B=window.__ocherkiBook;if(!B||!B.structure?.()||flying||window.__ocEntryBusy||mode()!=='write'){again();return;}if(warmN<99){warmN=99;warmPics();}if(!B.fresh())B.ready();const n=B.fresh?.()||0;if(!n){warmN=0;again();return;}let k=0;
+    idl(()=>{try{const B=window.__ocherkiBook;if(!B||!B.structure?.()||flying||window.__ocEntryBusy||mode()!=='write'){again();return;}if(warmN<99){warmN=99;warmPics();}/* v414: laid out a chapter at a time (all at once it stopped the room for two seconds), then its little spreads */if(!B.fresh()&&window.__ocherkiBookInSteps){if(!warmAll.on){warmAll.on=true;window.__ocherkiBookInSteps(()=>{warmAll.on=false;oST(warmAll,60);},null,true);}return;}const n=B.fresh?.()||0;if(!n){warmN=0;again();return;}let k=0;
       (function th(dl){if(flying)return;if(window.__ocEntryBusy){oST(()=>idl(th,{timeout:2000}),600);return;}try{while(k<n&&dl.timeRemaining()>6){B.thumb?.(k);k++;}}catch(_){return;}if(k<n)idl(th,{timeout:2000});})({timeRemaining:()=>0});
     }catch(_){}},{timeout:2500});}
-  /* v384: the book is laid out once the entry has wholly come (the curtains come sooner now: its work fell on the sliding sheet and tab) */let warmGo=false;const warmOnce=d=>{if(warmGo)return;warmGo=true;oST(warmAll,d);};addEventListener('vt-entry-done',()=>warmOnce(1200),{once:true});/* plan 6: or earlier, while the greeting waits for the press */addEventListener('vt-greet-idle',()=>warmOnce(0),{once:true});
+  /* v384: the book is laid out once the entry has wholly come (the curtains come sooner now: its work fell on the sliding sheet and tab) */let warmGo=false;const warmOnce=d=>{if(warmGo)return;warmGo=true;oST(warmAll,d);};addEventListener('vt-entry-done',()=>warmOnce(1200),{once:true});/* v414: or as the curtains come (the way in now ends on the draft, which waits for the book) */addEventListener('vt-drape-in',()=>warmOnce(0),{once:true});/* plan 6: or earlier, while the greeting waits for the press */addEventListener('vt-greet-idle',()=>warmOnce(0),{once:true});
   window.OC_CAM={raw:m=>raw?.(m),go:cam,mode,flying:()=>flying||pend>0,anims:()=>anims};
   const wrap=()=>{const f=window.OCHERKI_SET_MODE;if(!f||f._cam)return;const g=m=>cam(m,x=>f(x));g._cam=true;g._soon=true;window.OCHERKI_SET_MODE=g;raw=f;};
   wrap();setInterval(wrap,1000);
