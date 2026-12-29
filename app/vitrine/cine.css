@@ -4,9 +4,10 @@
 .oc-cine{position:fixed;inset:0;z-index:2147483106;background:#050806;display:flex;align-items:center;justify-content:center;opacity:0;cursor:pointer;transition:opacity 1.2s cubic-bezier(.37,0,.63,1)}
 .oc-cine.in{opacity:1}
 /* экран светится сам: ровное белое сияние от его края, без пятен вокруг */
-.oc-cine .sc{position:relative;width:min(62vw,calc((100vh - 340px)*16/9));aspect-ratio:16/9;background:#f4f1ea;overflow:hidden;opacity:0;
-  box-shadow:0 0 1px 0 #fff,0 0 10px 1px rgba(255,251,240,.7),0 0 34px 6px rgba(255,248,232,.28),0 0 90px 20px rgba(255,246,228,.1);transition:opacity 1.6s cubic-bezier(.37,0,.63,1)}
-.oc-cine.lit .sc{opacity:1;animation:ocCineIgnite 1.6s steps(1,end) 1}
+.oc-cine .sc{position:relative;width:min(62vw,calc((100vh - 340px)*16/9));aspect-ratio:16/9;background:#f4f1ea;overflow:hidden;
+  filter:brightness(.075);box-shadow:0 0 0 0 rgba(255,251,240,0),0 0 0 0 rgba(255,251,240,0),0 0 0 0 rgba(255,248,232,0),0 0 0 0 rgba(255,246,228,0);transition:filter 1.6s cubic-bezier(.37,0,.63,1),box-shadow 1.6s cubic-bezier(.37,0,.63,1)}
+/* v412: before the projector the screen stands in the dark hall as a dim rectangle; the light comes up inside it */
+.oc-cine.lit .sc{filter:none;box-shadow:0 0 1px 0 #fff,0 0 10px 1px rgba(255,251,240,.7),0 0 34px 6px rgba(255,248,232,.28),0 0 90px 20px rgba(255,246,228,.1);animation:ocCineIgnite 1.6s steps(1,end) 1}
 .oc-cine .fr{position:absolute;inset:0;animation:ocCineFlick 3.1s steps(1,end) infinite}
 .oc-cine .sl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .7s cubic-bezier(.37,0,.63,1)}
 .oc-cine .sl.on{opacity:1}
@@ -23,10 +24,15 @@
 /* лампа проектора разгорается: два коротких вздрагивания и ровный свет */
 @keyframes ocCineIgnite{0%{filter:brightness(.35)}12%{filter:brightness(.8)}16%{filter:brightness(.45)}30%{filter:brightness(.95)}34%{filter:brightness(.7)}50%{filter:none}}
 /* зал гаснет медленно (3,5 с): паспарту и рамка в темноту; шторы переходят в ночные в самом рисовании штор (curtain-worker.js) */
-html.oc-cine-on #vtFrame>:not(.vt-lamp){transition:filter 3.5s cubic-bezier(.37,0,.63,1)}
-html.oc-cine-dark #vtFrame>:not(.vt-lamp){filter:brightness(.1)}
+html.oc-cine-on #vtFrame>:not(.vt-lamp){transition:filter 3.5s cubic-bezier(.37,0,.63,1),opacity 3.5s cubic-bezier(.37,0,.63,1)}
+/* v412: the window's daylight goes out slowly with the hall: none of it on the curtains or on the screen */
+html.oc-cine-dark #vtFrame .win{opacity:0}
+html.oc-cine-dark #vtFrame>:not(.vt-lamp,.vt-brass){filter:brightness(.1)}
+/* v412: the brass at the mat's edge only catches a faint sheen in the dark, as the lamps' brass (in Г it kept its evening light and shone) */
+html.vt.oc-cine-dark[data-vt] #vtFrame .vt-brass{filter:brightness(.3) saturate(.85)}
 /* неподвижные шторы по бокам: поверх них проявляется ночная ткань; освещённой стороной к экрану (правая — зеркально, не вверх ногами) */
-body>.vt-curt>.nt{position:absolute;inset:0;z-index:2;background:url(../../assets/vitrine/curtain-night.webp) 100% 0/auto 100% no-repeat;filter:brightness(.5);opacity:0;pointer-events:none}
+body>.vt-curt>.nt{position:absolute;inset:0;z-index:2;background:url(../../assets/vitrine/curtain-ivory-night.webp) 100% 0/auto 100% no-repeat;opacity:0;pointer-events:none}
+html.vt[data-vt="g"] body>.vt-curt>.nt{background-image:url(../../assets/vitrine/curtain-night.webp);filter:brightness(.5)}
 body>.vt-curt.r>.nt{transform:scaleY(-1)}
 html.oc-cine-on body>.vt-curt>.nt{transition:opacity 3.5s cubic-bezier(.37,0,.63,1)}
 html.oc-cine-dark body>.vt-curt>.nt{opacity:1}
@@ -46,8 +52,9 @@ html.oc-cine-dark #vtTop .hm :is(.ring,.th,#vtClock){filter:brightness(.12)}
 #vtTop .med .f::after{z-index:3;background:linear-gradient(0deg,rgba(255,246,228,.26),rgba(255,246,228,.05) 32%,transparent 58%);transition:opacity 1.6s cubic-bezier(.37,0,.63,1)}
 html.oc-cine-dark #vtTop .med .f::before{opacity:.9}
 html.oc-cine-lit #vtTop .med .f::after{opacity:1}
-html.oc-cine-on #vtTop .med .fd{transition:opacity .8s var(--vt-ease),box-shadow 3.5s cubic-bezier(.37,0,.63,1)}
-html.oc-cine-dark #vtTop .med .fd{box-shadow:0 16px 26px rgba(0,0,0,.6),0 0 0 1.5px rgba(255,251,240,.08),0 0 6px 1px rgba(255,248,230,0),0 0 16px 2px rgba(255,244,214,0),inset 0 0 4px rgba(255,248,230,0),inset 0 -5px 10px rgba(0,0,0,.5)}
+/* v412: in the dark hall the medallion is the same by day as by night — its dark face comes over the light one */
+html.oc-cine-on #vtTop .med .fd{transition:opacity 3.5s cubic-bezier(.37,0,.63,1),box-shadow 3.5s cubic-bezier(.37,0,.63,1)}
+html.oc-cine-dark #vtTop .med .fd{opacity:1;box-shadow:0 16px 26px rgba(0,0,0,.6),0 0 0 1.5px rgba(255,251,240,.08),0 0 6px 1px rgba(255,248,230,0),0 0 16px 2px rgba(255,244,214,0),inset 0 0 4px rgba(255,248,230,0),inset 0 -5px 10px rgba(0,0,0,.5)}
 /* маятник уходит за экран: спереди он мешал бы */
 html.oc-cine-on #vtClock .pend{transition:opacity 1.6s cubic-bezier(.37,0,.63,1)}
 html.oc-cine-dark #vtClock .pend{opacity:0}

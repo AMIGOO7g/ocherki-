@@ -103,12 +103,12 @@
   /* ——— the evening light: the lamps' pools over the table and the LED strip inside the columns (CSS fades them with the view) ——— */
   /* v359: the plates' light lies over the evening's shade (it was under it and the shade put it out): one glowing ring per plate,
      drawn above the dimming layer, following the plate */
-  const LEDSEL='.rk-hy .hy-pl,.rk-hy .hy-left,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.rk-hy .hy-cp';
+  const LEDSEL='.rk-hy .hy-pl,.rk-hy .hy-left,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.rk-hy .hy-cp';
   // the plate's own visibility through its ancestors (a plate fading with its screen takes its light with it)
   const effOp=e=>{let o=1;for(let x=e;x&&x!==document.body;x=x.parentElement){const c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden')return 0;o*=+c.opacity;if(o<.02)return 0;}return o;};
   let hot=0;
   /* v361: the book's strip tray lets the mouse through, so its hover is the strip's */
-  const hov=e=>e.matches(':hover')||(e.classList.contains('vt-bktray')&&!!document.querySelector('.bk-stripv:hover'));
+  const hov=e=>e.matches(':hover');
   /* v381: the evening light round a plate moves with the plate, by the same movement on the graphics card (it stood, then caught up
      in steps): when the plate is carried by «Так ляжет», and when it slides in or out by its own transition (the compositions) */
   function ledWith(e,rr,dx){const o=e._vtLed;if(!o||H.dataset.vt!=='g'||Math.abs(dx)<.5)return;o.getAnimations().forEach(a=>a.cancel());
@@ -140,7 +140,7 @@
       try{const b=o.animate(kf,{duration:t.duration,delay:t.delay,easing:t.easing,fill:t.fill});b.currentTime=a.currentTime;b.onfinish=()=>{o._k='';o._mv=null;ledHole(e,false);o.style.removeProperty('transition-duration');o.style.removeProperty('transition-delay');dirty=true;ask();};}catch(_){}});
     hot=Math.max(hot,performance.now()+200);return true;}
   function ledRings(){if(H.dataset.vt!=='g'){document.querySelectorAll('.vt-ledo').forEach(e=>{e.style.opacity='0';e._k='';});return;}
-    const els=[...document.querySelectorAll(LEDSEL)];els.forEach(e=>{let o=e._vtLed;if(!o){o=e._vtLed=document.createElement('i');o.className='vt-ledo';if(e.closest('.bk-board,.vt-bktray'))o.dataset.bk='1';o.setAttribute('aria-hidden','true');ledBox().appendChild(o);}
+    const els=[...document.querySelectorAll(LEDSEL)];els.forEach(e=>{let o=e._vtLed;if(!o){o=e._vtLed=document.createElement('i');o.className='vt-ledo';if(e.closest('.bk-board'))o.dataset.bk='1';o.setAttribute('aria-hidden','true');ledBox().appendChild(o);}
       if(e._ledHold>performance.now())return;if(ledSlide(e,o))return;
       const r=e.getBoundingClientRect(),cs=getComputedStyle(e),op=effOp(e),vis=r.width>20&&r.height>20&&op>.02;
       const k=[r.left,r.top,r.width,r.height].map(Math.round).join(',')+':'+op.toFixed(2)+(hov(e)?'h':'');if(o._k===k)return;o._k=k;o.getAnimations().forEach(a=>{if(a.effect?.getTiming?.().fill==='forwards')a.cancel();});

@@ -21,7 +21,7 @@ vec3 cloth(float u,float v){float a=6./texW,bw=60./texW,P=1.-2.*a-bw;float q=mod
  vec3 c=texture2D(tex,vec2(a+q,v)).rgb;if(q<bw){float k=q/bw;k=k*k*(3.-2.*k);c=mix(texture2D(tex,vec2(a+q+P,v)).rgb,c,k);}return c;}
 void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.&&nt<.5){v=1.-v;}/* v411: the dark-hall cloth stands upright on both sides (its light is on the upper folds) */
  vec3 c=cloth(u,v);
- if(nt>.5){gl_FragColor=vec4(c*.5*ga,ga);return;}/* v411: the dark-hall cloth evenly toned down: only a little light from the screen on it */
+ if(nt>.5){gl_FragColor=vec4(c*(nt>1.5?1.:.5)*ga,ga);return;}/* v411: the green dark-hall cloth evenly toned down (only a little light from the screen on it); v412: the ivory one is drawn dark already and stands as drawn */
  if(green>.5){vec2 qa=(sp-lp.xy)/vec2(lr,lr*1.25),qb=(sp-lp.zw)/vec2(lr,lr*1.25);float g=max(max(0.,1.-length(qa)),max(0.,1.-length(qb)));g=g*g*(3.-2.*g)*.42;
   c=mix(c,1.-(1.-c)*(1.-vec3(150.,210.,170.)/255.),g);c*=1.-.34*max(0.,(uv.y-.4)/.6);}
  if(green<.5){c=1.-(1.-c)*.78;}
@@ -50,13 +50,13 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.&&nt<.5){v=1.-v;}
     const gm=gMix();g.uniform4f(U.lp,L[0],L[1],L[2],L[3]);g.uniform1f(U.lr,lr);
     g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
     const cm=TX.nt?cNow():0;
-    const pass=(T,gr,a,n)=>{const nat=T.w/T.h*Hh;g.uniform1f(U.natW,nat);g.uniform1f(U.uI,n?.985:250/nat);g.uniform1f(U.nt,n?1:0);g.uniform1f(U.green,gr);g.uniform1f(U.texW,T.w);g.uniform1f(U.ga,a);g.bindTexture(g.TEXTURE_2D,T.t);g.drawArrays(g.TRIANGLES,0,pts.length/2);};
-    [-1,1].forEach(s=>{g.uniform1f(U.side,s);g.uniform1f(U.wC,st.wc!=null?st.wc:WC(s));if(cm<1){if(gm<1)pass(TX.iv,0,1);if(gm>0)pass(TX.gn,1,gm<1?gm:1);}if(cm>0)pass(TX.nt,0,cm,1);});}
+    const pass=(T,gr,a,n)=>{const nat=T.w/T.h*Hh;g.uniform1f(U.natW,nat);g.uniform1f(U.uI,n?.985:250/nat);g.uniform1f(U.nt,n||0);g.uniform1f(U.green,gr);g.uniform1f(U.texW,T.w);g.uniform1f(U.ga,a);g.bindTexture(g.TEXTURE_2D,T.t);g.drawArrays(g.TRIANGLES,0,pts.length/2);};
+    [-1,1].forEach(s=>{g.uniform1f(U.side,s);g.uniform1f(U.wC,st.wc!=null?st.wc:WC(s));if(cm<1){if(gm<1)pass(TX.iv,0,1);if(gm>0)pass(TX.gn,1,gm<1?gm:1);}if(cm>0){const ng=gm>.5;const T=ng?TX.nt:(TX.ni||TX.nt);pass(T,0,cm,T===TX.ni?2:1);}});}
   const RAF=self.requestAnimationFrame?f=>self.requestAnimationFrame(f):f=>setTimeout(f,16);
   function loop(){raf=0;const fading=gFrom!==gTo||cFrom!==cTo;if(anim&&!hold)draw(now());else if(fading)draw(now());/* v411: drawn as they stand now (shut and still for the cinema, or open at rest) */if((anim&&!hold)||fading)raf=RAF(loop);}
   const kick=()=>{if(!raf)raf=RAF(loop);};
   self.onmessage=async e=>{const m=e.data||{};if(m.ping){self.postMessage({pong:1});return;}
-    if(m.init){try{off=(m.origin!=null&&performance.timeOrigin!=null)?performance.timeOrigin-m.origin:0;setup(m.canvas);await Promise.all([load('iv',m.base+'curtain-ivory.webp'),load('gn',m.base+'curtain-green.webp')]);ready=true;/* v411: the dark-hall cloth comes after, unhurried (only the cinema needs it) */load('nt',m.base+'curtain-night.webp').catch(()=>{});self.postMessage({ready:true});}
+    if(m.init){try{off=(m.origin!=null&&performance.timeOrigin!=null)?performance.timeOrigin-m.origin:0;setup(m.canvas);await Promise.all([load('iv',m.base+'curtain-ivory.webp'),load('gn',m.base+'curtain-green.webp')]);ready=true;/* v411: the dark-hall cloth comes after, unhurried (only the cinema needs it) */load('nt',m.base+'curtain-night.webp').catch(()=>{});load('ni',m.base+'curtain-ivory-night.webp').catch(()=>{});self.postMessage({ready:true});}
       catch(err){self.postMessage({fail:String(err&&err.message||err)});}return;}
     if(m.size){W=m.size.W;Hh=m.size.H;if(cv.width!==m.size.bw||cv.height!==m.size.bh){cv.width=m.size.bw;cv.height=m.size.bh;}}
     if(m.lamps){L=m.lamps.L;lr=m.lamps.lr;}

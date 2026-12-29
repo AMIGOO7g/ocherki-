@@ -10,11 +10,16 @@
   const SLIDE=3200;let on=false,ending=false,T=[],root=null;
   const D=()=>window.OC_DRAPE,md=()=>H.dataset.vtm||'write';
   const later=(f,t)=>T.push(setTimeout(f,t));
-  /* the projector's whirr (from the author) runs round while the film is on; it comes up and dies away gently */
-  let snd=null,fadeR=0;const VOL=.55;
-  const fade=(to,ms,done)=>{if(!snd)return;cancelAnimationFrame(fadeR);const a=snd.volume,t0=performance.now();const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms));snd.volume=Math.min(1,Math.max(0,a+(to-a)*k));if(k<1)fadeR=requestAnimationFrame(f);else done&&done();};fadeR=requestAnimationFrame(f);};
-  const sndOn=()=>{try{if(!snd){snd=new Audio('assets/audio/projector.mp3');snd.loop=true;snd.preload='auto';}snd.volume=0;snd.currentTime=0;const pr=snd.play();pr&&pr.catch(()=>{});fade(VOL,1200);}catch(_){}};
-  const sndOff=()=>{if(snd)fade(0,1400,()=>{try{snd.pause();}catch(_){}});};
+  /* v412: the projector's whirr (from the author) runs round with no seam — its end was laid over its own beginning, and Web Audio
+     plays it in a ring with no gap (an <audio> element stopped and faded at each turn); it comes up and dies away only on entering and leaving */
+  let ac=null,buf=null,src=null,gain=null;const VOL=.55;
+  const load=()=>{if(buf||load.p)return load.p;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();}catch(_){return null;}
+    load.p=fetch('assets/audio/projector-loop.wav').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{buf=b;}).catch(()=>{});return load.p;};
+  const sndOn=()=>{const go=()=>{if(!buf||!on||ending)return;try{ac.resume?.();sndCut();gain=ac.createGain();gain.gain.setValueAtTime(0,ac.currentTime);gain.gain.linearRampToValueAtTime(VOL,ac.currentTime+1.2);gain.connect(ac.destination);
+      src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(gain);src.start();}catch(_){}};const p=load();p?p.then(go):go();};
+  const sndCut=()=>{try{src?.stop();}catch(_){}try{src?.disconnect();gain?.disconnect();}catch(_){}src=null;gain=null;};
+  const sndOff=(ms=1400)=>{if(!gain||!ac)return;const g=gain,s0=src;src=null;gain=null;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(0,ac.currentTime+ms/1000);}catch(_){}
+    setTimeout(()=>{try{s0?.stop();s0?.disconnect();g.disconnect();}catch(_){}},ms+60);};
   function build(){root=document.createElement('div');root.className='oc-cine';root.setAttribute('aria-hidden','true');
     root.innerHTML='<i class="lt"></i><div class="sc"><div class="fr"></div><i class="gr"></i><i class="vg"></i></div>';document.body.appendChild(root);
     const fr=root.querySelector('.fr');
@@ -22,7 +27,8 @@
       s.innerHTML=k==='t'?`<div class="bx"><b>${a}</b>${b?`<span>${b}</span>`:''}</div>`:`<img alt="" src="${PH+a}.jpg" draggable="false">`;fr.appendChild(s);});
     root.addEventListener('click',stop);}
   function run(){const sl=[...root.querySelectorAll('.sl')];sl.forEach((s,i)=>{later(()=>{if(ending)return;sl.forEach(x=>x.classList.toggle('on',x===s));root.dataset.k=s.classList.contains('p')?'p':'t';},800+i*SLIDE);});
-    later(()=>{},800+sl.length*SLIDE);}
+    /* v412: the film runs once; after its last frame the hall comes back by itself */
+    later(stop,800+sl.length*SLIDE);}
   /* the music: paused while the film is on (only the projector is heard), back on afterwards if it was playing */
   const musicOn=()=>/pause|❚|stop|пауза/i.test(document.getElementById('transportPlayBtn')?.getAttribute('aria-label')||'');
   let musicWas=false;const musicTap=()=>{try{document.getElementById('transportPlayBtn')?.click();}catch(_){}};
@@ -35,11 +41,16 @@
       later(()=>{sndOn();},DIM+900);
       later(()=>{root.classList.add('lit');H.classList.add('oc-cine-lit');run();},DIM+1600);};
     if(d&&!d.busy())d.close(m,enter);else enter();}
-  function stop(){if(!on||ending)return;ending=true;T.forEach(clearTimeout);T=[];const d=D();
-    /* the screen goes out, the projector dies away, the light slowly comes back over the room as it was */
+  /* v412: the way out is the way in backwards: the screen goes out and the projector dies away; the curtains close in the dark;
+     behind them the light slowly comes back (lamps, medallion, the mat) and the music with it, if it was playing; then the curtains
+     open on the draft or the book as it was */
+  function stop(){if(!on||ending)return;ending=true;T.forEach(clearTimeout);T=[];const d=D(),m=md();
     root?.classList.remove('lit');H.classList.remove('oc-cine-lit');sndOff();
-    setTimeout(()=>{H.classList.remove('oc-cine-dark');d&&d.cine&&d.cine(false,DIM);root?.classList.remove('in');
-      setTimeout(()=>{H.classList.remove('oc-cine-on');root?.remove();root=null;on=false;ending=false;if(musicWas&&!musicOn())musicTap();},DIM);},900);}
+    const back=()=>{H.classList.remove('oc-cine-dark');d&&d.cine&&d.cine(false,DIM);
+      later(()=>{if(musicWas&&!musicOn())musicTap();},DIM*.45);
+      later(()=>{root?.classList.remove('in');},DIM*.6);
+      later(()=>{H.classList.remove('oc-cine-on');root?.remove();root=null;const done=()=>{on=false;ending=false;T=[];};if(d)d.open(m,done);else done();},DIM+200);};
+    later(()=>{if(d&&!d.busy())d.close(m,back);else back();},1500);}
   addEventListener('keydown',e=>{if(on&&(e.key==='Escape'||e.key===' '))stop();});
   window.OCHERKI_CINE={play,stop,on:()=>on};
 })();

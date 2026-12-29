@@ -89,6 +89,7 @@ body.book #hint{bottom:18px}
 .fl .fm .big{font:600 44px/1.15 'CormorantCy',Georgia,serif}
 .fl .fm .sm{font-size:17px;color:#4a4540}
 .fl .fm .end{margin-top:auto}
+.fl .fm .fp{margin:0 0 30px;max-width:520px}.fl .fm .fp img{display:block;max-width:520px;max-height:330px;object-fit:contain;filter:grayscale(1)}
 html.c0 :is(.pg.l,#fr){opacity:0}:is(.pg.l,#fr){transition:opacity .35s cubic-bezier(.37,0,.63,1)}
 .fl .ck.part{columns:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
 .fl .part>div{outline:none;min-width:200px;cursor:text}
@@ -239,7 +240,7 @@ function turnTo(to,after){if(flipping)return;const n=spreadsN();to=Math.max(0,Ma
   const oldL=snap(from,'left'),oldR=snap(from,'right');flipping=true;
   if(mode==='write')showWrite(to);else showBook(to);
   const newL=snap(to,'left'),newR=snap(to,'right');
-  const done=()=>{flipping=false;folios();placeTools();after&&after();};
+  const done=()=>{flipping=false;folios();placeTools();caretHere();after&&after();};
   let ok=false;try{ok=!!window.OCHERKI_CURL?.({forward:fwd,oldL,oldR,newL,newR,X0,Y0,S:1000*scale,H:1000*scale,lift:.15,soft:true,flatGutter:true,back:()=>{mode==='write'?showWrite(from):showBook(from);},done});}catch(e){console.error(e);ok=false;}
   if(!ok)done();}
 const turn=d=>turnTo((mode==='write'?cur:bcur)+d);
@@ -250,6 +251,9 @@ addEventListener('keydown',e=>{if(mode==='book'&&(e.key==='ArrowRight'||e.key===
 function caretPage(){const s=getSelection();if(!s.rangeCount||!flow.contains(s.anchorNode))return null;const r=s.getRangeAt(0).cloneRange();let q=r.getClientRects()[0];
   if(!q){const e=(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);q=e.getBoundingClientRect();}
   const x=(q.left-win.getBoundingClientRect().left)/scale+cur*2*STRIDE;return Math.max(0,Math.floor(x/STRIDE));}
+/* v412: the caret goes where the pages were turned to (it stayed behind: the next focus or selection pulled the book back to it) */
+function blockOnSpread(i){const c=[...flow.querySelectorAll('.fm [contenteditable],.part [contenteditable],.ck>h2,.ck>h3,.ck>p')];return c.find(e=>{if(!e.getClientRects().length)return false;const pg=pageOf(e);return pg>=2*i&&pg<=2*i+1;})||null;}
+function caretHere(){if(mode!=='write')return;const p=caretPage();if(p!=null&&Math.floor(p/2)===cur)return;const b=blockOnSpread(cur);if(!b)return;caretTo(b);keep();}
 let followT=0;function follow(after){clearTimeout(followT);followT=setTimeout(()=>{if(mode!=='write'||flipping)return;relayout();const p=caretPage();if(p==null){after&&after();return;}const want=Math.floor(p/2);if(want!==cur)turnTo(want,after);else{folios();after&&after();}},120);}
 flow.addEventListener('input',()=>{ensureP();relayout();follow();});flow.addEventListener('load',relayoutSoon,true);document.addEventListener('selectionchange',()=>{if(mode==='write'){keep();follow();}});
 function ensureP(){if(!flow.querySelector('.ck')){flow.innerHTML='<div class="ck"><h2></h2><p><br></p></div>';relayout();}}
@@ -277,7 +281,10 @@ let pickKind='photo';
 function openPick(kind){pickKind=kind;$('pickT').textContent=kind==='doc'?'Выберите скан письма или документа':kind==='hero'?'Выберите портрет героя':'Выберите фото — оно встанет у абзаца, где курсор';$('pickNo').hidden=kind!=='doc';
   $('pickRow').innerHTML=photos.map((p,i)=>`<img data-i="${i}" src="${esc(p.src)}" alt="">`).join('');$('pick').classList.add('on');}
 $('pickX').onclick=()=>$('pick').classList.remove('on');
-function insertFig(ph){let at=blockAtCaret();const f=photoNode(ph,pickKind);
+function insertFig(ph){let at=blockAtCaret();
+  const fm=at&&at.closest?.('.fm');if(fm){if(pickKind!=='photo'||!ph.src)return;const old=fm.querySelector('.fp');const tmp=document.createElement('div');tmp.innerHTML=fpHtml(ph);const nf=tmp.firstChild;
+    if(old)old.replaceWith(nf);else fm.querySelector('.tg').after(nf);fm._touched=true;selectFig(null);tell();follow(()=>flash(nf));return;}
+  const f=photoNode(ph,pickKind);
   /* v410: a photo or a hero never goes inside a part (the book gives the part its own spread): it goes to the start of the next chapter, else the end of the one before */
   const inPart=at&&ckOf(at)?.matches('.part');if(inPart){const all=cks(),i=all.indexOf(ckOf(at)),nx=all.slice(i+1).find(c=>!c.matches('.part')),pv=all.slice(0,i).reverse().find(c=>!c.matches('.part'));
     if(nx){let e=nx.querySelector(':scope>h2');if(e?.nextElementSibling?.matches('h3.ep'))e=e.nextElementSibling;if(e?.nextElementSibling?.matches('p.epl'))e=e.nextElementSibling;if(e)e.after(f);else nx.prepend(f);}
@@ -318,7 +325,11 @@ const FM={cover:{tag:'Обложка',ph:['Название книги','Кор�
   title:{tag:'Титул',ph:['Название книги','Подзаголовок книги','Строка вверху — автор, годы или пусто','Семейная история','Город','Год','Очерки жизни'],order:[2,3,0,1,4,5,6],cls:['big','sm','sm','sm','sm end','sm','sm']}};
 function frontNode(kind,pg){const d=document.createElement('div');d.className='ck fm '+kind;d.contentEditable='false';const F=FM[kind];
   const v=pg&&!pg.sample?String(pg.text||'').split('\n\n').map(x=>x===FIELD_SKIP?'':x.trim()):[];
-  d.innerHTML=`<div class="tg">${F.tag}</div>`+F.order.map(i=>`<div class="${F.cls[i]}" data-fi="${i}" contenteditable="true" data-ph="${esc(F.ph[i])}">${esc(v[i]||'')}</div>`).join('');return d;}
+  const ph=(pg&&pg.photos||[]).find(x=>x&&x.src);
+  d.innerHTML=`<div class="tg">${F.tag}</div>`+(ph?fpHtml(srcFix(ph)):'')+F.order.map(i=>`<div class="${F.cls[i]}" data-fi="${i}" contenteditable="true" data-ph="${esc(F.ph[i])}">${esc(v[i]||'')}</div>`).join('');return d;}
+function fpHtml(ph){return `<figure class="fp" contenteditable="false" data-id="${esc(ph.id||'')}" data-src="${esc(ph.src||'')}"><img src="${esc(ph.src)}" alt=""></figure>`;}
+/* the photo of a front sheet: undefined — the sheet's photo was never touched here */
+function frontPhoto(kind){const d=flow.querySelector('.fm.'+kind);if(!d||!d._touched)return undefined;const f=d.querySelector('.fp');if(!f)return null;const base=photos.find(p=>p.id===f.dataset.id)||{};const o=Object.assign({},base,{src:f.dataset.src});if(/^\.\.\/assets\//.test(o.src))o.src=o.src.slice(3);return o;}
 function frontText(kind){const d=flow.querySelector('.fm.'+kind);if(!d)return null;const F=FM[kind],v=F.ph.map((_,i)=>norm(d.querySelector(`[data-fi="${i}"]`)?.textContent));
   return v.some(Boolean)?v.map(x=>x||FIELD_SKIP).join('\n\n'):'';}
 let frontSecs=[];
@@ -454,8 +465,10 @@ async function start(){fit();let secs=[];
   loadBook(secs);await document.fonts.ready;relayout();showWrite(0);caretTo(flow.querySelector('.ck>p:not(.epl)')||flow.querySelector('.ck>*'),true);if(!EMBED)hint(WRITE_HINT,8000);
   loadedSig=sigNow();ready=true;try{parent.postMessage({type:'OC_DRAFT',ev:'ready'},'*');}catch(_){}}
 // ——— для конструктора: черновик внутри «Листаю» (язычки «Черновик» / «Дизайн», кнопки «Добавить», листание сверху)
-let loadedSig='',ready=false;/* what is written (not where the pages stand): the sections the draft would hand over */const sigNow=()=>{try{return JSON.stringify([draftToSections(),frontText('cover'),frontText('title')]);}catch(_){return norm(flow.textContent);}};
+let loadedSig='',ready=false;/* what is written (not where the pages stand): the sections the draft would hand over */const sigNow=()=>{try{return JSON.stringify([draftToSections(),frontText('cover'),frontText('title'),frontPhoto('cover'),frontPhoto('title')]);}catch(_){return norm(flow.textContent);}};
 const tell=()=>{try{parent.postMessage({type:'OC_DRAFT',ev:'state'},'*');}catch(_){}};
+/* v412: where the caret stands decides which tongues can add something there */
+let zoneK='';document.addEventListener('selectionchange',()=>{const z=JSON.stringify(window.__draft?.can?.()||null);if(z===zoneK)return;zoneK=z;try{parent.postMessage({type:'OC_DRAFT',ev:'zone'},'*');}catch(_){}});
 flow.addEventListener('input',()=>tell());
 function clearSamples(){if(!flow.querySelector('.smp,.smpv'))return false;const sel=getSelection(),a=sel.anchorNode,el=a&&(a.nodeType===1?a:a.parentElement);
   const field=el&&el.closest('.smpv'),blk=el&&el.closest('.smp');let spot=null;
@@ -478,7 +491,9 @@ window.__draft={ready:()=>ready,
   changed:()=>ready&&sigNow()!==loadedSig,
   sections:()=>draftToSections(),
   /* v411: the cover's and the title's lines as the editor keeps them (null — no such sheet in the draft) */
-  front:()=>({cover:frontText('cover'),title:frontText('title')}),
+  front:()=>({cover:frontText('cover'),title:frontText('title'),coverPhoto:frontPhoto('cover'),titlePhoto:frontPhoto('title')}),
+  /* what the tongues may add where the caret stands: on the cover and the title — only a photo (the rest would not go into the book there) */
+  can:()=>{const b=blockAtCaret();return b&&b.closest?.('.fm')?['photo']:null;},
   saved(){loadedSig=sigNow();},
   reload(secs){photos.length=0;const seen=new Set();(secs||[]).forEach(s=>(s.pages||[]).forEach(p=>(p.photos||[]).forEach(ph=>{if(ph&&ph.src&&!seen.has(ph.id||ph.src)){seen.add(ph.id||ph.src);photos.push(Object.assign({id:ph.id||('p'+photos.length)},ph));}})));
     SAMPLE.forEach(n=>photos.push({id:'sample-'+n,src:'../assets/sample/photos/'+n+'.jpg',caption:'',colorKind:'bw'}));
@@ -490,7 +505,7 @@ window.__draft={ready:()=>ready,
   goText(t){const T=textKey(t);relayout();const ps=[...flow.querySelectorAll('.ck>p:not(.epl)')].filter(p=>textKey(p.textContent).length>=12);
     const hit=ps.find(p=>T.includes(textKey(p.textContent).slice(0,40)));const b=hit||null;
     if(!b){showWrite(0);return false;}const pg=pageOf(b);showWrite(pg>>1);caretTo(b);tell();return true;},
-  focus(){const b=blockAtCaret()||flow.querySelector('.ck>p');if(b)caretTo(b);}};
+  focus(){caretHere();}};
 start();
 })();
 </script>

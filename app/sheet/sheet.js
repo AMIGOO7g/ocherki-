@@ -4018,6 +4018,9 @@ window.addEventListener('message',e=>{
         return Object.assign({},os||{},ns,{pages});});
       sections.splice(0,sections.length,...head,...fresh,...mid,...tail);
       /* v411: the cover's and the title's lines written in the draft (all empty — the page keeps its sample) */
+      /* v412: the photo put on the cover or the title in the draft becomes that sheet's photo */
+      if(d.front)['cover','title'].forEach(t=>{const ph=d.front[t+'Photo'];if(ph===undefined)return;const sec=sections.find(x=>x&&x.type===t),pg=sec&&(sec.pages||[])[0];if(!pg)return;
+        const keep=(pg.photos||[]).find(x=>x&&ph&&((x.id&&x.id===ph.id)||x.src===ph.src));pg.photos=ph?[Object.assign({},keep||{},ph)]:[];pg.photoOffset=0;pg.userEdited=true;});
       if(d.front)['cover','title'].forEach(t=>{const v=d.front[t];if(v==null)return;const sec=sections.find(x=>x&&x.type===t),pg=sec&&(sec.pages||[])[0];if(!pg)return;
         if(!String(v).replace(/\s+/g,'')){if(!pg.sample&&String(pg.text||'').replace(/\s+/g,'')){pg.text='';pg.sample=true;}return;}if(pg.text!==v||pg.sample){pg.text=v;delete pg.sample;pg.userEdited=true;}});
       activeSection=Math.max(0,Math.min(sections.length-1,activeSection));sections.forEach(x=>{if(!(x.active>=0&&x.active<(x.pages||[]).length))x.active=0;});

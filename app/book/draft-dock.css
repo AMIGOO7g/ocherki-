@@ -4,12 +4,12 @@
 html.vt[data-vtm="book"] .vt-wtab.dk{top:50%;min-height:208px;padding:20px 16px;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s cubic-bezier(.37,0,.63,1),visibility 0s .45s,background-color .45s ease,color .45s ease}
 /* v410: все язычки стоят, пока книга открыта; тот, где вы сейчас, горит (тёмно-зелёный внутри, днём — как активный ключ, ночью — неоновый ободок),
    остальные приглушены и чуть ушли за штору; под рукой выходят и светятся. Сменяются плавно */
-html.vt[data-vtm="book"] .vt-wtab.dk.on{opacity:.55;visibility:visible;pointer-events:auto;transition:opacity .45s cubic-bezier(.37,0,.63,1),translate .45s cubic-bezier(.37,0,.63,1),visibility 0s,background-color .45s ease,color .45s ease,box-shadow .45s ease}
+html.vt[data-vtm="book"] .vt-wtab.dk.on{opacity:.55;visibility:visible;pointer-events:auto;transition:opacity .45s cubic-bezier(.37,0,.63,1),translate .45s cubic-bezier(.37,0,.63,1),top .45s cubic-bezier(.37,0,.63,1),visibility 0s,background-color .45s ease,color .45s ease,box-shadow .45s ease}
 html.vt[data-vtm="book"] .vt-wtab.dk.on.r{translate:6px -50%}html.vt[data-vtm="book"] .vt-wtab.dk.on.l{translate:-6px -50%}
 html.vt[data-vtm="book"] .vt-wtab.dk.on:is(:hover,.act){opacity:1;translate:0 -50%}
 html.vt[data-vtm="book"] .vt-wtab.dk.act .ax::after{opacity:0!important}
-html.vt[data-vtm="book"] .vt-wtab.dk.act{cursor:default;background:#173A2B!important;box-shadow:0 0 0 1px #173A2B,0 0 12px rgba(23,58,43,.35)}
-html.vt[data-vtm="book"] .vt-wtab.dk.act,html.vt[data-vtm="book"] .vt-wtab.dk.act *{color:#F3EEE4!important}
+html.vt[data-vtm="book"] .vt-wtab.dk.act{cursor:default;background:#F7F3EB!important;border-color:#173A2B!important;box-shadow:0 0 0 2px #173A2B}
+html.vt[data-vtm="book"] .vt-wtab.dk.act,html.vt[data-vtm="book"] .vt-wtab.dk.act *{color:#173A2B!important}
 html.vt[data-vt="g"][data-vtm="book"] .vt-wtab.dk.act{background:rgba(8,22,14,.72)!important;box-shadow:0 0 0 1px rgba(225,255,238,.95),0 0 12px rgba(170,255,210,.55),0 0 26px rgba(120,230,180,.28)}
 html.vt[data-vt="g"][data-vtm="book"] .vt-wtab.dk.act,html.vt[data-vt="g"][data-vtm="book"] .vt-wtab.dk.act *{color:#FFFDF6!important}
 /* малые язычки: значок над словом */
@@ -32,26 +32,31 @@ html.vt .vt-wtab.dk.l::before,html.vt .vt-wtab.dk.l::after{border-left-width:0!i
 /* v411: его кнопки — язычки, стоящие на нижнем краю паспарту, по центру под черновиком (уезжают и приезжают вместе с ним).
    Всегда горят; под рукой разгораются сильнее. Боковые язычки — у штор, эти — снизу и шире, со значком и словом в строку */
 .bk-board .bk-addbar{position:absolute;z-index:3;display:flex;align-items:flex-end;justify-content:center;gap:12px;visibility:hidden;will-change:transform;pointer-events:none}
-.bk-addbar>button{all:unset;pointer-events:auto;flex:none;display:flex;align-items:center;gap:9px;height:100%;padding:0 20px;box-sizing:border-box;cursor:pointer;position:relative;
-  border-radius:14px 14px 0 0;border:1px solid #173A2B;border-bottom:0;background:#F7F3EB;color:#173A2B;font:600 13px/1 'OcTenor','PT Serif',serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;
-  box-shadow:0 0 0 .5px #173A2B,0 0 9px rgba(23,58,43,.22),inset 0 0 6px rgba(23,58,43,.10);transition:background-color .45s cubic-bezier(.37,0,.63,1),color .45s cubic-bezier(.37,0,.63,1),box-shadow .45s cubic-bezier(.37,0,.63,1)}
-.bk-addbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.bk-addbar>button:is(:hover,.on){background:#173A2B;color:#F3EEE4;box-shadow:0 0 0 1px #173A2B,0 0 16px rgba(23,58,43,.5)}
-html.vt[data-vt="g"] .bk-addbar>button{background:rgba(8,22,14,.78);color:#FFFDF6;border-color:rgba(225,255,238,.85);box-shadow:0 0 8px rgba(170,255,210,.35),inset 0 0 6px rgba(200,255,225,.12);text-shadow:0 0 6px rgba(255,244,214,.45)}
-html.vt[data-vt="g"] .bk-addbar>button:is(:hover,.on){background:rgba(8,22,14,.78);box-shadow:0 0 0 1px rgba(225,255,238,.95),0 0 14px rgba(170,255,210,.7),0 0 30px rgba(120,230,180,.35);text-shadow:0 0 1px #fff,0 0 8px rgba(255,244,214,.85)}
-/* узкая книга (малый экран): язычки теснее, слово мельче — ни одно не наезжает на соседа */
+/* v412: the bottom tongues are the side tongues turned on their edge — the same paper, line, letters, rest and lift; only words */
+.bk-addbar>button{all:unset;pointer-events:auto;flex:none;display:flex;align-items:center;height:100%;padding:0 20px;box-sizing:border-box;cursor:pointer;position:relative;
+  border-radius:16px 16px 0 0;background:#F7F3EB;border:1px solid rgba(23,58,43,.55);border-bottom:0;color:#173A2B;font:600 13px/1.2 'OcTenor','PTSerifCy','PT Serif',sans-serif;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;
+  box-shadow:4px -6px 14px rgba(30,20,10,.14);opacity:.55;translate:0 6px;transition:opacity .45s cubic-bezier(.37,0,.63,1),translate .45s cubic-bezier(.37,0,.63,1),background-color .45s ease,color .45s ease,box-shadow .45s ease}
+.bk-addbar>button:is(:hover,.on){opacity:1;translate:0 0}
+.bk-addbar>button::after{border-bottom-width:0!important;bottom:0!important;clip-path:inset(-40px -40px 0 -40px)}
+html.vt[data-vt="g"] .bk-addbar>button{border-color:rgba(239,232,217,.6);color:#FFFDF6;background:rgba(8,22,14,.72)}
+/* the one that is open: as the side tongue that is chosen */
+.bk-addbar>button.on{cursor:default;background:#F7F3EB!important;border-color:#173A2B!important;box-shadow:0 0 0 2px #173A2B!important;color:#173A2B!important}
+html.vt[data-vt="g"] .bk-addbar>button.on{background:rgba(8,22,14,.72)!important;box-shadow:0 0 0 1px rgba(225,255,238,.95),0 0 12px rgba(170,255,210,.55),0 0 26px rgba(120,230,180,.28)!important;color:#FFFDF6!important}
+/* what would not go into the book where the caret stands: quiet, does not press */
+.bk-addbar>button.off{opacity:.22;pointer-events:none;translate:0 6px}
 .bk-addbar.narrow{gap:6px}
-.bk-addbar.narrow>button{padding:0 11px;gap:6px;font-size:11px;letter-spacing:.08em}
-.bk-addbar.narrow svg{width:17px;height:17px}
+.bk-addbar.narrow>button{padding:0 11px;font-size:11px;letter-spacing:.08em}
 html:is(.dk-on,.dk-move) .bk-board .bk-addbar{visibility:visible}
 /* «Ещё» снизу: язычки черновика (и плашка миниатюр книги) плавно уходят под край паспарту, ключи поднимаются на их место */
 .bk-board .bk-addbar{transition:translate .45s cubic-bezier(.4,0,.2,1)}
 html.vt-moreup .bk-board .bk-addbar{translate:0 70px}
-html.vt[data-vtm="book"] :is(.vt-bktray,.bk-board .bk-stripv,.vt-ledo[data-bk]){transition:filter .45s cubic-bezier(.37,0,.63,1),transform .45s cubic-bezier(.4,0,.2,1)}
-html.vt-moreup :is(.vt-bktray,.bk-board .bk-stripv,.vt-ledo[data-bk]){transform:translateY(190px);filter:opacity(0);pointer-events:none}/* их прозрачность и место ведёт книга сама (в style) — уводим вниз и гасим фильтром */
+html.vt[data-vtm="book"] :is(.bk-board .bk-stripv,.vt-ledo[data-bk]){transition:filter .45s cubic-bezier(.37,0,.63,1),transform .45s cubic-bezier(.4,0,.2,1)}
+html.vt-moreup :is(.bk-board .bk-stripv,.vt-ledo[data-bk]){transform:translateY(190px);filter:opacity(0);pointer-events:none}/* их прозрачность и место ведёт книга сама (в style) — уводим вниз и гасим фильтром */
 /* выбор фото: ряд фото над язычками, без плашки; по краям — светящиеся стрелки. Проявляется и уходит плавно */
-.bk-addbar .pk{position:absolute;left:0;right:0;bottom:calc(100% + 30px);height:var(--pkh,90px);display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity .35s cubic-bezier(.37,0,.63,1)}
-.bk-addbar.pick .pk{opacity:1;pointer-events:auto}
+/* v412: the row of photos rises from under the mat's lower edge (the bar stands on that edge and cuts there) and goes back under it */
+.bk-board .bk-addbar{clip-path:inset(-3000px -3000px 0 -3000px)}
+.bk-addbar .pk{position:absolute;left:0;right:0;bottom:calc(100% + 30px);height:var(--pkh,90px);display:flex;align-items:center;gap:12px;pointer-events:none;visibility:hidden;translate:0 calc(100% + 30px + 52px);transition:translate .55s cubic-bezier(.3,.1,.2,1),visibility 0s linear .55s}
+.bk-addbar.pick .pk{pointer-events:auto;visibility:visible;translate:0 0;transition:translate .62s cubic-bezier(.25,.1,.2,1),visibility 0s}
 .bk-addbar .pa{all:unset;flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#173A2B;border:1px solid #173A2B;background:#F7F3EB;
   box-shadow:0 0 0 .5px #173A2B,0 0 9px rgba(23,58,43,.22);transition:background-color .45s cubic-bezier(.37,0,.63,1),color .45s cubic-bezier(.37,0,.63,1),box-shadow .45s cubic-bezier(.37,0,.63,1)}
 .bk-addbar .pa svg{width:24px;height:24px;stroke-width:2}
@@ -67,6 +72,6 @@ html.vt[data-vt="g"] .bk-addbar .pk-r img:hover{outline-color:#d9ffe9}
 html.vt[data-vt="g"] .bk-addbar .pk-no{color:#EFE8D9}
 /* пока черновик в центре, книга за правой шторой: её не нажать, а плашки (и их вечерний свет) погашены, пока стоят */
 html.dk-on .bk-board :is(.bk-spread,.bk-stripv){pointer-events:none}
-html.dk-on:not(.dk-move) :is(.bk-board .bk-keys,.bk-board .bk-vars,.bk-board .bk-notes,.vt-bktray){visibility:hidden}
+html.dk-on:not(.dk-move) :is(.bk-board .bk-keys,.bk-board .bk-vars,.bk-board .bk-notes){visibility:hidden}
 /* v410: the book's plates wait behind the curtain while the draft is out — their lights with them, not glowing over the cloth */
 html.dk-on:not(.dk-move) .vt-ledo[data-bk]{opacity:0!important;transition:none!important}

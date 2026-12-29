@@ -102,7 +102,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();/* v382: measured where the stage stands, not where its entry movement carries it (the sheet was re-placed at every frame of its rise: it «looked for its place» in steps) */const ty=parseFloat(String(getComputedStyle(st).translate||'').split(' ')[1])||0;const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-(sr.top-ty))*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261229-v411';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261229-v412';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -199,14 +199,13 @@
     const d=window.OC_NAV?.()||window.OCHERKI_DESKBOOK,n=d?.state?.().n||0,c=d?.cur?.()??0;
     tagSet(tagL,'bk',TWO);tagTx(tagL,n?`${c+1} из ${n}`:'');tagL.classList.toggle('off',!n);tagDim(c>0,c<n-1);
     tagSet(tagR,'bk','<span class="tx">главы</span><span class="ar dn">▾</span>');tagR.classList.toggle('cur',bkch.classList.contains('on'));tagR.classList.toggle('off',!(n&&d?.chapters?.().length));}
-  // the book's strip of little spreads lies on a recessed tray of its own (the strip itself fades at its ends)
-  let tray=null;function bkTray(){const v=$('.bk-stripv');if(!v||!v.parentElement){return;}if(!tray||tray.parentElement!==v.parentElement||tray.nextSibling!==v){tray=tray||mk('div','vt-bktray');v.parentElement.insertBefore(tray,v);}
+  /* the book's strip of little spreads fades at its ends, as wide as the spread (v412: the recessed tray under it is gone, and its light with it) */
+  function bkTray(){const v=$('.bk-stripv');if(!v||!v.parentElement){return;}
     /* v344: the tray and the strip are as wide as the book's spread itself (whatever its format) — the little spreads no longer run out past it */
     /* v346: measured only when the strip's own place changes or now and then — never while a leaf turns (measured every frame it slowed the turning) */
     let cl=v._cl??20,cr=v._cr??20;const key=v.style.left+'|'+v.style.width+'|'+innerWidth;bkTray.n=(bkTray.n||0)+1;
     if((key!==v._key||bkTray.n%30===0)&&!window.__ocBkState?.()?.flipping){v._key=key;const spr=document.querySelector('.bk-board .bk-spread')?.getBoundingClientRect(),vr=v.getBoundingClientRect();if(spr&&spr.width>100&&vr.width>100){cl=Math.max(0,Math.round(spr.left-vr.left));cr=Math.max(0,Math.round(vr.right-spr.right));}}
-    if(v._cl!==cl||v._cr!==cr){v._cl=cl;v._cr=cr;v.style.setProperty('--vt-cl',cl+'px');v.style.setProperty('--vt-cr2',cr+'px');}
-    const st={left:(v.offsetLeft+cl)+'px',top:v.offsetTop+'px',width:Math.max(0,v.offsetWidth-cl-cr)+'px',height:v.offsetHeight+'px'};const cs=getComputedStyle(v);st.opacity=v.offsetParent?cs.opacity:'0';st.translate=cs.translate;for(const k in st)if(tray.style[k]!==st[k])tray.style[k]=st[k];}
+    if(v._cl!==cl||v._cr!==cr){v._cl=cl;v._cr=cr;v.style.setProperty('--vt-cl',cl+'px');v.style.setProperty('--vt-cr2',cr+'px');}}
   /* v340: the tray follows the strip every frame (it blinked and stood empty when it followed the 400 ms loop) */
   /* v350: only while the book is open or closing (and one look after): measured every frame in the editor too, it made the browser lay the page out anew each frame while one typed */
   /* v380: every frame only while the strip moves (its own motion running, its place or classes just changed); at rest once in half a second

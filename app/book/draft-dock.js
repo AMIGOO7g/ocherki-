@@ -7,10 +7,6 @@
 (()=>{const H=document.documentElement;if(!document.querySelector('.shell'))return;
   const $=s=>document.querySelector(s),D=()=>window.OCHERKI_DESKBOOK,BK=()=>window.__ocherkiBook;
   const CURT=250,DUR=680,EASE='cubic-bezier(.45,0,.25,1)';
-  const ICON={photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.6"/>',ep:'<path d="M6 6h12M9 10h6M4 15h16M4 19h12"/>',
-    chap:'<path d="M3 5.5c3.2-1.2 6.4-1 9 1 2.6-2 5.8-2.2 9-1v13c-3.2-1.2-6.4-1-9 1-2.6-2-5.8-2.2-9-1z"/><path d="M12 6.5v13"/>',part:'<path d="M7 3h10v18l-5-4-5 4z"/>',
-    doc:'<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',hero:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 3.8-6 7-6s6 2 7 6"/>',
-    note:'<path d="M12 4v7M8.8 5.8l6.4 3.4M15.2 5.8l-6.4 3.4"/><path d="M5 15h14M5 19h9"/>'};
   const ROWS=[['photo','Фото'],['ep','Эпизод'],['chap','Глава'],['part','Часть'],['doc','Письмо'],['hero','Герой'],['note','Пояснение']];
   let frame=null,W=null,loadedFor=null,on=false,busy=false,saveT=0,anims=[],shift=0,dirty=false,prep=null;const T={};window.__ocDraftT=T;
   /* v410: the top keys are gone in «Листаю» — every way out is a tongue at the curtains: «Черновик» and «Ещё» at the left one,
@@ -27,7 +23,7 @@
   /* v411: the draft's buttons are tongues standing on the mat's lower edge, centred under the draft (always lit, glowing under the hand;
      different from the side ones). «Фото», «Герой», «Письмо» open a row of the book's photos above them — no plate, a glowing arrow at
      each end; the photo pressed goes where the caret is. The same tongue again, or Esc, puts the row away */
-  const bar=document.createElement('div');bar.className='bk-addbar';bar.innerHTML=ROWS.map(([k,t])=>`<button type="button" data-a="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg><span>${t}</span></button>`).join('')
+  const bar=document.createElement('div');bar.className='bk-addbar';bar.innerHTML=ROWS.map(([k,t])=>`<button type="button" data-a="${k}"><span>${t}</span></button>`).join('')
     +'<div class="pk" aria-hidden="true"><button type="button" class="pa l" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><div class="pk-r"></div><button type="button" class="pa r" aria-label="Дальше"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>';
   const pk=bar.querySelector('.pk'),pkR=bar.querySelector('.pk-r');let pkKind=null;
   const pickOff=()=>{pkKind=null;bar.classList.remove('pick');pk.setAttribute('aria-hidden','true');bar.querySelectorAll('button[data-a].on').forEach(b=>b.classList.remove('on'));};
@@ -41,7 +37,9 @@
     const im=e.target.closest('[data-i]');if(im&&pkKind){const k=pkKind;pickOff();try{frame.focus();W?.__draft?.insertPick(+im.dataset.i,k);}catch(_){}return;}
     const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
     if(a==='photo'||a==='hero'||a==='doc'){if(pkKind===a)pickOff();else pickOn(a);return;}pickOff();try{frame.focus();W?.__draft?.add(a);}catch(_){}});
-  const board=()=>$('.bk-board'),spreadEl=()=>$('.bk-board .bk-spread'),strip=()=>$('.bk-stripv'),tray=()=>$('.vt-bktray');
+  /* v412: a tongue whose thing would not go into the book where the caret stands is quiet and does not press */
+  const zone=()=>{let ok=null;try{ok=W?.__draft?.can?.()||null;}catch(_){}bar.querySelectorAll('button[data-a]').forEach(b=>{const off=!!ok&&!ok.includes(b.dataset.a);b.classList.toggle('off',off);b.disabled=off;});if(pkKind&&ok&&!ok.includes(pkKind))pickOff();};
+  const board=()=>$('.bk-board'),spreadEl=()=>$('.bk-board .bk-spread'),strip=()=>$('.bk-stripv');
   const bookOpen=()=>H.classList.contains('bk-on')&&H.dataset.vtm==='book'&&!!D()?.isOpen?.();
   /* the draft lies exactly where the book's spread lies, its buttons' plate exactly where the thumbnails' plate lies. While the book is
      out, the draft and its plate wait behind the left curtain, already drawn (a layer of their own), so the move is only a slide:
@@ -57,7 +55,7 @@
       bar.classList.toggle('narrow',Wd<820);restB=restF;}
     if(!on&&!busy){if(frame.style.transform!==restF)frame.style.transform=restF;if(bar.style.transform!==restB)bar.style.transform=restB;}
     return {left:L,iw:bd.offsetWidth||innerWidth};}
-  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v411';
+  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v412';
     bd.appendChild(frame);bd.appendChild(bar);place();frame.addEventListener('load',()=>{W=frame.contentWindow;loadedFor=BK()?.structure?.()||null;});}
   const waitReady=async ms=>{const t0=performance.now();while(!(W&&W.__draft&&W.__draft.ready())&&performance.now()-t0<ms)await new Promise(r=>setTimeout(r,40));return !!(W&&W.__draft&&W.__draft.ready());};
   const textOf=html=>{const t=document.createElement('template');t.innerHTML=html||'';return t.content.textContent||'';};
@@ -68,11 +66,11 @@
     return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;removeEventListener('message',hear);try{if(v){W.__draft.saved();dirty=true;}}catch(_){}res(v);};
       const hear=e=>{if(e.data?.type==='OCHERKI_DRAFT_SAVED')setTimeout(()=>{loadedFor=BK()?.structure?.()||loadedFor;fin(true);},30);};addEventListener('message',hear);
       try{f.contentWindow.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'draftReplace',sections:secs,front:(()=>{try{return W.__draft.front?.()||null;}catch(_){return null;}})()},'*');}catch(_){fin(false);}setTimeout(()=>fin(false),4000);});}
-  addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OC_DRAFT'||e.source!==W)return;if(d.ev==='state'&&on){clearTimeout(saveT);saveT=setTimeout(()=>{if(on&&!busy)save();},1800);}});
+  addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OC_DRAFT'||e.source!==W)return;if(d.ev==='zone'){zone();return;}if(d.ev==='state'&&on){clearTimeout(saveT);saveT=setTimeout(()=>{if(on&&!busy)save();},1800);}});
   // the spread stands scaled (CSS `scale`), and a transform moves it in its own scaled measure: the move is divided by that scale
   const kOf=el=>{const v=getComputedStyle(el).scale;const k=v&&v!=='none'?parseFloat(v):1;return k>0?k:1;};
   // the whole book goes and comes as one: the spread, the thumbnails and their plate, the plates at its sides
-  const group=()=>[spreadEl(),strip(),tray(),...document.querySelectorAll('.bk-board .bk-keys,.bk-board .bk-vars,.bk-board .bk-notes')].filter(e=>e&&!e.hidden);
+  const group=()=>[spreadEl(),strip(),...document.querySelectorAll('.bk-board .bk-keys,.bk-board .bk-vars,.bk-board .bk-notes')].filter(e=>e&&!e.hidden);
   const stop=()=>{anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];};
   /* v410: the plates at the book's sides and the thumbnails' tray follow the book a moment late (LAG), as if pulled by it */
   const LAG=150,lagOf=el=>el===spreadEl()?0:LAG;
@@ -106,13 +104,18 @@
   const nav={state:()=>({n:W?.__draft?.n?.()||0,busy:false,flipping:!!W?.__draft?.busy?.()}),cur:()=>W?.__draft?.cur?.()||0,turn:d=>W?.__draft?.turn?.(d),turnTo:i=>W?.__draft?.turnTo?.(i),chapters:()=>W?.__draft?.chapters?.()||[]};
   window.OC_NAV=()=>on?nav:null;
   // the tongues show only while the book stands open; leaving «Листаю» from the draft takes its words along
-  let pre=0,preAt=null;(function loop(){try{const open=bookOpen();if(!open&&on)toBook(true);
+  let pre=0,preAt=null,kbAt=0;(function loop(){try{const open=bookOpen();if(!open&&on)toBook(true);
       for(const t of [tabL,tabR,...SM])t.classList.toggle('on',open);tabL.classList.toggle('act',on);tabR.classList.toggle('act',!on);
       /* v409: the draft is made while the book rests — 2.5 s without a turn (made at 1.8 s it fell on the first turns and they stumbled) */
       if(open&&!frame&&pre!==Infinity){const B=BK(),c=B?.cur?.(),st=B?.state?.();if(st?.busy||c!==preAt){preAt=c;pre=performance.now();}else if(performance.now()-pre>2500){(window.requestIdleCallback||setTimeout)(make,{timeout:1500});pre=Infinity;}}
       if(frame&&!busy&&open)place();
-      if(open){const sp=spreadEl();if(sp){const r=sp.getBoundingClientRect(),y=Math.round(r.top+r.height/2)+'px';if(tabL.style.top!==y){tabL.style.top=y;tabR.style.top=y;}
+      if(open){const sp=spreadEl();if(sp){const r=sp.getBoundingClientRect();
+        /* v412: the tongues stand lower, both sides alike, so that «Дизайн» does not lie on the plate at its side (below its lowest plate, 12 apart),
+           as far as the window lets all of them stand (on a small screen they stay at the book's middle) */
+        let c=Math.round(r.top+r.height/2);/* measured while the book stands at rest with its plates; kept for the draft (the plates go away then — the tongues stand still) */if(!on&&!busy){const k=Math.max(0,...[...document.querySelectorAll('.bk-board .bk-keys')].map(e=>e.getBoundingClientRect()).filter(q=>q.height>5).map(q=>q.bottom));if(k)kbAt=k;}const kb=kbAt,wb=document.querySelector('#vtFrame .win')?.getBoundingClientRect().bottom||innerHeight;
+        if(kb){const want=Math.round(kb+12+104),most=Math.round(wb-14-(104+14+170+14+170));if(want>c&&most>=want)c=want;}
+        const y=c+'px';if(tabL.style.top!==y){tabL.style.top=y;tabR.style.top=y;}
         /* under the main tongue, 14 apart: «Ещё» (110 high) at the left, «Архив семьи» and «Мои книги» (170 high) at the right */
-        const c=Math.round(r.top+r.height/2),y1=c+104+14,ys=[y1+55,y1+85,y1+170+14+85];SM.forEach((t,i)=>{const v=ys[i]+'px';if(t.style.top!==v)t.style.top=v;});}}}catch(_){}
+        const y1=c+104+14,ys=[y1+55,y1+85,y1+170+14+85];SM.forEach((t,i)=>{const v=ys[i]+'px';if(t.style.top!==v)t.style.top=v;});}}}catch(_){}
     setTimeout(loop,400);})();
 })();
