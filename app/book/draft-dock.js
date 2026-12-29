@@ -12,11 +12,8 @@
   /* v410: the top keys are gone in «Листаю» — every way out is a tongue at the curtains: «Черновик» and «Ещё» at the left one,
      «Дизайн», «Архив семьи» and «Мои книги» at the right one. The one you are on is lit; the others stand dimmed, a little into
      the curtain, and come out and glow under the hand */
-  const TIC={more:'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>',
-    archive:'<rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5v11h14v-11M9.5 12.5h5"/>',
-    shelf:'<path d="M4.5 4.5v15M8.5 4.5v15M12.5 6l4 13.5M3 19.5h18"/>'};
   const tab=(side,word,arrow,k)=>{const b=document.createElement('button');b.type='button';b.className='vt-wtab dk '+side+(k?' sm '+k:'');
-    b.innerHTML=k?`<span class="ic"><svg viewBox="0 0 24 24">${TIC[k]}</svg></span><span class="t">${word}</span>`:`<span class="a">${arrow}</span><span class="t">${word}</span><i class="ax" aria-hidden="true"></i>`;(document.querySelector('.shell')||document.body).appendChild(b);return b;};
+    b.innerHTML=k?`<span class="t">${word}</span>`:`<span class="a">${arrow}</span><span class="t">${word}</span><i class="ax" aria-hidden="true"></i>`;(document.querySelector('.shell')||document.body).appendChild(b);return b;};
   const tabL=tab('l','черновик','›'),tabR=tab('r','дизайн','‹'),tabM=tab('l','ещё','','more'),tabA=tab('r','архив семьи','','archive'),tabS=tab('r','мои книги','','shelf');
   const SM=[tabM,tabA,tabS];
   for(const [t,k] of [[tabM,'more'],[tabA,'archive'],[tabS,'shelf']])t.addEventListener('click',()=>{if(busy)return;document.querySelector(`#vtTop .vk[data-k="${k}"]`)?.click();});
@@ -55,7 +52,7 @@
       bar.classList.toggle('narrow',Wd<820);restB=restF;}
     if(!on&&!busy){if(frame.style.transform!==restF)frame.style.transform=restF;if(bar.style.transform!==restB)bar.style.transform=restB;}
     return {left:L,iw:bd.offsetWidth||innerWidth};}
-  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v412';
+  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v413';
     bd.appendChild(frame);bd.appendChild(bar);place();frame.addEventListener('load',()=>{W=frame.contentWindow;loadedFor=BK()?.structure?.()||null;});}
   const waitReady=async ms=>{const t0=performance.now();while(!(W&&W.__draft&&W.__draft.ready())&&performance.now()-t0<ms)await new Promise(r=>setTimeout(r,40));return !!(W&&W.__draft&&W.__draft.ready());};
   const textOf=html=>{const t=document.createElement('template');t.innerHTML=html||'';return t.content.textContent||'';};

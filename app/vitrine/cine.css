@@ -31,8 +31,7 @@ html.oc-cine-dark #vtFrame>:not(.vt-lamp,.vt-brass){filter:brightness(.1)}
 /* v412: the brass at the mat's edge only catches a faint sheen in the dark, as the lamps' brass (in Г it kept its evening light and shone) */
 html.vt.oc-cine-dark[data-vt] #vtFrame .vt-brass{filter:brightness(.3) saturate(.85)}
 /* неподвижные шторы по бокам: поверх них проявляется ночная ткань; освещённой стороной к экрану (правая — зеркально, не вверх ногами) */
-body>.vt-curt>.nt{position:absolute;inset:0;z-index:2;background:url(../../assets/vitrine/curtain-ivory-night.webp) 100% 0/auto 100% no-repeat;opacity:0;pointer-events:none}
-html.vt[data-vt="g"] body>.vt-curt>.nt{background-image:url(../../assets/vitrine/curtain-night.webp);filter:brightness(.5)}
+body>.vt-curt>.nt{position:absolute;inset:0;z-index:2;background:url(../../assets/vitrine/curtain-night.webp) 100% 0/auto 100% no-repeat;filter:brightness(.5);opacity:0;pointer-events:none}/* v413: the green dark-hall cloth in both themes */
 body>.vt-curt.r>.nt{transform:scaleY(-1)}
 html.oc-cine-on body>.vt-curt>.nt{transition:opacity 3.5s cubic-bezier(.37,0,.63,1)}
 html.oc-cine-dark body>.vt-curt>.nt{opacity:1}

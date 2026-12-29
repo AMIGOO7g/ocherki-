@@ -77,6 +77,7 @@
     const b=e.target.closest('.vk,.lab,.med,.tag');if(!b)return;e.stopPropagation();
     if(b.classList.contains('med')){oldKey('logo')?.click();return;}
     if(b.classList.contains('tag')){
+      /* v413: while «Мои книги» is open, the tag does not turn the book hidden behind it */if(H.classList.contains('bks-on'))return;
       const md=H.dataset.vtm,ar=e.target.closest('.ar[data-d]');/* v399: the whole left or right half of the tag turns (only the little arrow did) */let dir=ar?+ar.dataset.d:0;if(!dir&&b.querySelector('.ar[data-d]')){const r=b.getBoundingClientRect();dir=e.clientX<r.left+r.width/2?-1:1;}
       if(md==='manuscript'){if(b.dataset.t==='back'&&dir)window.OCHERKI_MANUSCRIPT?.chStep?.(dir);return;}
       if(md==='book'){const d=window.OC_NAV?.()||window.OCHERKI_DESKBOOK;if(b.dataset.t==='back'){if(dir)d?.turn?.(dir);}else bkchToggle();return;}
@@ -102,7 +103,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();/* v382: measured where the stage stands, not where its entry movement carries it (the sheet was re-placed at every frame of its rise: it «looked for its place» in steps) */const ty=parseFloat(String(getComputedStyle(st).translate||'').split(' ')[1])||0;const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-(sr.top-ty))*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261229-v412';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261229-v413';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){

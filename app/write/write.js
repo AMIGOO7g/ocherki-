@@ -1238,15 +1238,18 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   box.innerHTML='<h3>Мои книги</h3><div class="sh-win"><div class="sh-row"></div></div><button type="button" class="sh-ar l" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg></button><button type="button" class="sh-ar r" aria-label="Дальше"><svg viewBox="0 0 24 24"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg></button>';
   document.body.append(box);
   const win=box.querySelector('.sh-win'),row=box.querySelector('.sh-row'),arL=box.querySelector('.sh-ar.l'),arR=box.querySelector('.sh-ar.r');
-  const arrows=()=>{const m=win.scrollWidth-win.clientWidth;win.classList.toggle('ovf',m>4);arL.classList.toggle('on',m>4&&win.scrollLeft>4);arR.classList.toggle('on',m>4&&win.scrollLeft<m-4);};
+  /* v413: the arrows stand at the height of the covers' middle */
+  const arrows=()=>{const cv=row.querySelector('.sh-cov');if(cv){const a=cv.getBoundingClientRect(),o=box.getBoundingClientRect(),k=o.height/(box.offsetHeight||o.height)||1;box.style.setProperty('--ar-y',((a.top+a.height/2-o.top)/k)+'px');}const m=win.scrollWidth-win.clientWidth;win.classList.toggle('ovf',m>4);arL.classList.toggle('on',m>4&&win.scrollLeft>4);arR.classList.toggle('on',m>4&&win.scrollLeft<m-4);};
   win.addEventListener('scroll',arrows,{passive:true});
-  const step=d=>{const bk=row.querySelector('.sh-bk');win.scrollBy({left:d*((bk?.offsetWidth||200)+36)*2,behavior:'smooth'});};
+  /* v413: one gliding motion — each turn of the wheel moves where the row is going, the row eases there (it went in steps) */
+  let goal=0,glide=0;const glideTo=x=>{const m=Math.max(0,win.scrollWidth-win.clientWidth);goal=Math.max(0,Math.min(m,x));if(glide)return;const tick=()=>{const d=goal-win.scrollLeft;if(Math.abs(d)<.6){win.scrollLeft=goal;glide=0;return;}win.scrollLeft+=d*.14;glide=requestAnimationFrame(tick);};glide=requestAnimationFrame(tick);};
+  const step=d=>{const bk=row.querySelector('.sh-bk');glideTo((glide?goal:win.scrollLeft)+d*((bk?.offsetWidth||200)+36)*2);};
   arL.addEventListener('click',()=>step(-1));arR.addEventListener('click',()=>step(1));
   // the wheel turns the row sideways, softly
-  win.addEventListener('wheel',e=>{if(win.scrollWidth<=win.clientWidth+4)return;const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(!d)return;e.preventDefault();win.scrollBy({left:d,behavior:'smooth'});},{passive:false});
+  win.addEventListener('wheel',e=>{if(win.scrollWidth<=win.clientWidth+4)return;const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(!d)return;e.preventDefault();glideTo((glide?goal:win.scrollLeft)+d*(e.deltaMode===1?40:1));},{passive:false});
   // ——— coming and going behind the curtains ———
   let shown=false,busy=false;const D=()=>window.OC_DRAPE,C=()=>window.OC_CAM,md=()=>C()?.mode?.()||'write';
-  const show=on=>{shown=on;H.classList.toggle('bks-on',on);box.classList.toggle('on',on);if(on){win.scrollLeft=0;requestAnimationFrame(arrows);}};
+  const show=on=>{shown=on;H.classList.toggle('bks-on',on);box.classList.toggle('on',on);if(on){cancelAnimationFrame(glide);glide=0;goal=0;win.scrollLeft=0;requestAnimationFrame(arrows);}};
   /* a press while the cloth is still moving is kept for when it rests (it was lost) */let queued=null;const free=()=>{if(!busy)return;busy=false;const q=queued;queued=null;q?.();};
   const curtains=(from,mid,to)=>{const d=D();if(!d?.ok||!H.classList.contains('vt')){Promise.resolve(mid()).then(free);return;}busy=true;H.classList.add('vt-cu');
     let shut=false;const f=()=>{if(shut)return;shut=true;Promise.resolve(mid()).then(()=>{H.classList.remove('vt-cu');d.open(to(),free);setTimeout(free,4000);});};d.close(from,f);setTimeout(f,3000);};
@@ -1268,8 +1271,8 @@ window.__ocKid=()=>'kite';// v257: always the boy with the kite (the girl and th
   async function fill(){let books=[];try{books=await S()?.list()||[];}catch(_){}const cur=active();
     if(!books.some(b=>b.id===cur))books.unshift({id:cur,title:'Эта книга',savedAt:Date.now()});
     books.sort((a,b)=>(b.id===cur)-(a.id===cur)||(b.savedAt||0)-(a.savedAt||0));
-    row.innerHTML=books.map(b=>{const c=coverOf(b.id),me=b.id===cur,n=pagesOf(b.id),t=n?Math.max(5,Math.min(22,Math.round(n/6))):8;return `<div class="sh-bk${me?' cur':''}" data-id="${esc(b.id)}">
-      <button type="button" class="sh-cov" data-open="${esc(b.id)}" aria-label="${esc(b.title||'Книга без названия')}" style="--t:${t}px"><i class="sh-top" aria-hidden="true"></i>${c?`<span class="sh-cv">${c}</span>`:`<strong>${esc(b.title||'Книга без названия')}</strong>`}</button>
+    row.innerHTML=books.map(b=>{const c=coverOf(b.id),me=b.id===cur,n=pagesOf(b.id);return `<div class="sh-bk${me?' cur':''}" data-id="${esc(b.id)}">
+      <button type="button" class="sh-cov" data-open="${esc(b.id)}" aria-label="${esc(b.title||'Книга без названия')}">${c?`<span class="sh-cv">${c}</span>`:`<strong>${esc(b.title||'Книга без названия')}</strong>`}</button>
       <div class="sh-t">${esc(b.title||'Книга без названия')}</div><div class="sh-d">${me?'открыта сейчас':esc(when(b.savedAt)||'')}${n?` · ${n} с.`:''}</div>
       ${me?'<div class="sh-hk sh-none"></div>':`<div class="sh-hk"><i class="th"></i><button type="button" class="sh-del" data-del="${esc(b.id)}" aria-label="Убрать книгу">${BIN}</button><span>убрать</span></div>
       <div class="sh-sure" hidden><p>Убрать «${esc(b.title||'книгу')}» навсегда?</p><button type="button" class="op" data-yes="${esc(b.id)}">Убрать</button><button type="button" class="op" data-no>Оставить</button></div>`}</div>`;}).join('')+

@@ -89,8 +89,8 @@ body.book #hint{bottom:18px}
 .fl .fm .big{font:600 44px/1.15 'CormorantCy',Georgia,serif}
 .fl .fm .sm{font-size:17px;color:#4a4540}
 .fl .fm .end{margin-top:auto}
-.fl .fm .fp{margin:0 0 30px;max-width:520px}.fl .fm .fp img{display:block;max-width:520px;max-height:330px;object-fit:contain;filter:grayscale(1)}
-html.c0 :is(.pg.l,#fr){opacity:0}:is(.pg.l,#fr){transition:opacity .35s cubic-bezier(.37,0,.63,1)}
+.fl .fm .fp{margin:0 auto 30px;max-width:520px}.fl .fm .fp img{display:block;margin:0 auto;max-width:520px;max-height:330px;object-fit:contain;filter:grayscale(1)}
+html.c0 :is(.pg.l,#fr,#gut){opacity:0}:is(.pg.l,#fr,#gut){transition:opacity .35s cubic-bezier(.37,0,.63,1)}/* v413: the closed cover has no fold beside it */
 .fl .ck.part{columns:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
 .fl .part>div{outline:none;min-width:200px;cursor:text}
 .fl .part .pk{font:15px/1.3 'PTSerifCy',Georgia,serif;letter-spacing:.3em;text-transform:uppercase;color:#6d665b}
@@ -253,9 +253,12 @@ function caretPage(){const s=getSelection();if(!s.rangeCount||!flow.contains(s.a
   const x=(q.left-win.getBoundingClientRect().left)/scale+cur*2*STRIDE;return Math.max(0,Math.floor(x/STRIDE));}
 /* v412: the caret goes where the pages were turned to (it stayed behind: the next focus or selection pulled the book back to it) */
 function blockOnSpread(i){const c=[...flow.querySelectorAll('.fm [contenteditable],.part [contenteditable],.ck>h2,.ck>h3,.ck>p')];return c.find(e=>{if(!e.getClientRects().length)return false;const pg=pageOf(e);return pg>=2*i&&pg<=2*i+1;})||null;}
-function caretHere(){if(mode!=='write')return;const p=caretPage();if(p!=null&&Math.floor(p/2)===cur)return;const b=blockOnSpread(cur);if(!b)return;caretTo(b);keep();}
+/* v413: after a turn the caret comes onto the open spread; where there is nothing to write into, it is let go (it stayed on the cover and the draft went back to it) */
+function caretHere(){if(mode!=='write')return;const p=caretPage();if(p!=null&&Math.floor(p/2)===cur)return;const b=blockOnSpread(cur);if(!b){const s=getSelection();if(s.rangeCount&&flow.contains(s.anchorNode))s.removeAllRanges();savedRange=null;return;}caretTo(b);keep();}
 let followT=0;function follow(after){clearTimeout(followT);followT=setTimeout(()=>{if(mode!=='write'||flipping)return;relayout();const p=caretPage();if(p==null){after&&after();return;}const want=Math.floor(p/2);if(want!==cur)turnTo(want,after);else{folios();after&&after();}},120);}
-flow.addEventListener('input',()=>{ensureP();relayout();follow();});flow.addEventListener('load',relayoutSoon,true);document.addEventListener('selectionchange',()=>{if(mode==='write'){keep();follow();}});
+/* v413: the draft follows the caret only when the person moved it (typing, a click, the keys) — never after a caret put there by the draft itself */
+let actAt=0;const act=()=>{actAt=performance.now();};flow.addEventListener('keydown',act,true);flow.addEventListener('pointerdown',act,true);
+flow.addEventListener('input',()=>{act();ensureP();relayout();follow();});flow.addEventListener('load',relayoutSoon,true);document.addEventListener('selectionchange',()=>{if(mode!=='write')return;keep();if(performance.now()-actAt<700)follow();});
 function ensureP(){if(!flow.querySelector('.ck')){flow.innerHTML='<div class="ck"><h2></h2><p><br></p></div>';relayout();}}
 function keep(){const s=getSelection();if(s.rangeCount&&flow.contains(s.anchorNode))savedRange=s.getRangeAt(0).cloneRange();}
 function caretTo(node,atEnd){const host=(node.nodeType===1?node:node.parentElement).closest('[contenteditable="true"]')||flow;host.focus({preventScroll:true});const r=document.createRange();r.selectNodeContents(node);r.collapse(!atEnd);const s=getSelection();s.removeAllRanges();s.addRange(r);savedRange=r.cloneRange();}
