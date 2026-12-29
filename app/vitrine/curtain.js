@@ -9,7 +9,7 @@
   {let t=null;try{t=document.createElement('canvas').getContext('webgl');}catch(_){}if(!t)return;}
   const oST=window.setTimeout.bind(window),oRAF=window.requestAnimationFrame.bind(window);
   const src=document.currentScript?.src||location.href;
-  const wurl=new URL('curtain-worker.js?v=20261229-v410',src).href;
+  const wurl=new URL('curtain-worker.js?v=20261229-v411',src).href;
   let port=null;const post=(m,tr)=>{try{port&&port.postMessage(m,tr||[]);}catch(_){}};
   /* v379: between the screens the cloth moves faster. v381: the swing back as they meet is there again (v380 took it away —
      «как железные ставни»); drawn away from the page, it no longer stutters */
@@ -56,7 +56,9 @@
     // open onto the screen that is laid out behind; cb once still
     open(to,cb){size();hold=false;/* v395: the screen behind may light up what it wants seen (the Рукопись's «я здесь») as they part */try{dispatchEvent(new Event('vt-drape-open'));}catch(_){}st=Object.assign({},st,{wT:REST[to]||REST[mode()],t0o:now()});run();const t=settledAfter()/SO;
       oST(()=>{anim=false;H.classList.remove('vt-drape-go');rest();cb&&cb();},t*1000);},
-    busy:()=>anim};
+    busy:()=>anim,
+    /* v411: the cinema's dark-hall cloth comes over (on) or goes (off) over ms */
+    cine(on,ms){send({cine:!!on,cineMs:ms||3500});}};
   window.OC_DRAPE=API;
   const go=()=>{ready=true;API.ok=true;H.classList.add('vt-drape-on');st={t0c:-100,t0o:-100,wF:0,wT:0,wc:0};draw(0);
     /* v386: the 60 s safety counts from leaving the start page (on a long wait there it fired beneath it, and lamps, curtains and book came at once) */let t0=performance.now();const wait=()=>{if(document.getElementById('vtStart'))t0=performance.now();if((!document.getElementById('vtStart')&&H.classList.contains('oc-shown')&&(window.__vtLampsIn||(!H.classList.contains('vt-full')&&!H.classList.contains('vt-clip')))&&!H.classList.contains('vt-nv')&&/* v384: only once the cloth can be seen — it slid out hidden and then just appeared */(cv.checkVisibility?cv.checkVisibility({visibilityProperty:true}):getComputedStyle(cv).visibility==='visible'))||performance.now()-t0>60000)oST(enter,80);else oST(wait,120);};wait();};

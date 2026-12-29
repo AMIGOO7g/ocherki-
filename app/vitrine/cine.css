@@ -1,7 +1,12 @@
-/* v410 — кинотеатр («Как это работает», app/vitrine/cine.js). Под шторами (над книгой и рукописью), под паспарту */
-.oc-cine{position:fixed;inset:0;z-index:2147483106;background:#050806;display:flex;align-items:center;justify-content:center;opacity:0;cursor:pointer;transition:opacity .7s cubic-bezier(.37,0,.63,1)}
+/* v411 — кинотеатр («Как это работает», app/vitrine/cine.js). Под шторами (над книгой и рукописью), под паспарту.
+   Шторы закрываются → за ними медленно гаснет зал (шторы и светильники переходят в ночные, нарисованные со светом от экрана) →
+   шторы открываются на тёмный экран → застрекотал проектор, экран разгорается → фильм. Выход: экран гаснет, свет медленно возвращается. */
+.oc-cine{position:fixed;inset:0;z-index:2147483106;background:#050806;display:flex;align-items:center;justify-content:center;opacity:0;cursor:pointer;transition:opacity 1.2s cubic-bezier(.37,0,.63,1)}
 .oc-cine.in{opacity:1}
-.oc-cine .sc{position:relative;width:min(62vw,calc((100vh - 340px)*16/9));aspect-ratio:16/9;background:#f4f1ea;overflow:hidden;box-shadow:0 0 60px 6px rgba(255,250,236,.10),0 0 0 1px rgba(255,250,236,.25)}
+/* экран светится сам: ровное белое сияние от его края, без пятен вокруг */
+.oc-cine .sc{position:relative;width:min(62vw,calc((100vh - 340px)*16/9));aspect-ratio:16/9;background:#f4f1ea;overflow:hidden;opacity:0;
+  box-shadow:0 0 1px 0 #fff,0 0 10px 1px rgba(255,251,240,.7),0 0 34px 6px rgba(255,248,232,.28),0 0 90px 20px rgba(255,246,228,.1);transition:opacity 1.6s cubic-bezier(.37,0,.63,1)}
+.oc-cine.lit .sc{opacity:1;animation:ocCineIgnite 1.6s steps(1,end) 1}
 .oc-cine .fr{position:absolute;inset:0;animation:ocCineFlick 3.1s steps(1,end) infinite}
 .oc-cine .sl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .7s cubic-bezier(.37,0,.63,1)}
 .oc-cine .sl.on{opacity:1}
@@ -9,28 +14,43 @@
 .oc-cine .sl .bx{display:flex;flex-direction:column;align-items:center;gap:18px;padding:42px 70px;border:2px solid #e9e4d8;outline:1px solid #e9e4d8;outline-offset:6px;color:#efeadf;text-align:center}
 .oc-cine .sl .bx b{font:400 clamp(28px,3.1vw,58px)/1.1 'OcTenor','PT Serif',serif;letter-spacing:.04em}
 .oc-cine .sl .bx span{font:400 clamp(15px,1.3vw,24px)/1.3 'OcTenor','PT Serif',serif;opacity:.8}
-.oc-cine .sl img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.12) brightness(.96)}
+.oc-cine .sl img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08) brightness(1.08)}
 /* зерно — шум, перекладываемый скачками; мерцание — едва заметное, без дрожания */
 .oc-cine .gr{position:absolute;inset:-50%;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");animation:ocCineGrain .5s steps(5) infinite}
 .oc-cine .vg{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 20px rgba(0,0,0,.45)}
 @keyframes ocCineGrain{0%{transform:translate(0,0)}20%{transform:translate(-7%,4%)}40%{transform:translate(5%,-6%)}60%{transform:translate(-3%,7%)}80%{transform:translate(6%,2%)}100%{transform:translate(0,0)}}
 @keyframes ocCineFlick{0%{opacity:1}31%{opacity:.965}33%{opacity:1}64%{opacity:.975}66%{opacity:1}}
-/* свет в комнате гаснет: шторы, паспарту и светильники уходят в темноту, логотип светится */
-html.oc-cine-on body>.vt-curt,html.vt.oc-cine-on .vt-drape.vt-drape{transition:filter 1.6s cubic-bezier(.37,0,.63,1)}
-html.oc-cine-on #vtFrame{transition:filter 1.6s cubic-bezier(.37,0,.63,1)}
-html.oc-cine-on #vtTop .hm{transition:filter 1.6s cubic-bezier(.37,0,.63,1)}
-html.oc-cine-dark body>.vt-curt,html.oc-cine-dark #vtFrame{filter:brightness(.22)}
-/* нарисованные шторы: тот же список теней, что в vt-desk.css, и в конце — темнота (так переход идёт плавно) */
-html.vt.oc-cine-dark .vt-drape.vt-drape{filter:blur(0px) drop-shadow(0 0 30px rgba(40,30,15,.55)) drop-shadow(0 0 10px rgba(40,30,15,.45)) drop-shadow(0 0 3px rgba(40,30,15,.35)) brightness(.22)}
-html.vt[data-vt="g"].oc-cine-dark .vt-drape.vt-drape{filter:blur(0px) drop-shadow(0 0 34px rgba(0,0,0,.78)) drop-shadow(0 0 11px rgba(0,0,0,.6)) drop-shadow(0 0 3px rgba(0,0,0,.45)) brightness(.22)}
-html.oc-cine-dark #vtTop :is(.ht,.hk){opacity:.15}
-html.oc-cine-dark #vtTop .hm{filter:drop-shadow(0 0 10px rgba(225,255,238,.7)) drop-shadow(0 0 26px rgba(170,255,210,.35))}
+/* лампа проектора разгорается: два коротких вздрагивания и ровный свет */
+@keyframes ocCineIgnite{0%{filter:brightness(.35)}12%{filter:brightness(.8)}16%{filter:brightness(.45)}30%{filter:brightness(.95)}34%{filter:brightness(.7)}50%{filter:none}}
+/* зал гаснет медленно (3,5 с): паспарту и рамка в темноту; шторы переходят в ночные в самом рисовании штор (curtain-worker.js) */
+html.oc-cine-on #vtFrame>:not(.vt-lamp){transition:filter 3.5s cubic-bezier(.37,0,.63,1)}
+html.oc-cine-dark #vtFrame>:not(.vt-lamp){filter:brightness(.1)}
+/* неподвижные шторы по бокам: поверх них проявляется ночная ткань; освещённой стороной к экрану (правая — зеркально, не вверх ногами) */
+body>.vt-curt>.nt{position:absolute;inset:0;z-index:2;background:url(../../assets/vitrine/curtain-night.webp) 100% 0/auto 100% no-repeat;filter:brightness(.5);opacity:0;pointer-events:none}
+body>.vt-curt.r>.nt{transform:scaleY(-1)}
+html.oc-cine-on body>.vt-curt>.nt{transition:opacity 3.5s cubic-bezier(.37,0,.63,1)}
+html.oc-cine-dark body>.vt-curt>.nt{opacity:1}
+/* светильники: обычные растворяются в ночные (нарисованы со светом от экрана: левый — справа, правый — зеркально), ореол и свет на ткани гаснут */
+#vtFrame .vt-lamp .nt{opacity:0}
+#vtFrame .vt-lamp.r .nt{transform:scaleX(-1)}
+html.oc-cine-on :is(#vtFrame .vt-lamp img,#vtFrame .vt-lamp .halo,.vt-lit,.vt-ledbox){transition:opacity 3.5s cubic-bezier(.37,0,.63,1)}
+html.oc-cine-dark :is(#vtFrame .vt-lamp .of,#vtFrame .vt-lamp .on,#vtFrame .vt-lamp .halo,.vt-lit,.vt-ledbox){opacity:0!important}
+html.oc-cine-dark #vtFrame .vt-lamp .nt{opacity:1}
+#vtFrame .vt-lamp .nt{filter:brightness(.62)}/* шар ровно приглушён: в тёмном зале он не ярче экрана */
+/* медальон гаснет весь (лицо и знак — под тёмной завесой, ободок ночного лица гаснет); снизу на него ложится лёгкий отсвет экрана,
+   как на светильниках */
+html.oc-cine-on #vtTop .hm :is(.ring,.th,#vtClock){transition:filter 3.5s cubic-bezier(.37,0,.63,1)}
+html.oc-cine-dark #vtTop .hm :is(.ring,.th,#vtClock){filter:brightness(.12)}
+#vtTop .med .f::before,#vtTop .med .f::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;z-index:2}
+#vtTop .med .f::before{background:#050806;transition:opacity 3.5s cubic-bezier(.37,0,.63,1)}
+#vtTop .med .f::after{z-index:3;background:linear-gradient(0deg,rgba(255,246,228,.26),rgba(255,246,228,.05) 32%,transparent 58%);transition:opacity 1.6s cubic-bezier(.37,0,.63,1)}
+html.oc-cine-dark #vtTop .med .f::before{opacity:.9}
+html.oc-cine-lit #vtTop .med .f::after{opacity:1}
+html.oc-cine-on #vtTop .med .fd{transition:opacity .8s var(--vt-ease),box-shadow 3.5s cubic-bezier(.37,0,.63,1)}
+html.oc-cine-dark #vtTop .med .fd{box-shadow:0 16px 26px rgba(0,0,0,.6),0 0 0 1.5px rgba(255,251,240,.08),0 0 6px 1px rgba(255,248,230,0),0 0 16px 2px rgba(255,244,214,0),inset 0 0 4px rgba(255,248,230,0),inset 0 -5px 10px rgba(0,0,0,.5)}
+/* маятник уходит за экран: спереди он мешал бы */
+html.oc-cine-on #vtClock .pend{transition:opacity 1.6s cubic-bezier(.37,0,.63,1)}
+html.oc-cine-dark #vtClock .pend{opacity:0}
+html.oc-cine-on #vtTop :is(.ht,.hk){transition:opacity 3.5s cubic-bezier(.37,0,.63,1)}
+html.oc-cine-dark #vtTop :is(.ht,.hk){opacity:.06}
 html.oc-cine-on :is(.vt-wtab.dk,.oc-ball-cv,.oc-ball-hit,.oc-ball-hint,.vt-lhint){opacity:0!important;pointer-events:none!important;transition:opacity .45s ease!important}
-/* светильники в кинотеатре гаснут совсем: плафоны, ореол, пятна света на ткани и ободки огней */
-html.oc-cine-on :is(#vtFrame .vt-lamp .on,#vtFrame .vt-lamp .halo,.vt-lit,.vt-ledbox){transition:opacity 1.6s cubic-bezier(.37,0,.63,1)}
-html.oc-cine-dark :is(#vtFrame .vt-lamp .on,#vtFrame .vt-lamp .halo,.vt-lit,.vt-ledbox){opacity:0!important}
-/* свет от экрана: мягко ложится в тёмную комнату; от светлого кадра больше, от тёмного титра меньше; дышит вместе с плёнкой */
-.oc-cine .lt{position:absolute;left:50%;top:50%;width:min(130vw,calc((100vh - 340px)*16/9*2.1));aspect-ratio:16/10;translate:-50% -50%;pointer-events:none;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(244,240,228,.30),rgba(244,240,228,.12) 45%,rgba(244,240,228,.04) 72%,transparent);opacity:.35;transition:opacity .7s cubic-bezier(.37,0,.63,1);animation:ocCineFlick 3.1s steps(1,end) infinite}
-.oc-cine[data-k="p"] .lt{opacity:.9}
-.oc-cine[data-k="t"] .lt{opacity:.3}

@@ -246,16 +246,16 @@ html.vt[data-vt="g"] .vt-wall{opacity:1}
 /* the day↔evening change is slower and softer (was .8 s) */
 html.vt :is(.vt-ldim,.vt-ledo){transition-duration:1.6s!important}
 /* no thin light rim on the plates in the evening: only the LED (the two lines side by side read as glass) */
-html.vt[data-vt="g"] :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.bk-board .bk-addbar){border-color:transparent!important}
+html.vt[data-vt="g"] :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray){border-color:transparent!important}
 html.vt[data-vt="g"] .rk-hy.rk-hy .hy-cp{border-color:transparent!important}
 /* the plate under the hand lights up (smoothly); the others keep their calm light */
 .vt-ledo::before{transition:box-shadow .6s cubic-bezier(.37,0,.63,1),border-color .6s,opacity .6s}
 html[data-vt="g"] .vt-ledo:not(.hot)::before{border-color:rgba(255,252,240,.78);box-shadow:0 0 2px rgba(255,252,240,.7),0 0 6px rgba(255,246,222,.4),0 0 12px rgba(255,240,210,.18),inset 0 0 2px rgba(255,252,240,.7),inset 0 0 6px rgba(255,246,222,.32),inset 0 0 12px rgba(255,240,210,.12)}
 html[data-vt="g"] .vt-ledo.hot::before{border-color:#FFFDF6;box-shadow:0 0 3px rgba(255,253,246,1),0 0 9px rgba(255,248,228,.8),0 0 22px rgba(255,242,214,.45),inset 0 0 3px rgba(255,253,246,1),inset 0 0 9px rgba(255,248,228,.7),inset 0 0 24px rgba(255,242,214,.35)}
 /* by day the plate under the hand: its rim goes from grey-green to the deep green */
-html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.bk-board .bk-addbar){transition:border-color .6s cubic-bezier(.37,0,.63,1),box-shadow .6s,outline-color .6s cubic-bezier(.37,0,.63,1);outline:1px solid transparent;outline-offset:-2px}
+html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray){transition:border-color .6s cubic-bezier(.37,0,.63,1),box-shadow .6s,outline-color .6s cubic-bezier(.37,0,.63,1);outline:1px solid transparent;outline-offset:-2px}
 html.vt:not([data-vt="g"]) .rk-hy.rk-hy .hy-cp{transition:border-color .6s cubic-bezier(.37,0,.63,1),box-shadow .6s,outline-color .6s cubic-bezier(.37,0,.63,1);outline:1px solid transparent;outline-offset:-2px}
-html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.bk-board .bk-addbar):hover{border-color:#173A2B!important;outline-color:#173A2B}/* v364: the rim doubles in thickness, no glow */
+html.vt:not([data-vt="g"]) :is(.rk-hy .hy-left,.rk-hy .hy-pl,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray):hover{border-color:#173A2B!important;outline-color:#173A2B}/* v364: the rim doubles in thickness, no glow */
 html.vt:not([data-vt="g"]) .rk-hy.rk-hy .hy-cp:hover{border-color:#173A2B!important;outline-color:#173A2B}/* v364: the rim doubles in thickness, no glow */
 /* the lamps hang lower (40 px): the rod is longer, it still goes in under the mat */
 /* the mat's bevel: the cut edge of a real passe-partout round the opening, just outside the brass hairline — lit from the top left */
@@ -793,6 +793,7 @@ html.vt .vt-more .lab.trk b:hover::after{opacity:1}
 html.vt .vt-more .lab.trk b:hover{background:none!important;color:var(--vt-ink)!important}
 /* v368: the pause under «Музыка» (a press stops the music; while it is silent the same circle plays it on) */
 html.vt .vt-more .pp{position:absolute;left:50%;top:94px;width:30px;height:30px;margin-left:-15px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--vt-ink)}
+/* v411: снизу пауза стоит справа от ключа, не на его нитке */html.vt .vt-more.up .pp{top:22px;margin-left:30px}
 html.vt .vt-more .pp svg{grid-area:1/1;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s ease}
 html.vt .vt-more .pp .pl{fill:currentColor;stroke-width:1.2;opacity:0}
 html.vt .vt-more .pp.play .pl{opacity:1}html.vt .vt-more .pp.play .ps{opacity:0}
@@ -840,7 +841,6 @@ html.vt.vt-drape-on .vt-lglow.vt-lglow{z-index:2147483104}
    spread of «Рукопись», and a see-through key showed the white page through it; their words keep a soft dark edge so that
    they read on a white page too */
 html.vt[data-vt="g"] .vt-more .vk:not(#q1):not(#q2){background:#11291e!important}
-html.vt[data-vt="g"] .vt-more .lab{background:#11291e;border-radius:999px;padding:1px 9px 2px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 html.vt[data-vt="g"] .vt-more .pp:not(#q1){background:#11291e;border-radius:50%}
 /* ===== v370: «так ляжет» — the arrow breathes together with the ring (it was hidden while the tab breathed and showed only under the
    hand); under the hand a steady arrow rises over the breathing one and the words light up; the words a size smaller ===== */

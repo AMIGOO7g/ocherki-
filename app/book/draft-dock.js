@@ -24,35 +24,40 @@
   const tabL=tab('l','черновик','›'),tabR=tab('r','дизайн','‹'),tabM=tab('l','ещё','','more'),tabA=tab('r','архив семьи','','archive'),tabS=tab('r','мои книги','','shelf');
   const SM=[tabM,tabA,tabS];
   for(const [t,k] of [[tabM,'more'],[tabA,'archive'],[tabS,'shelf']])t.addEventListener('click',()=>{if(busy)return;document.querySelector(`#vtTop .vk[data-k="${k}"]`)?.click();});
-  const bar=document.createElement('div');bar.className='bk-addbar';bar.innerHTML=ROWS.map(([k,t])=>`<button type="button" data-a="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${t}</button>`).join('');
-  /* v410: «Фото», «Герой», «Письмо» — the plate itself turns into a row of photos (an arrow at the left brings the buttons back, as does a
-     press on the plate's empty part); the photo pressed goes where the caret is */
-  bar.insertAdjacentHTML('beforeend','<div class="pk" aria-hidden="true"><div class="pk-b" role="button" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></div><div class="pk-r"></div></div>');
+  /* v411: the draft's buttons are tongues standing on the mat's lower edge, centred under the draft (always lit, glowing under the hand;
+     different from the side ones). «Фото», «Герой», «Письмо» open a row of the book's photos above them — no plate, a glowing arrow at
+     each end; the photo pressed goes where the caret is. The same tongue again, or Esc, puts the row away */
+  const bar=document.createElement('div');bar.className='bk-addbar';bar.innerHTML=ROWS.map(([k,t])=>`<button type="button" data-a="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg><span>${t}</span></button>`).join('')
+    +'<div class="pk" aria-hidden="true"><button type="button" class="pa l" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><div class="pk-r"></div><button type="button" class="pa r" aria-label="Дальше"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>';
   const pk=bar.querySelector('.pk'),pkR=bar.querySelector('.pk-r');let pkKind=null;
-  const pickOff=()=>{pkKind=null;bar.classList.remove('pick');pk.setAttribute('aria-hidden','true');};
+  const pickOff=()=>{pkKind=null;bar.classList.remove('pick');pk.setAttribute('aria-hidden','true');bar.querySelectorAll('button[data-a].on').forEach(b=>b.classList.remove('on'));};
   const pickOn=kind=>{let ph=[];try{ph=W?.__draft?.photos?.()||[];}catch(_){}pkKind=kind;
     pkR.innerHTML=ph.map((src,i)=>`<img data-i="${i}" src="${String(src).replace(/"/g,'&quot;')}" alt="" draggable="false">`).join('')+(kind==='doc'?'<div class="pk-no" data-i="-1" role="button">без скана</div>':'');
-    pkR.scrollLeft=0;bar.classList.add('pick');pk.setAttribute('aria-hidden','false');};
-  pkR.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){pkR.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
+    pkR.scrollLeft=0;bar.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a===kind));bar.classList.add('pick');pk.setAttribute('aria-hidden','false');};
+  pkR.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){pkR.scrollBy({left:e.deltaY});e.preventDefault();}},{passive:false});
+  const pkEsc=e=>{if(e.key==='Escape'&&pkKind){pickOff();e.preventDefault();}};addEventListener('keydown',pkEsc);
   bar.addEventListener('click',e=>{if(!on||busy)return;
-    if(pkKind){const im=e.target.closest('[data-i]');if(im){const k=pkKind;pickOff();try{frame.focus();W?.__draft?.insertPick(+im.dataset.i,k);}catch(_){}}else pickOff();return;}
-    const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;if(a==='photo'||a==='hero'||a==='doc'){pickOn(a);return;}try{frame.focus();W?.__draft?.add(a);}catch(_){}});
+    const pa=e.target.closest('.pa');if(pa){pkR.scrollBy({left:(pa.classList.contains('l')?-1:1)*pkR.clientWidth*.8,behavior:'smooth'});return;}
+    const im=e.target.closest('[data-i]');if(im&&pkKind){const k=pkKind;pickOff();try{frame.focus();W?.__draft?.insertPick(+im.dataset.i,k);}catch(_){}return;}
+    const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='photo'||a==='hero'||a==='doc'){if(pkKind===a)pickOff();else pickOn(a);return;}pickOff();try{frame.focus();W?.__draft?.add(a);}catch(_){}});
   const board=()=>$('.bk-board'),spreadEl=()=>$('.bk-board .bk-spread'),strip=()=>$('.bk-stripv'),tray=()=>$('.vt-bktray');
   const bookOpen=()=>H.classList.contains('bk-on')&&H.dataset.vtm==='book'&&!!D()?.isOpen?.();
   /* the draft lies exactly where the book's spread lies, its buttons' plate exactly where the thumbnails' plate lies. While the book is
      out, the draft and its plate wait behind the left curtain, already drawn (a layer of their own), so the move is only a slide:
      nothing is measured, drawn or shown during it. All measures are in the board's own pixels. */
   const GAP=64;let restF='',restB='';
-  function place(){const bd=board(),sp=spreadEl();if(!bd||!sp||!frame)return null;const o=bd.getBoundingClientRect(),z=o.width/(bd.offsetWidth||o.width)||1,r=sp.getBoundingClientRect(),tr=tray();
+  function place(){const bd=board(),sp=spreadEl();if(!bd||!sp||!frame)return null;const o=bd.getBoundingClientRect(),z=o.width/(bd.offsetWidth||o.width)||1,r=sp.getBoundingClientRect();
     if(r.width<100)return null;const L=(r.left-o.left)/z-shift,Tp=(r.top-o.top)/z,Wd=r.width/z,Ht=r.height/z;
     const st={left:Math.round(L)+'px',top:Math.round(Tp)+'px',width:Math.round(Wd)+'px',height:Math.round(Ht)+'px'};for(const k in st)if(frame.style[k]!==st[k])frame.style[k]=st[k];
     restF=`translateX(${Math.round(CURT-GAP-(L+Wd))}px)`;restB=restF;
-    if(tr&&tr.offsetWidth>100){const q=tr.getBoundingClientRect(),bl=(q.left-o.left)/z-shift,bw=q.width/z;
-      const sb={left:Math.round(bl)+'px',top:Math.round((q.top-o.top)/z)+'px',width:Math.round(bw)+'px',height:Math.round(q.height/z)+'px'};for(const k in sb)if(bar.style[k]!==sb[k])bar.style[k]=sb[k];
-      bar.classList.toggle('narrow',bw<720);restB=`translateX(${Math.round(CURT-GAP-(bl+bw))}px)`;}
+    {const wn=document.querySelector('#vtFrame .win')?.getBoundingClientRect();const edge=wn?(wn.bottom-o.top)/z:Tp+Ht+140,TH=48;
+      const sb={left:Math.round(L)+'px',top:Math.round(edge-TH)+'px',width:Math.round(Wd)+'px',height:TH+'px'};for(const k in sb)if(bar.style[k]!==sb[k])bar.style[k]=sb[k];
+      const ph=Math.max(56,Math.min(110,Math.round(edge-TH-(Tp+Ht)-46)))+'px';if(bar.style.getPropertyValue('--pkh')!==ph)bar.style.setProperty('--pkh',ph);
+      bar.classList.toggle('narrow',Wd<820);restB=restF;}
     if(!on&&!busy){if(frame.style.transform!==restF)frame.style.transform=restF;if(bar.style.transform!==restB)bar.style.transform=restB;}
     return {left:L,iw:bd.offsetWidth||innerWidth};}
-  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v410';
+  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v411';
     bd.appendChild(frame);bd.appendChild(bar);place();frame.addEventListener('load',()=>{W=frame.contentWindow;loadedFor=BK()?.structure?.()||null;});}
   const waitReady=async ms=>{const t0=performance.now();while(!(W&&W.__draft&&W.__draft.ready())&&performance.now()-t0<ms)await new Promise(r=>setTimeout(r,40));return !!(W&&W.__draft&&W.__draft.ready());};
   const textOf=html=>{const t=document.createElement('template');t.innerHTML=html||'';return t.content.textContent||'';};
@@ -62,7 +67,7 @@
     const f=document.getElementById('v35SheetFrame');if(!f?.contentWindow||!secs)return Promise.resolve(false);
     return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;removeEventListener('message',hear);try{if(v){W.__draft.saved();dirty=true;}}catch(_){}res(v);};
       const hear=e=>{if(e.data?.type==='OCHERKI_DRAFT_SAVED')setTimeout(()=>{loadedFor=BK()?.structure?.()||loadedFor;fin(true);},30);};addEventListener('message',hear);
-      try{f.contentWindow.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'draftReplace',sections:secs},'*');}catch(_){fin(false);}setTimeout(()=>fin(false),4000);});}
+      try{f.contentWindow.postMessage({type:'OCHERKI_STRUCTURE_COMMAND',action:'draftReplace',sections:secs,front:(()=>{try{return W.__draft.front?.()||null;}catch(_){return null;}})()},'*');}catch(_){fin(false);}setTimeout(()=>fin(false),4000);});}
   addEventListener('message',e=>{const d=e.data||{};if(d.type!=='OC_DRAFT'||e.source!==W)return;if(d.ev==='state'&&on){clearTimeout(saveT);saveT=setTimeout(()=>{if(on&&!busy)save();},1800);}});
   // the spread stands scaled (CSS `scale`), and a transform moves it in its own scaled measure: the move is divided by that scale
   const kOf=el=>{const v=getComputedStyle(el).scale;const k=v&&v!=='none'?parseFloat(v):1;return k>0?k:1;};
@@ -70,12 +75,12 @@
   const group=()=>[spreadEl(),strip(),tray(),...document.querySelectorAll('.bk-board .bk-keys,.bk-board .bk-vars,.bk-board .bk-notes')].filter(e=>e&&!e.hidden);
   const stop=()=>{anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];};
   /* v410: the plates at the book's sides and the thumbnails' tray follow the book a moment late (LAG), as if pulled by it */
-  const LAG=90,lagOf=el=>el===spreadEl()?0:LAG;
+  const LAG=150,lagOf=el=>el===spreadEl()?0:LAG;
   const slide=(el,a,b,keep)=>el.animate([{transform:a},{transform:b}],{duration:DUR,delay:lagOf(el),easing:EASE,fill:keep?'forwards':'backwards',composite:'add'});
   async function toDraft(){if(on||busy||!bookOpen())return;const st=D().state?.()||{};if(st.busy||st.flipping)return;busy=true;make();T.t0=performance.now();
     try{if(!await waitReady(6000)){busy=false;return;}
       T.ready=performance.now()-T.t0;const s=BK()?.structure?.();T.reload=0;if(s&&s!==loadedFor){const a=performance.now();W.__draft.reload(s.sections||[]);loadedFor=s;T.reload=performance.now()-a;}
-      let txt='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),D().cur());txt=textOf(sp?.left)+' '+textOf(sp?.right);}catch(_){}{const a=performance.now();W.__draft.goText(txt);T.go=performance.now()-a;}
+      let txt='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),D().cur());txt=textOf(sp?.left)+' '+textOf(sp?.right);}catch(_){}{const a=performance.now();/* v411: the book on its cover — the draft on its cover */if(D().cur()===0&&W.__draft.atCover?.())W.__draft.show?.(0);else W.__draft.goText(txt);T.go=performance.now()-a;}
       const r=place();if(!r){busy=false;return;}const outX=(r.iw-CURT+GAP)-r.left;T.start=performance.now()-T.t0;
       H.classList.add('dk-on','dk-move');stop();shift=outX;
       anims=group().map(el=>slide(el,'translateX(0px)',`translateX(${outX/kOf(el)}px)`,true));
@@ -86,7 +91,7 @@
   async function toBook(instant){pickOff();if(!on||busy)return;busy=true;let changed=false,k='';T.b0=performance.now();
     try{k=W.__draft.caretText();if(prep)await prep;await save();changed=dirty;dirty=false;T.save=performance.now()-T.b0;}catch(err){console.warn('draft back',err);}
     if(instant){on=false;stop();shift=0;H.classList.remove('dk-on','dk-move');busy=false;place();return;}
-    let at=D().cur();try{const n=changed?BK().ready():(D().state?.().n||0);
+    let at=D().cur();try{if(W.__draft.atCover?.()&&W.__draft.cur()===0){k='';at=0;}const n=changed?BK().ready():(D().state?.().n||0);
       if(k){const tries=[k.slice(0,40),k.slice(0,22)];outer:for(const q of tries){if(q.length<8)continue;for(let i=0;i<n;i++){let t='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),i);t=key(textOf(sp?.left)+' '+textOf(sp?.right));}catch(_){}if(t.includes(q)){at=i;break outer;}}}}
       {const a=performance.now();D().jump(at,changed);T.jump=performance.now()-a;}}catch(err){console.warn('draft → book',err);}T.bstart=performance.now()-T.b0;
     const outX=shift;H.classList.add('dk-move');

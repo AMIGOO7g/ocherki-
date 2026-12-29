@@ -299,6 +299,8 @@ html.vt .wp-keys{margin-top:-56px}
 #vtTop .vk:hover,.vt-more .vk:hover,#vtTop .hk:has(.lab:hover) .vk{background:var(--vt-keyon);border-color:var(--vt-keyonb);color:var(--vt-cr);/* the ring as thick as a pressed key's (border 1 + 1 inside = 2) */box-shadow:inset 0 2px 6px rgba(0,0,0,.4),inset 0 0 0 1px var(--vt-keyonb),0 8px 14px rgba(40,30,10,.22)}
 #vtTop .tag:hover{background:var(--vt-keyon);border-color:var(--vt-keyonb);color:var(--vt-cr)}
 .vt-more .lab.trk{display:flex;align-items:center;justify-content:center;gap:2px;top:61px}
+/* v411: снизу (в «Листаю») ряд зеркальный — имя стоит над ключом */
+.vt-more.up .lab{top:auto;bottom:calc(100% - 9px)}.vt-more.up .rod{display:none}.vt-more.up .mi{height:0}.vt-more.up .lab.trk{bottom:calc(100% - 13px)}
 .vt-more .lab.trk b{display:grid;place-items:center;border-radius:50%;font:400 22px/1 'PTSerifCy',serif;cursor:pointer;transition:background-color .25s,color .25s}
 #vtStart .vs-row input[hidden]{display:none}
 /* dark states: no white edge under the key or the tag */
@@ -446,9 +448,9 @@ html.vt .bk-th.cur *{border-color:transparent!important}
 html.vt[data-vt="g"] .bk-stripv :is(span,b,em,small,i){color:rgba(239,232,217,.88)!important}
 html.vt .vt-bktray{display:block;position:absolute;z-index:0;pointer-events:none}
 /* the thumbnails' plate, and the draft's buttons' plate in its place (v409) */
-html.vt :is(.vt-bktray,.bk-addbar){box-sizing:border-box;border-radius:18px;background:var(--vt-key);border:1.5px solid var(--vt-keyb);
+html.vt .vt-bktray{box-sizing:border-box;border-radius:18px;background:var(--vt-key);border:1.5px solid var(--vt-keyb);
   box-shadow:inset 0 5px 12px rgba(20,40,30,.3),inset 0 1px 2px rgba(20,40,30,.22),0 1px 0 rgba(255,255,255,.7)}
-html.vt[data-vt="g"] :is(.vt-bktray,.bk-addbar){background:rgba(4,14,8,.5);border-color:rgba(239,232,217,.45);box-shadow:inset 0 6px 16px rgba(0,0,0,.65),0 1px 0 rgba(239,232,217,.1)}
+html.vt[data-vt="g"] .vt-bktray{background:rgba(4,14,8,.5);border-color:rgba(239,232,217,.45);box-shadow:inset 0 6px 16px rgba(0,0,0,.65),0 1px 0 rgba(239,232,217,.1)}
 /* v340: the tray and the row come and go with «Рукопись» itself (the tray stood empty while the little spreads were still coming / gone) */
 html.vt .rk-hy .hy-left{transition:background-color .6s ease,border-color .6s ease,box-shadow .6s ease}
 html.vt .rk-hy .hy-left::after{transition:opacity .6s ease}

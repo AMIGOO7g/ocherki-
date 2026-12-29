@@ -103,7 +103,7 @@
   /* ——— the evening light: the lamps' pools over the table and the LED strip inside the columns (CSS fades them with the view) ——— */
   /* v359: the plates' light lies over the evening's shade (it was under it and the shade put it out): one glowing ring per plate,
      drawn above the dimming layer, following the plate */
-  const LEDSEL='.rk-hy .hy-pl,.rk-hy .hy-left,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.bk-board .bk-addbar,.rk-hy .hy-cp';
+  const LEDSEL='.rk-hy .hy-pl,.rk-hy .hy-left,.rk-hy .hy-fs,.vt-col,.bk-board .bk-keys,.bk-board .bk-vars,.vt-bktray,.rk-hy .hy-cp';
   // the plate's own visibility through its ancestors (a plate fading with its screen takes its light with it)
   const effOp=e=>{let o=1;for(let x=e;x&&x!==document.body;x=x.parentElement){const c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden')return 0;o*=+c.opacity;if(o<.02)return 0;}return o;};
   let hot=0;
@@ -140,7 +140,7 @@
       try{const b=o.animate(kf,{duration:t.duration,delay:t.delay,easing:t.easing,fill:t.fill});b.currentTime=a.currentTime;b.onfinish=()=>{o._k='';o._mv=null;ledHole(e,false);o.style.removeProperty('transition-duration');o.style.removeProperty('transition-delay');dirty=true;ask();};}catch(_){}});
     hot=Math.max(hot,performance.now()+200);return true;}
   function ledRings(){if(H.dataset.vt!=='g'){document.querySelectorAll('.vt-ledo').forEach(e=>{e.style.opacity='0';e._k='';});return;}
-    const els=[...document.querySelectorAll(LEDSEL)];els.forEach(e=>{let o=e._vtLed;if(!o){o=e._vtLed=document.createElement('i');o.className='vt-ledo';if(e.closest('.bk-board,.vt-bktray')&&!e.matches('.bk-addbar'))o.dataset.bk='1';o.setAttribute('aria-hidden','true');ledBox().appendChild(o);}
+    const els=[...document.querySelectorAll(LEDSEL)];els.forEach(e=>{let o=e._vtLed;if(!o){o=e._vtLed=document.createElement('i');o.className='vt-ledo';if(e.closest('.bk-board,.vt-bktray'))o.dataset.bk='1';o.setAttribute('aria-hidden','true');ledBox().appendChild(o);}
       if(e._ledHold>performance.now())return;if(ledSlide(e,o))return;
       const r=e.getBoundingClientRect(),cs=getComputedStyle(e),op=effOp(e),vis=r.width>20&&r.height>20&&op>.02;
       const k=[r.left,r.top,r.width,r.height].map(Math.round).join(',')+':'+op.toFixed(2)+(hov(e)?'h':'');if(o._k===k)return;o._k=k;o.getAnimations().forEach(a=>{if(a.effect?.getTiming?.().fill==='forwards')a.cancel();});
@@ -181,7 +181,7 @@
     const h=document.querySelector('.vt-hot');if(h)h.style.background=xs.map(x=>`radial-gradient(ellipse 34px 14px at ${x}px ${y0+4}px,rgba(255,252,242,.6),rgba(255,248,232,.15) 60%,transparent 100%)`).join(',');}
   addEventListener('resize',()=>{litK='';litMask();});
   function lights(){const sh=document.querySelector('.shell');if(sh&&!sh.querySelector(':scope>.vt-wall')){const w=document.createElement('div');w.className='vt-wall';w.setAttribute('aria-hidden','true');const dd=sh.querySelector(':scope>.desk-day');dd?dd.after(w):sh.prepend(w);}
-    if(!document.querySelector('body>.vt-curt')){['l','r'].forEach(c=>{const d=document.createElement('div');d.className='vt-curt '+c;d.setAttribute('aria-hidden','true');document.body.appendChild(d);});}
+    if(!document.querySelector('body>.vt-curt')){['l','r'].forEach(c=>{const d=document.createElement('div');d.className='vt-curt '+c;d.setAttribute('aria-hidden','true');/* v411: the dark-hall cloth of the cinema, faded in over the room's */d.innerHTML='<i class="nt"></i>';document.body.appendChild(d);});}
     if(sh&&!sh.querySelector(':scope>.vt-lit')){const w=sh.querySelector(':scope>.vt-wall');const l=document.createElement('div');l.className='vt-lit';l.setAttribute('aria-hidden','true');(w||sh.firstChild)?.after?.(l);const h=document.createElement('div');h.className='vt-hot';h.setAttribute('aria-hidden','true');l.after(h);}
     litMask();
     const fm=document.getElementById('vtFrame');if(fm&&!fm.querySelector('.vt-bevel')){const b=document.createElement('div');b.className='vt-bevel';fm.querySelector('.vt-brass')?.before(b);}

@@ -2156,7 +2156,7 @@ function goPage(i,dir=1){
   if(i<0||i>=pages.length||i===currentPageIndex())return;
   recoverEditorInteraction();
 
-  if(!editor.dataset.pageUid||editor.dataset.pageUid===String(currentPage().uid||currentPage().id||'')){currentPage().text=textFromEditor();syncSemanticHtml(currentPage());}
+  {const cp=currentPage();/* v411: no page yet (the book still loading) — nothing to keep */if(cp&&(!editor.dataset.pageUid||editor.dataset.pageUid===String(cp.uid||cp.id||''))){cp.text=textFromEditor();syncSemanticHtml(cp);}}
   closePhotoImmediate();
   animatePhotoSetChange(dir,()=>{
     currentSection().active=i;
@@ -4017,6 +4017,9 @@ window.addEventListener('message',e=>{
         if(os)(os.pages||[]).forEach(pg=>{if(pg.included===false)pages.push(pg);});
         return Object.assign({},os||{},ns,{pages});});
       sections.splice(0,sections.length,...head,...fresh,...mid,...tail);
+      /* v411: the cover's and the title's lines written in the draft (all empty — the page keeps its sample) */
+      if(d.front)['cover','title'].forEach(t=>{const v=d.front[t];if(v==null)return;const sec=sections.find(x=>x&&x.type===t),pg=sec&&(sec.pages||[])[0];if(!pg)return;
+        if(!String(v).replace(/\s+/g,'')){if(!pg.sample&&String(pg.text||'').replace(/\s+/g,'')){pg.text='';pg.sample=true;}return;}if(pg.text!==v||pg.sample){pg.text=v;delete pg.sample;pg.userEdited=true;}});
       activeSection=Math.max(0,Math.min(sections.length-1,activeSection));sections.forEach(x=>{if(!(x.active>=0&&x.active<(x.pages||[]).length))x.active=0;});
       persistSoon(); render(); emitStructure(); parent?.postMessage({type:'OCHERKI_DRAFT_SAVED'},'*'); }
     /* v320: from «Рукопись»'s plate — a part before the chosen sheet (or before a chapter); photographs taken away and given back */

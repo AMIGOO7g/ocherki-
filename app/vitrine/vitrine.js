@@ -21,7 +21,7 @@
     return k==='logo'?'write':(k||'write');};
 
   // ——— the frame ———
-  const frame=mk('div',null,'<div class="win"><i class="sh"></i><i class="mo"></i></div><div class="vt-lamp l"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=3"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=3"><i class="halo"></i></div><div class="vt-lamp r"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=3"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=3"><i class="halo"></i></div><div class="hole"></div><div class="vt-brass"></div><div class="line"></div><div class="line l2"></div><div class="leg"><div class="vt-cut"><div class="vt-plq"><b>Евстафиади</b><i>ИСТОРИЯ СЕМЬИ</i></div></div></div>');frame.id='vtFrame';
+  const frame=mk('div',null,'<div class="win"><i class="sh"></i><i class="mo"></i></div><div class="vt-lamp l"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=3"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=3"><img class="nt" alt="" src="assets/vitrine/lamp-night.webp?v=1" loading="lazy"><i class="halo"></i></div><div class="vt-lamp r"><img class="of" alt="" src="assets/vitrine/lamp-off.webp?v=3"><img class="on" alt="" src="assets/vitrine/lamp-on.webp?v=3"><img class="nt" alt="" src="assets/vitrine/lamp-night.webp?v=1" loading="lazy"><i class="halo"></i></div><div class="hole"></div><div class="vt-brass"></div><div class="line"></div><div class="line l2"></div><div class="leg"><div class="vt-cut"><div class="vt-plq"><b>Евстафиади</b><i>ИСТОРИЯ СЕМЬИ</i></div></div></div>');frame.id='vtFrame';
   // the window's own soft shadow lies on the desk, under the sheets
   // ——— the window's light (strength 2): it lies still over the whole inside — field and sheets alike — under the mat; the sheets move
   // under it. Its colour follows the view (warm shade by day, cool moonlight in Г)
@@ -102,7 +102,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();/* v382: measured where the stage stands, not where its entry movement carries it (the sheet was re-placed at every frame of its rise: it «looked for its place» in steps) */const ty=parseFloat(String(getComputedStyle(st).translate||'').split(' ')[1])||0;const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-(sr.top-ty))*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261229-v410';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261229-v411';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -276,20 +276,31 @@
     const stR=mid+sheetBox().w/2+112;let xl=stR+16+ws[0]/2+W;if(xl>edge-ws[ws.length-1]/2)xl=edge-ws[ws.length-1]/2;
     if(xl-W-ws[0]/2<tg.right+40)xl=tg.right+40+W+ws[0]/2;
     /* v410: in «Листаю» there is no sheet: the row starts right after «главы» and ends before the right lamp */if(H.dataset.vtm==='book')xl=tg.right+24+W+ws[0]/2;
+    /* v411: in «Листаю» the same keys stand up from the mat's lower edge — the row mirrored: two threads up from the edge to the bar,
+       each key on its own short thread above it, its name above the key; centred under the book */
+    const up=H.dataset.vtm==='book';more.classList.toggle('up',up);
+    if(up){const sp=document.querySelector('.dk-on .bk-draft')||document.querySelector('.bk-board .bk-spread'),r=sp?.getBoundingClientRect(),c=r&&r.width?r.left+r.width/2:mid;xl=c+(W)/2;}
     let x=xl-W;const xs=st.map(d=>(x+=d));
     // each key hangs on its own thread, 24 px long, from the rod's bar itself (the thread starts on the bar, not under it)
-    const TL=24;items.forEach((g,i)=>{g.style.left=Math.round(xs[i])+'px';g.style.top=(RY+TL-15)+'px';const th=g.querySelector('.th');if(th)th.style.cssText=`top:${-TL+15-1}px;height:${TL+1}px`;});
+    const TL=24,rod=more.querySelector('.rod'),L=Math.round(xs[0]),R=Math.round(xs[xs.length-1]);
+    if(up){const edge=Math.round(document.querySelector('#vtFrame .win')?.getBoundingClientRect().bottom||innerHeight-60),BY=edge-40;more.style.clipPath=`inset(0 0 ${-edge}px 0)`;
+      /* no bar from below: each key's own thread runs straight down and on behind the mat (cut at its edge) */
+      items.forEach((g,i)=>{g.style.left=Math.round(xs[i])+'px';g.style.top=(BY-44-15)+'px';g.style.transformOrigin=`0 ${edge-BY+59}px`;const th=g.querySelector('.th');if(th)th.style.cssText=`top:${15+44-1}px;height:${edge-BY+12}px`;});
+      return;}
+    more.style.clipPath='';items.forEach((g,i)=>{g.style.left=Math.round(xs[i])+'px';g.style.top=(RY+TL-15)+'px';g.style.transformOrigin='';const th=g.querySelector('.th');if(th)th.style.cssText=`top:${-TL+15-1}px;height:${TL+1}px`;});
     // the bar is as long as the row: it ends where the first and last keys hang (it went on past them)
-    const rod=more.querySelector('.rod'),L=Math.round(xs[0]),R=Math.round(xs[xs.length-1]);
     Object.assign(rod.style,{left:L+'px',width:(R-L)+'px',top:'60px',height:(RY-60)+'px'});};
   const showMore=on=>{if(on===moreOn)return;moreOn=on;mT.forEach(clearTimeout);mT=[];mAn.splice(0).forEach(a=>{try{a.cancel();}catch(_){}});markMusic();
     const items=[...more.querySelectorAll('.mi')],rod=more.querySelector('.rod');
-    if(on){layoutMore();more.classList.add('on');
-      try{mAn.push(rod.animate(DROP.map(f=>Object.assign({},f,{rotate:'0deg'})),{duration:1300,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'}));}catch(_){}
-      items.forEach((g,i)=>{try{mAn.push(g.animate(DROP,{duration:1500,delay:120+i*70,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'}));}catch(_){}
+    /* from below (in «Листаю») the same fall, mirrored: they rise out from under the mat's edge and settle swaying */
+    const up=H.dataset.vtm==='book',flip=kf=>kf.map(f=>Object.assign({},f,{translate:f.translate.replace(/0px (-?)(\d)/,(m,n,d)=>'0px '+(n?'':'-')+d)}));
+    if(on){layoutMore();more.classList.add('on');H.classList.toggle('vt-moreup',up);const DR=up?flip(DROP):DROP;
+      try{mAn.push(rod.animate(DR.map(f=>Object.assign({},f,{rotate:'0deg'})),{duration:1300,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'}));}catch(_){}
+      items.forEach((g,i)=>{try{mAn.push(g.animate(DR,{duration:1500,delay:120+i*70,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'}));}catch(_){}
         mT.push(setTimeout(()=>g._push?.(i%2?-1:1,.16),280+i*90+900));});}
-    else{[...items].reverse().forEach((g,i)=>{try{mAn.push(g.animate([{translate:'0px 0px'},{translate:'0px -260px'}],{duration:420,delay:i*40,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}));}catch(_){}});
-      try{mAn.push(rod.animate([{translate:'0px 0px'},{translate:'0px -160px'}],{duration:420,delay:items.length*40,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}));}catch(_){}
+    else{H.classList.remove('vt-moreup');const sg=more.classList.contains('up')?'':'-';
+      [...items].reverse().forEach((g,i)=>{try{mAn.push(g.animate([{translate:'0px 0px'},{translate:`0px ${sg}260px`}],{duration:420,delay:i*40,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}));}catch(_){}});
+      try{mAn.push(rod.animate([{translate:'0px 0px'},{translate:`0px ${sg}160px`}],{duration:420,delay:items.length*40,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}));}catch(_){}
       mT.push(setTimeout(()=>{if(!moreOn){more.classList.remove('on');mAn.splice(0).forEach(a=>{try{a.cancel();}catch(_){}});}},440+items.length*40+40));}
     sync();};
   more.addEventListener('click',e=>{e.stopPropagation();const click=id=>document.getElementById(id)?.click();
