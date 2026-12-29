@@ -4017,6 +4017,7 @@ window.addEventListener('message',e=>{
         if(os)(os.pages||[]).forEach(pg=>{if(pg.included===false)pages.push(pg);});
         return Object.assign({},os||{},ns,{pages});});
       sections.splice(0,sections.length,...head,...fresh,...mid,...tail);
+      /* v416: no two pages carry one mark (an untouched chapter kept its old «d4» while the draft gave «d4» anew to another page) */{const seen=new Set();sections.forEach(x=>(x.pages||[]).forEach(pg=>{const u=pg.uid||pg.id;if(u&&seen.has(u)){let j=2;while(seen.has(u+'-'+j))j++;const nu=u+'-'+j;pg.uid=nu;pg.id=nu;}seen.add(pg.uid||pg.id);}));}
       /* v411: the cover's and the title's lines written in the draft (all empty — the page keeps its sample) */
       /* v412: the photo put on the cover or the title in the draft becomes that sheet's photo */
       if(d.front)['cover','title'].forEach(t=>{const ph=d.front[t+'Photo'];if(ph===undefined)return;const sec=sections.find(x=>x&&x.type===t),pg=sec&&(sec.pages||[])[0];if(!pg)return;

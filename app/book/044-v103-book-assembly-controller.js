@@ -2720,6 +2720,8 @@
       return liteOf.m.set('t'+i,{single:!!sp.single||!sp.left||!sp.right,left:m(sp.left,'left'),right:m(sp.right,'right'),label:spreadNos(sp),title:sectionTitleOf(sp.right?.sectionId||sp.left?.sectionId),_k:liteKey(sp)}).get('t'+i);},
     // v285: for the check that «Так ляжет» (one chapter laid out alone) equals the same chapter in the whole book
     structure:()=>structure,
+    // v416: the first spread a section's pages lie on (-1: none) — the draft finds its place by section where it has no words to find
+    secSpread:id=>bookSpreads.findIndex(sp=>sp?.left?.sectionId===id||sp?.right?.sectionId===id),
     // v286: how a chapter ends — its last two pages as the chapter laid out alone gives them (the ribbon «глава дописана» reads how full
     // the last page is: a few lines spilled onto a new page, or its two columns unequal)
     chapterEnd(id){const sec=(structure?.sections||[]).find(x=>x.id===id);if(!sec||sec.type!=='chapter')return null;let sps=null;try{sps=localSpreads(sec);}catch(_){sps=null;}if(!sps)return null;

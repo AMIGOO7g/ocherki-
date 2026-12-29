@@ -848,8 +848,8 @@ html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .ax::after{content:"";
 html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab.vt-pulse:not(:hover) .ax::after{opacity:0}
 html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover .ax::after{opacity:1;filter:drop-shadow(0 0 2px var(--vt-rc)) drop-shadow(0 0 7px var(--vt-rc))}
 html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .t.t{font-size:13px!important;transition:text-shadow .45s cubic-bezier(.37,0,.63,1)}
-html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover>.t.t{text-shadow:0 0 1px rgba(23,58,43,.9),0 0 6px rgba(23,58,43,.55),0 0 14px rgba(23,58,43,.35)!important}
-html.vt[data-vt="g"]:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover>.t.t{text-shadow:0 0 1px rgba(255,250,236,1),0 0 8px rgba(255,244,214,.85),0 0 18px rgba(255,238,200,.55)!important}
+html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:is(:hover,.act)>.t.t{text-shadow:0 0 1px rgba(23,58,43,.9),0 0 6px rgba(23,58,43,.55),0 0 14px rgba(23,58,43,.35)!important}
+html.vt[data-vt="g"]:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:is(:hover,.act)>.t.t{text-shadow:0 0 1px rgba(255,250,236,1),0 0 8px rgba(255,244,214,.85),0 0 18px rgba(255,238,200,.55)!important}
 html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab .ax.ax{border-color:transparent!important}/* v370: the arrow is drawn by its two layers (breathing / steady) */
 html.vt.vt-say body>:is(.rk-board,.bk-board,.oc-ball-cv,.vt-full){filter:blur(3px);transition:filter .45s ease}/* v370: «Режиссёр доволен…» — the spreads and little spreads of «Рукопись» and «Книга» go into the blur too (they live outside the shell) */
 html.vt:is([data-vtm="write"],[data-vtm="book"]) .vt-wtab:hover .ax.ax{filter:none!important}/* v370: the arrow glows by its own steady layer only (no heavy blot by day) */

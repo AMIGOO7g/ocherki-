@@ -6,7 +6,7 @@
 <!-- Пробная страница. Конструктор не трогает: книгу только читает, ничего в неё не сохраняет. -->
 <link rel="stylesheet" href="../book-renderer/design-pack-01.css">
 <style>
-:root{--book-page-w:1000px;--book-page-h:1000px;--green:#173A2B;--paper:#fbf7ef;--ink:#2e2e2c}
+:root{--pw:1000px;--book-page-w:var(--pw);--book-page-h:1000px;--green:#173A2B;--paper:#fbf7ef;--ink:#2e2e2c}
 html,body{margin:0;height:100%;background:var(--green);overflow:hidden;font-family:'Manrope','Inter',system-ui,sans-serif;color:var(--ink)}
 button{font-family:inherit}
 /* верх: главы, листание, «Посмотреть» */
@@ -31,18 +31,18 @@ body.book #bar .w,body.book #tools{opacity:0;pointer-events:none} body:not(.book
 #hint{position:fixed;left:0;right:0;bottom:84px;text-align:center;color:rgba(251,247,239,.85);font-size:15px;z-index:10;transition:opacity .5s;pointer-events:none}
 body.book #hint{bottom:18px}
 /* разворот: 2000×1000 в мерках книги, уменьшен под экран */
-#spread{position:fixed;left:0;top:0;width:2000px;height:1000px;transform-origin:0 0}
-.pg{position:absolute;top:0;width:1000px;height:1000px;background:var(--paper);overflow:hidden}
-.pg.l{left:0}.pg.r{left:1000px}
+#spread{position:fixed;left:0;top:0;width:calc(2*var(--pw));height:1000px;transform-origin:0 0}
+.pg{position:absolute;top:0;width:var(--pw);height:1000px;background:var(--paper);overflow:hidden}
+.pg.l{left:0}.pg.r{left:var(--pw)}
 .pg .fol{position:absolute;bottom:30px;font:12px/1 'PTSerifCy',Georgia,serif;letter-spacing:.12em;color:#776e62}
 .pg.l .fol{left:70px}.pg.r .fol{right:70px}
-#gut{position:absolute;left:880px;top:0;width:240px;height:1000px;pointer-events:none;background:linear-gradient(90deg,rgba(30,18,8,0) 0,rgba(30,18,8,.06) 38%,rgba(30,18,8,.2) 47%,rgba(30,18,8,.3) 50%,rgba(30,18,8,.2) 53%,rgba(30,18,8,.06) 62%,rgba(30,18,8,0) 100%);z-index:3}
+#gut{position:absolute;left:calc(var(--pw) - 120px);top:0;width:240px;height:1000px;pointer-events:none;background:linear-gradient(90deg,rgba(30,18,8,0) 0,rgba(30,18,8,.06) 38%,rgba(30,18,8,.2) 47%,rgba(30,18,8,.3) 50%,rgba(30,18,8,.2) 53%,rgba(30,18,8,.06) 62%,rgba(30,18,8,0) 100%);z-index:3}
 #shadow{position:absolute;inset:0;box-shadow:0 26px 60px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.3);pointer-events:none}
 /* окно текста: левая страница с 70, правая с 1091 (поля 70 снаружи, 91 у корешка); колонка = страница */
-#win{position:absolute;left:70px;top:56px;width:1860px;height:874px;overflow:clip;z-index:2}
-.fl{position:relative;height:874px;width:839px;outline:none;transform:translateX(0);font:400 13.5px/1.6 'PTSerifCy',Georgia,serif;color:#181714;caret-color:var(--green)}
+#win{position:absolute;left:70px;top:56px;width:calc(2*var(--pw) - 140px);height:874px;overflow:clip;z-index:2}
+.fl{position:relative;height:874px;width:calc(var(--pw) - 161px);outline:none;transform:translateX(0);font:400 13.5px/1.6 'PTSerifCy',Georgia,serif;color:#181714;caret-color:var(--green)}
 /* каждая глава — свой кусок страниц: пересчитывается только та, где пишут */
-.fl .ck{position:absolute;top:0;left:0;height:874px;width:839px;column-width:839px;column-gap:182px;column-fill:auto}
+.fl .ck{position:absolute;top:0;left:0;height:874px;width:calc(var(--pw) - 161px);column-width:calc(var(--pw) - 161px);column-gap:182px;column-fill:auto}
 .fl p{margin:0 0 14px;text-align:justify;hyphens:auto}
 .fl p:empty::before,.fl p:has(>br:only-child)::before{content:'Пишите здесь…';color:#bdb6a8}
 .fl [data-ph]:empty::before{content:attr(data-ph);color:#bdb6a8}
@@ -119,8 +119,8 @@ html.c0 :is(.pg.l,#fr,#gut){opacity:0}:is(.pg.l,#fr,#gut){transition:opacity .35
 /* готовая книга */
 #bookv{position:absolute;inset:0;display:none;z-index:4}
 body.book #bookv{display:block} body.book #win{visibility:hidden}
-.host{position:absolute;top:0;width:1000px;height:1000px;overflow:hidden;background:#fff}
-.host.l{left:0}.host.r{left:1000px}
+.host{position:absolute;top:0;width:var(--pw);height:1000px;overflow:hidden;background:#fff}
+.host.l{left:0}.host.r{left:var(--pw)}
 /* шторы */
 .drape{position:fixed;top:0;bottom:0;width:51%;z-index:50;background:linear-gradient(90deg,#0f2a1f,#1d4a37 18%,#143526 32%,#215140 50%,#143526 68%,#1d4a37 82%,#0f2a1f);background-size:180px 100%;transition:transform .75s cubic-bezier(.65,0,.35,1)}
 #dl{left:0;transform:translateX(-102%)}#dr{right:0;transform:translateX(102%)}
@@ -190,7 +190,8 @@ html.embed .card textarea{height:84px}
 const $=id=>document.getElementById(id);
 const EMBED=/[?&]embed=1/.test(location.search);if(EMBED)document.documentElement.classList.add('embed');
 const flow=$('flow'),win=$('win'),spread=$('spread'),bookv=$('bookv');
-const STRIDE=1021; // колонка 839 + промежуток 182: одна колонка = одна страница
+/* v416: the page's width follows the book's format (1000 square; narrower upright) — its height stays 1000 */
+let PW=1000,STRIDE=1021; // колонка PW-161 + промежуток 182: одна колонка = одна страница
 let scale=1,X0=0,Y0=0,cur=0,flipping=false,mode='write',rec=null,photos=[],bookSpreads=[],bcur=0,savedRange=null,selFig=null;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').replace(/[\u00AD\u200B-\u200D\uFEFF]/g,'').replace(/\*/g,'').replace(/\s+/g,' ').trim();
@@ -202,8 +203,8 @@ let hintT=0;function hint(t,ms){const h=$('hint');h.textContent=t;h.style.opacit
 function flash(el){if(!el)return;el.animate([{boxShadow:'0 0 0 0 rgba(31,122,82,0)'},{boxShadow:'0 0 0 4px rgba(31,122,82,.35),0 0 24px 8px rgba(31,122,82,.28)',offset:.18},{boxShadow:'0 0 0 0 rgba(31,122,82,0)'}],{duration:1900,easing:'ease-out'});}
 
 // ——— размер под экран
-function fit(){const vw=innerWidth,vh=innerHeight;if(EMBED){scale=Math.min(vw/2000,vh/1000);X0=Math.round((vw-2000*scale)/2);Y0=Math.round((vh-1000*scale)/2);}else{scale=Math.min((vw-80)/2000,(vh-78-118)/1000);X0=Math.round((vw-2000*scale)/2);Y0=Math.round(80+(vh-78-118-1000*scale)/2);}
-  spread.style.transform=`translate(${X0}px,${Y0}px) scale(${scale})`;const bb=document.querySelector('.bq-book');Object.assign(bb.style,{left:X0+'px',top:Y0+'px',width:2000*scale+'px',height:1000*scale+'px'});placeTools();}
+function fit(){const vw=innerWidth,vh=innerHeight;if(EMBED){scale=Math.min(vw/(2*PW),vh/1000);X0=Math.round((vw-2*PW*scale)/2);Y0=Math.round((vh-1000*scale)/2);}else{scale=Math.min((vw-80)/(2*PW),(vh-78-118)/1000);X0=Math.round((vw-2*PW*scale)/2);Y0=Math.round(80+(vh-78-118-1000*scale)/2);}
+  spread.style.transform=`translate(${X0}px,${Y0}px) scale(${scale})`;const bb=document.querySelector('.bq-book');Object.assign(bb.style,{left:X0+'px',top:Y0+'px',width:2*PW*scale+'px',height:1000*scale+'px'});placeTools();}
 addEventListener('resize',fit);
 
 // ——— страницы черновика
@@ -223,15 +224,15 @@ function folios(){if(mode==='write'){$('fl').textContent=2*cur+1;$('fr').textCon
 function showWrite(i){cur=i;document.documentElement.classList.toggle('c0',i===0&&!!flow.querySelector('.fm.cover'));flow.style.transform=`translateX(${-2*i*STRIDE}px)`;folios();placeTools();}
 
 // ——— снимок одной страницы для перелистывания (тот же лист, что на экране)
-function snapWrite(pageIdx){const W=1000*scale,o=document.createElement('div');o.style.cssText=`width:${W}px;height:${W}px;background:#fbf7ef;overflow:hidden`;
-  const inner=document.createElement('div');inner.style.cssText='position:absolute;left:0;top:0;width:1000px;height:1000px;transform-origin:0 0;transform:scale('+scale+');background:#fbf7ef';
-  const left=pageIdx%2===0;const box=document.createElement('div');box.style.cssText=`position:absolute;left:${left?70:91}px;top:56px;width:839px;height:874px;overflow:hidden`;
+function snapWrite(pageIdx){const W=PW*scale,o=document.createElement('div');o.style.cssText=`width:${W}px;height:${1000*scale}px;background:#fbf7ef;overflow:hidden`;
+  const inner=document.createElement('div');inner.style.cssText='position:absolute;left:0;top:0;width:'+PW+'px;height:1000px;transform-origin:0 0;transform:scale('+scale+');background:#fbf7ef';
+  const left=pageIdx%2===0;const box=document.createElement('div');box.style.cssText=`position:absolute;left:${left?70:91}px;top:56px;width:${PW-161}px;height:874px;overflow:hidden`;
   const ck=cks().find(c=>pageIdx>=c._at&&pageIdx<c._at+c._n);const f=document.createElement('div');f.className='fl';
   if(ck){const c=ck.cloneNode(true);c.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));c.style.left=-(pageIdx-ck._at)*STRIDE+'px';f.appendChild(c);}
   box.appendChild(f);inner.appendChild(box);inner.insertAdjacentHTML('beforeend',`<span style="position:absolute;bottom:30px;${left?'left':'right'}:70px;font:12px/1 'PTSerifCy',Georgia,serif;letter-spacing:.12em;color:#776e62">${pageIdx+1}</span>`);
   o.appendChild(inner);return o;}
-function snapBook(i,side){const sp=bookSpreads[i];const pg=sp&&sp[side];if(!pg)return null;const W=1000*scale,o=document.createElement('div');o.style.cssText=`width:${W}px;height:${W}px;background:#fff;overflow:hidden`;
-  const inner=document.createElement('div');inner.style.cssText='position:absolute;left:0;top:0;width:1000px;height:1000px;transform-origin:0 0;transform:scale('+scale+')';inner.innerHTML=pg.html;o.appendChild(inner);return o;}
+function snapBook(i,side){const sp=bookSpreads[i];const pg=sp&&sp[side];if(!pg)return null;const W=PW*scale,o=document.createElement('div');o.style.cssText=`width:${W}px;height:${1000*scale}px;background:#fff;overflow:hidden`;
+  const inner=document.createElement('div');inner.style.cssText='position:absolute;left:0;top:0;width:'+PW+'px;height:1000px;transform-origin:0 0;transform:scale('+scale+')';inner.innerHTML=pg.html;o.appendChild(inner);return o;}
 
 // ——— перелистывание: физика книги из конструктора
 function turnTo(to,after){if(flipping)return;const n=spreadsN();to=Math.max(0,Math.min(n-1,to));const from=mode==='write'?cur:bcur;if(to===from){after&&after();return;}const fwd=to>from;hideTools();
@@ -241,11 +242,12 @@ function turnTo(to,after){if(flipping)return;const n=spreadsN();to=Math.max(0,Ma
   if(mode==='write')showWrite(to);else showBook(to);
   const newL=snap(to,'left'),newR=snap(to,'right');
   const done=()=>{flipping=false;folios();placeTools();caretHere();after&&after();};
-  let ok=false;try{ok=!!window.OCHERKI_CURL?.({forward:fwd,oldL,oldR,newL,newR,X0,Y0,S:1000*scale,H:1000*scale,lift:.15,soft:true,flatGutter:true,back:()=>{mode==='write'?showWrite(from):showBook(from);},done});}catch(e){console.error(e);ok=false;}
+  let ok=false;try{ok=!!window.OCHERKI_CURL?.({forward:fwd,oldL,oldR,newL,newR,X0,Y0,S:PW*scale,H:1000*scale,lift:.15,soft:true,flatGutter:true,back:()=>{mode==='write'?showWrite(from):showBook(from);},done});}catch(e){console.error(e);ok=false;}
   if(!ok)done();}
 const turn=d=>turnTo((mode==='write'?cur:bcur)+d);
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('bookPreviewPrev').onclick=()=>turn(-1);$('bookPreviewNext').onclick=()=>turn(1);
-addEventListener('keydown',e=>{if(mode==='book'&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))turn(e.key==='ArrowRight'?1:-1);});
+/* v416: ← → (and PageUp/PageDown) turn the draft as they turn the book in «Дизайн» — in the text too: the caret is set with the mouse */
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const d={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();if(flipping)return;if(mode==='write')turnTo(cur+d,tell);else turn(d);},true);
 
 // ——— курсор ушёл за разворот: книга перелистывается сама
 function caretPage(){const s=getSelection();if(!s.rangeCount||!flow.contains(s.anchorNode))return null;const r=s.getRangeAt(0).cloneRange();let q=r.getClientRects()[0];
@@ -487,7 +489,9 @@ window.__draft={ready:()=>ready,
   insertPick(i,kind){if(mode!=='write'||flipping)return;clearSamples();pickKind=kind;insertFig(i<0?{id:'doc-'+Date.now()}:Object.assign({},photos[i]));},
   add(a){if(mode!=='write'||flipping)return;clearSamples();if(a==='photo'||a==='doc'||a==='hero')openPick(a);else if(a==='ep')addEpisode();else if(a==='chap')addChapter();else if(a==='part')addPart();else if(a==='note')addNote();},
   n:()=>spreadsN(),cur:()=>cur,busy:()=>flipping,
-  atCover:()=>!!flow.querySelector('.fm.cover'),show:i=>{if(!flipping&&mode==='write')showWrite(Math.max(0,Math.min(spreadsN()-1,i)));},
+  /* v416: the book's format (width/height of its page): the draft's pages take the same shape */
+  format(r){const w=Math.round(1000*Math.max(.5,Math.min(1.6,+r||1)));if(w===PW)return false;const at=cur;PW=w;STRIDE=PW+21;document.documentElement.style.setProperty('--pw',PW+'px');fit();relayout();showWrite(Math.min(at,spreadsN()-1));tell();return true;},
+  atCover:()=>!!flow.querySelector('.fm.cover'),show:i=>{if(!flipping&&mode==='write'){showWrite(Math.max(0,Math.min(spreadsN()-1,i)));/* v416: the caret comes along (left behind, the next letter took the draft back to it) */caretHere();tell();}},
   turn(d){if(!flipping)turnTo(cur+d,tell);},turnTo(i){if(!flipping)turnTo(i,tell);},
   chapters(){relayout();return cks().map(c=>{const part=c.matches('.part');const nm=part?[norm(c.querySelector('.pk')?.textContent)||'Часть',norm(c.querySelector('.pb')?.textContent)].filter(Boolean).join(' · '):(()=>{const h=c.querySelector('h2');if(!h)return 'Новая глава';const no=cks().filter(x=>!x.matches('.part')).indexOf(c)+1,nm=chapName(norm(h.textContent));return 'Глава '+no+'.'+(nm?' '+nm:'');})();
     const m=nm.match(/^(Глава\s*\d+)\.?\s*(.*)$/i);return {i:c._at>>1,word:m?m[1]:nm,name:m?m[2]:'',key:nm,part};});},
@@ -507,7 +511,14 @@ window.__draft={ready:()=>ready,
   // открыть черновик на месте разворота книги: первый абзац, чьё начало есть в тексте разворота
   goText(t){const T=textKey(t);relayout();const ps=[...flow.querySelectorAll('.ck>p:not(.epl)')].filter(p=>textKey(p.textContent).length>=12);
     const hit=ps.find(p=>T.includes(textKey(p.textContent).slice(0,40)));const b=hit||null;
-    if(!b){showWrite(0);return false;}const pg=pageOf(b);showWrite(pg>>1);caretTo(b);tell();return true;},
+    /* v416: no paragraph of that spread begins here (photos, an opening, a part) — the caller places it by its section (it went to the cover) */if(!b)return false;const pg=pageOf(b);showWrite(pg>>1);caretTo(b);tell();return true;},
+  /* v416: the shown spread by its section — its id and how far into it (for the spreads with no paragraph's start: photos, openings, parts) */
+  secAt(){relayout();const els=[...flow.querySelectorAll(':scope>[data-sid]')].filter(e=>e.getClientRects().length);let i=-1;els.forEach((e,j)=>{if((pageOf(e)>>1)<=cur)i=j;});if(i<0)return null;
+    const st=pageOf(els[i])>>1,nx=els[i+1]?pageOf(els[i+1])>>1:spreadsN();return {sid:els[i].dataset.sid,frac:Math.max(0,cur-st)/Math.max(1,nx-st)};},
+  goSec(sid,frac){relayout();const els=[...flow.querySelectorAll(':scope>[data-sid]')].filter(e=>e.getClientRects().length);const i=els.findIndex(e=>e.dataset.sid===sid);if(i<0)return false;
+    const st=pageOf(els[i])>>1,nx=els[i+1]?pageOf(els[i+1])>>1:spreadsN(),to=Math.max(st,Math.min(Math.max(st,nx-1),st+Math.round((frac||0)*Math.max(0,nx-st))));showWrite(to);const b=blockOnSpread(to);if(b)caretTo(b);tell();return true;},
+  /* the first paragraph whose start is on the shown spread (the caret may have stayed elsewhere) */
+  spreadText(){relayout();const p=[...flow.querySelectorAll('.ck>p:not(.epl)')].find(e=>{if(!e.getClientRects().length)return false;const pg=pageOf(e);return pg>=2*cur&&pg<=2*cur+1&&textKey(e.textContent).length>=12;});return p?textKey(p.textContent).slice(0,60):'';},
   focus(){caretHere();}};
 start();
 })();

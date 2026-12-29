@@ -52,8 +52,12 @@
       bar.classList.toggle('narrow',Wd<820);restB=restF;}
     if(!on&&!busy){if(frame.style.transform!==restF)frame.style.transform=restF;if(bar.style.transform!==restB)bar.style.transform=restB;}
     return {left:L,iw:bd.offsetWidth||innerWidth};}
-  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v415';
-    bd.appendChild(frame);bd.appendChild(bar);place();frame.addEventListener('load',()=>{W=frame.contentWindow;loadedFor=BK()?.structure?.()||null;});}
+  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v416';
+    bd.appendChild(frame);bd.appendChild(bar);place();frame.addEventListener('load',()=>{W=frame.contentWindow;loadedFor=BK()?.structure?.()||null;fmt();});}
+  /* v416: the draft's pages take the book's format (an upright book had a square draft) */
+  function fmt(){try{const z=BK()?.size?.();if(z&&z[0]>0&&z[1]>0)W?.__draft?.format?.(z[0]/z[1]);}catch(_){}}
+  /* the book lays itself out anew after its format changes: the draft's frame follows its spread as it does */
+  addEventListener('oc-format',()=>{fmt();let k=0;const t=setInterval(()=>{if(on&&!busy)place();if(++k>30)clearInterval(t);},200);});
   const waitReady=async ms=>{const t0=performance.now();while(!(W&&W.__draft&&W.__draft.ready())&&performance.now()-t0<ms)await new Promise(r=>setTimeout(r,40));return !!(W&&W.__draft&&W.__draft.ready());};
   const textOf=html=>{const t=document.createElement('template');t.innerHTML=html||'';return t.content.textContent||'';};
   const key=s=>String(s||'').replace(/[\u00AD\u200B-\u200D\uFEFF]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -72,10 +76,10 @@
   /* v410: the plates at the book's sides and the thumbnails' tray follow the book a moment late (LAG), as if pulled by it */
   const LAG=150,lagOf=el=>el===spreadEl()?0:LAG;
   const slide=(el,a,b,keep)=>el.animate([{transform:a},{transform:b}],{duration:DUR,delay:lagOf(el),easing:EASE,fill:keep?'forwards':'backwards',composite:'add'});
-  async function toDraft(){if(on||busy||!bookOpen())return;const st=D().state?.()||{};if(st.busy||st.flipping)return;busy=true;make();T.t0=performance.now();
+  async function toDraft(){if(on||busy||!bookOpen())return;const st=D().state?.()||{};if(st.busy||st.flipping)return;busy=true;make();fmt();T.t0=performance.now();
     try{if(!await waitReady(6000)){busy=false;return;}
       T.ready=performance.now()-T.t0;const s=BK()?.structure?.();T.reload=0;if(s&&s!==loadedFor){const a=performance.now();W.__draft.reload(s.sections||[]);loadedFor=s;T.reload=performance.now()-a;}
-      let txt='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),D().cur());txt=textOf(sp?.left)+' '+textOf(sp?.right);}catch(_){}{const a=performance.now();/* v411: the book on its cover — the draft on its cover */if(D().cur()===0&&W.__draft.atCover?.())W.__draft.show?.(0);else W.__draft.goText(txt);T.go=performance.now()-a;}
+      let txt='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),D().cur());txt=textOf(sp?.left)+' '+textOf(sp?.right);}catch(_){}{const a=performance.now();/* v411: the book on its cover — the draft on its cover */if(leftAt&&D().cur()===leftAt.book)W.__draft.show?.(Math.min(leftAt.draft,(W.__draft.n?.()||1)-1));else if(D().cur()===0&&W.__draft.atCover?.())W.__draft.show?.(0);else if(!W.__draft.goText(txt)){const ds=draftAtBook(D().cur());if(!(ds&&W.__draft.goSec?.(ds.sid,ds.frac)))W.__draft.show?.(1);}T.go=performance.now()-a;}
       const r=place();if(!r){busy=false;return;}const outX=(r.iw-CURT+GAP)-r.left;T.start=performance.now()-T.t0;
       H.classList.add('dk-on','dk-move');stop();shift=outX;
       anims=group().map(el=>slide(el,'translateX(0px)',`translateX(${outX/kOf(el)}px)`,true));
@@ -83,12 +87,25 @@
       frame.style.transform='translateX(0px)';bar.style.transform='translateX(0px)';
       await new Promise(r=>setTimeout(r,DUR+LAG));on=true;H.classList.remove('dk-move');try{frame.focus();W.__draft.focus();}catch(_){}
     }catch(err){console.warn('draft open',err);H.classList.remove('dk-on','dk-move');stop();shift=0;on=false;place();}busy=false;}
+  /* v416: the book's spread of each chapter and part, by its pages — the draft and the book find each other by section where no paragraph's start is there to find (photo spreads, openings, parts, empty chapters: both went to the cover) */
+  function secStarts(){const secs=(BK()?.structure?.()?.sections)||[],out=[];let prev=-1;
+    secs.forEach(sec=>{if(!(sec&&(sec.type==='chapter'||sec.type==='part'))||sec.included===false)return;const pg=(sec.pages||[]).find(x=>x&&x.included!==false);let at=-1;
+      try{at=BK().secSpread?.(sec.id);if(!(at>=0)&&pg){const r=window.__ocherkiPeekPage?.(pg.uid||pg.id,-1,undefined,false,true);if(r)at=r.spread>=0?r.spread:-1;}}catch(_){}
+      if(at>=0){if(at<prev)at=prev;prev=at;}out.push({sid:sec.id,at:at>=0?at:-1});});return out;}
+  /* a section the book leaves out (an empty chapter or part) leads to the next one it has */
+  function bookAtSec(sec){if(!sec)return -1;const L=secStarts(),i=L.findIndex(x=>x.sid===sec.sid);if(i<0)return -1;const n=D().state?.().n||0;
+    if(L[i].at<0){const nx=L.slice(i+1).find(x=>x.at>=0)||[...L.slice(0,i)].reverse().find(x=>x.at>=0);return nx?nx.at:-1;}
+    const st=L[i].at,nx=(L.slice(i+1).find(x=>x.at>st)||{at:n}).at;return Math.max(st,Math.min(Math.max(st,nx-1),st+Math.round((sec.frac||0)*Math.max(0,nx-st))));}
+  function draftAtBook(i){const L=secStarts().filter(x=>x.at>=0);let k=-1;L.forEach((x,j)=>{if(x.at<=i)k=j;});if(k<0)return null;const n=D().state?.().n||0,st=L[k].at,nx=(L.slice(k+1).find(x=>x.at>st)||{at:n}).at;return {sid:L[k].sid,frac:Math.max(0,i-st)/Math.max(1,nx-st)};}
+  /* the spread the draft was left on and the book's spread it went to: the book not turned in «Дизайн», the draft comes back where it was */
+  let leftAt=null;
   async function toBook(instant){pickOff();if(!on||busy)return;busy=true;let changed=false,k='';T.b0=performance.now();
-    try{k=W.__draft.caretText();if(prep)await prep;await save();changed=dirty;dirty=false;T.save=performance.now()-T.b0;}catch(err){console.warn('draft back',err);}
+    try{k=W.__draft.spreadText?.()||'';if(prep)await prep;await save();changed=dirty;dirty=false;T.save=performance.now()-T.b0;}catch(err){console.warn('draft back',err);}
     if(instant){on=false;stop();shift=0;H.classList.remove('dk-on','dk-move');busy=false;place();return;}
     let at=D().cur();try{if(W.__draft.atCover?.()&&W.__draft.cur()===0){k='';at=0;}const n=changed?BK().ready():(D().state?.().n||0);
-      if(k){const tries=[k.slice(0,40),k.slice(0,22)];outer:for(const q of tries){if(q.length<8)continue;for(let i=0;i<n;i++){let t='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),i);t=key(textOf(sp?.left)+' '+textOf(sp?.right));}catch(_){}if(t.includes(q)){at=i;break outer;}}}}
-      {const a=performance.now();D().jump(at,changed);T.jump=performance.now()-a;}}catch(err){console.warn('draft → book',err);}T.bstart=performance.now()-T.b0;
+      let hit=false;if(k){const tries=[k.slice(0,40),k.slice(0,22)];outer:for(const q of tries){if(q.length<8)continue;for(let i=0;i<n;i++){let t='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),i);t=key(textOf(sp?.left)+' '+textOf(sp?.right));}catch(_){}if(t.includes(q)){at=i;hit=true;break outer;}}}}
+      if(!hit&&!(W.__draft.atCover?.()&&W.__draft.cur()===0)){const b=bookAtSec(W.__draft.secAt?.());if(b>=0)at=b;else if(W.__draft.cur()>0&&at===0)at=Math.min(1,Math.max(0,n-1));}
+      leftAt={draft:W.__draft.cur(),book:at};      {const a=performance.now();D().jump(at,changed);T.jump=performance.now()-a;}}catch(err){console.warn('draft → book',err);}T.bstart=performance.now()-T.b0;
     const outX=shift;H.classList.add('dk-move');
     const back=group().map(el=>slide(el,`translateX(${outX/kOf(el)}px)`,'translateX(0px)',false));stop();
     frame.animate([{transform:'translateX(0px)'},{transform:restF}],{duration:DUR,easing:EASE});bar.animate([{transform:'translateX(0px)'},{transform:restB}],{duration:DUR,delay:LAG,easing:EASE,fill:'backwards'});

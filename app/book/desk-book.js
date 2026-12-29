@@ -269,7 +269,8 @@
     else done();}
   const turn=dir=>turnTo(cur+dir);
   board.addEventListener('wheel',e=>{if(!isOpen)return;e.preventDefault();if(flipping||Math.abs(e.deltaY)<20)return;turn(e.deltaY>0?1:-1);},{passive:false});
-  addEventListener('keydown',e=>{if(!isOpen)return;if(e.key==='ArrowRight'||e.key==='PageDown')turn(1);else if(e.key==='ArrowLeft'||e.key==='PageUp')turn(-1);else if(e.key==='Home')turnTo(0);else if(e.key==='End')turnTo(n-1);else if(e.key==='Escape')window.OCHERKI_SET_MODE?.('write');});
+  /* v416: while the draft is out the keys turn the draft (they turned the book hidden behind it) */
+  addEventListener('keydown',e=>{if(!isOpen)return;const dr=window.OC_DOCK?.on?.()?window.OC_NAV?.():null;if(dr){const d={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(d&&!(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)){e.preventDefault();dr.turn(d);}else if(e.key==='Home')dr.turnTo(0);else if(e.key==='End')dr.turnTo((dr.state().n||1)-1);return;}if(e.key==='ArrowRight'||e.key==='PageDown')turn(1);else if(e.key==='ArrowLeft'||e.key==='PageUp')turn(-1);else if(e.key==='Home')turnTo(0);else if(e.key==='End')turnTo(n-1);else if(e.key==='Escape')window.OCHERKI_SET_MODE?.('write');});
   addEventListener('resize',()=>{if(isOpen){measure();show(cur);}});
 
   // ——— coming and going
@@ -403,7 +404,7 @@
       // v289: the little spreads come last — out from under the book's lower edge, once the plates are out and the ones in sight are
       // drawn (they are drawn only when the book rests; the strip came out empty and filled before the eye)
       const after=(quick?560:1060)+420,token=openUid+':'+t0;come0.strip=token;
-      const ready=()=>{const vr=v.getBoundingClientRect();for(let k=Math.max(0,cur-4);k<=Math.min(n-1,cur+4);k++){const el=strip.children[k];if(!el)continue;const r=el.getBoundingClientRect();if(r.right<vr.left||r.left>vr.right)continue;if(!filled.has(k)&&!el.children[0]?.firstElementChild)return false;}return true;};
+      /* v416: every little spread in sight is laid before the strip rises (only those round the open one were: the last on the right came in after) */const ready=()=>{const vr=v.getBoundingClientRect();let ok=true,made=0;for(let k=0;k<Math.min(n,strip.children.length);k++){const el=strip.children[k];const r=el.getBoundingClientRect();if(r.right<vr.left-4||r.left>vr.right+4)continue;if(!filled.has(k)&&!el.children[0]?.firstElementChild){if(made<2){made++;try{const t=thumbOf(k);if(t)putThumb(el,k,t);}catch(_){}}/* two at a time: all at once held the book up half a second */if(!filled.has(k)&&!el.children[0]?.firstElementChild)ok=false;}}return ok;};
       const wait=()=>{if(!isOpen||come0.strip!==token)return;/* v349: the little spreads come out from under the book after the camera has landed (they stood there already as it began to move) */const shut=!!window.__ocDrapeShut;/* v368: behind shut curtains the little spreads are put in place at once (the screen must stand ready when they open) */if(!shut&&window.OC_CAM?.flying?.()){setTimeout(wait,120);return;}/* v327: the strip waits for the book to come to its spread (it came out at the cover and then slid aside) */const there=!(want0>0)||cur===want0;if(!there)wait.at=0;else if(!wait.at)wait.at=performance.now();const el=performance.now()-t0,calm=performance.now()>=stripCalm&&!flipping&&there&&performance.now()-wait.at>260;
         if(shut){if(!ready()&&el<2500){setTimeout(wait,60);return;}paintStrip();v.style.opacity='';strip.style.opacity='';v.style.clipPath='';v.dataset.out='1';return;}
         if(el<after||!(calm&&ready())&&el<Math.max(after,stripCalm-t0)+(want0>0?5200:2500)){setTimeout(wait,120);return;}paintStrip();

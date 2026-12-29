@@ -68,7 +68,8 @@ html.vt[data-vt="g"] .bk-addbar .pa{background:rgba(8,22,14,.78);color:#FFFDF6}
 html.vt[data-vt="g"] .bk-addbar .pk-r img:hover{outline-color:#d9ffe9}
 html.vt[data-vt="g"] .bk-addbar .pk-no{color:#EFE8D9}
 /* пока черновик в центре, книга за правой шторой: её не нажать, а плашки (и их вечерний свет) погашены, пока стоят */
-html.dk-on .bk-board :is(.bk-spread,.bk-stripv){pointer-events:none}
+/* v416: nor the hidden editor (a click beside the draft took the keys into it: ← → turned nothing) */
+html.dk-on :is(.bk-board .bk-spread,.bk-board .bk-stripv,.v35-sheet-frame){pointer-events:none}
 html.dk-on:not(.dk-move) :is(.bk-board .bk-keys,.bk-board .bk-vars,.bk-board .bk-notes){visibility:hidden}
 /* v410: the book's plates wait behind the curtain while the draft is out — their lights with them, not glowing over the cloth */
 html.dk-on:not(.dk-move) .vt-ledo[data-bk]{opacity:0!important;transition:none!important}
