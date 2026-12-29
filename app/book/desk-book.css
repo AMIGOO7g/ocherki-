@@ -72,7 +72,7 @@ html.sh-shell.sh-is-night .bk-cap{color:#ecd6b0;text-shadow:0 0 6px rgba(20,12,6
 .bk-board .bk-th .bk-tl,.bk-board .bk-th .bk-tr{transition:filter 2.45s cubic-bezier(.37,0,.63,1)}
 html.sh-shell.sh-is-night .bk-board .bk-th :is(.bk-tl,.bk-tr){filter:brightness(.6) sepia(.15)}html.sh-shell.sh-is-night .bk-board .bk-th:is(.cur,:hover) :is(.bk-tl,.bk-tr){filter:brightness(.88) sepia(.08)}
 /* the brass plates at the sides */
-.bk-board .bk-keys{position:absolute;display:flex;flex-direction:column;gap:12px;width:170px}
+.bk-board .bk-keys{position:absolute;display:flex;flex-direction:column;gap:12px;width:140px}
 .bk-board .bk-k{display:block!important;box-sizing:border-box;padding:7px 14px 7px!important;text-align:center;border-radius:16px;border:3px solid transparent!important;font:17px 'CormorantCy',serif;color:#3a2614;
   background:linear-gradient(#efe3cb,#e6d5b5 46%,#d9bf98) padding-box,linear-gradient(145deg,#ead4b1,#c59664 24%,#8e6242 62%,#4a3324) border-box!important;
   box-shadow:0 0 0 1px rgba(62,42,29,.7),inset 0 3px 7px rgba(70,45,25,.4),0 5px 10px rgba(60,40,20,.26)!important;transition:translate .3s ease,color 2.45s cubic-bezier(.37,0,.63,1);position:relative;isolation:isolate}

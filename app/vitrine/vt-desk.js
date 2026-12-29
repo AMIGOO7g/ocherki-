@@ -117,9 +117,12 @@
   /* v382: the lights live in one layer over the room; while the compositions' plate goes under the book (or comes out from under it),
      the layer is cut where the book lies — its light goes under the book with it (it ran over the page) */
   function ledBox(){let b=document.querySelector('body>.vt-ledbox');if(!b){b=document.createElement('div');b.className='vt-ledbox';b.setAttribute('aria-hidden','true');document.body.appendChild(b);}return b;}
-  function ledHole(e,on){const b=ledBox();if(!on){b.style.clipPath='';return;}const sp=e.matches('.bk-board .bk-vars')&&document.querySelector('.bk-board .bk-spread');if(!sp){b.style.clipPath='';return;}
-    const r=sp.getBoundingClientRect(),L=Math.round(r.left),T=Math.round(r.top),R=Math.round(r.right),B=Math.round(r.bottom);
-    b.style.clipPath=`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${L}px ${T}px,${R}px ${T}px,${R}px ${B}px,${L}px ${B}px,${L}px ${T}px)`;}
+  /* v410: while the book and the draft change places, the lights go under the curtains with their plates (they glowed over the cloth) */
+  function ledHole(e,on){const b=ledBox();if(!on){b.style.clipPath='';return;}const sp=e.matches('.bk-board .bk-vars')&&document.querySelector('.bk-board .bk-spread');
+    const cl=$('.vt-curt.l')?.getBoundingClientRect(),cr=$('.vt-curt.r')?.getBoundingClientRect(),dk=H.classList.contains('dk-move')&&cl&&cr&&cl.width>0&&cr.width>0;
+    if(!sp&&!dk){b.style.clipPath='';return;}const X0=dk?Math.round(cl.right)+'px':'0',X1=dk?Math.round(cr.left)+'px':'100%';let hole='';
+    if(sp){const r=sp.getBoundingClientRect(),L=Math.round(r.left),T=Math.round(r.top),R=Math.round(r.right),B=Math.round(r.bottom);hole=`,${L}px ${T}px,${R}px ${T}px,${R}px ${B}px,${L}px ${B}px,${L}px ${T}px`;}
+    b.style.clipPath=`polygon(evenodd,${X0} 0,${X1} 0,${X1} 100%,${X0} 100%,${X0} 0${hole})`;}
   /* v400: a plate moved by a script's own motion (the compositions' plate sliding out in «Книга») takes its light with it, lit, as one
      moved by a transition does (the light stood where the plate would stop and came on only after it: its left part dark, then lighting) */
   const LEDP=['transform','clipPath','translate'],kfOf=a=>{try{return a.effect?.getKeyframes?.()||[];}catch(_){return [];}};
@@ -128,16 +131,19 @@
     const cs=getComputedStyle(e),m=new DOMMatrixReadOnly(cs.transform==='none'?undefined:cs.transform),tl=cs.translate&&cs.translate!=='none'?cs.translate.split(' ').map(parseFloat):[0,0],r0=e.getBoundingClientRect(),r={left:r0.left-(tl[0]||0),top:r0.top-(tl[1]||0),width:r0.width,height:r0.height};
     o.getAnimations().forEach(a=>a.cancel());o._mv=new WeakSet(tr);o._k='';ledHole(e,true);
     const opT=e.getAnimations().find(a=>a.transitionProperty==='opacity'),opW=tr.find(a=>!a.transitionProperty&&kfOf(a).some(k=>'opacity' in k)),fin=opT?+(opT.effect.getKeyframes().slice(-1)[0]?.opacity??cs.opacity):opW?+(kfOf(opW).slice(-1)[0]?.opacity??1):+cs.opacity,op=(e.parentElement?effOp(e.parentElement):1)*fin;
-    /* its light fades as the plate fades, in the same time (it took 1.6 s: a ring stood where the plate had gone) */if(opT){const t=opT.effect.getTiming();o.style.setProperty('transition-duration',t.duration+'ms','important');o.style.setProperty('transition-delay',Math.max(0,t.delay-(opT.currentTime||0))+'ms','important');}
+    /* its light fades as the plate fades, in the same time (it took 1.6 s: a ring stood where the plate had gone); v410: a plate that only
+       slides is lit at once, as it is (its light came 1.6 s late after the draft, rising from nothing) */if(opT){const t=opT.effect.getTiming();o.style.setProperty('transition-duration',t.duration+'ms','important');o.style.setProperty('transition-delay',Math.max(0,t.delay-(opT.currentTime||0))+'ms','important');}else{o.style.setProperty('transition-duration','0ms','important');o.style.setProperty('transition-delay','0ms','important');}
     Object.assign(o.style,{left:Math.round(r.left-m.m41)+'px',top:Math.round(r.top-m.m42)+'px',width:Math.round(r.width/(m.a||1))+'px',height:Math.round(r.height/(m.d||1))+'px',borderRadius:cs.borderTopLeftRadius,opacity:Math.max(0,Math.min(1,op)).toFixed(2)});
     tr.forEach(a=>{const pr=a.transitionProperty?[a.transitionProperty==='clip-path'?'clipPath':'transform']:[...LEDP,'opacity'];const kf=kfOf(a).map(k=>{const f={offset:k.offset,easing:k.easing};pr.forEach(p=>{if(p in k)f[p]=k[p];});return f;});const t=a.effect.getTiming();
-      try{const b=o.animate(kf,{duration:t.duration,delay:t.delay,easing:t.easing});b.currentTime=a.currentTime;b.onfinish=()=>{o._k='';o._mv=null;ledHole(e,false);o.style.removeProperty('transition-duration');o.style.removeProperty('transition-delay');dirty=true;ask();};}catch(_){}});
+      /* v410: a plate that stays where it slid (the book's plates behind the curtain while the draft is out) keeps its light there too —
+         the light came back to the plate's old place and glowed there for seconds */
+      try{const b=o.animate(kf,{duration:t.duration,delay:t.delay,easing:t.easing,fill:t.fill});b.currentTime=a.currentTime;b.onfinish=()=>{o._k='';o._mv=null;ledHole(e,false);o.style.removeProperty('transition-duration');o.style.removeProperty('transition-delay');dirty=true;ask();};}catch(_){}});
     hot=Math.max(hot,performance.now()+200);return true;}
   function ledRings(){if(H.dataset.vt!=='g'){document.querySelectorAll('.vt-ledo').forEach(e=>{e.style.opacity='0';e._k='';});return;}
-    const els=[...document.querySelectorAll(LEDSEL)];els.forEach(e=>{let o=e._vtLed;if(!o){o=e._vtLed=document.createElement('i');o.className='vt-ledo';o.setAttribute('aria-hidden','true');ledBox().appendChild(o);}
+    const els=[...document.querySelectorAll(LEDSEL)];els.forEach(e=>{let o=e._vtLed;if(!o){o=e._vtLed=document.createElement('i');o.className='vt-ledo';if(e.closest('.bk-board,.vt-bktray')&&!e.matches('.bk-addbar'))o.dataset.bk='1';o.setAttribute('aria-hidden','true');ledBox().appendChild(o);}
       if(e._ledHold>performance.now())return;if(ledSlide(e,o))return;
       const r=e.getBoundingClientRect(),cs=getComputedStyle(e),op=effOp(e),vis=r.width>20&&r.height>20&&op>.02;
-      const k=[r.left,r.top,r.width,r.height].map(Math.round).join(',')+':'+op.toFixed(2)+(hov(e)?'h':'');if(o._k===k)return;o._k=k;
+      const k=[r.left,r.top,r.width,r.height].map(Math.round).join(',')+':'+op.toFixed(2)+(hov(e)?'h':'');if(o._k===k)return;o._k=k;o.getAnimations().forEach(a=>{if(a.effect?.getTiming?.().fill==='forwards')a.cancel();});
       if(!vis){o.style.opacity='0';return;}Object.assign(o.style,{left:Math.round(r.left)+'px',top:Math.round(r.top)+'px',width:Math.round(r.width)+'px',height:Math.round(r.height)+'px',borderRadius:cs.borderTopLeftRadius,opacity:op.toFixed(2)});o.classList.toggle('hot',hov(e));});
     document.querySelectorAll('.vt-ledo').forEach(o=>{if(!els.some(e=>e._vtLed===o))o.style.opacity='0';});}
   /* v359: the menus stand in the middle of the window; everything else dims and softens under them */
@@ -207,7 +213,8 @@
   const ask=()=>{if(!raf)raf=requestAnimationFrame(tick);};
   const dask=()=>{dirty=true;ask();};/* v381: a plate that begins to slide: its light goes with it from the first frame */addEventListener('transitionrun',e=>{if(H.dataset.vt==='g'&&(e.propertyName==='transform'||e.propertyName==='clip-path')&&e.target.matches?.(LEDSEL))dask();},true);addEventListener('resize',dask);addEventListener('oc-format',dask);setInterval(ask,700);
   document.addEventListener('click',()=>{dirty=true;requestAnimationFrame(()=>{watchMenus();menuVeil();ask();});},true);/* v366: a menu just made on this click is caught at once */
-  document.addEventListener('mouseover',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))dask();},{passive:true});document.addEventListener('mouseout',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDSEL))dask();},{passive:true});
+  /* v410: the thumbnails' strip lights its tray (it lies over it): the strip's hover counts too — the tray lit up and went out seconds late */
+  const LEDH=LEDSEL+',.bk-stripv';document.addEventListener('mouseover',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDH))dask();},{passive:true});document.addEventListener('mouseout',e=>{if(H.dataset.vt==='g'&&e.target.closest?.(LEDH))dask();},{passive:true});
   /* v378: the room is laid out every frame for 1.6 s only when the screen itself changes — any class on the page used to start it (the page's classes change all the time, so it ran nearly always, measuring the whole layout every frame) */
   const HOTC=/^(rk-on|bk-on|bk-closing|vt-e0|vt-e1|vt-cu|vt-drape-go|oc-shown|vt-menu|cam-live|vt-swap)$/;
   new MutationObserver(l=>{let h=false;for(const m of l){if(m.attributeName!=='class'){h=true;break;}const a=new Set((m.oldValue||'').split(/\s+/)),b=new Set(H.className.split(/\s+/));for(const c of a)if(!b.has(c)&&HOTC.test(c)){h=true;break;}if(!h)for(const c of b)if(!a.has(c)&&HOTC.test(c)){h=true;break;}if(h)break;}if(h)hot=performance.now()+1600;dirty=true;ask();}).observe(H,{attributes:true,attributeOldValue:true,attributeFilter:['data-vtm','data-vt','class']});

@@ -1531,8 +1531,13 @@
           // facing the episode title, a long handwritten line and the text.
           // v306: the book keeps the manuscript's order — the photos of the sheets before this episode are laid before it opens (the
           // episode came first and they all piled up after it)
-          {const before=usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(photoKey(chapter.photos[position]))&&!chapter.photos[position]._episodeOpening&&(Number(chapter.photos[position]._sourcePageIndex||0)<episode.pageIndex||(Number(chapter.photos[position]._sourcePageIndex||0)===episode.pageIndex&&isPortraitHero(chapter.photos[position])&&(chapter.photos[position].heroAfter===false||(chapter.photos[position].heroAfter!==true&&(heroFirst.has(position)||chapter.photos[position].manualPlace!==true)))))); /* v333: «heroAfter» — the author put the portrait after (true) or before (false) the episode's opening in «Рукопись» */ /* v310: a hero's portrait laid on the episode's own sheet opens before the episode */
-            layBefore(before,episode);}
+          const before=usablePhotoIndices.filter(position=>!usedPhotoIndices.has(position)&&!usedPhotoSources.has(photoKey(chapter.photos[position]))&&!chapter.photos[position]._episodeOpening&&(Number(chapter.photos[position]._sourcePageIndex||0)<episode.pageIndex||(Number(chapter.photos[position]._sourcePageIndex||0)===episode.pageIndex&&isPortraitHero(chapter.photos[position])&&(chapter.photos[position].heroAfter===false||(chapter.photos[position].heroAfter!==true&&(heroFirst.has(position)||chapter.photos[position].manualPlace!==true)))))); /* v333: «heroAfter» — the author put the portrait after (true) or before (false) the episode's opening in «Рукопись» */ /* v310: a hero's portrait laid on the episode's own sheet opens before the episode */
+          /* v410: an episode always starts on a new page — the text before it ended on a left page, so the episode opens on the right
+             page of that same spread (no pause between); only an episode with its own opening photo, or photos still to lay, opens a spread */
+          if(closing?.right?._episodeGap&&closing.left?.text&&episode.photoPosition<0&&!before.length){episode.opened=true;lastOpeningQuote=false;
+            closing.right=nextTextPage('right',{episodeOpening:{title:episode.title,line:episode.line,no:episodes.indexOf(episode)+1,chapterNo:chapterNoOf(chapter.sectionId)},rhythmSide:'opening'});
+            segmentSpreadStart=spreads.length-1;textSpreadStreak=0;continue;}
+          layBefore(before,episode);
           episode.opened=true;
           const photoIndex=episode.photoPosition;
           let photoPage;
@@ -1893,7 +1898,7 @@
         }
         // The previous episode ended on a left page: a quiet quote pause closes
         // the spread so the next episode can open on a full spread.
-        if(spread.left&&!spread.right&&pendingEpisode())spread.right=P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:spread.left.text||'',avoidAccents:usedAccents.slice()});
+        if(spread.left&&!spread.right&&pendingEpisode())spread.right=P('t08-pause',{layout:'t08-pause',master:'D01-T08-PAUSE',sectionId:chapter.sectionId,source:chapter,title:chapter.title,quoteSource:spread.left.text||'',avoidAccents:usedAccents.slice(),_episodeGap:true});
         spreads.push(spread);
         textSpreadStreak++;
       }

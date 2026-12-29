@@ -2,7 +2,24 @@
 /* язычки у штор — тот же язычок (и той же величины: 208 px в высоту, как «так ляжет в книге», хотя слово короче), что «так ляжет в книге» у редактора (его правила в vt-desk.css): слова по центру, стрелка снаружи,
    при наведении светится весь — ободок, слова и стрелка. «Черновик» у левой шторы, «Дизайн» у правой; показываются, пока книга открыта */
 html.vt[data-vtm="book"] .vt-wtab.dk{top:50%;min-height:208px;padding:20px 16px;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s cubic-bezier(.37,0,.63,1),visibility 0s .45s,background-color .45s ease,color .45s ease}
-html.vt[data-vtm="book"] .vt-wtab.dk.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .45s cubic-bezier(.37,0,.63,1),visibility 0s,background-color .45s ease,color .45s ease}
+/* v410: все язычки стоят, пока книга открыта; тот, где вы сейчас, горит (тёмно-зелёный внутри, днём — как активный ключ, ночью — неоновый ободок),
+   остальные приглушены и чуть ушли за штору; под рукой выходят и светятся. Сменяются плавно */
+html.vt[data-vtm="book"] .vt-wtab.dk.on{opacity:.55;visibility:visible;pointer-events:auto;transition:opacity .45s cubic-bezier(.37,0,.63,1),translate .45s cubic-bezier(.37,0,.63,1),visibility 0s,background-color .45s ease,color .45s ease,box-shadow .45s ease}
+html.vt[data-vtm="book"] .vt-wtab.dk.on.r{translate:6px -50%}html.vt[data-vtm="book"] .vt-wtab.dk.on.l{translate:-6px -50%}
+html.vt[data-vtm="book"] .vt-wtab.dk.on:is(:hover,.act){opacity:1;translate:0 -50%}
+html.vt[data-vtm="book"] .vt-wtab.dk.act .ax::after{opacity:0!important}
+html.vt[data-vtm="book"] .vt-wtab.dk.act{cursor:default;background:#173A2B!important;box-shadow:0 0 0 1px #173A2B,0 0 12px rgba(23,58,43,.35)}
+html.vt[data-vtm="book"] .vt-wtab.dk.act,html.vt[data-vtm="book"] .vt-wtab.dk.act *{color:#F3EEE4!important}
+html.vt[data-vt="g"][data-vtm="book"] .vt-wtab.dk.act{background:rgba(8,22,14,.72)!important;box-shadow:0 0 0 1px rgba(225,255,238,.95),0 0 12px rgba(170,255,210,.55),0 0 26px rgba(120,230,180,.28)}
+html.vt[data-vt="g"][data-vtm="book"] .vt-wtab.dk.act,html.vt[data-vt="g"][data-vtm="book"] .vt-wtab.dk.act *{color:#FFFDF6!important}
+/* малые язычки: значок над словом */
+html.vt[data-vtm="book"] .vt-wtab.dk.sm{min-height:170px;height:170px;padding:14px 12px;gap:8px;justify-content:flex-start}
+html.vt[data-vtm="book"] .vt-wtab.dk.sm.more{min-height:110px;height:110px}
+html.vt .vt-wtab.dk.sm .t{white-space:nowrap;font-size:12px!important}
+html.vt .vt-wtab.dk.sm .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+/* верхние ключи в «Листаю» уходят (остаются медальон и его бирки); «Пишу» и «Раскладываю» — в «Ещё» */
+html.vt[data-vtm="book"] #vtTop .hk{opacity:0;visibility:hidden;pointer-events:none;transition:translate .5s cubic-bezier(.4,0,.2,1),opacity .45s cubic-bezier(.37,0,.63,1),visibility 0s .45s}
+html.vt:not([data-vtm="book"]) .vt-more .mi:is([data-m="write"],[data-m="manuscript"]){display:none}
 html.vt .vt-wtab.dk.r{right:250px;left:auto}
 html.vt .vt-wtab.dk.l{left:250px;right:auto;border-radius:0 16px 16px 0;border:1px solid rgba(23,58,43,.55);border-left:0;box-shadow:4px 6px 14px rgba(30,20,10,.14)}
 html.vt[data-vt="g"] .vt-wtab.dk.l{border-color:rgba(239,232,217,.6)}
@@ -19,7 +36,7 @@ html.vt .vt-wtab.dk.l::before,html.vt .vt-wtab.dk.l::after{border-left-width:0!i
 .bk-addbar svg{width:24px;height:24px;fill:none;stroke:#2e2e2c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* наведённая кнопка встаёт над соседями — её свет не режется их краями */
 .bk-addbar button:hover{z-index:1}
-.bk-addbar button::after{content:"";position:absolute;inset:10px 6px;border-radius:12px;border:1.5px solid #173A2B;box-shadow:0 0 3px rgba(23,58,43,.7),0 0 10px rgba(23,58,43,.4),inset 0 0 3px rgba(23,58,43,.4);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+.bk-addbar button::after{content:"";position:absolute;inset:10px 6px;border-radius:12px;border:1.5px solid #173A2B;box-shadow:inset 0 0 3px rgba(23,58,43,.7),inset 0 0 10px rgba(23,58,43,.35);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
 .bk-addbar button:hover::after{opacity:1}
 /* a narrow book (small screen): the seven buttons stand in two rows, the icon beside the word, so no word runs into another */
 .bk-board .bk-addbar.narrow{flex-wrap:wrap;padding:4px}
@@ -29,9 +46,29 @@ html.vt .vt-wtab.dk.l::before,html.vt .vt-wtab.dk.l::after{border-left-width:0!i
 .bk-addbar.narrow button::after{inset:4px}
 html.vt[data-vt="g"] .bk-addbar button{color:#EFE8D9}
 html.vt[data-vt="g"] .bk-addbar svg{stroke:#EFE8D9}
-html.vt[data-vt="g"] .bk-addbar button::after{border-color:#FFFDF6;box-shadow:0 0 3px rgba(255,253,246,.9),0 0 10px rgba(255,248,228,.5)}
+html.vt[data-vt="g"] .bk-addbar button::after{border-color:#FFFDF6;box-shadow:inset 0 0 3px rgba(255,253,246,.9),inset 0 0 10px rgba(255,248,228,.45)}
 html.vt[data-vt="g"] .bk-addbar button+button::before{border-color:rgba(239,232,217,.2)}
 html:is(.dk-on,.dk-move) .bk-board .bk-addbar{visibility:visible}
+/* v410: выбор фото прямо в плашке — кнопки плавно уступают место ряду фото; слева только стрелка */
+.bk-addbar>button{transition:opacity .35s cubic-bezier(.37,0,.63,1)}
+.bk-addbar.pick>button{opacity:0;pointer-events:none}
+.bk-addbar .pk{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:8px 14px;box-sizing:border-box;opacity:0;pointer-events:none;transition:opacity .35s cubic-bezier(.37,0,.63,1)}
+.bk-addbar.pick .pk{opacity:1;pointer-events:auto}
+.bk-addbar .pk-b{flex:none;display:flex;align-items:center;justify-content:center;width:56px;align-self:stretch;cursor:pointer;border-right:1px solid rgba(23,58,43,.16);position:relative}
+.bk-addbar .pk-b svg{width:30px;height:30px;stroke-width:2}
+.bk-addbar .pk-b::after{content:"";position:absolute;inset:8px 6px;border-radius:12px;border:1.5px solid #173A2B;box-shadow:inset 0 0 3px rgba(23,58,43,.7),inset 0 0 10px rgba(23,58,43,.35);opacity:0;transition:opacity .45s cubic-bezier(.37,0,.63,1);pointer-events:none}
+.bk-addbar .pk-b:hover::after{opacity:1}
+.bk-addbar .pk-r{flex:1;display:flex;gap:10px;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-self:stretch}
+.bk-addbar .pk-r::-webkit-scrollbar{display:none}
+.bk-addbar .pk-r img{flex:none;height:calc(100% - 14px);max-height:84px;width:auto;border-radius:3px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25);outline:2px solid transparent;outline-offset:2px;transition:outline-color .45s cubic-bezier(.37,0,.63,1)}
+.bk-addbar .pk-r img:hover{outline-color:#173A2B}
+.bk-addbar .pk-no{flex:none;padding:0 16px;font:600 15px/1 Manrope,system-ui,sans-serif;color:#173A2B;cursor:pointer;align-self:center}
+html.vt[data-vt="g"] .bk-addbar .pk-b{border-color:rgba(239,232,217,.2)}
+html.vt[data-vt="g"] .bk-addbar .pk-b::after{border-color:#FFFDF6;box-shadow:inset 0 0 3px rgba(255,253,246,.9),inset 0 0 10px rgba(255,248,228,.45)}
+html.vt[data-vt="g"] .bk-addbar .pk-r img:hover{outline-color:#d9ffe9}
+html.vt[data-vt="g"] .bk-addbar .pk-no{color:#EFE8D9}
 /* пока черновик в центре, книга за правой шторой: её не нажать, а плашки (и их вечерний свет) погашены, пока стоят */
 html.dk-on .bk-board :is(.bk-spread,.bk-stripv){pointer-events:none}
 html.dk-on:not(.dk-move) :is(.bk-board .bk-keys,.bk-board .bk-vars,.bk-board .bk-notes,.vt-bktray){visibility:hidden}
+/* v410: the book's plates wait behind the curtain while the draft is out — their lights with them, not glowing over the cloth */
+html.dk-on:not(.dk-move) .vt-ledo[data-bk]{opacity:0!important;transition:none!important}

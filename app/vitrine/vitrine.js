@@ -102,7 +102,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();/* v382: measured where the stage stands, not where its entry movement carries it (the sheet was re-placed at every frame of its rise: it «looked for its place» in steps) */const ty=parseFloat(String(getComputedStyle(st).translate||'').split(' ')[1])||0;const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-(sr.top-ty))*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261229-v409';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261229-v410';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -246,6 +246,7 @@
     music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" style="fill:none"/><circle cx="17" cy="16" r="3" style="fill:none"/>',
     view:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M11 4v16M11 11h9"/>',
     big:'<path d="M3 18l5-12 5 12M5 14h6M15 18l3-7 3 7M16 16h4"/>',
+    cine:'<rect x="3" y="6" width="14" height="12" rx="1.5"/><path d="M17 10.5l4-2.5v8l-4-2.5"/>',
     tour:'<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2l-1.8 4.8-4.8 1.8 1.8-4.8z"/>',
     mail:'<rect x="3.5" y="6" width="17" height="12" rx="1.2"/><path d="M4 7l8 6 8-6"/>',
     letter:'<path d="M3.5 10.5L12 4l8.5 6.5V19h-17z"/><path d="M3.5 10.5L12 15l8.5-4.5"/>',
@@ -253,8 +254,8 @@
     // as in the old constructor: more keys drop on their own threads to the right of «Ещё», in the same row, and sway.
   // Where there is no room on the right, «Архив семьи» and «Мои книги» go up under the mat for the while, «Ещё» moves left to
   // where they were, and the keys come after it.
-  /* v367: «Письмо» lives in the balloon now, «Крупно» belonged to the old constructor (the size is always one) — both gone from «Ещё» *//* v375: «Вид» is gone — the lamp changes the view, round and round */const ML=[['music','Музыка'],['tour','Знакомство'],['mail','Написать'],['file','Служебное']];
-  const more=mk('div','vt-more','<div class="rod"><i class="rh l"></i><i class="rh r"></i><i class="rb"></i></div>'+ML.map(([k,l])=>`<div class="mi hg" data-m="${k}"><i class="th" style="height:15px"></i><button type="button" class="vk" data-m="${k}" aria-label="${l==='Вид'?'Вид мастерской':l}">${sv(MI[k])}</button>${k==='music'?`<span class="lab trk"><b data-t="prev" role="button" aria-label="Предыдущая мелодия"><svg viewBox="0 0 24 24"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg></b><span data-m="music">${l}</span><b data-t="next" role="button" aria-label="Следующая мелодия"><svg viewBox="0 0 24 24"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg></b></span><b class="pp" data-t="pp" role="button" aria-label="Пауза"><svg class="ps" viewBox="0 0 24 24"><path d="M9 7v10M15 7v10"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M9.5 7.2v9.6l7.4-4.8z"/></svg></b>`:`<span class="lab" data-m="${k}">${l}</span>`}</div>`).join(''));
+  /* v367: «Письмо» lives in the balloon now, «Крупно» belonged to the old constructor (the size is always one) — both gone from «Ещё» *//* v375: «Вид» is gone — the lamp changes the view, round and round */const ML=[['write','Пишу'],['manuscript','Раскладываю'],['music','Музыка'],['tour','Знакомство'],['cine','Как это работает'],['mail','Написать'],['file','Служебное']];
+  const more=mk('div','vt-more','<div class="rod"><i class="rh l"></i><i class="rh r"></i><i class="rb"></i></div>'+ML.map(([k,l])=>`<div class="mi hg" data-m="${k}"><i class="th" style="height:15px"></i><button type="button" class="vk" data-m="${k}" aria-label="${l==='Вид'?'Вид мастерской':l}">${sv(MI[k]||IC[k])}</button>${k==='music'?`<span class="lab trk"><b data-t="prev" role="button" aria-label="Предыдущая мелодия"><svg viewBox="0 0 24 24"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg></b><span data-m="music">${l}</span><b data-t="next" role="button" aria-label="Следующая мелодия"><svg viewBox="0 0 24 24"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg></b></span><b class="pp" data-t="pp" role="button" aria-label="Пауза"><svg class="ps" viewBox="0 0 24 24"><path d="M9 7v10M15 7v10"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M9.5 7.2v9.6l7.4-4.8z"/></svg></b>`:`<span class="lab" data-m="${k}">${l}</span>`}</div>`).join(''));
   more.querySelectorAll('.mi').forEach(g=>sway(g,[...g.querySelectorAll('.vk,.lab')]));
   let moreOn=false,mT=[];const mAn=[];
   const musicOn=()=>/pause|❚|stop|пауза/i.test(document.getElementById('transportPlayBtn')?.getAttribute('aria-label')||'')||document.getElementById('musicBtn')?.getAttribute('aria-expanded')==='true';
@@ -265,7 +266,7 @@
   // its keys hang from it on short threads. It lies under «Ещё», reaching left as far as it needs (never over «главы»).
   // «Архив семьи» and «Мои книги» stay where they are.
   const RY=201;/* v367: the first row came down 40 px onto the medallion's axis, the rod hangs 40 px lower with it */
-  const layoutMore=()=>{const mid=innerWidth/2,items=[...more.querySelectorAll('.mi')];
+  const layoutMore=()=>{const mid=innerWidth/2,items=[...more.querySelectorAll('.mi')].filter(g=>getComputedStyle(g).display!=='none');
     const ws=items.map(g=>Math.max(44,g.querySelector('.lab')?.offsetWidth||44));
     // each neighbour pair is as far apart as their names need (close together, as the old row)
     const st=ws.map((w,i)=>i?Math.max(58,(ws[i-1]+w)/2+14):0),W=st.reduce((a,b)=>a+b,0);
@@ -274,6 +275,7 @@
     // right edge, reaching left as far as it must (never over «главы»)
     const stR=mid+sheetBox().w/2+112;let xl=stR+16+ws[0]/2+W;if(xl>edge-ws[ws.length-1]/2)xl=edge-ws[ws.length-1]/2;
     if(xl-W-ws[0]/2<tg.right+40)xl=tg.right+40+W+ws[0]/2;
+    /* v410: in «Листаю» there is no sheet: the row starts right after «главы» and ends before the right lamp */if(H.dataset.vtm==='book')xl=tg.right+24+W+ws[0]/2;
     let x=xl-W;const xs=st.map(d=>(x+=d));
     // each key hangs on its own thread, 24 px long, from the rod's bar itself (the thread starts on the bar, not under it)
     const TL=24;items.forEach((g,i)=>{g.style.left=Math.round(xs[i])+'px';g.style.top=(RY+TL-15)+'px';const th=g.querySelector('.th');if(th)th.style.cssText=`top:${-TL+15-1}px;height:${TL+1}px`;});
@@ -296,13 +298,15 @@
     const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;
     if(m==='music'){if(document.getElementById('musicBtn')?.getAttribute('aria-expanded')!=='true'){click('musicBtn');setTimeout(()=>{click('transportPlayBtn');setTimeout(markMusic,300);},120);}else{click('transportPlayBtn');setTimeout(markMusic,300);}return;}
     showMore(false);
+    /* v410: in «Листаю» the top keys are gone (tongues at the curtains): «Пишу» and «Раскладываю» wait in «Ещё» */if(m==='write'||m==='manuscript'){oldKey(m)?.click();return;}
+    if(m==='cine'){window.OCHERKI_CINE?.play?.();return;}
     if(m==='view')openView();
     else if(m==='big')click('largeUiKey');
     else if(m==='mail')click('contactBtn');
     else if(m==='letter')window.OCHERKI_PAPER?.letter?.();
     else if(m==='file')window.OcherkiService?.open?.();
     else if(m==='tour'){const md=H.dataset.vtm;window.OCHERKI_TOUR?.start?.(md==='manuscript'?'manuscript':md==='book'?'book':'write',true);}});
-  addEventListener('click',e=>{/* v367: only a real press outside closes «Ещё» — the music's own next/previous presses (made by the code) no longer fold it */if(!e.isTrusted)return;if(moreOn&&!more.contains(e.target)&&!e.target.closest('#vtTop .vk[data-k="more"]'))showMore(false);});
+  addEventListener('click',e=>{/* v367: only a real press outside closes «Ещё» — the music's own next/previous presses (made by the code) no longer fold it */if(!e.isTrusted)return;if(moreOn&&!more.contains(e.target)&&!e.target.closest('#vtTop .vk[data-k="more"],.vt-wtab.dk.more'))showMore(false);});
   addEventListener('keydown',e=>{if(e.key==='Escape'){if(moreOn)showMore(false);if(view.classList.contains('on'))closeView();}});
   // the second row goes away when the work goes on elsewhere: typing, scrolling, a click on the sheet (the sheet is a page of its own)
   {const away=e=>{if(!moreOn)return;if(e.type==='keydown'&&(e.key==='Escape'||['Shift','Control','Alt','Meta'].includes(e.key)))return;if(e.target&&more.contains(e.target))return;showMore(false);};

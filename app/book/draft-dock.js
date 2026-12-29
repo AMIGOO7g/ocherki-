@@ -13,10 +13,30 @@
     note:'<path d="M12 4v7M8.8 5.8l6.4 3.4M15.2 5.8l-6.4 3.4"/><path d="M5 15h14M5 19h9"/>'};
   const ROWS=[['photo','Фото'],['ep','Эпизод'],['chap','Глава'],['part','Часть'],['doc','Письмо'],['hero','Герой'],['note','Пояснение']];
   let frame=null,W=null,loadedFor=null,on=false,busy=false,saveT=0,anims=[],shift=0,dirty=false,prep=null;const T={};window.__ocDraftT=T;
-  const tab=(side,word,arrow)=>{const b=document.createElement('button');b.type='button';b.className='vt-wtab dk '+side;b.innerHTML=`<span class="a">${arrow}</span><span class="t">${word}</span><i class="ax" aria-hidden="true"></i>`;(document.querySelector('.shell')||document.body).appendChild(b);return b;};
-  const tabL=tab('l','черновик','›'),tabR=tab('r','дизайн','‹');
+  /* v410: the top keys are gone in «Листаю» — every way out is a tongue at the curtains: «Черновик» and «Ещё» at the left one,
+     «Дизайн», «Архив семьи» and «Мои книги» at the right one. The one you are on is lit; the others stand dimmed, a little into
+     the curtain, and come out and glow under the hand */
+  const TIC={more:'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>',
+    archive:'<rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5v11h14v-11M9.5 12.5h5"/>',
+    shelf:'<path d="M4.5 4.5v15M8.5 4.5v15M12.5 6l4 13.5M3 19.5h18"/>'};
+  const tab=(side,word,arrow,k)=>{const b=document.createElement('button');b.type='button';b.className='vt-wtab dk '+side+(k?' sm '+k:'');
+    b.innerHTML=k?`<span class="ic"><svg viewBox="0 0 24 24">${TIC[k]}</svg></span><span class="t">${word}</span>`:`<span class="a">${arrow}</span><span class="t">${word}</span><i class="ax" aria-hidden="true"></i>`;(document.querySelector('.shell')||document.body).appendChild(b);return b;};
+  const tabL=tab('l','черновик','›'),tabR=tab('r','дизайн','‹'),tabM=tab('l','ещё','','more'),tabA=tab('r','архив семьи','','archive'),tabS=tab('r','мои книги','','shelf');
+  const SM=[tabM,tabA,tabS];
+  for(const [t,k] of [[tabM,'more'],[tabA,'archive'],[tabS,'shelf']])t.addEventListener('click',()=>{if(busy)return;document.querySelector(`#vtTop .vk[data-k="${k}"]`)?.click();});
   const bar=document.createElement('div');bar.className='bk-addbar';bar.innerHTML=ROWS.map(([k,t])=>`<button type="button" data-a="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${t}</button>`).join('');
-  bar.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||!on||busy)return;try{frame.focus();W?.__draft?.add(b.dataset.a);}catch(_){}});
+  /* v410: «Фото», «Герой», «Письмо» — the plate itself turns into a row of photos (an arrow at the left brings the buttons back, as does a
+     press on the plate's empty part); the photo pressed goes where the caret is */
+  bar.insertAdjacentHTML('beforeend','<div class="pk" aria-hidden="true"><div class="pk-b" role="button" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></div><div class="pk-r"></div></div>');
+  const pk=bar.querySelector('.pk'),pkR=bar.querySelector('.pk-r');let pkKind=null;
+  const pickOff=()=>{pkKind=null;bar.classList.remove('pick');pk.setAttribute('aria-hidden','true');};
+  const pickOn=kind=>{let ph=[];try{ph=W?.__draft?.photos?.()||[];}catch(_){}pkKind=kind;
+    pkR.innerHTML=ph.map((src,i)=>`<img data-i="${i}" src="${String(src).replace(/"/g,'&quot;')}" alt="" draggable="false">`).join('')+(kind==='doc'?'<div class="pk-no" data-i="-1" role="button">без скана</div>':'');
+    pkR.scrollLeft=0;bar.classList.add('pick');pk.setAttribute('aria-hidden','false');};
+  pkR.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){pkR.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
+  bar.addEventListener('click',e=>{if(!on||busy)return;
+    if(pkKind){const im=e.target.closest('[data-i]');if(im){const k=pkKind;pickOff();try{frame.focus();W?.__draft?.insertPick(+im.dataset.i,k);}catch(_){}}else pickOff();return;}
+    const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;if(a==='photo'||a==='hero'||a==='doc'){pickOn(a);return;}try{frame.focus();W?.__draft?.add(a);}catch(_){}});
   const board=()=>$('.bk-board'),spreadEl=()=>$('.bk-board .bk-spread'),strip=()=>$('.bk-stripv'),tray=()=>$('.vt-bktray');
   const bookOpen=()=>H.classList.contains('bk-on')&&H.dataset.vtm==='book'&&!!D()?.isOpen?.();
   /* the draft lies exactly where the book's spread lies, its buttons' plate exactly where the thumbnails' plate lies. While the book is
@@ -32,7 +52,7 @@
       bar.classList.toggle('narrow',bw<720);restB=`translateX(${Math.round(CURT-GAP-(bl+bw))}px)`;}
     if(!on&&!busy){if(frame.style.transform!==restF)frame.style.transform=restF;if(bar.style.transform!==restB)bar.style.transform=restB;}
     return {left:L,iw:bd.offsetWidth||innerWidth};}
-  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v409';
+  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v410';
     bd.appendChild(frame);bd.appendChild(bar);place();frame.addEventListener('load',()=>{W=frame.contentWindow;loadedFor=BK()?.structure?.()||null;});}
   const waitReady=async ms=>{const t0=performance.now();while(!(W&&W.__draft&&W.__draft.ready())&&performance.now()-t0<ms)await new Promise(r=>setTimeout(r,40));return !!(W&&W.__draft&&W.__draft.ready());};
   const textOf=html=>{const t=document.createElement('template');t.innerHTML=html||'';return t.content.textContent||'';};
@@ -49,7 +69,9 @@
   // the whole book goes and comes as one: the spread, the thumbnails and their plate, the plates at its sides
   const group=()=>[spreadEl(),strip(),tray(),...document.querySelectorAll('.bk-board .bk-keys,.bk-board .bk-vars,.bk-board .bk-notes')].filter(e=>e&&!e.hidden);
   const stop=()=>{anims.forEach(a=>{try{a.cancel();}catch(_){}});anims=[];};
-  const slide=(el,a,b,keep)=>el.animate([{transform:a},{transform:b}],{duration:DUR,easing:EASE,fill:keep?'forwards':'none',composite:'add'});
+  /* v410: the plates at the book's sides and the thumbnails' tray follow the book a moment late (LAG), as if pulled by it */
+  const LAG=90,lagOf=el=>el===spreadEl()?0:LAG;
+  const slide=(el,a,b,keep)=>el.animate([{transform:a},{transform:b}],{duration:DUR,delay:lagOf(el),easing:EASE,fill:keep?'forwards':'backwards',composite:'add'});
   async function toDraft(){if(on||busy||!bookOpen())return;const st=D().state?.()||{};if(st.busy||st.flipping)return;busy=true;make();T.t0=performance.now();
     try{if(!await waitReady(6000)){busy=false;return;}
       T.ready=performance.now()-T.t0;const s=BK()?.structure?.();T.reload=0;if(s&&s!==loadedFor){const a=performance.now();W.__draft.reload(s.sections||[]);loadedFor=s;T.reload=performance.now()-a;}
@@ -57,11 +79,11 @@
       const r=place();if(!r){busy=false;return;}const outX=(r.iw-CURT+GAP)-r.left;T.start=performance.now()-T.t0;
       H.classList.add('dk-on','dk-move');stop();shift=outX;
       anims=group().map(el=>slide(el,'translateX(0px)',`translateX(${outX/kOf(el)}px)`,true));
-      frame.animate([{transform:restF},{transform:'translateX(0px)'}],{duration:DUR,easing:EASE});bar.animate([{transform:restB},{transform:'translateX(0px)'}],{duration:DUR,easing:EASE});
+      frame.animate([{transform:restF},{transform:'translateX(0px)'}],{duration:DUR,easing:EASE});bar.animate([{transform:restB},{transform:'translateX(0px)'}],{duration:DUR,delay:LAG,easing:EASE,fill:'backwards'});
       frame.style.transform='translateX(0px)';bar.style.transform='translateX(0px)';
-      await new Promise(r=>setTimeout(r,DUR));on=true;H.classList.remove('dk-move');try{frame.focus();W.__draft.focus();}catch(_){}
+      await new Promise(r=>setTimeout(r,DUR+LAG));on=true;H.classList.remove('dk-move');try{frame.focus();W.__draft.focus();}catch(_){}
     }catch(err){console.warn('draft open',err);H.classList.remove('dk-on','dk-move');stop();shift=0;on=false;place();}busy=false;}
-  async function toBook(instant){if(!on||busy)return;busy=true;let changed=false,k='';T.b0=performance.now();
+  async function toBook(instant){pickOff();if(!on||busy)return;busy=true;let changed=false,k='';T.b0=performance.now();
     try{k=W.__draft.caretText();if(prep)await prep;await save();changed=dirty;dirty=false;T.save=performance.now()-T.b0;}catch(err){console.warn('draft back',err);}
     if(instant){on=false;stop();shift=0;H.classList.remove('dk-on','dk-move');busy=false;place();return;}
     let at=D().cur();try{const n=changed?BK().ready():(D().state?.().n||0);
@@ -69,10 +91,10 @@
       {const a=performance.now();D().jump(at,changed);T.jump=performance.now()-a;}}catch(err){console.warn('draft → book',err);}T.bstart=performance.now()-T.b0;
     const outX=shift;H.classList.add('dk-move');
     const back=group().map(el=>slide(el,`translateX(${outX/kOf(el)}px)`,'translateX(0px)',false));stop();
-    frame.animate([{transform:'translateX(0px)'},{transform:restF}],{duration:DUR,easing:EASE});bar.animate([{transform:'translateX(0px)'},{transform:restB}],{duration:DUR,easing:EASE});
+    frame.animate([{transform:'translateX(0px)'},{transform:restF}],{duration:DUR,easing:EASE});bar.animate([{transform:'translateX(0px)'},{transform:restB}],{duration:DUR,delay:LAG,easing:EASE,fill:'backwards'});
     frame.style.transform=restF;bar.style.transform=restB;
-    await new Promise(r=>setTimeout(r,DUR));back.forEach(a=>{try{a.cancel();}catch(_){}});shift=0;on=false;H.classList.remove('dk-on','dk-move');busy=false;}
-  tabL.addEventListener('pointerenter',()=>{if(!frame)make();});tabL.addEventListener('click',()=>toDraft());tabR.addEventListener('click',()=>toBook(false));
+    await new Promise(r=>setTimeout(r,DUR+LAG));back.forEach(a=>{try{a.cancel();}catch(_){}});shift=0;on=false;H.classList.remove('dk-on','dk-move');busy=false;}
+  tabL.addEventListener('pointerenter',()=>{if(!frame)make();});tabL.addEventListener('click',()=>{if(!on)toDraft();});tabR.addEventListener('click',()=>{if(on)toBook(false);});
   /* the hand on its way to «Дизайн»: the words go to the book and the book is laid out now, so that the press finds it ready */
   tabR.addEventListener('pointerenter',()=>{if(!on||busy||prep)return;prep=(async()=>{try{await save();if(dirty)BK().ready();}catch(_){}})().finally(()=>{prep=null;});});
   // the tags at the medallion turn the draft while it is out (‹ 3 из 12 ›, «главы ▾»)
@@ -80,10 +102,12 @@
   window.OC_NAV=()=>on?nav:null;
   // the tongues show only while the book stands open; leaving «Листаю» from the draft takes its words along
   let pre=0,preAt=null;(function loop(){try{const open=bookOpen();if(!open&&on)toBook(true);
-      const showL=open&&!on&&!busy&&!H.classList.contains('dk-move'),showR=open&&on&&!busy;tabL.classList.toggle('on',showL);tabR.classList.toggle('on',showR);
+      for(const t of [tabL,tabR,...SM])t.classList.toggle('on',open);tabL.classList.toggle('act',on);tabR.classList.toggle('act',!on);
       /* v409: the draft is made while the book rests — 2.5 s without a turn (made at 1.8 s it fell on the first turns and they stumbled) */
       if(open&&!frame&&pre!==Infinity){const B=BK(),c=B?.cur?.(),st=B?.state?.();if(st?.busy||c!==preAt){preAt=c;pre=performance.now();}else if(performance.now()-pre>2500){(window.requestIdleCallback||setTimeout)(make,{timeout:1500});pre=Infinity;}}
       if(frame&&!busy&&open)place();
-      if(open){const sp=spreadEl();if(sp){const r=sp.getBoundingClientRect(),y=Math.round(r.top+r.height/2)+'px';if(tabL.style.top!==y){tabL.style.top=y;tabR.style.top=y;}}}}catch(_){}
+      if(open){const sp=spreadEl();if(sp){const r=sp.getBoundingClientRect(),y=Math.round(r.top+r.height/2)+'px';if(tabL.style.top!==y){tabL.style.top=y;tabR.style.top=y;}
+        /* under the main tongue, 14 apart: «Ещё» (110 high) at the left, «Архив семьи» and «Мои книги» (170 high) at the right */
+        const c=Math.round(r.top+r.height/2),y1=c+104+14,ys=[y1+55,y1+85,y1+170+14+85];SM.forEach((t,i)=>{const v=ys[i]+'px';if(t.style.top!==v)t.style.top=v;});}}}catch(_){}
     setTimeout(loop,400);})();
 })();
