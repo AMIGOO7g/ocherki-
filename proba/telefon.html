@@ -155,8 +155,6 @@ h1,h2,.sl,.sw p{text-wrap:balance}
 .cw .drape{position:absolute;left:0;width:100%;top:-14%;height:128%;display:block}
 .cw.gl .c{display:none}.cw.pre{background:#14261d}.cw.gl:not(.on){visibility:hidden}
 .view{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}
-/* between ordinary screens: one melts into the other. The curtains are kept for the entry, the book and the sending */
-::view-transition-old(root),::view-transition-new(root){animation-duration:.38s;animation-timing-function:ease}
 </style></head>
 <body><div id="app"></div>
 <div class="cw" id="cw"><div class="c l"></div><div class="c r"></div></div>
@@ -168,20 +166,20 @@ const FILM='../assets/phone/kniga.mp4',FILMP='../assets/phone/kniga.jpg';
 const MIC='<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
 const BOOK={title:'Семья Ворониных',owner:'Марина',of:'Марины',to:'Марине'};
 const CH=[
-{n:1,name:'Дом у реки',img:'pokos.jpg',sub:'«О кроне дерева судят по её корням»',q:['Каким вы помните этот дом?','Кто жил с вами под одной крышей?','Во что играли у реки?']},
+{n:1,name:'Дом у реки',img:'dacha.jpg',sub:'«О кроне дерева судят по её корням»',q:['Каким вы помните этот дом?','Кто жил с вами под одной крышей?','Во что играли у реки?']},
 {n:2,name:'Бабушка Вера',img:'portret-babushka.jpg',q:['Чем пахло у неё на кухне?','Какие слова она часто повторяла?','Чему она вас научила?']},
 {n:3,name:'Война',img:'soldat.jpg',q:['Что дома рассказывали о войне?','Кто из родных воевал?','Какие письма и вещи сохранились?']},
 {n:4,name:'Переезд в город',img:'para.jpg',q:['Что взяли с собой, а что оставили?','Каким был первый день в городе?','По чему скучали больше всего?']},
 {n:5,name:'Своя тема',own:true,q:['О чём вам хочется рассказать?']}];
 const MAIN=CH.filter(c=>!c.own);
 const ME='Тётя Галя';
-const SEED={1:[{id:'d1',who:'Марина',t:'Летом на даче',h:'1958, Кимры',b:'Мы с братом каждое утро бегали к реке. Вода была ледяная, но мы всё равно купались до синих губ.',ph:[{src:PH+'deti.jpg',cap:'Мы с братом'}]}],2:[{id:'d2',who:'Марина',t:'Её руки',h:'',b:'Я помню бабушкины руки — тёплые, в муке, всегда пахли яблоками.\nКогда мне было страшно, она просто клала ладонь мне на голову и ничего не говорила. И сразу становилось спокойно.\nТеперь я так же кладу руку на голову своей дочке.',ph:[{src:PH+'babushka-kuhnya.jpg',cap:'На кухне в Кимрах'}],vo:{demo:true}}],4:[{id:'d3',who:'Дядя Коля',t:'Первый трамвай',h:'1961',b:'В первый же день мы сели на трамвай и проехали весь круг. Просто так, чтобы посмотреть город.\nМама держала меня за руку и смеялась на каждом повороте.',ph:[{src:PH+'para.jpg',cap:'Родители в городе'}]}]};
-const K='oc_phone_v6';
+const SEED={1:[{id:'d1',who:'Марина',t:'Летом на даче',h:'1958, Кимры',b:'Мы с братом каждое утро бегали к реке. Вода была ледяная, но мы всё равно купались до синих губ.',ph:[{src:PH+'deti.jpg',cap:'Мы с братом'}]}],2:[{id:'d2',who:'Марина',t:'Её руки',h:'',b:'Я помню бабушкины руки — тёплые, в муке, всегда пахли яблоками.\nКогда мне было страшно, она просто клала ладонь мне на голову и ничего не говорила. И сразу становилось спокойно.\nТеперь я так же кладу руку на голову своей дочке.',ph:[{src:PH+'babushka-kuhnya.jpg',cap:'На кухне в Кимрах'}],vo:{demo:true}},{id:'d4',who:'Оля',t:'Яблоки из её сада',h:'1991, Кимры',b:'Мне было семь. Бабушка доставала самое красное яблоко с верхней ветки и отдавала мне, а не в корзину.\nОна говорила: «Первое всегда детям». Я до сих пор так делаю.',ph:[{src:PH+'yabloki.jpg',cap:'Оля и бабушка Вера'}]}],4:[{id:'d3',who:'Дядя Коля',t:'Первый трамвай',h:'1961',b:'В первый же день мы сели на трамвай и проехали весь круг. Просто так, чтобы посмотреть город.\nМама держала меня за руку и смеялась на каждом повороте.',ph:[{src:PH+'para.jpg',cap:'Родители в городе'}]}]};
+const K='oc_phone_v7';
 let S=JSON.parse(localStorage.getItem(K)||'null')||{seen:false,role:'guest',ch:2,draft:{},sent:[],see:'own',news:[],inbox:[
 {id:'a1',ch:2,who:'Тётя Галя',when:'сегодня',t:'Пироги по воскресеньям',b:'Каждое воскресенье бабушка вставала в пять утра и ставила тесто. Мы просыпались от запаха и бежали на кухню босиком.\nПервый пирог всегда доставался тому, кто прибежал раньше. Чаще всего это был мой брат.\nПотом ставили самовар, и до самого обеда к нам шли соседи. Дверь в этот день не закрывалась.\nЯ до сих пор пеку по её рецепту. Но так, как у неё, не выходит ни у кого.',ph:[{src:PH+'babushka-kuhnya.jpg',cap:'Бабушка на кухне'},{src:PH+'semya.jpg',cap:'Вся семья'}],kind:'story',state:'new'},
 {id:'a2',ch:1,who:'Дядя Коля',when:'вчера',t:'Дядя Коля поправляет год',b:'Дом достроили позже, я точно помню.',from:'1956',to:'1958',ph:[{src:PH+'pokos.jpg',cap:''}],kind:'edit',state:'new'}]};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));}catch(e){toast('Память телефона заполнена — уберите пару фото');}};
-const $=s=>document.querySelector(s),app=$('#app');
+const app=document.querySelector('#app'),$=s=>app.lastElementChild?.querySelector(s)||document.querySelector(s);
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const chOf=n=>CH.find(c=>c.n===n)||CH[0],ch=()=>chOf(S.ch);
 /* a draft for each chapter; besides, one for each answer to a question sent personally, each «I remember it otherwise», each correction (S.dk) */
@@ -246,7 +244,7 @@ home:()=>`${HD(undefined,'tr f')}
 <div class="mos">${MAIN.map((c,i)=>tile(c,i,c.q[0])).join('')}</div>
 <div class="wt" style="padding:12px 0 22px"><button class="go" data-ch="5"><u>Рассказать о своём</u></button></div></section>
 <section data-s="book"><div class="wt" style="border-top:1px solid var(--ln)"><h2>Что уже написано</h2><p>${nSt(every().length)} от ${people()} родных</p><button class="go" data-go="book"><u>Посмотреть книгу</u></button></div>
-<div class="mos"><img class="a" src="${PH}pismo.jpg" alt=""><img class="b" src="${PH}babushka-kuhnya.jpg" alt=""><img class="b" src="${PH}chasy.jpg" alt=""></div>
+<div class="mos"><img class="a" src="${PH}pismo.jpg" alt=""><img class="b" src="${PH}yabloki.jpg" alt=""><img class="b" src="${PH}chasy.jpg" alt=""></div>
 ${podHtml()}</section></div>
 <div class="dim"></div>${dropHtml()}</div>
 <div class="foot pho"><button class="btn" data-go="write">Рассказать</button></div>`}`,
@@ -287,7 +285,7 @@ function sendable(){const d=dr();return !REC&&!!(plain(d.b)||d.ph.length||d.vo);
 /* the way back: each screen left behind, with its place. The phone's own «back» goes the same way */
 let trail=[],coming=false;
 function show(v){if(v!=='write'&&v!=='ask')S.dk='';if(cur==='write'&&v!=='write')stopRec();stopPlay();if(cur&&v!==cur&&!coming){if(v==='home')trail=[];else{if(cur==='sent'||v==='sent')trail=[{v:'home',y:0}];else trail.push({v:cur,y:$('#hs,#rs,#ls,.view>.scr')?.scrollTop||0,at:bookCh,all:bookAll});try{history.pushState({n:trail.length},'');}catch(_){}}}
- const el=document.createElement('div');el.className='view'+(v==='home'?' hm':'');cur=v;el.innerHTML=V[v]();app.replaceChildren(el);wire(el);BL.clear();}
+ const el=document.createElement('div');el.className='view'+(v==='home'?' hm':'');cur=v;el.innerHTML=V[v]();if(melt)app.append(el);else app.replaceChildren(el);wire(el);if(!melt)BL.clear();}
 /* our balloon, as in the workshop (app/common/bell.js): it rises, touches the top of the screen and hangs there while the page goes by; a press pops it and opens what has come */
 const BL=(()=>{const cv=document.createElement('canvas'),hit=document.createElement('button'),g=cv.getContext('2d'),im=new Image();cv.className='bcv';hit.className='bhit';document.body.append(cv,hit);
  im.src="../assets/vitrine/balloon.webp";const TW=27,TH=31,SW=190,BW=48,BH=Math.round(BW*239/180),K=BW/66,SEG=9*K,FX=1/120,rnd=(a,b)=>a+Math.random()*(b-a);let b=null,bits=[],raf=0,last=0,acc=0,H=0,dpr=1,px=null,ac=null;
@@ -403,11 +401,14 @@ const parted=w=>{still=true;moving=false;wid=w;balloon();if(w){cw.classList.add(
 /* what moves on the new screen starts once the curtains are parting */
 const arrive=()=>{const el=app.lastElementChild;setTimeout(()=>el.classList.add('in'),260);};
 /* the photographs of the new screen are ready before the curtains part */
-const pics=()=>Promise.race([Promise.all([...app.querySelectorAll('img')].slice(0,4).map(i=>i.decode().catch(()=>{}))),new Promise(q=>setTimeout(q,350))]);
+const pics=()=>Promise.race([Promise.all([...app.lastElementChild.querySelectorAll('img')].slice(0,4).map(i=>i.decode().catch(()=>{}))),new Promise(q=>setTimeout(q,350))]);
 const FAST=2.4;let busy=false;
 function curtain(fn){if(busy)return;document.activeElement?.blur?.();if(!DR||!cw.classList.contains('gl'))return curtainCss(fn);busy=true;still=false;/* the heading lies over the resting cloth: it fades before the cloth comes out in front */if(wid>0){$('.view:last-child .hd').animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'});cw.className='cw gl on rest';setTimeout(()=>cw.classList.remove('rest'),160);}else cw.className='cw gl on';DR.speed(FAST);DR.close(()=>{fn();pics().then(()=>requestAnimationFrame(()=>{busy=false;arrive();const w=want();DR.open(w,()=>{if(!busy)parted(w);});}));});}
-function soft(fn){if(busy)return;if(!document.startViewTransition)return curtain(fn);document.activeElement?.blur?.();busy=true;const t=document.startViewTransition(()=>{fn();if(DR&&cw.classList.contains('gl')){DR.set(0);cw.className='cw gl';}else cw.style.setProperty('--w','0px');wid=0;moving=false;return pics();});
- t.finished.catch(()=>{}).then(()=>{busy=false;arrive();parted(0);});}
+/* between ordinary screens: the new one comes through over the old one, and only then the old one goes. The curtains are kept for the entry, the book and the sending */
+let melt=false;const MELT=380;
+function soft(fn){if(busy)return;document.activeElement?.blur?.();busy=true;const old=app.lastElementChild,gone=[cw,...document.querySelectorAll('.bcv,.nv,.nc')];melt=true;try{fn();}finally{melt=false;}
+ const el=app.lastElementChild;el.style.opacity='0';old.inert=true;pics().then(()=>{const o={duration:MELT,easing:'ease',fill:'forwards'},A=gone.map(x=>x.animate([{opacity:1},{opacity:0}],o));el.style.opacity='';el.animate([{opacity:0},{opacity:1}],{...o,fill:'none'});
+  setTimeout(()=>{old.remove();BL.clear();if(DR&&cw.classList.contains('gl')){DR.set(0);cw.className='cw gl';}else cw.style.setProperty('--w','0px');wid=0;moving=false;A.forEach(x=>x.cancel());busy=false;arrive();parted(0);},MELT+20);});}
 function toast(t){let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';document.body.appendChild(e);}e.textContent=t;requestAnimationFrame(()=>e.classList.add('on'));clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),Math.max(2600,t.length*55));}
 const IC={me:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-4 3.4-6 7-6s6.400 2 7 6"/>',ask:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.400a2.600 2.600 0 1 1 3.700 2.500c-.8.4-1.200.9-1.200 1.800M12 16.800v.1"/>',mail:'<rect x="3.500" y="6" width="17" height="12.500" rx="1.500"/><path d="M4 7l8 6 8-6"/>',out:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',re:'<path d="M5 12a7 7 0 1 0 2.200-5.100M5 4.500V8h3.500"/>'};
 const ic=k=>`<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
