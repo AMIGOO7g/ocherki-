@@ -193,9 +193,9 @@ html.vt.vt .oc-chpick.oc-chpick,html.vt.vt .oc-chpick.oc-chpick.on,html.vt .vt-b
 .vt-mveil{position:fixed;inset:0;z-index:2147483150;pointer-events:none;background:rgba(18,28,22,.24);opacity:0;transition:opacity .45s ease}
 html.vt-menu .vt-mveil{opacity:1}
 html[data-vt="g"] .vt-mveil{background:rgba(0,0,0,.34)}
-html.vt-menu .shell>*:not(.oc-chpick):not(.vt-bkch):not(.vt-mveil),html.vt-menu body>:is(#vtTop,#vtFrame,.vt-ledo,.vt-ledbox){filter:blur(3px);transition:filter .45s ease}
+/* v420: the room behind a menu only dims (blurred, it was drawn anew each frame and the window came in by jerks) */
 /* v400: the book, its little spreads, the plates and the balloon go into the blur with the rest under a menu or a card (they live outside the shell and stayed sharp); their own transitions carry the filter both ways */
-html.vt:is(.vt-nv,.vt-menu) body>:is(.rk-board,.bk-board,.oc-ball-cv,.bkv-kite,.vt-full){filter:blur(3px)}
+html.vt.vt-nv body>:is(.rk-board,.bk-board,.oc-ball-cv,.bkv-kite,.vt-full){filter:blur(3px)}
 /* by day a cream board with the double green line, in the evening a green one with the plates' light at its rim */
 html.vt:not([data-vt="g"]) :is(.oc-chpick,.vt-bkch){--vt-pan:#FBF8F1;--vt-panb:#173A2B;--vt-panink:#173A2B;--vt-sep:rgba(23,58,43,.14)}
 html.vt:not([data-vt="g"]).vt .oc-chpick.oc-chpick::before,html.vt:not([data-vt="g"]) .vt-bkch.vt-bkch::before{color:#173A2B!important}
@@ -276,7 +276,6 @@ html.vt:not([data-vt="g"]) .oc-ncard{color:#173A2B}
 html.vt:not([data-vt="g"]) .oc-ncard .bk{background:#FBF8F1!important;}
 html.vt:not([data-vt="g"]) .oc-ncard h3,html.vt:not([data-vt="g"]) .oc-ncard .bk *{color:#173A2B!important}
 /* behind a menu everything goes soft, keys and lamps too; only the logo and the clock stay sharp */
-html.vt-menu #vtTop>*:not(.med),html.vt-menu #vtFrame .vt-lamp{filter:blur(3px);transition:filter .45s ease}
 html.vt-menu body>#vtTop{filter:none!important}
 /* the editor's buttons and tab: evening hover lit like the top keys */
 /* the name plaque in the dark-green variant on the cream mat: filled with the mat's colour */
@@ -519,7 +518,7 @@ html.vt body>:is(#vtTop,#vtFrame){transition:filter .45s ease}
 html.vt .vt-ledo{transition:opacity .4s cubic-bezier(.37,0,.63,1),filter .45s ease}
 html.vt body>.vt-curt{transition:width .9s cubic-bezier(.45,.05,.3,1),opacity .6s ease,filter .45s ease!important}
 html.vt.vt-nv body>:is(#vtTop,#vtFrame,.vt-ledo,.vt-ledbox){filter:blur(3px)}
-html.vt:is(.vt-nv,.vt-menu) body>.vt-curt:is(.l.l,.r.r){filter:blur(3px)!important}
+html.vt.vt-nv body>.vt-curt:is(.l.l,.r.r){filter:blur(3px)!important}
 /* v365: «скрыть» stands exactly under the middle of the «так ляжет» book; the page counter moves to its right */
 html.vt[data-vtm="write"] .vt-whide{left:var(--e-pcx)!important;translate:-50% 0}
 html.vt[data-vtm="write"] .vt-cap{left:calc(var(--e-pcx) + 64px)!important;translate:0 0!important}
@@ -563,10 +562,10 @@ html.vt body>.vt-curt.l.l{filter:blur(0px) drop-shadow(18px 10px 14px rgba(40,30
 html.vt body>.vt-curt.r.r{filter:blur(0px) drop-shadow(18px -10px 14px rgba(40,30,15,.52)) drop-shadow(5px -3px 4px rgba(40,30,15,.4))!important}
 html.vt[data-vt="g"] body>.vt-curt.l.l{filter:blur(0px) drop-shadow(18px 10px 14px rgba(0,0,0,.7)) drop-shadow(5px 3px 4px rgba(0,0,0,.55))!important}
 html.vt[data-vt="g"] body>.vt-curt.r.r{filter:blur(0px) drop-shadow(18px -10px 14px rgba(0,0,0,.7)) drop-shadow(5px -3px 4px rgba(0,0,0,.55))!important}
-html.vt:is(.vt-nv,.vt-menu) body>.vt-curt.l.l{filter:blur(3px) drop-shadow(18px 10px 14px rgba(40,30,15,.52)) drop-shadow(5px 3px 4px rgba(40,30,15,.4))!important}
-html.vt:is(.vt-nv,.vt-menu) body>.vt-curt.r.r{filter:blur(3px) drop-shadow(18px -10px 14px rgba(40,30,15,.52)) drop-shadow(5px -3px 4px rgba(40,30,15,.4))!important}
-html.vt[data-vt="g"]:is(.vt-nv,.vt-menu) body>.vt-curt.l.l{filter:blur(3px) drop-shadow(18px 10px 14px rgba(0,0,0,.7)) drop-shadow(5px 3px 4px rgba(0,0,0,.55))!important}
-html.vt[data-vt="g"]:is(.vt-nv,.vt-menu) body>.vt-curt.r.r{filter:blur(3px) drop-shadow(18px -10px 14px rgba(0,0,0,.7)) drop-shadow(5px -3px 4px rgba(0,0,0,.55))!important}
+html.vt.vt-nv body>.vt-curt.l.l{filter:blur(3px) drop-shadow(18px 10px 14px rgba(40,30,15,.52)) drop-shadow(5px 3px 4px rgba(40,30,15,.4))!important}
+html.vt.vt-nv body>.vt-curt.r.r{filter:blur(3px) drop-shadow(18px -10px 14px rgba(40,30,15,.52)) drop-shadow(5px -3px 4px rgba(40,30,15,.4))!important}
+html.vt[data-vt="g"].vt-nv body>.vt-curt.l.l{filter:blur(3px) drop-shadow(18px 10px 14px rgba(0,0,0,.7)) drop-shadow(5px 3px 4px rgba(0,0,0,.55))!important}
+html.vt[data-vt="g"].vt-nv body>.vt-curt.r.r{filter:blur(3px) drop-shadow(18px -10px 14px rgba(0,0,0,.7)) drop-shadow(5px -3px 4px rgba(0,0,0,.55))!important}
 /* menus: the ring sits inside, clear of the edge, like a real menu card, and the list never covers it (it is drawn in the frame's
    own border, outside the scrolling area); the heading stays put while the list scrolls, written in the sign's hand, with a firm rule */
 html.vt:not(#q1).vt :is(.oc-chpick.oc-chpick,.vt-bkch.vt-bkch,.bk-cmenu.bk-cmenu){border:9px solid transparent!important;background:var(--vt-pan,#173A2B)!important;padding:0 10px 14px!important;outline-offset:-5.5px;
@@ -832,8 +831,8 @@ html.vt:not(#q1) .rk-hy .hy-phx .k:hover svg{filter:drop-shadow(0 0 1px rgba(23,
 html.vt .vt-drape.vt-drape{z-index:2147483108;}
 html.vt[data-vt="g"] .vt-drape.vt-drape{}
 /* v389: behind a menu the curtains only soften — their shadows stay the same as without it (one weak shadow stood in for three) */
-html.vt:is(.vt-nv,.vt-menu,.vt-say):not(.vt-drape-go) .vt-drape.vt-drape{filter:blur(3px) drop-shadow(0 0 30px rgba(40,30,15,.55)) drop-shadow(0 0 10px rgba(40,30,15,.45)) drop-shadow(0 0 3px rgba(40,30,15,.35))}
-html.vt[data-vt="g"]:is(.vt-nv,.vt-menu,.vt-say):not(.vt-drape-go) .vt-drape.vt-drape{filter:blur(3px) drop-shadow(0 0 34px rgba(0,0,0,.78)) drop-shadow(0 0 11px rgba(0,0,0,.6)) drop-shadow(0 0 3px rgba(0,0,0,.45))}
+html.vt:is(.vt-nv,.vt-say):not(.vt-drape-go) .vt-drape.vt-drape{filter:blur(3px) drop-shadow(0 0 30px rgba(40,30,15,.55)) drop-shadow(0 0 10px rgba(40,30,15,.45)) drop-shadow(0 0 3px rgba(40,30,15,.35))}
+html.vt[data-vt="g"]:is(.vt-nv,.vt-say):not(.vt-drape-go) .vt-drape.vt-drape{filter:blur(3px) drop-shadow(0 0 34px rgba(0,0,0,.78)) drop-shadow(0 0 11px rgba(0,0,0,.6)) drop-shadow(0 0 3px rgba(0,0,0,.45))}
 html.vt.vt-drape-on .vt-lglow.vt-lglow{z-index:2147483104}
 /* v369: the keys of «Ещё» (the second thread) are solid in the evening whether resting, under the hand or on — they hang over the
    spread of «Рукопись», and a see-through key showed the white page through it; their words keep a soft dark edge so that

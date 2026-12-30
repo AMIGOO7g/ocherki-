@@ -2703,6 +2703,7 @@
   /* v332: the hero's composition — its page (light A / dark C) and side (left L / right R) */
   function heroIdOf(sp){const v=String([sp?.left,sp?.right].find(p=>p?.p01Variant)?.p01Variant||'C');return (v==='A'?'hero-light':'hero-dark')+(sp?.p01Mirror?'-r':'');}
   function heroWant(id){return (/^hero-light/.test(id)?'A':'C')+(/-r$/.test(id)?'R':'L');}
+  const markOf={book:null,m:null};
   window.__ocherkiBook={
     ready:()=>quietAssemble()?bookSpreads.length:0,
     // the book as it is laid out now, without laying it out (0 when it is not up to date)
@@ -2722,6 +2723,15 @@
     structure:()=>structure,
     // v416: the first spread a section's pages lie on (-1: none) — the draft finds its place by section where it has no words to find
     secSpread:id=>bookSpreads.findIndex(sp=>sp?.left?.sectionId===id||sp?.right?.sectionId===id),
+    /* v420: what lies on each spread, by number and not by words: the letters of the chapter it carries (counted from the chapter's start), its
+       photographs, its documents, its sections. A composition only decides where these stand; the numbers stay — the draft finds its place by them */
+    marks(){if(markOf.book===bookSpreads)return markOf.m;const L=new Map(),lets=(src,at)=>{let c=L.get(src);if(!c)L.set(src,c=new Map());if(!c.has(at))c.set(at,String(src.text||'').slice(0,at).replace(/\u2063[^\u2063]*(\u2063|$)/g,'').replace(/[^\p{L}\p{N}]+/gu,'').length);return c.get(at);};
+      const m=bookSpreads.map(sp=>{const o={part:/SPREAD-PART/.test(sp?.master||'')?sp.sectionId:'',secs:[],text:[],ph:[],docs:[]};
+        for(const pg of [sp?.left,sp?.right]){if(!pg)continue;if(pg.sectionId&&!o.secs.includes(pg.sectionId))o.secs.push(pg.sectionId);const src=pg.source,rg=pg.sourceRange;
+          if(rg&&pg.sectionId&&src&&typeof src.text==='string')o.text.push({sid:pg.sectionId,a:lets(src,rg.start),b:lets(src,rg.end),ep:!!pg.episodeOpening});
+          if(pg.type==='document'||pg.layout==='document-letter')o.docs.push({uid:String(src?.uid||src?.id||''),ph:String(src?.photos?.[0]?.id||'')});
+          else [pg.photoIndex,...(pg.photoIndices||[])].forEach(i=>{const id=Number.isInteger(i)&&src?.photos?.[i]?.id;if(id&&!o.ph.includes(String(id)))o.ph.push(String(id));});}
+        return o;});markOf.book=bookSpreads;markOf.m=m;return m;},
     // v286: how a chapter ends — its last two pages as the chapter laid out alone gives them (the ribbon «глава дописана» reads how full
     // the last page is: a few lines spilled onto a new page, or its two columns unequal)
     chapterEnd(id){const sec=(structure?.sections||[]).find(x=>x.id===id);if(!sec||sec.type!=='chapter')return null;let sps=null;try{sps=localSpreads(sec);}catch(_){sps=null;}if(!sps)return null;

@@ -99,7 +99,7 @@
     if(!on){if(wrap.dataset.vt){['top','height','width'].forEach(k=>wrap.style.removeProperty(k));delete wrap.dataset.vt;}}
     else{const sr=st.getBoundingClientRect();/* v382: measured where the stage stands, not where its entry movement carries it (the sheet was re-placed at every frame of its rise: it «looked for its place» in steps) */const ty=parseFloat(String(getComputedStyle(st).translate||'').split(' ')[1])||0;const g=sheetBox(),h=g.h,w=g.w;const tp=Math.round((g.t-(sr.top-ty))*.4);const k=tp+','+h+','+w;if(wrap.dataset.vt!==k){wrap.dataset.vt=k;wrap.style.setProperty('top',tp+'px','important');wrap.style.setProperty('height',h+'px','important');wrap.style.setProperty('width',w+'px','important');}}
     let d;try{d=f.contentDocument;}catch(_){return;}if(!d||!d.head)return;
-    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20261231-v419';d.head.appendChild(l);}
+    if(!d.querySelector('link[href*="vitrine-sheet.css"]')){const l=d.createElement('link');l.rel='stylesheet';l.href='app/vitrine/vitrine-sheet.css?v=20270101-v420';d.head.appendChild(l);}
     d.documentElement.classList.toggle('vtf',true);
     // the microphone and the letters' size lie on the sheet itself, beside the camera
     {const pp=d.querySelector('#activeSheet>.paper');if(pp&&!pp.querySelector(':scope>.vt-tl')){
@@ -216,9 +216,9 @@
   const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function bkchShow(on){if(!on){if(bkch.classList.contains('on')){bkch.classList.remove('on');bkch._closedAt=performance.now();}return;}
     const d=window.OC_NAV?.()||window.OCHERKI_DESKBOOK,L=d?.chapters?.()||[];if(!L.length)return;const c=d.cur();let here=-1;L.forEach((x,q)=>{if(x.i<=c)here=q;});
-    bkch.innerHTML=L.map((x,q)=>`<div class="cp-row ch${q===here?' cur':''}"><button type="button" class="cp-go" data-bi="${x.i}">${escH(x.word)}${x.name?' · '+escH(x.name):''}</button></div>`).join('')+
+    bkch.innerHTML=L.map((x,q)=>`<div class="cp-row ch${x.front?' fr':''}${q===here?' cur':''}"><button type="button" class="cp-go" data-bi="${x.i}">${escH(x.word)}${x.name?' · '+escH(x.name):''}</button></div>`).join('')+
       /* v418: in the draft — the book's sheets not written yet, to be taken into it */(()=>{const A=d.addable?.()||[];return A.length?`<div class="cp-sub">Можно добавить в книгу</div>`+A.map(a=>`<div class="cp-row add"><button type="button" class="cp-go" data-add="${escH(a.sid)}">${escH(a.title)}${a.ph?`<small>${escH(a.ph)}</small>`:''}</button></div>`).join(''):'';})();
-    bkch.classList.add('on');let i=0;bkch.querySelectorAll('.cp-row').forEach(r=>{try{r.animate([{opacity:0,translate:'0px -8px'},{opacity:1,translate:'0px 0px'}],{duration:380,delay:Math.min(i++,16)*38,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'});}catch(_){}});}
+    bkch.classList.add('on');/* v420: its words come with the window itself */}
   function bkchToggle(){if(bkch.classList.contains('on'))return bkchShow(false);if(bkch._closedAt&&performance.now()-bkch._closedAt<600)return;bkchShow(true);}
   bkch.addEventListener('click',e=>{{const a=e.target.closest('.cp-go[data-add]');if(a){e.stopPropagation();bkchShow(false);window.OC_NAV?.()?.add?.(a.dataset.add);return;}}const g=e.target.closest('.cp-go[data-bi]');if(!g)return;e.stopPropagation();bkchShow(false);(window.OC_NAV?.()||window.OCHERKI_DESKBOOK)?.turnTo?.(+g.dataset.bi);});
   addEventListener('pointerdown',e=>{if(bkch.classList.contains('on')&&!e.target.closest?.('.vt-bkch,#vtTop .tag[data-t="chapters"]'))bkchShow(false);},true);

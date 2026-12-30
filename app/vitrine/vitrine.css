@@ -55,6 +55,8 @@ html.vt[data-vt="g"] #vtFrame .win .mo{opacity:.45}
 html.vt[data-vt="g"] #vtFrame .vt-lamp .on,html.vt[data-vt="g"] #vtFrame .vt-lamp .halo{opacity:1}
 /* Г: the lamps are the light; the window's light and panes go */
 #vtFrame .win{transition:opacity .8s var(--vt-ease)}
+/* v420: over the draft the window's shade is lighter — one writes on that sheet (its right page stood grey) */
+html:where(.dk-on:not(.dk-move)) #vtFrame .win{opacity:.09}/* once the draft stands: the light and the slide do not go at once */
 html.vt[data-vt="g"] #vtFrame .win{opacity:0}
 #vtFrame .hole{position:absolute;left:60px;right:60px;top:60px;bottom:96px;border-radius:30px;box-shadow:0 0 0 4000px var(--vt-mat),inset 0 14px 24px var(--vt-msh1),inset 0 3px 6px var(--vt-msh2),inset 0 0 60px var(--vt-msh3),inset 0 0 14px var(--vt-msh2);transition:box-shadow .8s var(--vt-ease)}
 /* the mat lies over the inside: its shadow falls on it, deeper under the top edge */
@@ -648,12 +650,12 @@ html.vt[data-vtm] .oc-chpick.oc-chpick,html.vt .vt-bkch.vt-bkch{border:0!importa
   box-shadow:inset 0 0 0 6px #173A2B,inset 0 0 0 7.5px rgba(244,240,231,.85),inset 0 0 0 10px #173A2B,inset 0 0 0 10.8px rgba(244,240,231,.45),0 18px 40px rgba(10,20,14,.35),0 2px 6px rgba(10,20,14,.18)!important;transition:clip-path .55s cubic-bezier(.4,0,.2,1),opacity .25s ease,visibility 0s,box-shadow .8s!important}
 html.vt[data-vt="g"][data-vtm] .oc-chpick.oc-chpick,html.vt[data-vt="g"] .vt-bkch.vt-bkch{
   box-shadow:inset 0 0 0 6px #173A2B,inset 0 0 0 7.5px rgba(244,240,231,.85),inset 0 0 0 10px #173A2B,inset 0 0 0 10.8px rgba(244,240,231,.45),0 0 0 1px rgba(246,252,240,.75),0 0 6px 1px rgba(236,250,232,.45),0 0 22px 3px rgba(200,236,208,.18),0 18px 40px rgba(0,0,0,.45)!important}
-html.vt[data-vtm] .oc-chpick.oc-chpick::before,html.vt .vt-bkch.vt-bkch::before,html.vt .vt-bkch .cp-sub{text-align:center;font:500 14px/1 VtPlayfair,'PT Serif',serif!important;letter-spacing:.32em!important;text-indent:.32em;text-transform:uppercase;opacity:1!important;color:#F4F0E7!important;border-bottom:0!important;
+html.vt[data-vtm] .oc-chpick.oc-chpick::before,html.vt .vt-bkch.vt-bkch::before{text-align:center;font:500 14px/1 VtPlayfair,'PT Serif',serif!important;letter-spacing:.32em!important;text-indent:.32em;text-transform:uppercase;opacity:1!important;color:#F4F0E7!important;border-bottom:0!important;
   padding:4px 16px 18px!important;margin:0 5px 6px!important;background:linear-gradient(#F4F0E7,#F4F0E7) 50% 100%/44px 1px no-repeat}
 html.vt :is(.oc-chpick,.vt-bkch) .cp-row{justify-content:center!important;text-align:center}
 html.vt :is(.oc-chpick,.vt-bkch) .cp-go{text-align:center!important;justify-content:center!important;flex:1}
 html.vt :is(.oc-chpick,.vt-bkch) .cp-sp{display:none!important}
-/* v418: «Можно добавить в книгу» — the heading as the list's own, each sheet with its sample's first words under it */html.vt .vt-bkch .cp-sub{margin-top:18px!important}html.vt .vt-bkch .cp-row.add .cp-go{flex-direction:column}html.vt .vt-bkch .cp-go small{display:block;margin-top:3px;font-size:13px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+/* v418: «Можно добавить в книгу» — the heading as the list's own, each sheet with its sample's first words under it */html.vt .vt-bkch .cp-sub{flex:none;margin:20px 5px 6px;padding:0 16px 14px;text-align:center;font:500 27px/1.1 'CormorantCy',Georgia,serif;color:var(--vt-panink);background:linear-gradient(var(--vt-panink),var(--vt-panink)) 50% 100%/44px 1px no-repeat}html.vt .vt-bkch .cp-row{flex:none}html.vt .vt-bkch .cp-row.add{min-height:64px}html.vt .vt-bkch .cp-row.add .cp-go{flex-direction:column;align-items:center;opacity:.55;transition:opacity .35s ease}html.vt .vt-bkch .cp-row.add:hover .cp-go{opacity:1}html.vt .vt-bkch .cp-go small{display:block;margin-top:3px;font-size:13px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
 html.vt :is(.oc-chpick,.vt-bkch) .cp-row .cp-fold{position:absolute!important;left:10px}
 html.vt :is(.oc-chpick,.vt-bkch) .cp-row{position:relative}
 html.vt :is(.oc-chpick,.vt-bkch) .cp-row.ep .cp-go::before{display:none!important}

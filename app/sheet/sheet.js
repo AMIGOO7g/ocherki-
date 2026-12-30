@@ -462,8 +462,9 @@ function mergePartsV314(){
     else{sections.splice(i,1);sections.splice(j-1,0,a);if(activeSection===i)activeSection=j-1;else if(activeSection>i&&activeSection<=j-1)activeSection--;}}
   if(activeSection>=sections.length)activeSection=sections.length-1;
   for(let i=sections.length-2;i>=0;i--){const a=sections[i],b=sections[i+1];if(a?.type!=='part'||b?.type!=='part')continue;
-  const pa=a.pages?.[0]||{},pb=b.pages?.[0]||{};const keep=(pb.photos||[]).length>=(pa.photos||[]).length?b:a,drop=keep===a?b:a;const pk=keep.pages[0],pd=drop.pages[0]||{};
-  if(!(pk.photos||[]).length&&(pd.photos||[]).length)pk.photos=pd.photos;if(String(pd.text||'').trim().length>String(pk.text||'').trim().length&&!pd.sample){pk.text=pd.text;pk.sample=false;pk.userEdited=true;}
+  /* v420: only an empty part, or one with the same sign, is a double; the later one (the one the book prints) keeps its words */const sg=x=>x.sample?'':String(x.text||'').split(/\n{2,}/)[0].trim(),has=x=>!x.sample&&String(x.text||'').trim();
+  const pa=a.pages?.[0]||{},pb=b.pages?.[0]||{};if(has(pa)&&has(pb)&&sg(pa)!==sg(pb))continue;const keep=(pb.photos||[]).length>=(pa.photos||[]).length?b:a,drop=keep===a?b:a;const pk=keep.pages[0],pd=drop.pages[0]||{};
+  if(!(pk.photos||[]).length&&(pd.photos||[]).length)pk.photos=pd.photos;if(!has(pk)&&has(pd)||has(pk)&&has(pd)&&keep===a){pk.text=pd.text;pk.sample=false;pk.userEdited=true;}
   if(keep.included===false&&drop.included!==false)keep.included=true;const di=sections.indexOf(drop);sections.splice(di,1);if(activeSection>di)activeSection--;if(activeSection>=sections.length)activeSection=sections.length-1;}}
 function tidyFrontV313(){const NAMES={about:'Об этой книге',intro:'Вступление',author:'От автора',thanks:'Благодарности',dedication:'Посвящение',epigraph:'Эпиграф',afterword:'Послесловие'};
   for(const sec of sections){const n=NAMES[sec?.id];if(!n)continue;sec.title=n;(sec.pages||[]).forEach(pg=>{if(pg)pg.title=n;});}}

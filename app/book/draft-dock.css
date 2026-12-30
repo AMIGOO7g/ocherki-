@@ -1,7 +1,7 @@
 /* v408 — «Черновик» и «Дизайн» в «Листаю» (app/book/draft-dock.js) */
-/* язычки у штор — тот же язычок (и той же величины: 208 px в высоту, как «так ляжет в книге», хотя слово короче), что «так ляжет в книге» у редактора (его правила в vt-desk.css): слова по центру, стрелка снаружи,
+/* язычки у штор — тот же язычок (v420: оба короче и одинаковые — 152 px), что «так ляжет в книге» у редактора (его правила в vt-desk.css): слова по центру, стрелка снаружи,
    при наведении светится весь — ободок, слова и стрелка. «Черновик» у левой шторы, «Дизайн» у правой; показываются, пока книга открыта */
-html.vt[data-vtm="book"] .vt-wtab.dk{top:50%;min-height:208px;padding:20px 16px;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s cubic-bezier(.37,0,.63,1),visibility 0s .45s,background-color .45s ease,color .45s ease}
+html.vt[data-vtm="book"] .vt-wtab.dk{top:50%;min-height:152px;height:152px;padding:14px 16px;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s cubic-bezier(.37,0,.63,1),visibility 0s .45s,background-color .45s ease,color .45s ease}
 /* v410: все язычки стоят, пока книга открыта; тот, где вы сейчас, горит (тёмно-зелёный внутри, днём — как активный ключ, ночью — неоновый ободок),
    остальные приглушены и чуть ушли за штору; под рукой выходят и светятся. Сменяются плавно */
 html.vt[data-vtm="book"] .vt-wtab.dk.on{opacity:.55;visibility:visible;pointer-events:auto;transition:opacity .45s cubic-bezier(.37,0,.63,1),translate .45s cubic-bezier(.37,0,.63,1),top .45s cubic-bezier(.37,0,.63,1),visibility 0s,background-color .45s ease,color .45s ease,box-shadow .45s ease}
@@ -42,7 +42,7 @@ html.vt[data-vt="g"] .bk-addbar>button{border-color:rgba(239,232,217,.6);color:#
 .bk-addbar>button.on{cursor:default;background:#F7F3EB!important;border-color:#173A2B!important;box-shadow:0 0 0 2px #173A2B!important;color:#173A2B!important}
 html.vt[data-vt="g"] .bk-addbar>button.on{background:rgba(8,22,14,.72)!important;box-shadow:0 0 0 1px rgba(225,255,238,.95),0 0 12px rgba(170,255,210,.55),0 0 26px rgba(120,230,180,.28)!important;color:#FFFDF6!important}
 /* what would not go into the book where the caret stands: quiet, does not press */
-.bk-addbar>button.off{opacity:.22;pointer-events:none;translate:0 6px}
+.bk-addbar>button.off{opacity:.38;pointer-events:none;translate:0 6px}
 .bk-addbar.narrow{gap:6px}
 .bk-addbar.narrow>button{padding:0 11px;font-size:11px;letter-spacing:.08em}
 html:is(.dk-on,.dk-move) .bk-board .bk-addbar{visibility:visible}

@@ -29,7 +29,8 @@
   // flag, so a sheet that ends mid-sentence and resumes in lower case is
   // treated the same way.
   const isContinuation = (previous, current, page) => page?.continuation === true || Boolean(page?.continuationOf)
-    || (Boolean(previous && current) && !/[.!?…»”"]\s*$/u.test(previous) && /^\s*[\p{Ll},;:)—–-]/u.test(current));
+    /* v420: a sheet begun as an episode opens it even when its text starts in lower case after a line without a full stop */
+    || (page?.isEpisodeStart !== true && Boolean(previous && current) && !/[.!?…»”"]\s*$/u.test(previous) && /^\s*[\p{Ll},;:)—–-]/u.test(current));
   const continuationJoin = (previous, current, page) => {
     if (!previous || !current || /\s$/u.test(previous) || /^\s/u.test(current) || /^[,.;:!?…»”)]/u.test(current)) return '';
     return isContinuation(previous, current, page) ? String(page?.continuationJoin ?? ' ') : '\n\n';

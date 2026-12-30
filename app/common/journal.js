@@ -40,7 +40,7 @@
         try{navigator.clipboard.writeText(t).then(ok,()=>fallback(t,ok));}catch(_){fallback(t,ok);}}else if(a==='clear'){rows.length=0;errN=slowN=gapN=0;dirty=true;paint();}else if(a==='hide')show(false);};
     paint();}
   const fallback=(t,ok)=>{try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok();}catch(_){}};
-  let pT=0;function paint(){if(!el)return;if(pT)return;pT=setTimeout(()=>{pT=0;headEl.innerHTML='журнал <b class="'+(errN?'e':'')+'">'+errN+' ош</b> · '+slowN+' долг · '+gapN+' рывк'+(mem()?' · '+mem()+' МБ':'');
+  let pT=0;function paint(){if(!el)return;if(pT)return;pT=setTimeout(()=>{pT=0;/* v420: a service plate — unseen while there are no errors */el.style.display=errN||open?'':'none';headEl.innerHTML='журнал <b class="'+(errN?'e':'')+'">'+errN+' ош</b> · '+slowN+' долг · '+gapN+' рывк'+(mem()?' · '+mem()+' МБ':'');
       if(open&&dirty){dirty=false;listEl.innerHTML=rows.slice(-80).map(r=>'<div class="l'+r.l+'"><i>'+tm(r.t).slice(0,8)+'</i> <u>'+r.at+'</u> <b>'+r.k+'</b> '+r.w.replace(/[<&>]/g,'')+(r.n>1?' ×'+r.n:'')+'</div>').join('');listEl.scrollTop=listEl.scrollHeight;}},250);}
   function show(v){open=!!v;if(el){el.classList.toggle('on',open);dirty=true;paint();}}
   const go=()=>{if(document.body)build();else setTimeout(go,100);};go();setInterval(paint,5000);

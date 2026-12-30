@@ -46,7 +46,7 @@ body.book #hint{bottom:18px}
 html.night .shd{box-shadow:0 calc(3px*var(--k,1)) calc(6px*var(--k,1)) rgba(0,0,0,.45),0 calc(26px*var(--k,1)) calc(40px*var(--k,1)) calc(-6px*var(--k,1)) rgba(0,0,0,.6),0 calc(60px*var(--k,1)) calc(80px*var(--k,1)) calc(-30px*var(--k,1)) rgba(0,0,0,.45)}
 /* окно текста: левая страница с 70, правая с 1091 (поля 70 снаружи, 91 у корешка); колонка = страница */
 #win{position:absolute;left:70px;top:56px;width:calc(2*var(--pw) - 140px);height:874px;overflow:clip;z-index:2}
-.fl{position:relative;height:874px;width:calc(var(--pw) - 161px);outline:none;transform:translateX(0);font:400 13.5px/1.6 'PTSerifCy',Georgia,serif;color:#181714;caret-color:var(--green)}
+.fl{position:relative;height:874px;width:calc(var(--pw) - 161px);outline:none;transform:translateX(0);font:400 17px/1.6 'PTSerifCy',Georgia,serif;color:#181714;caret-color:var(--green)}
 /* каждая глава — свой кусок страниц: пересчитывается только та, где пишут */
 .fl .ck{position:absolute;top:0;left:0;height:874px;width:calc(var(--pw) - 161px);column-width:calc(var(--pw) - 161px);column-gap:182px;column-fill:auto}
 .fl p{margin:0 0 14px;text-align:justify;hyphens:auto}
@@ -58,13 +58,15 @@ html.night .shd{box-shadow:0 calc(3px*var(--k,1)) calc(6px*var(--k,1)) rgba(0,0,
 /* v419: the start of a chapter as the book has it — «Глава N» small above, the name large in the middle, the first episode's name under it as the chapter's subtitle */
 .fl h2{font:600 34px/1.15 'CormorantCy',Georgia,serif;letter-spacing:.06em;text-transform:uppercase;margin:46px 0 10px;text-align:center;break-after:avoid;clear:both}
 /* v417: the number is written on the heading (a counter began anew on the turning leaf's copy: «Глава 1» on chapter 2, then «Глава 2») */.fl .ck:not(.part)>h2[data-n]::before{content:'Глава ' attr(data-n);display:block;font:500 13px/1.4 'CormorantCy',Georgia,serif;letter-spacing:.24em;color:#8a8378;margin-bottom:10px}
-.fl h2:empty::after{content:'Название главы';color:#bdb6a8}
+.fl h2:empty::after{content:'Заголовок';color:#bdb6a8}
 .fl h3.ep{font:600 30px/1.2 'CormorantCy',Georgia,serif;text-align:center;margin:34px 0 6px;break-after:avoid;clear:both}
-.fl .ck>h2+h3.ep{font:italic 400 19px/1.35 'CormorantCy',Georgia,serif;color:#5b554c;margin:0 0 26px}
+.fl .ck>h2+h3.ep{font:italic 400 22px/1.35 'CormorantCy',Georgia,serif;color:#5b554c;margin:0 0 26px}
 .fl .ck>h3.ep:not(h2+h3){break-before:column}
-.fl h3.ep:empty::before{content:'Название эпизода';color:#bdb6a8}
+/* v420: an episode says it is one — «Эпизод» small above its name (a chapter's own subtitle, under the chapter's name, has no such word) */
+.fl .ck>h3.ep:not(h2+h3)::before{content:'Эпизод';display:block;font:500 13px/1.4 'CormorantCy',Georgia,serif;letter-spacing:.24em;text-transform:uppercase;color:#8a8378;margin-bottom:8px}
+.fl h3.ep:empty::after{content:'Заголовок';color:#bdb6a8}.fl .ck>h2+h3.ep:empty::after{content:'Подзаголовок'}
 .fl p.epl{font:24px/1.3 'SignThatS','CormorantCy',serif;text-align:center;color:#4a4540;margin:0 0 26px;break-after:avoid}
-.fl p.epl:empty::before{content:'строка прописью: год, место';color:#bdb6a8}
+.fl p.epl:empty::before{content:'подзаголовок от руки: год, место';color:#bdb6a8}
 /* пояснение к слову */
 .fl .fn{border-bottom:1.5px dotted #6d665b;cursor:pointer}
 .fl .fn::after{content:'*';font-size:.75em;vertical-align:super;color:#6d665b}
@@ -83,8 +85,8 @@ html.night .shd{box-shadow:0 calc(3px*var(--k,1)) calc(6px*var(--k,1)) rgba(0,0,
 .fl figure.doc .dt{margin-top:10px;font-style:italic;white-space:pre-wrap;outline:none;cursor:text}
 .fl figure.doc .noscan{font-size:12.5px;color:#9a9284;margin-bottom:6px}
 /* герой: портрет и три строки под ним */
-.fl figure.hero{float:none;max-width:none;margin:14px 0 20px;text-align:center;clear:both}
-.fl figure.hero img{max-height:340px;margin:0 auto}
+/* v420: a hero stands alone in the middle of his own sheet, the text goes on after it */.fl figure.hero{float:none;max-width:none;margin:0;height:872px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;clear:both;break-before:column;break-after:column}
+.fl figure.hero img{max-height:560px;margin:0 auto}
 .fl figure.hero .hn{font:30px/1.2 'SignThatS','CormorantCy',serif;margin-top:12px;outline:none;cursor:text}
 .fl figure.hero .hy{font:13px/1.4 'PTSerifCy',Georgia,serif;letter-spacing:.2em;margin-top:6px;outline:none;cursor:text}
 .fl figure.hero .hr{font:italic 17px/1.3 'CormorantCy',Georgia,serif;color:#6d665b;margin-top:6px;outline:none;cursor:text}
@@ -109,6 +111,8 @@ html.night .shd{box-shadow:0 calc(3px*var(--k,1)) calc(6px*var(--k,1)) rgba(0,0,
 .fl .fm .fp{margin:0 auto 30px;max-width:520px}.fl .fm .fp img{display:block;margin:0 auto;max-width:520px;max-height:330px;object-fit:contain;filter:grayscale(1)}
 html.c0 :is(.pg.l,#fr,#gut){opacity:0}:is(.pg.l,#fr,#gut){transition:opacity .35s cubic-bezier(.37,0,.63,1)}/* v413: the closed cover has no fold beside it */
 .fl .ck.part{columns:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+/* v420: of two parts in a row the book prints the second: the first stands pale and says so */.fl .part.lost>div{opacity:.4}.fl .part .lostn{display:none}.fl .part.lost .lostn{display:block;opacity:1;font:500 15px/1.5 Manrope,system-ui,sans-serif;color:#2e2e2c;margin-top:26px;max-width:440px;cursor:default}
+.fl .part.lost .lostn button{display:block;margin:14px auto 0;font:600 14px/1 Manrope,system-ui,sans-serif;padding:12px 22px;border-radius:20px;border:1.5px solid #173A2B;background:transparent;color:#173A2B;cursor:pointer}
 .fl .part>div{outline:none;min-width:200px;cursor:text}
 .fl .part .pk{font:15px/1.3 'PTSerifCy',Georgia,serif;letter-spacing:.3em;text-transform:uppercase;color:#6d665b}
 .fl .part .pb{font:600 110px/1 'CormorantCy',Georgia,serif}
@@ -226,7 +230,7 @@ addEventListener('resize',fit);
 
 // ——— страницы черновика
 /* v417: a block's first page is where relayout put it (measured, a sheet of the book's own pages read one page early) */const pg0=e=>Number.isFinite(e._at)?e._at:pageOf(e);
-function pageOf(el){const q=(el.getClientRects?.()[0])||el.getBoundingClientRect();return Math.max(0,Math.floor(((q.left-win.getBoundingClientRect().left)/scale+cur*2*STRIDE)/STRIDE));}
+function pageOf(el){return absPage((el.getClientRects?.()[0])||el.getBoundingClientRect());}
 const cks=()=>[...flow.querySelectorAll(':scope>.ck:not(.hid)')];
 function pagesOf(ck){if(ck.classList.contains('part')||ck.classList.contains('fm'))return 1;const o=ck.getBoundingClientRect().left;let n=1;const last=ck.lastElementChild;
   [last,last?.previousElementSibling].forEach(e=>{if(!e)return;const rs=e.getClientRects();if(!rs.length)return;n=Math.max(n,Math.floor(((rs[rs.length-1].right-o)/scale-1)/STRIDE)+1);});
@@ -234,8 +238,8 @@ function pagesOf(ck){if(ck.classList.contains('part')||ck.classList.contains('fm
 const PART_ORD=['первая','вторая','третья','четвёртая','пятая','шестая','седьмая','восьмая','девятая','десятая'];
 let total=1;function relayout(){let acc=0,ch=0,pt=0;cks().forEach(ck=>{
   /* v417: each chapter its number, each part its own «Часть вторая…» (every empty part said «Часть первая») */
-  if(ck.classList.contains('part')){const k=ck.querySelector('.pk'),w='Часть '+(PART_ORD[pt]||String(pt+1));pt++;if(k&&k.dataset.ph!==w)k.dataset.ph=w;}
-  else if(!ck.classList.contains('fm')){const h=ck.querySelector(':scope>h2');if(h){ch++;if(h.dataset.n!==String(ch))h.dataset.n=ch;}}if(ck.classList.contains('fm')){if(!ck.classList.contains('side'))acc=Math.max(acc,ck.classList.contains('cover')?1:3);else if(ck.dataset.head)acc|=1;/* v418: the book sets each of its front sheets on a right page */}else acc+=acc&1;ck._at=acc;ck.style.left=acc*STRIDE+'px';ck._n=pagesOf(ck);acc+=ck._n;});total=Math.max(1,acc);}
+  if(ck.classList.contains('part')){const nx=ck.nextElementSibling,lost=!!nx&&nx.matches('.part');if(ck.classList.contains('lost')!==lost)ck.classList.toggle('lost',lost);const k=ck.querySelector('.pk'),w='Часть '+(PART_ORD[pt]||String(pt+1));if(!lost)pt++;if(k&&k.dataset.ph!==w)k.dataset.ph=w;}
+  else if(!ck.classList.contains('fm')){const h=ck.querySelector(':scope>h2');if(h){ch++;if(h.dataset.n!==String(ch))h.dataset.n=ch;}}if(ck.classList.contains('fm')){if(!ck.classList.contains('side'))acc=Math.max(acc,ck.classList.contains('cover')?1:3);/* v420: the front sheets go two on a spread */}else acc+=acc&1;ck._at=acc;ck.style.left=acc*STRIDE+'px';ck._n=pagesOf(ck);acc+=ck._n;});total=Math.max(1,acc);}
 let relT=0;function relayoutSoon(){cancelAnimationFrame(relT);relT=requestAnimationFrame(relayout);}
 function pageCount(){return total;}
 const ckOf=n=>{let e=n&&(n.nodeType===1?n:n.parentElement);return e?.closest?.('.ck')||null;};
@@ -280,27 +284,49 @@ $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('bookPreviewPrev'
 addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const d={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();if(flipping)return;if(mode==='write')turnTo(cur+d,tell);else turn(d);},true);
 
 // ——— курсор ушёл за разворот: книга перелистывается сама
-/* v419: the blocks by which the draft and the book find each other */
-const syncBlocks=()=>[...flow.querySelectorAll(':scope>.ck:not(.hid)>p:not(.epl),:scope>.ck:not(.hid)>h3.ep,:scope>.fm:not(.hid) .gt:not(.auto),:scope>.fm:not(.hid) [data-fi],:scope>.part [contenteditable]')].filter(e=>e.getClientRects().length);
-const syncKey=e=>{let t=textKey(e.textContent);if(e.matches('h3.ep'))t=t.replace(/^эпизод\s+\d+\s*/u,'');return t.slice(0,40);};
+/* v420: the draft and the book find each other by number: a letter counted from its chapter's start, a photograph's own id, a sheet's own id —
+   not by the words (repeated lines and changed words sent them astray) */
+const lets=s=>String(s||'').replace(/[^\p{L}\p{N}]+/gu,'').length;
+const chText=ck=>[...ck.querySelectorAll(':scope>p:not(.epl)')];
+/* a block begins right on its page's edge: a pixel more, or the rounding reads it a page early */
+const absPage=q=>Math.max(0,Math.floor(((q.left-win.getBoundingClientRect().left)/scale+cur*2*STRIDE+1)/STRIDE));
+function letterRange(p,k){const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n,c=0;while((n=w.nextNode())){const L=lets(n.data);if(c+L>k){let i=0;for(;i<n.data.length;i++){if(/[\p{L}\p{N}]/u.test(n.data[i])){if(c===k)break;c++;}}const r=document.createRange();r.setStart(n,i);r.setEnd(n,Math.min(n.data.length,i+1));return r;}c+=L;}return null;}
+const pageOfLetter=(p,k)=>{const q=letterRange(p,k)?.getClientRects()[0];return q?absPage(q):pageOf(p);};
+function markOf(b,inP=0){const ck=ckOf(b);if(!ck)return null;if(ck.matches('.fm')||ck.matches('.part'))return {sid:ck.dataset.sid||'',front:ck.matches('.cover')?'cover':ck.matches('.title')?'title':''};
+  const m={sid:ck.dataset.sid||'',off:0},f=b.closest?.('figure')||(b.matches('.row')?b.querySelector('figure'):null);let c=0;for(const p of chText(ck)){if(p===b||p.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_PRECEDING)break;c+=lets(p.textContent);}
+  m.off=c+inP;if(inP>0)m.after=true;/* the caret stands after a letter: the book looks for that letter (at an episode's end it opened the next one) */if(f){if(f.dataset.uid)m.doc=f.dataset.uid;if(f.dataset.id)m.ph=f.dataset.id;}else if(b.matches('h2')||b.previousElementSibling?.matches('h2'))m.head=true;else if(b.matches('h3.ep,p.epl'))m.ep=true;return m;}
+/* where one stands: the caret when it is on the open spread, else what begins on it, else the letter its text goes on from */
+function markHere(byCaret=true){relayout();const on=q=>q>=2*cur&&q<=2*cur+1;if(byCaret&&!(savedRange&&savedRange.startContainer===setBy[0]&&savedRange.startOffset===setBy[1])){const p=caretPage(),b=blockAtCaret();if(p!=null&&on(p)&&b){let k=0;if(b.tagName==='P'&&!b.classList.contains('epl')&&savedRange&&b.contains(savedRange.startContainer)){const r=document.createRange();r.setStart(b,0);r.setEnd(savedRange.startContainer,savedRange.startOffset);k=lets(r.toString());}return markOf(b,k);}}
+  const all=cks().flatMap(ck=>ck.matches('.fm,.part')?[ck]:[...ck.children]).filter(e=>e.getClientRects().length);const st=all.find(e=>on(e.matches('.ck')?pg0(e):pageOf(e)));if(st)return markOf(st);
+  let last=null;for(const e of all){if((e.matches('.ck')?pg0(e):pageOf(e))<2*cur)last=e;}if(!last)return null;if(last.tagName!=='P')return markOf(last);
+  let lo=0,hi=lets(last.textContent)-1;while(lo<hi){const m=(lo+hi)>>1;if(pageOfLetter(last,m)>=2*cur)hi=m;else lo=m+1;}return markOf(last,lo);}
+function goMark(m,exact){if(!m)return false;relayout();let el=null,k=0;
+  if(m.front)el=flow.querySelector('.fm.'+m.front);
+  if(!el){const ck=m.sid&&[...flow.querySelectorAll(':scope>.ck[data-sid]:not(.hid)')].find(c=>c.dataset.sid===m.sid);if(!ck)return false;if(ck.matches('.fm,.part')||m.head)el=ck.matches('.fm,.part')?ck:ck.firstElementChild;
+    else{const f=(m.ph||m.doc)&&[...ck.querySelectorAll('figure')].find(x=>m.doc&&x.dataset.uid===m.doc||m.ph&&x.dataset.id===m.ph);if(f)el=f;
+      else if(!Number.isFinite(m.off))el=ck.firstElementChild;else{let c=0;const L=chText(ck);for(const p of L){const n=lets(p.textContent);if(m.off<c+n||(exact&&m.off===c+n)){el=p;k=m.off-c;break;}c+=n;}if(!el)el=L.at(-1)||ck.firstElementChild;}}}
+  const pg=el.matches('.ck')?pg0(el):el.tagName==='P'&&k>0?pageOfLetter(el,Math.min(k,lets(el.textContent)-1)):pageOf(el);showWrite(pg>>1);
+  if(exact&&el.tagName==='P'){caretTo(el,true);if(k<lets(el.textContent)){const r=letterRange(el,k);if(r){r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);}}keep();}else if(k>0){const r=letterRange(el,k);if(r){r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);keep();}}else caretHere();
+  tell();return true;}
 function caretPage(){const s=getSelection();if(!s.rangeCount||!flow.contains(s.anchorNode))return null;const r=s.getRangeAt(0).cloneRange();let q=r.getClientRects()[0];
   if(!q){const e=(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);q=e.getBoundingClientRect();}
-  const x=(q.left-win.getBoundingClientRect().left)/scale+cur*2*STRIDE;return Math.max(0,Math.floor(x/STRIDE));}
+  const x=(q.left-win.getBoundingClientRect().left)/scale+cur*2*STRIDE;return Math.max(0,Math.floor((x+1)/STRIDE));}
 /* v412: the caret goes where the pages were turned to (it stayed behind: the next focus or selection pulled the book back to it) */
 function blockOnSpread(i){const c=[...flow.querySelectorAll('.fm [contenteditable],.part [contenteditable],.ck>h2,.ck>h3,.ck>p')];return c.find(e=>{if(!e.getClientRects().length)return false;const pg=pageOf(e);return pg>=2*i&&pg<=2*i+1;})||null;}
 /* v413: after a turn the caret comes onto the open spread; where there is nothing to write into, it is let go (it stayed on the cover and the draft went back to it) */
-function caretHere(){if(mode!=='write')return;const p=caretPage();if(p!=null&&Math.floor(p/2)===cur)return;const b=blockOnSpread(cur);if(!b){const s=getSelection();if(s.rangeCount&&flow.contains(s.anchorNode))s.removeAllRanges();savedRange=null;return;}caretTo(b);keep();}
+/* v420: where the page itself put the caret after a turn (not a place the writer chose) */let setBy=[];
+function caretHere(){if(mode!=='write')return;const p=caretPage();if(p!=null&&Math.floor(p/2)===cur)return;const b=blockOnSpread(cur);if(!b){const s=getSelection();if(s.rangeCount&&flow.contains(s.anchorNode))s.removeAllRanges();savedRange=null;return;}caretTo(b);keep();setBy=[savedRange?.startContainer,savedRange?.startOffset];}
 let followT=0;function follow(after){clearTimeout(followT);followT=setTimeout(()=>{if(mode!=='write'||flipping)return;relayout();const p=caretPage();if(p==null){after&&after();return;}const want=Math.floor(p/2);if(want!==cur)turnTo(want,after);else{folios();after&&after();}},120);}
 /* v413: the draft follows the caret only when the person moved it (typing, a click, the keys) — never after a caret put there by the draft itself */
 /* v419: Enter on the handwritten line under an episode (or on the episode's name) starts the plain text under it — the browser
    copied the line, and all that followed was written in hand */
-flow.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;const s=getSelection();if(!s.rangeCount)return;const n=s.anchorNode;const el=(n&&n.nodeType===1?n:n?.parentElement)?.closest?.('p.epl,h3.ep');if(!el||!flow.contains(el))return;
-  e.preventDefault();const after=el.matches('h3.ep')&&el.nextElementSibling?.matches('p.epl')?el.nextElementSibling:el;if(el!==after){caretTo(after,true);keep();return;}
+flow.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;const s=getSelection();if(!s.rangeCount)return;const n=s.anchorNode;const el=(n&&n.nodeType===1?n:n?.parentElement)?.closest?.('p.epl,h3.ep,.ck>h2');if(!el||!flow.contains(el))return;
+  e.preventDefault();if(el.matches('h2')&&el.nextElementSibling?.matches('h3.ep')){caretTo(el.nextElementSibling,true);keep();return;}const after=el.matches('h3.ep')&&el.nextElementSibling?.matches('p.epl')?el.nextElementSibling:el;if(el!==after){caretTo(after,true);keep();return;}
   let nx=after.nextElementSibling;if(!(nx&&nx.tagName==='P'&&!nx.classList.contains('epl')&&!norm(nx.textContent))){nx=document.createElement('p');nx.innerHTML='<br>';after.after(nx);}
   caretTo(nx);keep();relayout();follow();},true);
 let actAt=-1e9;/* v414: no press yet (at 0 the draft's first 0.7 s counted as a press: the caret set at its birth turned it to the first chapter) */const act=()=>{actAt=performance.now();};flow.addEventListener('keydown',act,true);flow.addEventListener('pointerdown',act,true);
 flow.addEventListener('input',()=>{act();ensureP();relayout();follow();});flow.addEventListener('load',relayoutSoon,true);document.addEventListener('selectionchange',()=>{if(mode!=='write')return;keep();/* v419: while a stretch of text is selected the book stays where it is (dragging the selection left turned it) */if(!getSelection().isCollapsed)return;if(performance.now()-actAt<700)follow();});
-function ensureP(){if(!flow.querySelector('.ck')){flow.innerHTML='<div class="ck"><h2></h2><p><br></p></div>';relayout();}}
+function ensureP(){if(!flow.querySelector('.ck')){flow.innerHTML='<div class="ck"><h2></h2><h3 class="ep"></h3><p><br></p></div>';relayout();}}
 function keep(){const s=getSelection();if(s.rangeCount&&flow.contains(s.anchorNode))savedRange=s.getRangeAt(0).cloneRange();}
 function caretTo(node,atEnd){const host=(node.nodeType===1?node:node.parentElement).closest('[contenteditable="true"]')||flow;host.focus({preventScroll:true});const r=document.createRange();r.selectNodeContents(node);r.collapse(!atEnd);const s=getSelection();s.removeAllRanges();s.addRange(r);savedRange=r.cloneRange();}
 // вставка из Word и почты — только текст, абзацами
@@ -356,7 +382,7 @@ function addEpisode(){const at=blockAtCaret();const tail=splitAtCaret();const h=
   caretTo(h);follow(()=>flash(h));}
 // ——— глава: в конце — новая страница; посреди текста — делим главу, сначала спросив
 function chapterCount(){return flow.querySelectorAll('.ck>h2').length;}
-function newChapterAfter(ck,moved){const c=document.createElement('div');c.className='ck';const h=document.createElement('h2');h.textContent='';c.appendChild(h);
+function newChapterAfter(ck,moved){const c=document.createElement('div');c.className='ck';const h=document.createElement('h2');h.textContent='';const sb=document.createElement('h3');sb.className='ep';c.append(h,sb);
   if(moved&&moved.length)c.append(...moved);else{const p=document.createElement('p');p.innerHTML='<br>';c.appendChild(p);}if(ck)ck.after(c);else flow.appendChild(c);relayout();caretTo(h,true);follow(()=>flash(h));}
 function addChapter(){const at=blockAtCaret();if(!at){newChapterAfter(cks().at(-1));return;}const ck=ckOf(at),end=ck.lastElementChild;
   const r=savedRange,b=at;const tailText=b.tagName==='P'&&r&&b.contains(r.startContainer)?(()=>{const t=document.createRange();t.setStart(r.startContainer,r.startOffset);t.setEnd(b,b.childNodes.length);return norm(t.toString());})():'';
@@ -400,7 +426,8 @@ function sideNode(sec){const pg=(sec.pages||[])[0]||{};const on=sec.included!==f
 function sideState(){const o={};flow.querySelectorAll('.fm.side').forEach(d=>{const t=d.querySelector('.gt:not(.auto)');o[d.dataset.sid]={text:t?String(t.innerText||'').replace(/\u00a0/g,' ').replace(/\n{3,}/g,'\n\n').trim():null,included:!d.classList.contains('off')};});return o;}
 flow.addEventListener('click',e=>{const b=e.target.closest('.fm.side .inb');if(!b)return;e.preventDefault();const d=b.closest('.fm.side');const on=d.classList.toggle('off')===false;b.textContent=on?'в книге':'не в книге';b.setAttribute('aria-pressed',String(on));tell();});
 function partNode(v){const d=document.createElement('div');d.className='ck part';d.contentEditable='false';v=v||[];
-  d.innerHTML=`<div class="pk" contenteditable="true" data-ph="Часть первая">${esc(v[3]||'')}</div><div class="pb" contenteditable="true" data-ph="XX">${esc(v[0]||'')}</div><div class="ps" contenteditable="true" data-ph="век">${esc(v[1]||'')}</div><div class="pd" contenteditable="true" data-ph="о чём эта часть — одна-две строки">${esc(v[2]||'')}</div><div class="py" contenteditable="true" data-ph="1900 — 1960">${esc(v[4]||'')}</div>`;return d;}
+  d.innerHTML=`<div class="pk" contenteditable="true" data-ph="Часть первая">${esc(v[3]||'')}</div><div class="pb" contenteditable="true" data-ph="XX">${esc(v[0]||'')}</div><div class="ps" contenteditable="true" data-ph="век">${esc(v[1]||'')}</div><div class="pd" contenteditable="true" data-ph="о чём эта часть — одна-две строки">${esc(v[2]||'')}</div><div class="py" contenteditable="true" data-ph="1900 — 1960">${esc(v[4]||'')}</div><div class="lostn">Сразу за этой частью стоит другая: в книгу попадёт только вторая<button type="button" data-lost>Убрать эту часть</button></div>`;return d;}
+flow.addEventListener('click',e=>{const b=e.target.closest('[data-lost]');if(!b)return;e.preventDefault();const d=b.closest('.part');d.animate([{opacity:1},{opacity:0}],{duration:350,easing:'cubic-bezier(.37,0,.63,1)',fill:'forwards'}).onfinish=()=>{const at=cur;d.remove();relayout();showWrite(Math.min(at,spreadsN()-1));caretHere();tell();};});
 function addPart(){const at=blockAtCaret();let ck=ckOf(at)||cks()[0];if(ck&&ck.classList.contains('part')){caretTo(ck.querySelector('.pk'));follow(()=>flash(ck));return;}const d=partNode();
   if(ck){const prev=ck.previousElementSibling;if(prev&&prev.matches('.part')){caretTo(prev.querySelector('.pk'));follow(()=>flash(prev));hint('Перед этой главой часть уже есть.',4000);return;}ck.before(d);}else flow.appendChild(d);
   relayout();caretTo(d.querySelector('.pk'));follow(()=>flash(d));hint('Часть встала перед главой. С неё начнётся новая часть книги.',4000);}
@@ -448,29 +475,34 @@ function withNotes(t,notes){let h=esc(t);(notes||[]).forEach(n=>{const w=esc(n.w
 const untouched=pg=>pg&&pg.sample===true&&!pg.userEdited;
 const srcFix=ph=>ph&&/^assets\//.test(ph.src||'')?Object.assign({},ph,{src:'../'+ph.src}):ph;
 const chapName=t=>String(t||'').replace(/^\s*Глава\s+\d+\s*[.:]?\s*/iu,'').trim();
+/* v420: the record keeps an episode's name with «Эпизод 2.» before it (the book cuts it off) — the draft shows the name alone; «Новый эпизод» is no name yet. The record's own words are kept beside and handed back while the name is not touched */
+const epName=t=>{const n=String(t||'').replace(/^\s*Эпизод\s*\d*\s*[.:]?\s*/iu,'').trim();return /^новый эпизод$/iu.test(n)?'':n;};
+const epHtml=pg=>`<h3 class="ep${pg._smp?' smp':''}" data-raw="${esc(pg._smp||untouched(pg)?'':pg.episode||'')}">${esc(untouched(pg)&&!pg._smp?'':epName(pg.episode))}</h3>`;
+const epOut=(el,none)=>{const t=norm(el.textContent),raw=el.dataset.raw||'';return t===norm(epName(raw))?raw||none:t||none;};
 function loadBook(secs){const out=[];
   const written=secs.some(sec=>sec.type==='chapter'&&sec.included!==false&&(sec.pages||[]).some(pg=>pg&&pg.included!==false&&pg.type!=='part'&&pg.type!=='hero'&&!untouched(pg)&&String(pg.text||'').trim()));
   const show=pg=>!written&&untouched(pg)&&pg.sampleBook?Object.assign({},pg,pg.sampleBook,{_smp:true,photos:(pg.photos||[]).length?pg.photos:(pg.sampleBook.photos||[])}):pg;
   secs.forEach(sec=>{
     if(sec.type==='part'){const p0=show(sec.pages?.[0]||{});const v=String(p0._smp?p0.text:p0.sample?'':p0.text||'').split(/\n{2,}/).map(s=>s.trim());const pn=partNode(v);if(p0._smp)pn.querySelectorAll('[contenteditable]').forEach(f=>{if(f.textContent)f.classList.add('smpv');});if(sec.id)pn.dataset.sid=sec.id;out.push(pn.outerHTML);return;}
-    const p0=(sec.pages||[]).find(pg=>pg.included!==false)||{};out.push(`<div class="ck" data-sid="${esc(sec.id||'')}" data-ep0="${esc(untouched(p0)?'':p0.episode||'')}" data-epl0="${esc(untouched(p0)?'':p0.episodeLine||'')}"><h2>${esc(chapName(sec.title))}</h2>`);let first=true;
+    const p0=(sec.pages||[]).find(pg=>pg.included!==false)||{};out.push(`<div class="ck" data-sid="${esc(sec.id||'')}" data-ep0="${esc(untouched(p0)?'':p0.episode||'')}" data-epl0="${esc(untouched(p0)?'':p0.episodeLine||'')}"><h2>${esc(chapName(sec.title))}</h2>${epHtml(p0)}`);let first=true;
     (sec.pages||[]).forEach(pg0=>{if(pg0.included===false)return;if(written&&untouched(pg0)){if(!(pg0.photos||[]).some(ph=>ph&&ph.src))return;pg0=Object.assign({},pg0,{text:'',isEpisodeStart:false});}const pg=show(pg0),S=pg._smp?' class="smp"':'';const ps=paras(pg._smp||!pg.sample?pg.text:'');const notes=pg.footnotes||[];
       if(pg._smp&&pg.type==='hero'){const ph=srcFix((pg.photos||[])[0]||{});const f=photoNode(Object.assign({},ph,{heroName:ps[0]||'',heroYears:ps[1]||'',heroRole:ps[2]||''}),'hero');f.classList.add('smp');out.push(f.outerHTML);ps.slice(3).forEach(t=>out.push(`<p${S}>${esc(t)}</p>`));first=false;return;}
-      if(pg.type==='document'){const ph=(pg.photos||[])[0]||{id:'doc-'+out.length};{const f=photoNode(Object.assign({},ph,{caption:ph.caption||pg.title||'',docText:ps.join('\n\n')}),'doc');if(pg._smp)f.classList.add('smp');out.push(f.outerHTML);}return;}
-      if(pg.isEpisodeStart&&pg.episode){out.push(`<h3 class="ep${pg._smp?' smp':''}">${esc(pg.episode)}</h3><p class="epl${pg._smp?' smp':''}">${esc(pg.episodeLine||'')}</p>`);}first=false;
+      if(pg.type==='document'){const ph=(pg.photos||[])[0]||{id:'doc-'+out.length};{const f=photoNode(Object.assign({},ph,{caption:ph.caption||pg.title||'',docText:ps.join('\n\n')}),'doc');f.dataset.uid=pg.uid||pg.id||'';if(pg._smp)f.classList.add('smp');out.push(f.outerHTML);}return;}
+      if(pg0===p0||pg0.uid&&pg0.uid===p0.uid){if(String(pg.episodeLine||'').trim()&&!pg._smp)out.push(`<p class="epl">${esc(pg.episodeLine)}</p>`);}else if(pg.isEpisodeStart&&pg.episode)out.push(epHtml(pg)+`<p class="epl${pg._smp?' smp':''}">${esc(pg.episodeLine||'')}</p>`);first=false;
       const phs=(pg.photos||[]).filter(p=>p&&p.src&&!p.isDocument).map(srcFix);/* фото листа — равномерно по его тексту, как у режиссёра */
       const at=j=>Math.max(0,Math.floor((j+1)*ps.length/(phs.length+1))-1);const fig=ph=>{const f=photoNode(ph,ph.portraitHero?'hero':'photo');if(pg._smp)f.classList.add('smp');return f.outerHTML;};
       const put=list=>{const plain=list.filter(ph=>!ph.portraitHero),heroes=list.filter(ph=>ph.portraitHero);heroes.forEach(ph=>out.push(fig(ph)));
         if(plain.length>1)out.push(`<div class="row${pg._smp?' smp':''}" contenteditable="false">${plain.map(fig).join('')}</div>`);else plain.forEach(ph=>out.push(fig(ph)));};
       ps.forEach((t,i)=>{out.push(`<p${S}>${withNotes(t,notes)}</p>`);put(phs.filter((ph,j)=>at(j)===i));});
       if(!ps.length)put(phs);});out.push('</div>');});
-  if(!out.length)out.push('<div class="ck"><h2></h2><p><br></p></div>');
-  sideSecs.head.slice().reverse().forEach(sec=>{const d=sideNode(sec);d.dataset.head='1';out.unshift(d.outerHTML);});sideSecs.tail.forEach(sec=>out.push(sideNode(sec).outerHTML));
+  if(!out.length)out.push('<div class="ck"><h2></h2><h3 class="ep"></h3><p><br></p></div>');
+  sideSecs.head.slice().reverse().forEach(sec=>{out.unshift(sideNode(sec).outerHTML);});sideSecs.tail.forEach(sec=>out.push(sideNode(sec).outerHTML));
   const fs=k=>frontSecs.find(x=>x&&x.type===k);['title','cover'].forEach(k=>{if(fs(k))out.unshift(frontNode(k,(fs(k).pages||[])[0]).outerHTML);});
   flow.innerHTML=out.join('');relayout();showWrite(0);}
 
 // ——— черновик → книга: этот черновик раскладывает настоящий режиссёр
 function draftToSections(){const secs=[];let sec=null,cur0=null,n=0;const byId=id=>photos.find(p=>p.id===id)||{};
+  /* v420: a new chapter or part gets its number for good, on its own sheet (counted anew each time, it was not found from the design and could repeat another's) */const sidOf=(e,k)=>e.dataset.sid||(e.dataset.sid=k+Date.now().toString(36)+(++n));
   const page=(o)=>Object.assign({uid:'d'+(++n),id:'d'+n,included:true,photoOffset:0,text:[],photos:[],footnotes:[]},o);
   const push=()=>{if(sec&&cur0&&(cur0.text.length||cur0.photos.length||cur0.type==='chapter'))sec.pages.push(cur0);};
   const close=()=>{push();if(sec)secs.push(sec);sec=null;cur0=null;};
@@ -478,12 +510,12 @@ function draftToSections(){const secs=[];let sec=null,cur0=null,n=0;const byId=i
     const before=prefix+r.toString();let occ=0;const re=new RegExp('(^|[^\\p{L}\\p{N}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','gu');while(re.exec(before))occ++;return {id:'fn'+(++n),word:w,occ,text:s.dataset.note};});
   [...flow.querySelectorAll(':scope>.ck,:scope>.ck>*')].forEach(el=>{
     if(el.matches('.ck:not(.part)')||el.parentElement.matches('.part,.fm')||el.matches('.smp'))return;
-    if(el.matches('.part')){close();const v=['.pb','.ps','.pd','.pk','.py'].map(c=>{const f=el.querySelector(c);return f&&!f.classList.contains('smpv')?norm(f.textContent):'';});secs.push({id:el.dataset.sid||('part'+(++n)),type:'part',title:'Часть',pages:[page({type:'part',title:'Часть',text:v.join('\n\n')})]});return;}
-    if(el.tagName==='H2'){close();const name=chapName(norm(el.textContent)),title='Глава '+(secs.filter(s=>s.type==='chapter').length+1)+'.'+(name?' '+name:'');sec={id:el.parentElement.dataset.sid||('ch'+(++n)),type:'chapter',title,pages:[]};cur0=page({type:'chapter',title,episode:el.parentElement.dataset.ep0||'',episodeLine:el.parentElement.dataset.epl0||'',isEpisodeStart:true});return;}
+    if(el.matches('.part')){close();const v=['.pb','.ps','.pd','.pk','.py'].map(c=>{const f=el.querySelector(c);return f&&!f.classList.contains('smpv')?norm(f.textContent):'';});secs.push({id:sidOf(el,'part'),type:'part',title:'Часть',pages:[page({type:'part',title:'Часть',text:v.join('\n\n')})]});return;}
+    if(el.tagName==='H2'){close();const name=chapName(norm(el.textContent)),title='Глава '+(secs.filter(s=>s.type==='chapter').length+1)+'.'+(name?' '+name:'');sec={id:sidOf(el.parentElement,'ch'),type:'chapter',title,pages:[]};cur0=page({type:'chapter',title,episode:el.parentElement.dataset.ep0||'',episodeLine:el.parentElement.dataset.epl0||'',isEpisodeStart:true});return;}
     if(!sec){sec={id:'ch'+(++n),type:'chapter',title:'Глава',pages:[]};cur0=page({type:'chapter',title:'Глава',isEpisodeStart:true});}
     const title=sec.title;
-    if(el.matches('h3.ep')&&cur0&&cur0.type==='chapter'&&!cur0.text.length&&!cur0.photos.length&&!sec.pages.length){cur0.episode=norm(el.textContent);return;}
-    if(el.matches('h3.ep')){push();cur0=page({type:'text',title,episode:norm(el.textContent)||'Новый эпизод',isEpisodeStart:true,episodeLine:''});return;}
+    if(el.matches('h3.ep')&&cur0&&cur0.type==='chapter'&&!cur0.text.length&&!cur0.photos.length&&!sec.pages.length){cur0.episode=el.classList.contains('smp')?'':epOut(el,'');return;}
+    if(el.matches('h3.ep')){push();cur0=page({type:'text',title,episode:epOut(el,'Новый эпизод'),isEpisodeStart:true,episodeLine:''});return;}
     if(el.matches('p.epl')){cur0.episodeLine=el.classList.contains('smpv')?'':norm(el.textContent);return;}
     if(el.matches('.row')){[...el.querySelectorAll('figure')].forEach((f,i)=>{const base=byId(f.dataset.id);const ph=Object.assign({},base,{src:f.querySelector('img')?.getAttribute('src')||'',caption:norm(f.querySelector('figcaption')?.textContent)});delete ph.portraitHero;
       if(i===0){push();cur0=page({type:'text',title,episode:cur0.episode,isEpisodeStart:false,photos:[ph]});}else cur0.photos.push(ph);});return;}
@@ -544,7 +576,6 @@ function clearSamples(){if(!flow.querySelector('.smp,.smpv'))return false;const 
   relayout();if(spot)caretTo(spot);else if(field)caretTo(field);return true;}
 flow.addEventListener('beforeinput',e=>{if(e.isComposing||!clearSamples())return;const t=e.inputType||'';
   if(t==='insertText'&&e.data){e.preventDefault();document.execCommand('insertText',false,e.data);}else if(t!=='insertFromPaste')e.preventDefault();tell();},true);
-const textKey=t=>norm(t).replace(/[\u00AD\u200B-\u200D\u2060-\u2064\uFEFF]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 window.__draft={ready:()=>ready,
   /* v410: the photo, hero and letter choice lives in the constructor's own bottom plate (it asks for the photos and gives back the one chosen) */
   photos(){return photos.map(p=>p.src);},
@@ -555,8 +586,11 @@ window.__draft={ready:()=>ready,
   format(r){const w=Math.round(1000*Math.max(.5,Math.min(1.6,+r||1)));if(w===PW)return false;const at=cur;PW=w;STRIDE=PW+21;document.documentElement.style.setProperty('--pw',PW+'px');fit();relayout();showWrite(Math.min(at,spreadsN()-1));tell();return true;},
   atCover:()=>!!flow.querySelector('.fm.cover'),show:i=>{if(!flipping&&mode==='write'){showWrite(Math.max(0,Math.min(spreadsN()-1,i)));/* v416: the caret comes along (left behind, the next letter took the draft back to it) */caretHere();tell();}},
   turn(d){if(!flipping)turnTo(cur+d,tell);},turnTo(i){if(!flipping)turnTo(i,tell);},
-  chapters(){relayout();return cks().map(c=>{const part=c.matches('.part');const nm=part?[norm(c.querySelector('.pk')?.textContent)||'Часть',norm(c.querySelector('.pb')?.textContent)].filter(Boolean).join(' · '):(()=>{const h=c.querySelector('h2');if(!h)return 'Новая глава';const no=cks().filter(x=>!x.matches('.part')).indexOf(c)+1,nm=chapName(norm(h.textContent));return 'Глава '+no+'.'+(nm?' '+nm:'');})();
-    const m=nm.match(/^(Глава\s*\d+)\.?\s*(.*)$/i);return {i:c._at>>1,word:m?m[1]:nm,name:m?m[2]:'',key:nm,part};});},
+  /* v420: every sheet by its own name (the book's own sheets were all «Новая глава» and took numbers from the chapters) */
+  chapters(){relayout();let no=0;return cks().map(c=>{let word,name='';if(c.matches('.fm'))word=norm(c.querySelector('.tg')?.textContent)||'Лист';
+    else if(c.matches('.part')){const k=c.querySelector('.pk');word=k?.dataset.ph||'Часть';name=[c.querySelector('.pb'),c.querySelector('.ps')].map(e=>norm(e?.textContent)).filter(Boolean).join(' ');}
+    else{no++;word='Глава '+no;name=chapName(norm(c.querySelector('h2')?.textContent));}
+    return {i:c._at>>1,word,name,key:word+' '+name,part:c.matches('.part'),front:c.matches('.fm')};});},
   changed:()=>ready&&sigNow()!==loadedSig,
   sections:()=>draftToSections(),
   /* v411: the cover's and the title's lines as the editor keeps them (null — no such sheet in the draft) */
@@ -567,21 +601,10 @@ window.__draft={ready:()=>ready,
   reload(secs){photos.length=0;const seen=new Set();(secs||[]).forEach(s=>(s.pages||[]).forEach(p=>(p.photos||[]).forEach(ph=>{if(ph&&ph.src&&!seen.has(ph.id||ph.src)){seen.add(ph.id||ph.src);photos.push(Object.assign({id:ph.id||('p'+photos.length)},ph));}})));
     SAMPLE.forEach(n=>photos.push({id:'sample-'+n,src:'../assets/sample/photos/'+n+'.jpg',caption:'',colorKind:'bw'}));
     frontSecs=(secs||[]).filter(s=>s&&(s.type==='cover'||s.type==='title'));sideSecs=splitSide(secs||[]);loadBook((secs||[]).filter(s=>s&&(s.type==='chapter'||s.type==='part')));relayout();loadedSig=sigNow();},
-  // где сейчас курсор: начало его абзаца (книга откроется на этом развороте)
-  caretText(){const b=blockAtCaret();let e=b;while(e&&(e.tagName!=='P'||e.classList.contains('epl')||norm(e.textContent).length<12))e=e.previousElementSibling;
-    if(!e){const pg=cur*2;e=[...flow.querySelectorAll('.ck>p:not(.epl)')].find(p=>norm(p.textContent).length>=12&&pageOf(p)>=pg);}return e?textKey(e.textContent).slice(0,60):'';},
-  // открыть черновик на месте разворота книги: первый абзац, чьё начало есть в тексте разворота
-  /* v419: the book's spread is found by all the lines it shares with the draft — paragraphs, episode names, the sheets' fields,
-     the parts' lines — the spread sharing the most wins (one repeated line, «Рассказывает Константин Георгиевич», sent it to the
-     wrong spread; the front sheets and parts were not looked at at all) */
-  goText(t){const T=textKey(t);if(T.length<8)return false;relayout();const sc=new Map();let first=new Map();
-    syncBlocks().forEach(b=>{const k=syncKey(b);if(k.length<12||!T.includes(k))return;const sp=pageOf(b)>>1;sc.set(sp,(sc.get(sp)||0)+1);if(!first.has(sp))first.set(sp,b);});
-    if(!sc.size)return false;const best=[...sc.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0];const b=first.get(best);showWrite(best);if(b.matches('[contenteditable="true"],.ck>p,.ck>h3'))caretTo(b);tell();return true;},
   sids(){return [...flow.querySelectorAll(':scope>[data-sid]')].map(e=>e.dataset.sid);},
-  spreadKeys(){relayout();return syncBlocks().filter(e=>{const pg=pageOf(e);return pg>=2*cur&&pg<=2*cur+1;}).map(syncKey).filter(k=>k.length>=12);},
   /* v416: the shown spread by its section — its id and how far into it (for the spreads with no paragraph's start: photos, openings, parts) */
   addable(){return [...flow.querySelectorAll(':scope>.fm.side.hid')].map(d=>({sid:d.dataset.sid,title:norm(d.querySelector('.tg')?.textContent)||'Лист',ph:String(d.querySelector('.gt')?.dataset.ph||'').split(/\n/)[0].slice(0,60)}));},
-  addSide(sid){const d=[...flow.querySelectorAll(':scope>.fm.side.hid')].find(x=>x.dataset.sid===sid);if(!d)return false;d.classList.remove('hid');relayout();
+  addSide(sid){const d=[...flow.querySelectorAll(':scope>.fm.side.hid')].find(x=>x.dataset.sid===sid);if(!d)return false;d.classList.remove('hid','off');/* v420: taken into the book, it is «в книге» (one switched off in the record stayed off, and its words never reached the design) */{const b=d.querySelector('.inb');if(b){b.textContent='в книге';b.setAttribute('aria-pressed','true');}}relayout();
     const to=d._at>>1;showWrite(Math.max(0,Math.min(spreadsN()-1,to)));const g=d.querySelector('.gt[contenteditable="true"]');if(g){try{g.focus();const r=document.createRange();r.selectNodeContents(g);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);}catch(_){}}tell();return true;},
   pruneSide(){let n=0;flow.querySelectorAll(':scope>.fm.side:not(.hid):not(.keep)').forEach(d=>{const g=d.querySelector('.gt:not(.auto)');if(g&&!String(g.innerText||'').replace(/[\s\u00a0]+/g,'')){d.classList.add('hid');n++;}});
     if(n){relayout();showWrite(Math.max(0,Math.min(spreadsN()-1,cur)));}return n;},
@@ -589,8 +612,7 @@ window.__draft={ready:()=>ready,
     const st=pg0(els[i])>>1,nx=els[i+1]?pg0(els[i+1])>>1:spreadsN();return {sid:els[i].dataset.sid,frac:Math.max(0,cur-st)/Math.max(1,nx-st)};},
   goSec(sid,frac){relayout();const els=[...flow.querySelectorAll(':scope>[data-sid]')].filter(e=>e.getClientRects().length);const i=els.findIndex(e=>e.dataset.sid===sid);if(i<0)return false;
     const st=pg0(els[i])>>1,nx=els[i+1]?pg0(els[i+1])>>1:spreadsN(),to=Math.max(st,Math.min(Math.max(st,nx-1),st+Math.round((frac||0)*Math.max(0,nx-st))));showWrite(to);const b=blockOnSpread(to);if(b)caretTo(b);tell();return true;},
-  /* the first paragraph whose start is on the shown spread (the caret may have stayed elsewhere) */
-  spreadText(){relayout();const p=[...flow.querySelectorAll('.ck>p:not(.epl)')].find(e=>{if(!e.getClientRects().length)return false;const pg=pageOf(e);return pg>=2*cur&&pg<=2*cur+1&&textKey(e.textContent).length>=12;});return p?textKey(p.textContent).slice(0,60):'';},
+  /* v420: the place by number, and the way to it */mark:c=>markHere(c!==false),goMark,
   focus(){caretHere();}};
 start();
 })();
