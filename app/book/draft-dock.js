@@ -126,8 +126,11 @@
       const r=place();if(!r){bd.style.opacity='';busy=false;return false;}measureKb();placeTabs();const outX=(r.iw-CURT+GAP)-r.left;
       stop();shift=outX;
       anims=group().map(el=>{const x=`translateX(${outX/kOf(el)}px)`;return el.animate([{transform:x},{transform:x}],{duration:1,fill:'forwards',composite:'add'});});
-      frame.style.transform='translateX(0px)';bar.style.transform='translateX(0px)';bd.style.opacity='';frame.style.visibility='';
-      if(o.instant){on=true;busy=false;return true;}/* behind the closed curtains (another book from «Мои книги»): it stands in place at once */
+      bd.style.opacity='';
+      if(o.instant){frame.style.transform='translateX(0px)';bar.style.transform='translateX(0px)';frame.style.visibility='';on=true;busy=false;return true;}/* behind the closed curtains (another book from «Мои книги»): it stands in place at once */
+      /* v418: the draft is drawn first where it waits, behind the curtain — its first drawing no longer stops it at the curtain's edge as it sets off */
+      frame.style.transform=restF;bar.style.transform=restB;frame.style.visibility='';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,60))));
+      frame.style.transform='translateX(0px)';bar.style.transform='translateX(0px)';
       const E='cubic-bezier(.2,.75,.25,1)',a=frame.animate([{transform:restF},{transform:'translateX(0px)'}],{duration:1100,easing:E});bar.animate([{transform:restB},{transform:'translateX(0px)'}],{duration:1100,delay:LAG,easing:E,fill:'backwards'});
       await a.finished.catch(()=>{});on=true;try{frame.focus();W.__draft.focus();}catch(_){}
     }catch(err){console.warn('draft enter',err);if(frame)frame.style.visibility='';H.classList.remove('dk-on','dk-enter');stop();shift=0;on=false;place();}busy=false;return on;}

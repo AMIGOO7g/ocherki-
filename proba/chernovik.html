@@ -36,7 +36,7 @@ body.book #hint{bottom:18px}
 .pg.l{left:0}.pg.r{left:var(--pw)}
 .pg .fol{position:absolute;bottom:30px;font:12px/1 'PTSerifCy',Georgia,serif;letter-spacing:.12em;color:#776e62}
 .pg.l .fol{left:70px}.pg.r .fol{right:70px}
-#gut{position:absolute;left:calc(var(--pw) - 120px);top:0;width:240px;height:1000px;pointer-events:none;background:linear-gradient(90deg,rgba(30,18,8,0) 0,rgba(30,18,8,.06) 38%,rgba(30,18,8,.2) 47%,rgba(30,18,8,.3) 50%,rgba(30,18,8,.2) 53%,rgba(30,18,8,.06) 62%,rgba(30,18,8,0) 100%);z-index:3}
+#gut{position:absolute;left:calc(var(--pw) * .84);top:0;width:calc(var(--pw) * .32);height:1000px;pointer-events:none;background:linear-gradient(90deg,rgba(30,18,8,0) 0,rgba(30,18,8,.07) 38%,rgba(30,18,8,.2) 47%,rgba(30,18,8,.3) 50%,rgba(30,18,8,.2) 53%,rgba(30,18,8,.07) 62%,rgba(30,18,8,0) 100%);z-index:3}/* v418: the very shade the turning leaf draws (as the book's): it no longer widens and comes back on each turn */
 /* v417: the shadows are the book's (desk-book.css .bk-shd, valued in vitrine.css): one under each page, a closed cover's under itself only; --k keeps them
    the book's size on screen whatever the draft's scale */
 .shd{position:absolute;top:0;width:var(--pw);height:1000px;pointer-events:none;opacity:0;
@@ -266,7 +266,7 @@ function turnTo(to,after){if(flipping)return;const n=spreadsN();to=Math.max(0,Ma
   const newL=snap(to,'left'),newR=snap(to,'right');
   /* v417: the shadows follow the paper as in the book: the side the leaf rises from takes its new shadow as it rises, the side it comes down on as it comes */
   const wantL=mode==='write'?!(to===0&&flow.querySelector('.fm.cover')):true,lift=fwd?$('shR'):$('shL'),land=fwd?$('shL'):$('shR'),liftOn=fwd?true:wantL,landOn=fwd?wantL:true;
-  const sT=[setTimeout(()=>lift.classList.toggle('on',liftOn),180),setTimeout(()=>{land.style.transition='opacity .56s cubic-bezier(.37,0,.63,1),box-shadow 2.45s cubic-bezier(.37,0,.63,1)';land.classList.toggle('on',landOn);setTimeout(()=>land.style.removeProperty('transition'),620);},500)];
+  const sT=[setTimeout(()=>lift.classList.toggle('on',liftOn),180),/* v418: the cover opening: the left shadow comes once the leaf lies (done), as in the book */!opening&&setTimeout(()=>{land.style.transition='opacity .56s cubic-bezier(.37,0,.63,1),box-shadow 2.45s cubic-bezier(.37,0,.63,1)';land.classList.toggle('on',landOn);setTimeout(()=>land.style.removeProperty('transition'),620);},500)];
   const done=()=>{sT.forEach(clearTimeout);flipping=false;if(holdC0){holdC0=false;const els=[...document.querySelectorAll('.pg.l,#fr,#gut')];els.forEach(e=>e.style.transition='none');H.classList.remove('c0');void H.offsetWidth;requestAnimationFrame(()=>els.forEach(e=>e.style.removeProperty('transition')));}
     shadows();folios();placeTools();caretHere();after&&after();};
   let ok=false;try{ok=!!window.OCHERKI_CURL?.({forward:fwd,oldL,oldR,newL,newR,X0,Y0,S:PW*scale,H:1000*scale,lift:.15,soft:true,flatGutter:true,back:()=>{mode==='write'?showWrite(from):showBook(from);},done});}catch(e){console.error(e);ok=false;}
