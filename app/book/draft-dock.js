@@ -53,7 +53,7 @@
       bar.classList.toggle('narrow',Wd<820);restB=restF;}
     if(!on&&!busy){if(frame.style.transform!==restF)frame.style.transform=restF;if(bar.style.transform!==restB)bar.style.transform=restB;}
     return {left:L,iw:bd.offsetWidth||innerWidth};}
-  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';/* v417: unseen until it comes out from behind the curtain (it stood on its place over the book while it loaded: a piece of the book blinked) */frame.style.visibility='hidden';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261229-v417';
+  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';/* v417: unseen until it comes out from behind the curtain (it stood on its place over the book while it loaded: a piece of the book blinked) */frame.style.visibility='hidden';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261230-v418';
     bd.appendChild(frame);bd.appendChild(bar);place();frame.addEventListener('load',()=>{W=frame.contentWindow;loadedFor=BK()?.structure?.()||null;fmt();});}
   /* v416: the draft's pages take the book's format (an upright book had a square draft) */
   function fmt(){try{const z=BK()?.size?.();if(z&&z[0]>0&&z[1]>0)W?.__draft?.format?.(z[0]/z[1]);}catch(_){}}
@@ -101,7 +101,7 @@
   /* the spread the draft was left on and the book's spread it went to: the book not turned in «Дизайн», the draft comes back where it was */
   let leftAt=null;
   async function toBook(instant){pickOff();if(!on||busy)return;busy=true;let changed=false,k='';T.b0=performance.now();
-    try{k=W.__draft.spreadText?.()||'';if(prep)await prep;await save();changed=dirty;dirty=false;T.save=performance.now()-T.b0;}catch(err){console.warn('draft back',err);}
+    try{/* v418: a sheet taken from «Можно добавить» and left empty goes back to the list (the book has it not) */W.__draft.pruneSide?.();k=W.__draft.spreadText?.()||'';if(prep)await prep;await save();changed=dirty;dirty=false;T.save=performance.now()-T.b0;}catch(err){console.warn('draft back',err);}
     if(instant){on=false;stop();shift=0;H.classList.remove('dk-on','dk-move');busy=false;place();return;}
     let at=D().cur();try{if(W.__draft.atCover?.()&&W.__draft.cur()===0){k='';at=0;}const n=changed?BK().ready():(D().state?.().n||0);
       let hit=false;if(k){const tries=[k.slice(0,40),k.slice(0,22)];outer:for(const q of tries){if(q.length<8)continue;for(let i=0;i<n;i++){let t='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),i);t=key(textOf(sp?.left)+' '+textOf(sp?.right));}catch(_){}if(t.includes(q)){at=i;hit=true;break outer;}}}}
@@ -111,7 +111,9 @@
     const back=group().map(el=>slide(el,`translateX(${outX/kOf(el)}px)`,'translateX(0px)',false));stop();
     frame.animate([{transform:'translateX(0px)'},{transform:restF}],{duration:DUR,easing:EASE});bar.animate([{transform:'translateX(0px)'},{transform:restB}],{duration:DUR,delay:LAG,easing:EASE,fill:'backwards'});
     frame.style.transform=restF;bar.style.transform=restB;
-    await new Promise(r=>setTimeout(r,DUR+LAG));back.forEach(a=>{try{a.cancel();}catch(_){}});shift=0;on=false;H.classList.remove('dk-on','dk-move');busy=false;}
+    await new Promise(r=>setTimeout(r,DUR+LAG));back.forEach(a=>{try{a.cancel();}catch(_){}});shift=0;on=false;H.classList.remove('dk-on','dk-move');busy=false;
+    /* v418: once, the first time in «Дизайн»: where the book's other sheets are */
+    try{if(!localStorage.getItem('oc_tip_side')&&(W.__draft.addable?.()||[]).length){localStorage.setItem('oc_tip_side','1');setTimeout(()=>dispatchEvent(new CustomEvent('oc-note',{detail:{key:'side-sheets',text:'В книгу можно добавить вступление, посвящение, эпиграф и другие листы: в черновике откройте «главы» у медальона — «Можно добавить в книгу».'}})),900);}}catch(_){}}
   /* v414: the way in — the room opens straight on the draft. Behind it the book is opened unseen and stands aside at once
      (as it stands while the draft is out); the draft comes out from under the left curtain, its tongues after it */
   /* only the book's own coming (the board and its spread) sets the draft's place; its plates come in unseen behind and are not waited for */
@@ -139,7 +141,7 @@
   /* the hand on its way to «Дизайн»: the words go to the book and the book is laid out now, so that the press finds it ready */
   tabR.addEventListener('pointerenter',()=>{if(!on||busy||prep)return;prep=(async()=>{try{await save();if(dirty)BK().ready();}catch(_){}})().finally(()=>{prep=null;});});
   // the tags at the medallion turn the draft while it is out (‹ 3 из 12 ›, «главы ▾»)
-  const nav={state:()=>({n:W?.__draft?.n?.()||0,busy:false,flipping:!!W?.__draft?.busy?.()}),cur:()=>W?.__draft?.cur?.()||0,turn:d=>W?.__draft?.turn?.(d),turnTo:i=>W?.__draft?.turnTo?.(i),chapters:()=>W?.__draft?.chapters?.()||[]};
+  const nav={state:()=>({n:W?.__draft?.n?.()||0,busy:false,flipping:!!W?.__draft?.busy?.()}),cur:()=>W?.__draft?.cur?.()||0,turn:d=>W?.__draft?.turn?.(d),turnTo:i=>W?.__draft?.turnTo?.(i),chapters:()=>W?.__draft?.chapters?.()||[],addable:()=>W?.__draft?.addable?.()||[],add:sid=>W?.__draft?.addSide?.(sid)};
   window.OC_NAV=()=>on?nav:null;
   // the tongues show only while the book stands open; leaving «Листаю» from the draft takes its words along
   let kbAt=0;
