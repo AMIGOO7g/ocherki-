@@ -13,12 +13,14 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#fff}
 body{font-family:Man,sans-serif;color:#222624;-webkit-font-smoothing:antialiased;position:fixed;inset:0}
-:root{--g:#173A2B;--p:#F6F2EA;--mut:#565c58;--ln:#eeeae2;--e:cubic-bezier(.6,.05,.25,1)}
+@property --c{syntax:'<color>';inherits:true;initial-value:#131C2E}
+/* --c the colour of the house (being chosen), --gr the green of the books; --g is the colour of the room one is in; --pg its paper */
+:root{--c:#131C2E;transition:--c .5s;--pg:#fff;--gr:#173A2B;--g:var(--gr);--p:#F6F2EA;--mut:#565c58;--ln:#eeeae2;--e:cubic-bezier(.6,.05,.25,1)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #app{position:absolute;inset:0;display:flex;flex-direction:column}
-.hd{flex:0 0 auto;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) 20px 12px;border-bottom:1px solid var(--ln)}
+.hd{flex:0 0 auto;background:var(--pg);display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) 20px 12px;border-bottom:1px solid var(--ln)}
 .wm{display:block;padding:0;text-align:left;transition:opacity .35s;font-family:Play,serif;font-size:21px;letter-spacing:.32em;color:var(--g);line-height:1}
-.wm small{display:block;font-family:Man;font-size:12px;letter-spacing:.215em;margin-top:7px;color:#4d5550}
+.wm small{position:relative;display:block;font-family:Man;font-size:12px;letter-spacing:.215em;margin-top:7px;color:#4d5550}
 .hd.s{padding-top:calc(env(safe-area-inset-top) + 9px);padding-bottom:9px}.hd.s .wm{font-size:16px}.hd.s .wm small{display:none}
 .hd.ov{position:absolute;left:0;right:0;top:0;z-index:6;clip-path:inset(100% 0 0 0)}.hd.tr{position:absolute;left:0;right:0;top:0;z-index:3;background:transparent;border-color:transparent}.hd.tr .wm{color:#fff}.hd.tr .wm small{color:rgba(255,255,255,.85)}
 .ib{width:44px;height:44px;margin:-10px -12px -10px 0;display:flex;align-items:center;justify-content:center}
@@ -33,7 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .scr>.bar{position:sticky;top:0}
 .kick{font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .sec{padding:22px}
-.foot{flex:0 0 auto;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);background:#fff;position:relative;z-index:3}
+.foot{flex:0 0 auto;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);background:var(--pg);position:relative;z-index:3}
 .btn{display:block;width:100%;background:var(--g);color:#fff;font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:19px;border-radius:16px;text-align:center;transition:opacity .3s,transform .15s}
 .btn:active{transform:scale(.985)}.btn.l{background:#fff;color:var(--g);border:1.5px solid var(--g)}.btn[disabled]{opacity:.35}
 /* back, on every screen but the first */
@@ -59,12 +61,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hd.tr .bg,.hd.tr .bg:after{border-color:#fff}
 /* the film with the sign: seen once at the entry, then it melts into the book */
 .full .sig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.sig img{width:46%;max-width:210px}
-/* always at the foot: the tongues of the workshop — cream paper standing on the edge of the green mat; the open one is taller and of the mat itself */
-.tabs{flex:0 0 auto;display:flex;align-items:flex-end;justify-content:center;gap:6px;height:56px;margin-top:-56px;padding:0 8px;box-sizing:content-box;border-bottom:calc(env(safe-area-inset-bottom) + 10px) solid var(--g);position:relative;z-index:3;pointer-events:none}
-.tabs button{pointer-events:auto;flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;height:48px;padding:0 6px;border-radius:16px 16px 0 0;background:#F7F3EB;border:1px solid rgba(23,58,43,.55);border-bottom:0;box-shadow:0 -4px 14px rgba(30,20,10,.16);font-size:12.500px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:var(--g)}
-.tabs .on{height:56px;background:var(--g);border-color:rgba(247,243,235,.55);color:#fff}
-.tabs em{font:700 13px/21px Man;letter-spacing:0;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:var(--g);color:#fff}.tabs .on em{background:#fff;color:var(--g)}
-.tb .scr+.tabs{background:linear-gradient(rgba(255,255,255,0),#fff 60%)}.tb .scr{padding-bottom:78px}.tb .big .cen{bottom:84px}
+/* the house: two rooms one over the other, each with its photograph and its own colour. A touch — the room rises and opens */
+.dom{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.room{--rc:var(--gr);position:relative;overflow:hidden;display:block;width:100%;padding:0;text-align:center;color:#fff;background:var(--rc)}.room.in{--rc:var(--c)}.dom .room{flex:1;min-height:0}.scr>.room{height:230px}
+.room .bgph{height:78%}.rv{position:absolute;inset:0;background:linear-gradient(180deg,transparent 22%,var(--rc) 76%)}
+.room .cen{position:absolute;left:0;right:0;bottom:22px}.room b{font-family:Play,serif;font-weight:500;font-size:34px;line-height:1.1}.room p{font-size:16px;line-height:1.4;margin-top:8px}.room .go{color:#fff;margin-top:2px;font-weight:500}
+/* a room from inside: the same photograph, larger */
+.top.rm{--rc:var(--gr)}.br .top.rm{--rc:var(--c)}.top.rm .rv{background:linear-gradient(180deg,rgba(8,16,12,.55),transparent 32%,transparent 42%,var(--rc) 92%)}.top.rm .cen{bottom:26px}
+.say{padding:44px 30px;text-align:center;font-family:Play,serif;font-size:23px;line-height:1.45;color:var(--g);text-wrap:balance}.say p{font:16px/1.55 Man,sans-serif;color:var(--mut);margin-top:16px}
+.dr{padding:0 8px 26px}.dr .po{height:250px}
+/* the trial of the colour: only while it is being chosen */
+.try{background:var(--g);color:#fff;text-align:center;padding:40px 20px 44px;margin-bottom:6px}.try h2{font-family:Play,serif;font-weight:500;font-size:28px}.sw4{display:flex;justify-content:center;gap:12px;margin-top:24px}.sw4 button{width:74px;font-size:13px;line-height:1.3;padding:0}.sw4 i{display:block;width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);margin:0 auto 9px;transition:box-shadow .35s}.sw4 .on i{box-shadow:0 0 0 3px var(--g),0 0 0 5px #fff}
+/* the author's own screen: the book, what has come, the asking. The letters are turned over sideways, one on the screen */
+.au{display:flex;flex-direction:column}.ab{text-align:center;padding:18px 24px 4px;color:var(--g)}.ab h1{font-family:Play,serif;font-weight:500;font-size:32px;line-height:1.15}.ab p{font-size:15px;color:var(--mut);margin-top:6px}
+.lc{display:flex;justify-content:space-between;align-items:baseline;padding:14px 26px 12px;border-top:1px solid var(--ln);margin-top:8px;color:var(--g);font-family:Play,serif;font-size:22px}.lc span{font:15px Man,sans-serif;color:var(--mut)}
+.lets{flex:1;min-height:250px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 26px 14px;scrollbar-width:none}.lets::-webkit-scrollbar{display:none}.lets .po{flex:0 0 100%;width:100%;height:auto;margin:0;scroll-snap-align:center}
 /* the way up: the name of the place one step above */
 .up{display:flex;align-items:center;min-height:44px;margin:-6px 0;padding:0 8px 0 0;font-family:Play,serif;font-size:19px;color:var(--g);min-width:0;text-align:left}.up b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hd.tr .up{color:#fff}.hd .lf{min-width:0;flex:1}
 /* the book: its cover, under it the chapters */
@@ -117,7 +128,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sw{position:relative;color:#fff;text-align:center;padding:0 26px 18px;margin-top:auto}.sw h2{font-family:Play,serif;font-weight:500;font-size:60px;line-height:1}.sw p{font-size:18px;line-height:1.45;margin-top:14px}.sw .go{color:#fff;margin-top:12px;font-weight:500}
 .sw>*{opacity:0;translate:0 26px;transition:opacity 1s var(--e),translate 1s var(--e)}.snt img{transition:transform 12s cubic-bezier(.2,.4,.3,1)}.in .snt img{transform:scale(1.12)}.in .sw>*{opacity:1;translate:0 0}.in .sw p{transition-delay:.25s}.in .sw .go{transition-delay:.45s}
 /* what has come: one ribbon down; the letter itself is read as a page */
-.feed{padding:6px 0 24px}.feed h2{font-family:Play,serif;font-weight:500;font-size:30px;color:var(--g);text-align:center;padding:24px 24px 18px}.po{position:relative;display:block;width:calc(100% - 16px);height:min(62vh,430px);margin:0 8px 12px;border-radius:18px;overflow:hidden;padding:0;background:var(--g);color:#fff;text-align:center;transition:transform .2s}.po:active{transform:scale(.985)}.po img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}.po .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,12,.12) 20%,rgba(8,16,12,.62) 52%,rgba(8,16,12,.93))}
+.po{position:relative;display:block;width:calc(100% - 16px);height:min(62vh,430px);margin:0 8px 12px;border-radius:18px;overflow:hidden;padding:0;background:var(--g);color:#fff;text-align:center;transition:transform .2s}.po:active{transform:scale(.985)}.po img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}.po .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,12,.12) 20%,rgba(8,16,12,.62) 52%,rgba(8,16,12,.93))}
 .po .tx{position:absolute;left:22px;right:22px;bottom:24px}.po.np .tx{top:24px;display:flex;flex-direction:column;align-items:center;justify-content:center}.po b{display:block;font-family:Play,serif;font-weight:500;font-size:32px;line-height:1.14;margin-top:10px;overflow-wrap:anywhere;text-wrap:balance}.po p{font-size:16px;line-height:1.5;margin-top:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.po.np p{font-family:Play,serif;font-size:21px;line-height:1.45;-webkit-line-clamp:4}.po .wb{margin-top:18px;padding:15px 40px}
 .wb{display:inline-block;background:#fff;color:var(--g);border-radius:40px;padding:17px 44px;font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-top:26px}
 /* a story in the chapter: who tells it, its name, the words, the photographs, the voice */
@@ -145,7 +156,8 @@ h1,h2,.sl,.sw p{text-wrap:balance}
 .cw.open .c.l{transform:translateX(-101%)}.cw.open .c.r{transform:translateX(101%)}
 .cw .drape{position:absolute;left:0;width:100%;top:-14%;height:128%;display:block}
 .cw.gl .c{display:none}.cw.pre{background:#14261d}.cw.gl:not(.on){visibility:hidden}
-.view{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}
+.view{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--pg)}
+.br{--g:var(--c)}.cr{--pg:#F6F2EA;--ln:rgba(23,58,43,.28)}
 </style></head>
 <body><div id="app"></div>
 <div class="cw" id="cw"><div class="c l"></div><div class="c r"></div></div>
@@ -165,7 +177,7 @@ const CH=[
 const MAIN=CH.filter(c=>!c.own);
 const ME='Тётя Галя';
 const SEED={1:[{id:'d1',who:'Марина',t:'Летом на даче',h:'1958, Кимры',b:'Мы с братом каждое утро бегали к реке. Вода была ледяная, но мы всё равно купались до синих губ.',ph:[{src:PH+'deti.jpg',cap:'Мы с братом'}]}],2:[{id:'d2',who:'Марина',t:'Её руки',h:'',b:'Я помню бабушкины руки — тёплые, в муке, всегда пахли яблоками.\nКогда мне было страшно, она просто клала ладонь мне на голову и ничего не говорила. И сразу становилось спокойно.\nТеперь я так же кладу руку на голову своей дочке.',ph:[{src:PH+'babushka-kuhnya.jpg',cap:'На кухне в Кимрах'}],vo:{demo:true}},{id:'d4',who:'Оля',t:'Яблоки из её сада',h:'1991, Кимры',b:'Мне было семь. Бабушка доставала самое красное яблоко с верхней ветки и отдавала мне, а не в корзину.\nОна говорила: «Первое всегда детям». Я до сих пор так делаю.',ph:[{src:PH+'yabloki.jpg',cap:'Оля и бабушка Вера'}]}],4:[{id:'d3',who:'Дядя Коля',t:'Первый трамвай',h:'1961',b:'В первый же день мы сели на трамвай и проехали весь круг. Просто так, чтобы посмотреть город.\nМама держала меня за руку и смеялась на каждом повороте.',ph:[{src:PH+'para.jpg',cap:'Родители в городе'}]}]};
-const K='oc_phone_v8';
+const K='oc_phone_v9';
 let S=JSON.parse(localStorage.getItem(K)||'null')||{seen:false,role:'guest',ch:2,draft:{},sent:[],see:'own',own:2,news:[],inbox:[
 {id:'a1',ch:2,who:'Тётя Галя',when:'сегодня',t:'Пироги по воскресеньям',b:'Каждое воскресенье бабушка вставала в пять утра и ставила тесто. Мы просыпались от запаха и бежали на кухню босиком.\nПервый пирог всегда доставался тому, кто прибежал раньше. Чаще всего это был мой брат.\nПотом ставили самовар, и до самого обеда к нам шли соседи. Дверь в этот день не закрывалась.\nЯ до сих пор пеку по её рецепту. Но так, как у неё, не выходит ни у кого.',ph:[{src:PH+'babushka-kuhnya.jpg',cap:'Бабушка на кухне'},{src:PH+'semya.jpg',cap:'Вся семья'}],kind:'story',state:'new'},
 {id:'a2',ch:1,who:'Дядя Коля',when:'вчера',t:'Дядя Коля поправляет год',b:'Дом достроили позже, я точно помню.',from:'1956',to:'1958',ph:[{src:PH+'pokos.jpg',cap:''}],kind:'edit',state:'new'}]};
@@ -183,15 +195,18 @@ const full=x=>x.ref?{...S.sent.find(y=>y.id===x.ref),...x}:x,inBook=y=>S.inbox.s
 const stories=n=>[...(SEED[n]||[]),...S.sent.filter(x=>x.ch===n&&!x.to&&(!AU_()||inBook(x))),...S.inbox.filter(x=>x.ch===n&&x.kind==='story'&&x.state==='in'&&!x.mine)];
 const count=n=>{const k=stories(n).length;return k?k+' '+(k===1?'рассказ':k<5?'рассказа':'рассказов'):'пока пусто';};
 const every=()=>CH.flatMap(c=>stories(c.n)),people=()=>new Set(every().map(x=>x.who)).size,nSt=k=>k+' '+(k%10===1&&k%100!==11?'рассказ':k%10>1&&k%10<5&&(k%100<11||k%100>14)?'рассказа':'рассказов');
-/* what others remember otherwise: only what the author has let into the book */
-const adds=x=>S.sent.filter(y=>y.to?.id===x.id&&inBook(y)),mailOf=id=>S.inbox.find(i=>i.id===id||i.ref===id),news=()=>S.news.filter(x=>!x.read);
+/* what others remember otherwise: only what the author has let into the book, and to oneself — one's own */
+const adds=x=>S.sent.filter(y=>y.to?.id===x.id&&(inBook(y)||!AU_())),mailOf=id=>S.inbox.find(i=>i.id===id||i.ref===id),news=()=>S.news.filter(x=>!x.read);
 const fresh=()=>S.inbox.filter(x=>x.state==='new');
 /* the voices live in the phone's own store (IndexedDB); where it is closed, only until the page is */
 const VO=(()=>{const mem=new Map();const db=new Promise(r=>{try{const q=indexedDB.open('oc_voice',1);q.onupgradeneeded=()=>q.result.createObjectStore('v');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);}catch(_){r(null);}});
  return {put:async(id,b)=>{mem.set(id,b);const d=await db;try{d&&d.transaction('v','readwrite').objectStore('v').put(b,id);}catch(_){}},
   get:async id=>{if(mem.has(id))return mem.get(id);const d=await db;if(!d)return null;return new Promise(r=>{const q=d.transaction('v').objectStore('v').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null);});}};})();
-const UPN={home:()=>'Рассказать',cover:()=>BOOK.title,mine:()=>'Мои рассказы',author:()=>'Пришло',invite:()=>'Пригласить',books:()=>'Мои книги',book:()=>chOf(bookCh).name};
-const HD=(right,cls,still)=>{const u=still?null:cur==='cover'&&AU_()?'books':trail.at(-1)?.v;return `<div class="hd${cls?' '+cls:''}"><div class="lf">${u&&cur!=='sent'?`<button class="up" ${cur==='cover'?'data-go="books"':'data-back'}><span class="bk"></span><b>${esc((UPN[u]||(()=>'Назад'))())}</b></button>`:`<${still?'div':'button data-top'} class="wm">EVSTAFIADI<small>ОЧЕРКИ ЖИЗНИ</small></${still?'div':'button'}>`}</div>${right??'<button class="ib" data-go="side" aria-label="Меню"><span class="bg"></span></button>'}</div>`;};
+/* the way up is always one step, wherever one came from */
+let LINK=false;const PAR=v=>({inter:'dom',ocherki:'dom',home:LINK?'':'ocherki',author:'ocherki',cover:AU_()?'author':'home',book:AU_()||S.see==='all'?'cover':'home',letter:'author',invite:'author',sent:''})[v];
+const UPN={home:()=>'Приглашение',cover:()=>BOOK.title,author:()=>'Моя книга',ocherki:()=>'Очерки жизни',inter:()=>'Интерьеры',book:()=>chOf(bookCh).name};
+const WM=(t,r)=>`<${t} class="wm">EVSTAFIADI${r?`<small>${r}</small>`:''}</${t.split(' ')[0]}>`;
+const HD=(right,cls,still)=>{const u=still||cur==='sent'?'':trail.at(-1)?.v;return `<div class="hd${cls?' '+cls:''}"><div class="lf">${u&&u!=='dom'?`<button class="up" data-back><span class="bk"></span><b>${esc((UPN[u]||(()=>'Назад'))())}</b></button>`:still?WM('div'):WM('button data-top',{inter:'ИНТЕРЬЕРЫ',dom:''}[cur]??'ОЧЕРКИ ЖИЗНИ')}</div>${right??'<button class="ib" data-go="side" aria-label="Меню"><span class="bg"></span></button>'}</div>`;};
 const XB=()=>`<button class="ib" data-back aria-label="Закрыть"><span class="x"></span></button>`;
 
 const PIC=c=>c.img?`${PH+c.img}`:PH+'pismo.jpg';
@@ -204,30 +219,38 @@ const bodyOf=x=>{const P=paras(x.b),F=x.ph||[],at=F.map((_,i)=>Math.max(1,Math.r
  return P.map((t,i)=>`<div class="rt nt"><div class="tt" style="margin:0">${esc(t)}</div></div>`+F.filter((_,k)=>at[k]===i+1).map(pic).join('')).join('')+(P.length?'':F.map(pic).join(''))+(x.vo?`<button class="vp" data-play="${x.vo.demo?'demo':x.vo.id}"><i></i><div><b>Послушать этот рассказ</b><span>${x.vo.demo?'Живой голос рассказчика':'Голос рассказчика, '+mmss(x.vo.sec)}</span></div></button>`:'');};
 /* a story with no name is called by the question it answers */
 const nameOf=x=>x.t||x.q||'Рассказ',lowWho=w=>String(w||'').replace(/^(Тётя|Дядя|Бабушка|Дедушка)/,m=>m.toLowerCase());
-const storyOf=x=>`<div class="sto"><div class="kick who">Рассказывает ${esc(lowWho(x.who))}</div><h3>${esc(nameOf(x))}</h3>${x.h?`<div class="hw">${esc(x.h)}</div>`:''}${bodyOf(x)}${adds(x).map(y=>note(esc(y.who)+(y.who===x.who?' добавляет':' помнит так'),bodyOf(y))).join('')}${AU_()||x.who===ME?'':`<div class="mem"><button class="go" data-mem="${x.id}"><u>А я помню иначе</u></button></div>`}</div>`;
+const storyOf=x=>`<div class="sto"><div class="kick who">Рассказывает ${esc(lowWho(x.who))}</div><h3>${esc(nameOf(x))}</h3>${x.h?`<div class="hw">${esc(x.h)}</div>`:''}${bodyOf(x)}${adds(x).map(y=>note(esc(y.who)+(y.who===x.who?' добавляет':' помнит так')+(inBook(y)?'':'. '+BOOK.owner+' ещё не прочитала'),bodyOf(y))).join('')}${AU_()?'':x.who===ME?mineOf(x):`<div class="mem"><button class="go" data-mem="${x.id}"><u>А я помню иначе</u></button></div>`}</div>`;
+/* one's own story: where it is now, what the author has said of it, and the way to correct it */
+const mineOf=x=>{if(!S.sent.includes(x))return '';const m=mailOf(x.id)||{},o=(L,k)=>(L||[]).map(t=>note(BOOK.owner+k,txt(t))).join('');return o(m.re,' отвечает')+o(m.asked,' спрашивает')+`<div class="mem"><span style="color:var(--mut)">${inBook(x)?BOOK.owner+' поставила этот рассказ в книгу':BOOK.owner+' ещё не прочитала'}</span><button class="go" ${inBook(x)?'data-mem':'data-fix'}="${x.id}"><u>${inBook(x)?'Дополнить':'Исправить'}</u></button></div>`;};
 const note=(k,b)=>`<div class="ad"><div class="kick">${k}</div>${b}</div>`,txt=t=>`<div class="rt nt"><div class="tt" style="margin:0">${esc(t)}</div></div>`;
 /* a letter in the ribbon */
 const card=(x,who,id)=>{const im=x.ph?.[0]?.src,tx=paras(x.b).join(' ');return `<button class="po${im?'':' np'}" data-let="${id}">${im?`<img src="${im}" alt=""><div class="sh"></div>`:''}<div class="tx"><div class="kick">${esc(who)}</div><b>${esc(nameOf(x))}</b>${tx?`<p>${esc(tx)}</p>`:x.vo?'<p>Голосовой рассказ</p>':''}<span class="wb">Прочитать</span></div></button>`;};
 const topOf=(c,k,cls,tag,at,sub)=>`<${tag||'div'} class="top${cls||''}"${at||''}><img class="bgph" src="${PIC(c)}" alt=""><div class="veil"></div><div class="cen"><div class="kick">${k}</div><div class="bt">${esc(c.name)}</div>${sub?`<div class="sl">${sub}</div>`:''}</div></${tag||'div'}>`;
 
-const INFO=[['Как это работает',[['','Марина собирает книгу о семье и просит вас рассказать то, что помните только вы.'],['Выберите главу','Или просто ответьте на вопрос, который вам прислали.'],['Напишите или наговорите','Писать красиво не нужно. Рассказывайте, как за столом.'],['Добавьте фото','Можно сфотографировать старый снимок прямо телефоном.'],['Отправьте','Марина прочитает рассказ и поставит его в книгу.']]],
-['Вопросы и ответы',[['Нужно ли регистрироваться?','Нет. Достаточно ссылки, которую вам прислали.'],['Можно ли не дописать?','Да. Текст сохраняется в телефоне, вернуться можно в любой день.'],['Я ошибся в рассказе','Откройте «Мои рассказы», найдите его и нажмите «Исправить».'],['Можно только голосом?','Да. Нажмите «Наговорить». Запись до трёх минут.']]],
+const INFO=[['Как это работает',[['','Марина собирает книгу о семье и просит вас рассказать то, что помните только вы.'],['Откройте главу','Прочитайте, что уже рассказали родные.'],['Напишите или наговорите','Писать красиво не нужно. Рассказывайте, как за столом.'],['Добавьте фото','Можно сфотографировать старый снимок прямо телефоном.'],['Отправьте','Марина прочитает рассказ и решит, поставить ли его в книгу.']]],
+['Вопросы и ответы',[['Нужно ли регистрироваться?','Нет. Достаточно ссылки, которую вам прислали.'],['Можно ли не дописать?','Да. Текст сохраняется в телефоне, вернуться можно в любой день.'],['Я ошибся в рассказе','Откройте главу, найдите свой рассказ и нажмите «Исправить».'],['Можно только голосом?','Да. Нажмите «Наговорить». Запись до трёх минут.']]],
 ['Написать нам',[['','Адрес для писем появится здесь вместе с сайтом.']]],
 ['Кто увидит мой рассказ',[['Сначала только Марина','Рассказ приходит автору книги. Он решает, поставить ли его в книгу.'],['Потом те, кого пригласила Марина','Она выбирает, видит человек всю книгу или только свою главу.'],['Если вы помните иначе','Нажмите «А я помню иначе» под рассказом. Это прочитает только Марина.'],['Посторонние не увидят','Книга открывается только по личной ссылке.']]],
-['О нас',[['','Evstafiadi — мастерская семейных книг. Мы помогаем собрать воспоминания родных в одну книгу, которую приятно держать в руках.']]],
+['О нас',[['','Evstafiadi занимается интерьерами и семейными книгами. «Очерки жизни» помогают собрать воспоминания родных в одну книгу, которую приятно держать в руках.']]],
 ['Документы',[['Политика данных','Текст появится до открытия сайта.'],['Согласие на обработку','Текст появится до открытия сайта.'],['Условия','Текст появится до открытия сайта.']]]];
-/* each has a home: the one who tells — the question, the author — the book */
-const ROOT=()=>AU_()?'cover':'home',MAINS=['home','cover','mine','author','invite','books'];
-const TAB=()=>AU_()?[['cover','Книга',['book','books']],['author','Пришло',['letter']],['invite','Пригласить',[]]]:[['home','Рассказать',[]],['cover','Книга',['book']],['mine','Мои рассказы',['letter']]];
-const tabs=()=>`<nav class="tabs">${TAB().map(t=>`<button data-go="${t[0]}"${t[0]===cur||t[2].includes(cur)?' class="on"':''}>${t[1]}${t[0]==='author'&&fresh().length?`<em>${fresh().length}</em>`:''}</button>`).join('')}</nav>`;
+const ROOMS={inter:['gostinaya.jpg','Интерьеры','Дом, в котором узнаёшь себя'],ocherki:['albom.jpg','Очерки жизни','Книга о вашей семье']};
+const room=v=>{const x=ROOMS[v];return `<button class="room${v==='inter'?' in':''}" data-room="${v}"><img class="bgph" src="${PH+x[0]}" alt=""><div class="rv"></div><div class="cen"><b>${x[1]}</b><p>${x[2]}</p><span class="go"><u>Войти</u></span></div></button>`;};
+const inside=v=>{const x=ROOMS[v];return `<div class="top rm"><img class="bgph" src="${PH+x[0]}" alt=""><div class="rv"></div><div class="cen"><h1 class="bt">${x[1]}</h1><div class="sl">${x[2]}</div></div></div>`;};
+const door=(who,img,t,p)=>`<button class="po" data-role="${who}"><img src="${PH+img}" alt=""><div class="sh"></div><div class="tx"><b>${t}</b><p>${p}</p></div></button>`;
+const TINT=[['#131C2E','Чернильный'],['#2A2C2B','Графит'],['#43141F','Бордовый'],['#38261E','Шоколад']],tint=()=>document.documentElement.style.setProperty('--c',S.tint||TINT[0][0]);
 /* a chapter in the list of the book */
 const row=c=>{const o=open(c),k=AU_()?fresh().filter(x=>x.ch===c.n).length:0;return `<button class="rw${o?'':' no'}" ${o?`data-open="${c.n}"`:`data-ch="${c.n}"`}><img src="${PIC(c)}" alt=""><div><small>Глава ${c.n}</small><b>${esc(c.name)}</b><small>${o?count(c.n)+(k?', '+(k===1?'1 новый':k+' новых'):''):'Закрыта, можно рассказать'}</small></div></button>`;};
 const V={
 ask:()=>{const d=dr(),c=ch(),go=!!(plain(d.b)||d.ph.length||d.vo);return `${HD(undefined,'tr')}<div class="big"><img class="bgph" src="${PIC(c)}" alt=""><div class="veil d"></div><div class="cen"><div class="kick">${BOOK.owner} спрашивает</div><h1 class="bt" id="ask">${esc(askOf())}</h1>${c.q.length>1&&!d.aq?'<button class="go" data-nq><u>Другой вопрос</u></button>':''}</div></div>
 <div class="grn"><button class="btn wh" data-go="write">${go?'Продолжить рассказ':'Написать'}</button>${go?'':'<button class="btn gl2" data-tell>Наговорить</button>'}</div>`;},
-home:()=>`${HD(undefined,'tr')}<div class="big"><img class="bgph" src="${PH}semya.jpg" alt=""><div class="veil d film"></div><div class="cen"><div class="kick">${BOOK.owner} спрашивает</div><h1 class="bt" id="ask">${esc(askOf())}</h1>${ch().q.length>1?'<button class="go" data-nq><u>Другой вопрос</u></button>':''}<button class="btn wh" data-go="write">Рассказать</button></div></div>${tabs()}`,
-film:()=>`<button class="full" data-in aria-label="Открыть книгу"><video class="bgph" id="film" src="${FILM}" poster="${FILMP}" muted loop playsinline autoplay preload="auto"></video><div class="veil"></div><div class="sig"><img src="../assets/vitrine/logo-white.svg" alt="Evstafiadi"></div></button>`,
-cover:()=>`${HD(undefined,'tr')}<div class="scr" id="rs"><div class="top cv"><img class="bgph" src="${PH}dacha.jpg" alt=""><div class="veil film"></div><div class="cen"><div class="kick">Семейная книга</div><h1 class="bt">${BOOK.title}</h1><div class="sl">${AU_()?'':`Собирает ${BOOK.owner}<br>`}${nSt(every().length)} от ${people()} родных</div></div></div><div class="toc"><h2>Главы</h2>${MAIN.map(row).join('')}${AU_()?'':`<button class="rw" data-ch="5"><img src="${PH}pismo.jpg" alt=""><div><b>Рассказать о своём</b><small>То, чего нет в главах</small></div></button>`}</div></div>${tabs()}`,
+dom:()=>`${HD()}<div class="dom">${room('inter')}${room('ocherki')}</div>`,
+inter:()=>`${HD(undefined,'tr')}<div class="scr" id="rs">${inside('inter')}<div class="say">Дом начинается с людей, которые в нём живут<p>Здесь будут наши проекты</p></div>
+<div class="try"><h2>Проба фирменного цвета</h2><div class="sw4">${TINT.map(t=>`<button data-tint="${t[0]}"${t[0]===(S.tint||TINT[0][0])?' class="on"':''}><i style="background:${t[0]}"></i>${t[1]}</button>`).join('')}</div></div>${room('ocherki')}</div>`,
+ocherki:()=>`${HD(undefined,'tr')}<div class="scr" id="rs">${inside('ocherki')}<div class="say">Вы вспоминаете, родные добавляют своё. Из рассказов и старых фотографий складывается книга</div>
+<div class="dr">${door('author','chasy.jpg','Моя книга','Я собираю книгу о семье')}${door('guest','semya.jpg','Меня пригласили','Меня попросили рассказать')}</div>${room('inter')}</div>`,
+home:()=>{const a=S.see==='all',c=chOf(S.own);return `${HD(undefined,'tr')}<div class="big"><img class="bgph" src="${PH}semya.jpg" alt=""><div class="veil d film"></div><div class="cen"><div class="kick">Приглашение</div><h1 class="bt" style="font-size:29px;line-height:1.25">${BOOK.owner} собирает книгу о вашей семье и открыла вам ${a?`книгу «${BOOK.title}»`:`главу «${esc(c.name)}»`}</h1><button class="btn wh" ${a?'data-go="cover"':`data-open="${c.n}"`}>${a?'Открыть книгу':'Открыть главу'}</button></div></div>`;},
+film:()=>`<button class="full" data-in aria-label="Войти"><video class="bgph" id="film" src="${FILM}" poster="${FILMP}" muted loop playsinline autoplay preload="auto"></video><div class="veil"></div><div class="sig"><img src="../assets/vitrine/logo-white.svg" alt="Evstafiadi"></div></button>`,
+cover:()=>`${HD(undefined,'tr')}<div class="scr" id="rs"><div class="top cv"><img class="bgph" src="${PH}dacha.jpg" alt=""><div class="veil film"></div><div class="cen"><div class="kick">Семейная книга</div><h1 class="bt">${BOOK.title}</h1><div class="sl">${AU_()?'':`Собирает ${BOOK.owner}<br>`}${nSt(every().length)} от ${people()} родных</div></div></div><div class="toc"><h2>Главы</h2>${MAIN.map(row).join('')}${AU_()?'':`<button class="rw" data-ch="5"><img src="${PH}pismo.jpg" alt=""><div><b>Рассказать о своём</b><small>То, чего нет в главах</small></div></button>`}</div></div>`,
 write:()=>{const d=dr(),c=ch();return `<div class="hd s"><span class="saved" id="sv" style="opacity:0"><i></i>Сохранено</span>${S.dk?`<div class="bar ch"><b>${esc(c.name)}</b></div>`:`<button class="bar ch" data-drop><b>${esc(c.name)}</b><span class="chev"></span></button>`}<div style="width:90px;display:flex;justify-content:flex-end"><button class="rdy" data-ready>Готово</button>${XB()}</div></div>
 <div class="mid2"><div class="dim"></div><div class="drop" style="top:0">${CH.map(x=>`<button class="it${x.n===S.ch?' on':''}" data-ch="${x.n}">${esc(x.name)}</button>`).join('')}</div>
 <div class="scr" id="ws"><div class="qs">${esc(askOf())}${d.to?`<small>Прочитает только ${BOOK.owner}. Она решит, ставить ли это в книгу</small>`:''}</div>
@@ -235,34 +258,35 @@ write:()=>{const d=dr(),c=ch();return `<div class="hd s"><span class="saved" id=
 <div class="foot" id="wf">${footHtml(d)}</div>
 <div class="dim" id="sd" style="z-index:5"></div><div class="sheet" id="sh"></div>`;},
 sent:()=>{const x=S.sent[S.sent.length-1]||{ch:2,ph:[]},c=chOf(x.ch);return `<div class="snt"><img src="${x.ph[0]?.src||PIC(c)}" alt=""><div class="veil"></div></div>${HD(undefined,'tr')}
-<div class="sw"><h2>Спасибо</h2><p>${x.to?`${BOOK.owner} прочитает, как помните вы, и решит, добавить ли это в книгу`:`${BOOK.owner} получит ваш рассказ. Вместе с ним в книге ${nSt(every().length)} от ${people()} родных`}</p><button class="go" data-open="${x.ch}"><u>Посмотреть в книге</u></button></div>
-<div class="foot" style="background:none"><button class="btn wh" data-go="home">Рассказать ещё</button></div>`;},
+<div class="sw"><h2>Спасибо</h2><p>${x.to?`${BOOK.owner} прочитает, как помните вы, и решит, добавить ли это в книгу`:`${BOOK.owner} получит ваш рассказ. Вместе с ним в книге ${nSt(every().length)} от ${people()} родных`}</p><button class="go" data-open="${x.ch}"><u>Посмотреть в главе</u></button></div>
+<div class="foot" style="background:none"><button class="btn wh" data-ch="${x.ch}">Рассказать ещё</button></div>`;},
 book:()=>{const c=chOf(bookCh),st=stories(c.n),L=MAIN,nx=L[L.indexOf(c)+1];return `${HD(undefined,'tr')}<div class="scr" id="rs">${topOf(c,c.own?'Своя тема':'Глава '+c.n+' из '+L.length,'','','',count(c.n))}
 ${st.length?st.map(storyOf).join(''):'<div class="eoc" style="padding-bottom:0">Глава ждёт первого рассказа</div>'}
-${AU_()?'':`<div class="eoc"><button class="btn" data-ch="${c.n}">Рассказать об этом</button></div>`}${nx&&open(nx)?topOf(nx,'Следующая глава',' nx','button',` data-open="${nx.n}"`):''}</div>${tabs()}`;},
-books:()=>`${HD()}<div class="scr"><div class="feed"><h2>Мои книги</h2>${[[`${PH}dacha.jpg`,'Книга первая',BOOK.title,'4 главы, '+nSt(every().length),1],[`${PH}chasy.jpg`,'Книга вторая','Дедушкин дневник','2 главы, 3 рассказа',0]].map(x=>`<button class="po" data-book="${x[4]}"><img src="${x[0]}" alt=""><div class="sh"></div><div class="tx"><div class="kick">${x[1]}</div><b>${x[2]}</b><p>${x[3]}</p><span class="wb">Открыть</span></div></button>`).join('')}</div></div>${tabs()}`,
+${nx&&open(nx)?topOf(nx,'Следующая глава',' nx','button',` data-open="${nx.n}"`):''}</div>${AU_()?'':`<div class="foot"><button class="btn" data-ch="${c.n}">Рассказать</button></div>`}`;},
 info:()=>`${HD()}<div class="scr"><div class="inf"><h2>${INFO[infoI][0]}</h2>${INFO[infoI][1].map(x=>(x[0]?`<h4>${x[0]}</h4>`:'')+`<p>${x[1]}</p>`).join('')}</div></div>`,
-author:()=>{const f=fresh();return `${HD()}<div class="scr">${f.length?`<div class="feed"><h2>Пришло</h2>${f.map(x=>card(full(x),x.who+', '+x.when,x.id)).join('')}</div>`:`<div class="cen" style="color:var(--g);min-height:100%"><h2 class="bt" style="font-size:30px">Всё прочитано</h2><div class="sl" style="color:var(--mut)">Новые рассказы родных появятся здесь</div></div>`}</div>${tabs()}`;},
-mine:()=>`${HD()}<div class="scr">${S.sent.length?`<div class="feed"><h2>Мои рассказы</h2>${[...S.sent].reverse().map(x=>card(x,inBook(x)?'Уже в книге':'У '+BOOK.of,x.id)).join('')}</div>`:`<div class="cen" style="color:var(--g);min-height:100%"><h2 class="bt" style="font-size:30px">Пока пусто</h2><div class="sl" style="color:var(--mut)">Здесь будут рассказы, которые вы отправили</div></div>`}</div>${tabs()}`,
-letter:()=>{const x=full(mailOf(letId)||{}),y=S.sent.find(i=>i.id===x.ref),e=x.kind==='edit',c=chOf(x.ch);return `${HD()}<div class="scr" id="ls"><div class="lh"><div class="kick">${esc(c.name)}${AU_()?', '+(x.fixed?'исправлено':esc(x.when)):''}</div><h1>${esc(nameOf(x))}</h1>${AU_()?`<div class="hw">${esc(x.who)}</div>`:x.h?`<div class="hw">${esc(x.h)}</div>`:''}</div>${e?`<div class="yr"><s>${x.from}</s><span>${x.to}</span></div>`:''}${bodyOf(x)}${(x.re||[]).map(t=>note(AU_()?'Вы ответили':BOOK.owner+' отвечает',txt(t))).join('')}${(x.asked||[]).map(t=>note(AU_()?'Вы спросили':BOOK.owner+' спрашивает',txt(t))).join('')}
-${AU_()&&!e?`<div class="mem"><button class="btn l" data-say="ask" data-id="${x.id}">Спросить ещё</button><button class="btn l" data-say="re" data-id="${x.id}">Ответить</button></div>`:''}<div style="height:34px"></div></div>
-${AU_()?`<div class="foot"><div class="two">${e?`<button class="btn l" data-act="kept" data-id="${x.id}">Не менять</button><button class="btn" data-act="ok" data-id="${x.id}">Исправить</button>`:`<button class="btn l" data-act="later" data-id="${x.id}">Позже</button><button class="btn" data-act="in" data-id="${x.id}">В книгу</button>`}</div></div><div class="dim" id="sd" style="z-index:5"></div><div class="sheet" id="sh"></div>`:y&&!y.to?`<div class="foot">${inBook(y)?`<button class="btn l" data-mem="${y.id}">Дополнить</button>`:`<button class="btn l" data-fix="${y.id}">Исправить</button>`}</div>`:''}`;},
-login:()=>`${HD()}<div class="scr"><div class="inf"><h2>Войти или создать книгу</h2><p>Для тех, кто собирает книгу. Родным, которых пригласили, вход не нужен.</p><div class="lab">Телефон или почта</div><input class="fld" id="lg" autocomplete="off" placeholder="Куда прислать код"><div id="cd" style="display:none"><div class="lab">Код из сообщения</div><input class="fld" id="lc" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="4 цифры"></div><button class="btn" data-login style="margin-top:26px">Получить код</button><p style="font-size:14px;line-height:1.5;color:var(--mut);margin-top:16px">Это проба: ничего не отправляется и не сохраняется, подойдёт любой код.</p></div></div>`,
-invite:()=>`${HD()}<div class="scr"><div class="sec inv"><h2>Пригласить родных</h2>
+author:()=>{const f=fresh();return `${HD()}<div class="scr au"><div class="ab"><h1>${BOOK.title}</h1><p>${nSt(every().length)} от ${people()} родных</p><button class="go" data-go="cover"><u>Посмотреть книгу</u></button></div>
+${f.length?`<div class="lc">Пришло<span id="lk">1 из ${f.length}</span></div><div class="lets" id="lets">${f.map(x=>card(full(x),x.who+', '+x.when,x.id)).join('')}</div>`:`<div class="cen" style="color:var(--g);border-top:1px solid var(--ln);margin-top:8px"><h2 class="bt" style="font-size:28px">Всё прочитано</h2><div class="sl" style="color:var(--mut)">Новые рассказы родных появятся здесь</div></div>`}</div>
+<div class="foot"><button class="btn" data-go="invite">Попросить рассказать</button></div>`;},
+letter:()=>{const x=full(mailOf(letId)||{}),e=x.kind==='edit',c=chOf(x.ch);return `${HD()}<div class="scr" id="ls"><div class="lh"><div class="kick">${esc(c.name)}, ${x.fixed?'исправлено':esc(x.when)}</div><h1>${esc(nameOf(x))}</h1><div class="hw">${esc(x.who)}</div></div>${e?`<div class="yr"><s>${x.from}</s><span>${x.to}</span></div>`:''}${bodyOf(x)}${(x.re||[]).map(t=>note('Вы ответили',txt(t))).join('')}${(x.asked||[]).map(t=>note('Вы спросили',txt(t))).join('')}
+${!e?`<div class="mem"><button class="btn l" data-say="ask" data-id="${x.id}">Спросить ещё</button><button class="btn l" data-say="re" data-id="${x.id}">Ответить</button></div>`:''}<div style="height:34px"></div></div>
+<div class="foot"><div class="two">${e?`<button class="btn l" data-act="kept" data-id="${x.id}">Не менять</button><button class="btn" data-act="ok" data-id="${x.id}">Исправить</button>`:`<button class="btn l" data-act="no" data-id="${x.id}">Отклонить</button><button class="btn" data-act="in" data-id="${x.id}">Принять</button>`}</div></div><div class="dim" id="sd" style="z-index:5"></div><div class="sheet" id="sh"></div>`;},
+invite:()=>`${HD()}<div class="scr"><div class="sec inv"><h2>Попросить рассказать</h2>
 <div class="lab">Кого зовём</div><input class="fld" id="iw" placeholder="Например, тётя Галя">
-<div class="lab">О чём спросить</div><select class="fld" id="ic">${MAIN.map(c=>`<option value="${c.n}"${c.n===2?' selected':''}>${esc(c.name)}</option>`).join('')}</select>
+<div class="lab">О какой главе</div><select class="fld" id="ic">${MAIN.map(c=>`<option value="${c.n}"${c.n===2?' selected':''}>${esc(c.name)}</option>`).join('')}</select>
 <div class="lab">Это откроется по ссылке</div><button class="po" id="og" data-asked>${ogHtml(2)}</button>
 <div class="lab">Что увидит человек</div>
 <button class="opt${S.see==='own'?' on':''}" data-see="own"><span class="rd"></span><div><b>Только свою главу</b><span>Остальные главы закрыты</span></div></button>
-<button class="opt${S.see==='all'?' on':''}" data-see="all"><span class="rd"></span><div><b>Всю книгу</b><span>Можно поменять в любой момент</span></div></button><button class="btn" data-invite style="margin-top:22px">Отправить ссылку</button></div></div>${tabs()}`};
-const ogHtml=(n,w)=>{const c=chOf(n);return `<img src="${PH}semya.jpg" alt=""><div class="sh"></div><div class="tx"><div class="kick">${w?esc(w)+', вас спрашивает '+BOOK.owner:BOOK.owner+' спрашивает'}</div><b>${esc(c.q[0])}</b><span class="wb">Рассказать</span></div>`;};
+<button class="opt${S.see==='all'?' on':''}" data-see="all"><span class="rd"></span><div><b>Всю книгу</b><span>Можно поменять в любой момент</span></div></button><button class="btn" data-invite style="margin-top:22px">Отправить ссылку</button></div></div>`};
+const ogHtml=(n,w)=>{const c=chOf(n),a=S.see==='all';return `<img src="${PH}semya.jpg" alt=""><div class="sh"></div><div class="tx"><div class="kick">${w?esc(w)+', вас приглашает '+BOOK.owner:BOOK.owner+' приглашает'}</div><b>${esc(a?BOOK.title:c.name)}</b><span class="wb">Посмотреть</span></div>`;};
 /* the row under the sheet: photo, voice, send; while the voice is being told, only the red point, the time and «Стоп» */
 const footHtml=d=>REC?`<div class="rec"><i></i><span id="tm">0:00</span><button class="btn" data-rec>Стоп</button></div>`:`${d.ph.length?`<div class="strip">${d.ph.map((p,i)=>`<button class="ph" data-ph="${i}" aria-label="Фото ${i+1}"><img src="${p.src}" alt=""></button>`).join('')}</div>`:''}${d.vo?`<div class="vc"><button class="pl" data-play="${d.vo.id}">Ваш голос, ${mmss(d.vo.sec)}</button><button class="no" data-novo aria-label="Убрать запись">×</button></div>`:''}<div class="wbar"><button class="ic" data-add aria-label="Добавить фото"><span class="pls"></span></button><button class="ic" data-rec aria-label="Наговорить">${MIC}</button><button class="btn" data-fin ${sendable()?'':'disabled'}>Отправить</button></div>`;
 function sendable(){const d=dr();return !REC&&!!(plain(d.b)||d.ph.length||d.vo);}
 /* the way back: each screen left behind, with its place. The phone's own «back» goes the same way */
 let trail=[],coming=false;
-function show(v){if(v!=='write'&&v!=='ask')S.dk='';if(cur==='write'&&v!=='write')stopRec();stopPlay();if(cur&&v!==cur&&!coming){const y=$('.view>.scr')?.scrollTop||0,up=(q)=>[{v:q,y:cur===q?y:0}];/* the way up is always one step: story — chapter — book */if(MAINS.includes(v)||v==='film'||v==='sent'||cur==='film')trail=[];else if(v==='book')trail=up('cover');else if(v==='letter')trail=up(AU_()?'author':'mine');else trail.push({v:cur,y,at:bookCh});{try{history.pushState({n:trail.length},'');}catch(_){}}}
- const el=document.createElement('div');cur=v;el.innerHTML=V[v]();el.className='view'+(el.querySelector('.tabs')?' tb':'');if(melt)app.append(el);else app.replaceChildren(el);wire(el);if(!melt)BL.clear();}
+const Y={},LOOK={dom:'br',inter:'br',ocherki:'cr',author:'cr',letter:'cr',invite:'cr'};
+function show(v){if(v!=='write'&&v!=='ask')S.dk='';if(cur==='write'&&v!=='write')stopRec();stopPlay();Y[cur]=$('.view>.scr')?.scrollTop||0;
+ const p=PAR(v);if(p!==undefined||v==='dom'||v==='film')trail=p?[{v:p}]:[];else if(cur&&v!==cur&&!coming)trail.push({v:cur,at:bookCh});if(cur&&v!==cur&&!coming)try{history.pushState({n:1},'');}catch(_){}
+ const el=document.createElement('div');cur=v;el.innerHTML=V[v]();el.className='view '+(LOOK[v]||'');if(melt)app.append(el);else app.replaceChildren(el);wire(el);if(!melt)BL.clear();}
 /* our balloon, as in the workshop (app/common/bell.js): it rises, touches the top of the screen and hangs there while the page goes by; a press pops it and opens what has come */
 const BL=(()=>{const cv=document.createElement('canvas'),hit=document.createElement('button'),g=cv.getContext('2d'),im=new Image();cv.className='bcv';hit.className='bhit';document.body.append(cv,hit);
  im.src="../assets/vitrine/balloon.webp";const TW=27,TH=31,SW=190,BW=48,BH=Math.round(BW*239/180),K=BW/66,SEG=9*K,FX=1/120,rnd=(a,b)=>a+Math.random()*(b-a);let b=null,bits=[],raf=0,last=0,acc=0,H=0,dpr=1,px=null,ac=null;
@@ -291,12 +315,12 @@ const BL=(()=>{const cv=document.createElement('canvas'),hit=document.createElem
  /* the tag comes forward, grows and turns over; on its back what has come. Shut, it turns back, goes small to where it hung and fades */
  let card=null;const still_=matchMedia('(prefers-reduced-motion: reduce)');
  function openCard(){const M=mail();if(!b||busy||!M)return;const v=document.createElement('div'),c=document.createElement('div');v.className='nv';c.className='nc';
-  c.innerHTML=`<div class="fl"><div class="fa fr">${b.n>9?'9+':b.n}</div><div class="fa bk0"><button class="xx ib" aria-label="Закрыть"><span class="x"></span></button><h3>${M.h}</h3>${M.L.map((x,i)=>`<button class="rw" data-l="${i}"><img src="${x.im}" alt=""><div><small>${esc(x.k)}</small><b>${esc(x.t)}</b></div></button>`).join('')}${M.all?`<button class="btn" data-all>${M.all}</button>`:''}</div></div>`;
+  c.innerHTML=`<div class="fl"><div class="fa fr">${b.n>9?'9+':b.n}</div><div class="fa bk0"><button class="xx ib" aria-label="Закрыть"><span class="x"></span></button><h3>${M.h}</h3>${M.L.map((x,i)=>`<button class="rw" data-l="${i}"><img src="${x.im}" alt=""><div><small>${esc(x.k)}</small><b>${esc(x.t)}</b></div></button>`).join('')}</div></div>`;
   document.body.append(v,c);const W=Math.min(innerWidth-32,420),bk=c.querySelector('.bk0'),fl=c.querySelector('.fl');c.style.width=W+'px';const h=bk.offsetHeight,x1=Math.round((innerWidth-W)/2),y1=Math.max(20,Math.round((document.body.clientHeight-h)/2));Object.assign(c.style,{left:x1+'px',top:y1+'px',height:h+'px'});
   const e=b.R[9],x0=cv.offsetLeft+e.x-TW/2,y0=e.y-3;b.gone=performance.now();card={v,c,fl,dx:x0-x1,dy:y0-y1,kx:TW/W,ky:TH/h};requestAnimationFrame(()=>v.classList.add('on'));
   const {dx,dy,kx,ky}=card;if(still_.matches){fl.style.transform='rotateY(180deg)';}else{c.animate([{transform:`translate(${dx}px,${dy}px) scale(${kx},${ky})`},{transform:`translate(${dx*.35+W*.19}px,${dy*.2+h*.19+18}px) scale(.62)`,offset:.5},{transform:'none'}],{duration:900,easing:'cubic-bezier(.3,.7,.2,1)',fill:'both'});
    fl.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(0deg)',offset:.2},{transform:'rotateY(180deg)'}],{duration:900,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'});}
-  v.onclick=shutCard;c.onclick=q=>{const t=q.target.closest('button');if(!t)return;if(t.dataset.l){const x=M.L[+t.dataset.l];return soft(x.go);}if(t.dataset.all!==undefined)return soft(()=>go('author'));shutCard();};}
+  v.onclick=shutCard;c.onclick=q=>{const t=q.target.closest('button');if(!t)return;if(t.dataset.l){const x=M.L[+t.dataset.l];return soft(x.go);}shutCard();};}
  function shutCard(){if(!card||busy)return;const {v,c,fl,dx,dy,kx,ky}=card,W=c.offsetWidth,h=c.offsetHeight;card=null;v.classList.remove('on');v.style.pointerEvents=c.style.pointerEvents='none';const end=()=>{c.remove();v.remove();};if(still_.matches)return end();
   fl.animate([{transform:'rotateY(180deg)'},{transform:'rotateY(0deg)',offset:.55},{transform:'rotateY(0deg)'}],{duration:820,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'});
   c.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.35+W*.19}px,${dy*.2+h*.19+18}px) scale(.62)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${kx},${ky})`,opacity:1,offset:.82},{transform:`translate(${dx}px,${dy-10}px) scale(${kx},${ky})`,opacity:0}],{duration:820,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'}).onfinish=end;}
@@ -304,10 +328,9 @@ const BL=(()=>{const cv=document.createElement('canvas'),hit=document.createElem
  return{rise,clear(){document.querySelectorAll('.nv,.nc').forEach(x=>x.remove());card=null;b=null;bits=[];hit.style.display='none';g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);}};})();
 /* it comes once the curtains are parted, while something waits to be read */
 const balloon=()=>{const m=mail();if(m)BL.rise(m.n);};
-/* what hangs on it. The author: the stories that came. The one who tells: what the author has answered. After «Спасибо»: what others tell of the same */
-function mail(){if(cur==='cover'&&AU_()){const L=fresh().map(full);return L.length?{n:L.length,h:'Вам пришло',L:L.slice(0,3).map(x=>({im:x.ph?.[0]?.src||PIC(chOf(x.ch)),k:x.who+', '+x.when,t:nameOf(x),go:()=>{letId=x.id;show('letter');}})),all:L.length>3?'Посмотреть все '+L.length:'Посмотреть всё'}:null;}
- if(cur==='home'&&!AU_()){const L=news();return L.length?{n:L.length,h:'Для вас',L:L.slice(0,3).map(x=>({im:x.kind==='re'?full(mailOf(x.to)).ph?.[0]?.src||PIC(chOf(x.ch)):PIC(chOf(x.ch)),k:x.kind==='in'?nameOf(full(mailOf(x.to))):BOOK.owner+(x.kind==='ask'?' спрашивает':' отвечает'),t:x.text,go:()=>{x.read=true;S.ch=x.ch;
-   if(x.kind==='in'){bookCh=x.ch;show('book');}else if(x.kind==='re'){letId=x.to;show('letter');}else{S.dk='q'+x.id;dr().aq=x.text;show('ask');}save();}}))}:null;}
+/* what hangs on it. The one who tells: what the author has answered. After «Спасибо»: what others tell of the same */
+function mail(){if(cur==='home'&&!AU_()){const L=news();return L.length?{n:L.length,h:'Для вас',L:L.slice(0,3).map(x=>({im:x.kind==='re'?full(mailOf(x.to)).ph?.[0]?.src||PIC(chOf(x.ch)):PIC(chOf(x.ch)),k:x.kind==='in'?nameOf(full(mailOf(x.to))):BOOK.owner+(x.kind==='ask'?' спрашивает':' отвечает'),t:x.text,go:()=>{x.read=true;S.ch=x.ch;
+   if(x.kind==='in'){bookCh=x.ch;show('book');}else if(x.kind==='re'){bookCh=x.ch;show('book');}else{S.dk='q'+x.id;dr().aq=x.text;show('ask');}save();}}))}:null;}
  if(cur==='sent'&&S.sent.length){const y=S.sent[S.sent.length-1],c=chOf(y.ch),o=y.to?null:stories(c.n).find(x=>x.who!==ME),q=c.q.find(t=>!S.sent.some(x=>x.q===t));const L=[];if(o)L.push({im:o.ph?.[0]?.src||PIC(c),k:o.who+' рассказывает',t:nameOf(o),go:()=>{bookCh=c.n;show('book');}});if(q)L.push({im:PIC(c),k:'Ещё об этой главе',t:q,go:()=>{S.dk='';S.ch=c.n;dr().q=c.q.indexOf(q);save();show('ask');}});return L.length?{n:L.length,h:'А ещё в книге',L}:null;}
  return null;}
 /* the voice */
@@ -341,13 +364,10 @@ const DR=(()=>{const cv=document.createElement('canvas');cv.className='drape';le
  const size=()=>{W=innerWidth;Hh=Math.round(innerHeight*1.28);const d=Math.min(2,devicePixelRatio||1);post({size:{W,H:Hh,bw:Math.round(W*d),bh:Math.round(Hh*d)}});};
  const send=(m,anim)=>{if(!ok)return;size();post(Object.assign({green:true,lamps:{L:[-9999,-9999,-9999,-9999],lr:1},st,anim:!!anim,hold:false},m||{}));};
  const spring=(x,z)=>{if(x<=0)return 0;const w=7.2,q=Math.sqrt(1-z*z);return 1-Math.exp(-z*w*x)*(Math.cos(w*q*x)+z/q*Math.sin(w*q*x));};
- const ZC=y=>.72+(.62-.72)*y,SC=1.5,SO=1.78,WC=k=>W/2+W*(k<0?44:6)/1600;
- const shut=wF=>{const thr=(W-2*wF+W*8/1600)/(WC(-1)+WC(1)-2*wF);let last=0;for(let t=0;t<4;t+=1/120)for(let j=0;j<=10;j++){const y=j/10,c=spring((t-0.24*Math.pow(y,1.2))/0.95,ZC(y));if(c<thr){last=t;break;}}return last+1/60;};
+ const ZC=y=>.72+(.62-.72)*y,SO=1.78,WC=k=>W/2+W*(k<0?44:6)/1600;
  const settle=d=>{let last=0;for(let t=0;t<5;t+=1/60)for(let j=0;j<=10;j++){const y=j/10,o=spring((t-0.24*Math.pow(y,1.2))/1.05,ZC(y));if(Math.abs(1-o)*d>0.4){last=t;break;}}return last+1/30;};
  /* the cloth moves by itself while anim is on; at the end it is drawn once where it stands */
  const API={ready:null,speed(r){rate=r;},
-  /* shut from where they stand; cb once they meet. A new move calls off the one before */
-  close(cb){jobs=[];const w=st.wT;st={t0c:now(),t0o:1e9,wF:w,wT:w,sc:SC};const t=shut(w)/SC+.03;send({},true);at(t*1000,()=>cb&&cb());},
   /* open to width w at each side (0 = gone); cb once still */
   open(w,cb){jobs=[];st=Object.assign({},st,{wT:w,t0o:now()});const t=settle(WC(-1)-w)/SO;send({},true);at(t*1000+60,()=>{API.set(w);cb&&cb();});},
   /* stand at width w, drawn once */
@@ -360,63 +380,58 @@ const DR=(()=>{const cv=document.createElement('canvas');cv.className='drape';le
    cw.appendChild(cv);post({init:true,canvas:cv,base:DRBASE,origin:performance.timeOrigin});size();};
   DRCODE().then(run).catch(()=>res(false));setTimeout(()=>res(false),5000);});
  addEventListener('resize',()=>{if(ok)send({draw:0});});return API;})();
-/* the plain sliding curtains, where there is no graphics card */
-function curtainCss(fn){cw.className='cw';setTimeout(()=>{fn();cw.className='cw open';arrive();setTimeout(parted,520);},520);}
-/* the curtains are gone; the film stays a little and gives way to the book by itself, or at a touch */
+/* the curtains are gone; the film stays a little and gives way to the house by itself, or at a touch */
 const parted=()=>{cw.classList.remove('on');balloon();if(cur==='film'){clearTimeout(parted.t);parted.t=setTimeout(leaveFilm,3600);}};
-const leaveFilm=()=>{clearTimeout(parted.t);if(cur==='film'){opened=true;soft(()=>show('cover'));}};
-/* a change of screen: the curtains close fast, the screen changes behind them, they open at once */
+const leaveFilm=()=>{clearTimeout(parted.t);if(cur==='film')soft(()=>show('dom'));};
 /* what moves on the new screen starts once the curtains are parting */
 const arrive=()=>{const el=app.lastElementChild;setTimeout(()=>el.classList.add('in'),260);};
 /* the photographs of the new screen are ready before the curtains part */
 const pics=()=>Promise.race([Promise.all([...app.lastElementChild.querySelectorAll('img')].slice(0,4).map(i=>i.decode().catch(()=>{}))),new Promise(q=>setTimeout(q,350))]);
-const FAST=2.4;let busy=false;
-function curtain(fn){if(busy)return;document.activeElement?.blur?.();if(!DR||!cw.classList.contains('gl'))return curtainCss(fn);busy=true;still=false;cw.className='cw gl on';DR.speed(FAST);DR.close(()=>{fn();pics().then(()=>requestAnimationFrame(()=>{busy=false;arrive();DR.open(0,()=>{if(!busy)parted();});}));});}
-/* between ordinary screens: the new one comes through over the old one, and only then the old one goes. The curtains are kept for the entry, the book and the sending */
-let melt=false;const MELT=380;
-function soft(fn){if(busy)return;document.activeElement?.blur?.();busy=true;const old=app.lastElementChild,gone=[...document.querySelectorAll('.bcv,.nv,.nc')];melt=true;try{fn();}finally{melt=false;}
- const el=app.lastElementChild;el.style.opacity='0';old.inert=true;pics().then(()=>{const o={duration:MELT,easing:'ease',fill:'forwards'},A=gone.map(x=>x.animate([{opacity:1},{opacity:0}],o));el.style.opacity='';el.animate([{opacity:0},{opacity:1}],{...o,fill:'none'});
+let busy=false;
+/* between ordinary screens: the new one comes through over the old one, and only then the old one goes. From a room of the house (from) the new screen rises from its very place and opens downwards. The curtains are only at the entry */
+let melt=false;
+function soft(fn,from){if(busy)return;document.activeElement?.blur?.();busy=true;const q=from?.getBoundingClientRect(),MELT=q&&!matchMedia('(prefers-reduced-motion: reduce)').matches?680:380;const old=app.lastElementChild,gone=[...document.querySelectorAll('.bcv,.nv,.nc')];melt=true;try{fn();}finally{melt=false;}
+ const el=app.lastElementChild;el.style.opacity='0';old.inert=true;pics().then(()=>{const o={duration:MELT,easing:'ease',fill:'forwards'},A=gone.map(x=>x.animate([{opacity:1},{opacity:0}],o));el.style.opacity='';if(MELT>380){const y=Math.round(q.top),b=Math.max(0,Math.round(innerHeight-q.height));el.animate([{transform:`translateY(${y}px)`,clipPath:`inset(0 0 ${b}px 0)`},{transform:'none',clipPath:'inset(0)'}],{duration:MELT,easing:'cubic-bezier(.45,.05,.2,1)'});el.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease'});/* no doubled words on the way: the old caption goes first, the new one and the heading come last */
+   from.querySelector('.cen,.tx')?.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'});el.querySelectorAll('.hd,.cen').forEach(x=>x.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:MELT,easing:'linear'}));}else el.animate([{opacity:0},{opacity:1}],{...o,fill:'none'});
   setTimeout(()=>{old.remove();BL.clear();A.forEach(x=>x.cancel());busy=false;arrive();balloon();},MELT+20);});}
 function toast(t){let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';document.body.appendChild(e);}e.textContent=t;requestAnimationFrame(()=>e.classList.add('on'));clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),Math.max(2600,t.length*55));}
-const IC={me:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-4 3.4-6 7-6s6.400 2 7 6"/>',ask:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.400a2.600 2.600 0 1 1 3.700 2.500c-.8.4-1.200.9-1.200 1.800M12 16.800v.1"/>',mail:'<rect x="3.500" y="6" width="17" height="12.500" rx="1.500"/><path d="M4 7l8 6 8-6"/>',out:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',re:'<path d="M5 12a7 7 0 1 0 2.200-5.100M5 4.500V8h3.500"/>'};
+const IC={list:'<rect x="5" y="3.500" width="14" height="17" rx="1.500"/><path d="M8.500 8h7M8.500 12h7M8.500 16h4"/>',re:'<path d="M5 12a7 7 0 1 0 2.200-5.100M5 4.500V8h3.500"/>'};
 const ic=k=>`<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-function side(){const s=document.createElement('div');s.className='side';
+function side(){const s=document.createElement('div');s.className='side '+(LOOK[cur]==='br'?'br':'');
  s.innerHTML=`${HD('<button class="ib" data-x aria-label="Закрыть"><span class="x"></span></button>','',true)}
-${AU_()?`<div class="li acc">${ic('me')}${BOOK.owner}</div>`:`<button class="li acc" data-to="login">${ic('me')}Войти / Регистрация</button>`}<hr>
+<button class="li acc" data-to="inter">Интерьеры</button><button class="li acc" data-to="ocherki">Очерки жизни</button><hr>
 ${[0,1,3,2,4].map(i=>`<button class="li" data-inf="${i}">${INFO[i][0]}</button>`).join('')}<hr>
-<button class="sm" data-inf="5">${ic('list')}Документы</button>${AU_()?`<button class="sm" data-exit>${ic('out')}Выйти</button>`:''}<button class="sm" data-reset>${ic('re')}Начать пробу заново</button>`;
+<button class="sm" data-inf="5">${ic('list')}Документы</button><button class="sm" data-reset>${ic('re')}Начать пробу заново</button>`;
  document.body.appendChild(s);requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('on')));const close=()=>{s.classList.remove('on');setTimeout(()=>s.remove(),460);};
  s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x!==undefined)return close();if(b.dataset.reset!==undefined){localStorage.removeItem(K);location.reload();return;}
-  if(b.dataset.inf){close();return soft(()=>{infoI=+b.dataset.inf;show('info');});}if(b.dataset.exit!==undefined){close();return curtain(()=>{role('guest');show('home');});}
-  const to=b.dataset.to;close();if(to!==cur)soft(()=>go(to));};}
-function goBack(){if(cur===ROOT())return;const t=trail.pop()||{v:ROOT(),y:0};soft(()=>{coming=true;if(t.v==='book'){bookCh=t.at;}show(t.v);coming=false;const h=$('.view>.scr');if(h&&t.y)h.scrollTop=t.y;});}
+  if(b.dataset.inf){close();return soft(()=>{infoI=+b.dataset.inf;show('info');});}
+  const to=b.dataset.to;close();if(to!==cur)soft(()=>show(to));};}
+function goBack(){const t=trail.pop();if(!t)return;soft(()=>{coming=true;if(t.v==='book'&&t.at)bookCh=t.at;show(t.v);coming=false;const h=$('.view>.scr');if(h)h.scrollTop=Y[t.v]||0;});}
 addEventListener('popstate',()=>{clearTimeout(back.t);goBack();});
-function back(){if(busy)return;clearTimeout(back.t);back.t=setTimeout(goBack,250);try{history.back();}catch(_){}}
+function back(){if(busy||!trail.length)return;clearTimeout(back.t);back.t=setTimeout(goBack,250);try{history.back();}catch(_){}}
 const role=x=>{S.role=x;trail=[];cur='';save();};
-const go=v=>{if(v==='ask')S.dk='';show(v);};
-/* any step between screens; the book is opened for the first time through the curtains */
-let opened=false;const step=v=>{const f=v==='cover'&&!opened;if(v==='cover')opened=true;(f?curtain:soft)(()=>go(v));};
-/* the sample entry: any code will do, nothing is kept */
-function login(el){const a=el.querySelector('#lg'),c=el.querySelector('#cd'),k=el.querySelector('#lc'),b=el.querySelector('[data-login]');if(!a.value.trim())return toast('Впишите телефон или почту');
- if(c.style.display==='none'){c.style.display='';c.animate([{opacity:0},{opacity:1}],{duration:350});b.textContent='Войти';return;}if(k.value.trim().length<4)return toast('Впишите любые 4 цифры');curtain(()=>{role('author');show('film');});}
-const hh=el=>el.querySelector('.hd').offsetHeight;
+
+
 /* over(y): the edge of the photograph is y px below the top of the screen — above it the white heading, below it the green one */
 function twoHeads(el){const hd=el.querySelector('.hd');hd.classList.add('tr');const o=hd.cloneNode(true);o.classList.remove('tr');o.classList.add('ov');o.setAttribute('aria-hidden','true');o.querySelectorAll('button').forEach(b=>b.tabIndex=-1);hd.after(o);
  const big=[...el.querySelectorAll('#rs>.top:first-child .cen>*')];
  return y=>{const h=hd.offsetHeight,t0=hd.getBoundingClientRect().top+h;big.forEach(x=>{x.style.opacity=Math.max(0,Math.min(1,(x.getBoundingClientRect().top-t0)/50));});k=Math.max(0,Math.min(h,y));o.style.clipPath=`inset(${k}px 0 0 0)`;hd.style.clipPath=k<h?`inset(0 0 ${h-k}px 0)`:'';};}
-function wire(el){const rs=el.querySelector('#rs');if(rs){const over=twoHeads(el),tp=rs.querySelector('.top'),f=()=>over(tp.offsetHeight-rs.scrollTop);f();rs.addEventListener('scroll',f,{passive:true});}
+function wire(el){const lt=el.querySelector('#lets');if(lt)lt.addEventListener('scroll',()=>{const n=lt.children.length;el.querySelector('#lk').textContent=Math.min(n,Math.round(lt.scrollLeft/(lt.firstElementChild.offsetWidth+10))+1)+' из '+n;},{passive:true});
+ const rs=el.querySelector('#rs');if(rs){const over=twoHeads(el),tp=rs.querySelector('.top'),f=()=>over(tp.offsetHeight-rs.scrollTop);f();rs.addEventListener('scroll',f,{passive:true});}
  const ic=el.querySelector('#ic');if(ic){const iw=el.querySelector('#iw'),f=()=>el.querySelector('#og').innerHTML=ogHtml(+ic.value,iw.value.trim());ic.onchange=f;iw.oninput=f;}
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.back!==undefined)return back();
-  if(d.top!==undefined)return cur===ROOT()?0:step(ROOT());
+  if(d.top!==undefined)return cur==='dom'?0:soft(()=>show('dom'));
+  if(d.room)return soft(()=>show(d.room),b);
+  if(d.role)return soft(()=>{role(d.role);S.ch=S.own;show(d.role==='author'?'author':'home');},b);
+  if(d.tint){S.tint=d.tint;save();tint();el.querySelectorAll('[data-tint]').forEach(o=>o.classList.toggle('on',o===b));return;}
   if(d.in!==undefined)return leaveFilm();
   if(d.go==='side')return side();
   if(d.drop!==undefined)return drop(el);
   if(d.open)return soft(()=>{bookCh=+d.open;show('book');});
   if(d.ch){const n=+d.ch;if(cur==='write'){drop(el,false);if(n===S.ch)return;}return soft(()=>{stopRec();const w=cur==='write';S.dk='';S.ch=n;save();show(w?'write':'ask');});}
-  if(d.go)return d.go===cur?0:step(d.go);
+  if(d.go)return soft(()=>{if(d.go==='ask')S.dk='';show(d.go);});
   if(d.nq!==undefined){const r=dr(),c=ch(),a=el.querySelector('#ask');r.q=((r.q||0)+1)%c.q.length;save();a.style.opacity='0';setTimeout(()=>{a.textContent=c.q[r.q];a.style.opacity='1';},200);return;}
-
   if(d.ready!==undefined)return document.activeElement?.blur?.();
   if(d.novo!==undefined){stopPlay();delete dr().vo;save();return footDraw();}
   if(d.rec!==undefined)return REC?stopRec():startRec();
@@ -425,17 +440,14 @@ function wire(el){const rs=el.querySelector('#rs');if(rs){const over=twoHeads(el
   if(d.ph!==undefined)return openSheet(el,+d.ph);
   if(d.fin!==undefined)return finish(el);
   if(d.info)return soft(()=>{infoI=+d.info;show('info');});
-  if(d.book)return +d.book?step('cover'):toast('Это пример. Второй книги пока нет');
-  if(d.asked!==undefined)return curtain(()=>{role('guest');S.own=S.ch=+el.querySelector('#ic').value;save();show('home');});
+  if(d.asked!==undefined)return soft(()=>{role('guest');S.own=S.ch=+el.querySelector('#ic').value;save();show('home');});
   if(d.tell!==undefined)return soft(()=>{show('write');setTimeout(startRec,700);});
-
   if(d.let)return soft(()=>{letId=d.let;show('letter');});
-  if(d.login!==undefined)return login(el);
   if(d.act)return act(el,d.act,d.id);
   if(d.mem)return soft(()=>{const x=CH.flatMap(c=>stories(c.n).map(q=>[q,c.n])).find(q=>q[0].id===d.mem);S.ch=x[1];S.dk='add'+d.mem;const n=dr();n.to={id:d.mem,who:x[0].who};n.aq='К рассказу «'+nameOf(x[0])+'»';save();show('write');});
   if(d.fix)return soft(()=>{const y=S.sent.find(q=>q.id===d.fix);S.ch=y.ch;S.dk='ed'+y.id;S.draft[S.dk]=S.draft[S.dk]||{t:y.t,h:y.h,b:y.b,ph:y.ph.map(q=>({...q})),vo:y.vo,q:0,aq:y.q,ed:y.id};save();show('write');});
   if(d.say)return say(el,d.say,d.id);
-  if(d.see){S.see=d.see;save();el.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.see===S.see));return;}
+  if(d.see){S.see=d.see;save();el.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.see===S.see));el.querySelector('#ic').onchange();return;}
   if(d.invite!==undefined)return invite(el);
  });
  el.querySelector('.dim')?.addEventListener('click',()=>drop(el,false));
@@ -456,9 +468,9 @@ function say(el,k,id){const x=mailOf(id),f=full(x),sh=el.querySelector('#sh'),sd
  sh.innerHTML=`<div class="gr"></div><h4 style="font-size:26px;color:var(--g);text-align:center">${q?'Спросить ещё':'Ваш ответ'}</h4><textarea class="fld" id="tq" style="margin-top:14px" placeholder="${q?'О чём ещё хочется узнать?':'Несколько слов от вас'}"></textarea>${L.map(t=>`<button class="go" data-put>${esc(t)}</button>`).join('')}<button class="btn" data-out style="margin-top:18px" disabled>Отправить</button>`;
  const t=sh.querySelector('#tq'),b=sh.querySelector('[data-out]'),shut=()=>{t.blur();sh.classList.remove('on');sd.classList.remove('on');};t.oninput=()=>b.disabled=!t.value.trim();sd.classList.add('on');requestAnimationFrame(()=>sh.classList.add('on'));sd.onclick=shut;
  sh.onclick=e=>{const c=e.target.closest('button');if(!c)return;e.stopPropagation();if(c.dataset.put!==undefined){t.value=c.textContent;b.disabled=false;return;}const v=t.value.trim();if(!v)return;(x[q?'asked':'re']=x[q?'asked':'re']||[]).push(v);if(x.who===ME)tell({kind:k,to:x.id,ch:x.ch,text:v});save();shut();toast(q?'Вопрос отправлен':'Ответ отправлен');setTimeout(()=>{if(cur!=='letter'||busy)return;const y=$('#ls').scrollTop;show('letter');$('#ls').scrollTop=y;},480);};}
-function act(el,a,id){const x=S.inbox.find(i=>i.id===id);if(!x||busy)return;if(a==='later')S.inbox.push(S.inbox.splice(S.inbox.indexOf(x),1)[0]);else x.state=a;if(a==='in'&&x.ref)tell({kind:'in',to:x.id,ch:x.ch,text:x.kind==='add'?'Ваше воспоминание теперь в книге':'Ваш рассказ теперь в книге'});save();
- toast({in:'Рассказ в главе «'+chOf(x.ch).name+'»',ok:'Год исправлен',kept:'Оставлено как было',later:'Отложено в конец'}[a]);back();}
-async function invite(el){const w=el.querySelector('#iw').value.trim(),c=chOf(+el.querySelector('#ic').value),url=location.href.split('#')[0]+'#ch='+c.n,text=`${w?w+', ':''}${BOOK.owner} собирает книгу «${BOOK.title}» и ждёт ваш рассказ. ${c.name}. ${c.q[0]}`;
+function act(el,a,id){const x=S.inbox.find(i=>i.id===id);if(!x||busy)return;x.state=a;if(a==='in'&&x.ref)tell({kind:'in',to:x.id,ch:x.ch,text:x.kind==='add'?'Ваше воспоминание теперь в книге':'Ваш рассказ теперь в книге'});save();
+ toast({in:'Рассказ в главе «'+chOf(x.ch).name+'»',ok:'Год исправлен',kept:'Оставлено как было',no:'Рассказ отклонён, в книгу он не попадёт'}[a]);back();}
+async function invite(el){const w=el.querySelector('#iw').value.trim(),c=chOf(+el.querySelector('#ic').value),url=location.href.split('#')[0]+'#ch='+c.n+(S.see==='all'?'a':''),text=`${w?w+', ':''}${BOOK.owner} собирает книгу «${BOOK.title}» и ждёт ваш рассказ. ${c.name}`;
  if(navigator.share){try{await navigator.share({text,url});return;}catch(e){if(e.name==='AbortError')return;}}
  try{await navigator.clipboard.writeText(text+'\n'+url);toast('Приглашение скопировано, вставьте его в сообщение');}catch(_){toast('Телефон не дал скопировать приглашение');}}
 function saved(el){const s=el.querySelector('#sv');s.style.opacity='1';clearTimeout(saved.t);saved.t=setTimeout(()=>s.style.opacity='0',1600);}
@@ -484,14 +496,14 @@ function finish(el){if(!sendable())return;if(dr().to)return send();const d=dr(),
  sd.classList.add('on');requestAnimationFrame(()=>sh.classList.add('on'));const keep=()=>{d.t=sh.querySelector('#ft').value.trim();d.h=sh.querySelector('#fh').value.trim();save();};
  sd.onclick=()=>{keep();document.activeElement?.blur?.();sh.classList.remove('on');sd.classList.remove('on');};sh.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-send]')){keep();send();}};}
 function send(){const d=dr();if(d.ed){/* corrected before it went into the book: the same story, new again for the author */
-  const y=S.sent.find(x=>x.id===d.ed),m=mailOf(d.ed);Object.assign(y,{t:d.t,h:d.h,b:d.b,ph:d.ph,vo:d.vo});S.inbox.splice(S.inbox.indexOf(m),1);S.inbox.unshift(Object.assign(m,{when:'только что',fixed:true,state:'new'}));delete S.draft[S.dk];save();letId=d.ed;toast(BOOK.owner+' получит исправленный рассказ');return soft(()=>show('letter'));}
+  const y=S.sent.find(x=>x.id===d.ed),m=mailOf(d.ed);Object.assign(y,{t:d.t,h:d.h,b:d.b,ph:d.ph,vo:d.vo});S.inbox.splice(S.inbox.indexOf(m),1);S.inbox.unshift(Object.assign(m,{when:'только что',fixed:true,state:'new'}));delete S.draft[S.dk];save();bookCh=y.ch;toast(BOOK.owner+' получит исправленный рассказ');return soft(()=>show('book'));}
  const id='s'+Date.now();S.sent.push({id,ch:S.ch,who:ME,q:askOf(),t:d.t,h:d.h,b:d.b,ph:d.ph,vo:d.vo,to:d.to});
  S.inbox.unshift({id:'i'+id,ref:id,mine:true,ch:S.ch,who:ME,when:'только что',kind:d.to?'add':'story',state:'new'});
  delete S.draft[S.dk||S.ch];S.dk='';save();soft(()=>show('sent'));}
 /* the bar with «Отправить» rides above the keyboard */
 if(window.visualViewport){const vv=visualViewport;const fit=()=>{const k=Math.max(0,innerHeight-vv.height-vv.offsetTop);document.body.style.bottom=k+'px';const el=app.lastElementChild;if(el&&cur==='write')keepCaret(el);};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);}
-/* entry: the curtains part, the first time slowly. The author sees the film with the sign, the one who was asked — the family and the question */
-const NEW=S.seen!==12;S.seen=12;{const m=/^#ch=(\d)$/.exec(location.hash);if(m&&chOf(+m[1]).n===+m[1]){S.own=S.ch=+m[1];S.role='guest';save();show('home');}else{save();show(AU_()?'film':'home');}}
+/* entry: the curtains part, the first time slowly. Behind them the film with the sign, then the house. The one who came by a personal link goes past them, straight to the invitation */
+const NEW=S.seen!==12;S.seen=12;{tint();const m=/^#ch=(\d)(a?)$/.exec(location.hash);if(m&&chOf(+m[1]).n===+m[1]){LINK=true;S.own=S.ch=+m[1];S.see=m[2]?'all':'own';S.role='guest';save();show('home');}else{save();show('film');}}
 const cssIn=()=>{cw.className='cw';const C=[...cw.querySelectorAll('.c')];C.forEach(c=>c.style.transitionDuration=NEW?'2.6s':'1.2s');setTimeout(()=>{cw.className='cw open';setTimeout(()=>{C.forEach(c=>c.style.transitionDuration='');parted();},2700);},400);};
 if(!DR)cssIn();else{cw.className='cw gl on pre';DR.ready.then(ok=>{if(!ok)return cssIn();cw.className='cw gl on';setTimeout(()=>{if(busy)return;DR.speed(NEW?.36:.5);DR.open(0,()=>{if(!busy)parted();});},NEW?700:300);});}
 </script></body></html>
