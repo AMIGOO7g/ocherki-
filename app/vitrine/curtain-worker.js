@@ -46,7 +46,7 @@ void main(){float u=uI-(pd.y-pd.x)/natW;float v=uv.y;if(side>0.&&nt<.5){v=1.-v;}
   const WC=s=>W/2+W*(s<0?44:6)/1600;
   function draw(t){if(!ready||!W)return;g.viewport(0,0,cv.width,cv.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
     g.uniform2f(U.res,W,Hh);g.uniform1f(U.tt,t);g.uniform1f(U.t0c,st.t0c);g.uniform1f(U.t0o,st.t0o);
-    g.uniform1f(U.wF,st.wF);g.uniform1f(U.wT,st.wT);g.uniform1f(U.sc,st.sc||1);g.uniform1f(U.zk,st.zk||0);g.uniform1f(U.so,SO);g.uniform1f(U.bel,st.bel!=null?st.bel:W*10/1600);
+    g.uniform1f(U.wF,st.wF);g.uniform1f(U.wT,st.wT);g.uniform1f(U.sc,st.sc||1);g.uniform1f(U.zk,st.zk||0);g.uniform1f(U.so,SO);g.uniform1f(U.bel,W*10/1600);
     const gm=gMix();g.uniform4f(U.lp,L[0],L[1],L[2],L[3]);g.uniform1f(U.lr,lr);
     g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
     const cm=TX.nt?cNow():0;
