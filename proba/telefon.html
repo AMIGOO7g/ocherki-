@@ -35,23 +35,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .kick{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase}
 .hero h1{font-family:Play,serif;font-weight:500;font-size:34px;line-height:1.08;margin-top:8px}
 .sec{padding:22px}
-.lead{font-family:Play,serif;font-size:18px;line-height:1.45}.who{display:block;font-family:Man;font-size:13.5px;margin-top:10px;color:var(--mut)}
-.ttl{display:flex;justify-content:space-between;align-items:baseline;padding:0 22px 12px}.ttl h3{font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--g)}.ttl button{font-size:14px;color:var(--g)}
-.rail{display:flex;gap:12px;overflow-x:auto;padding:0 22px 6px;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
-.card{flex:0 0 160px;text-align:left}.card img{width:160px;height:170px;object-fit:cover;display:block}
-.card .k{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-top:10px}.card .t{font-family:Play,serif;font-size:18px;margin-top:3px}.card .c{font-size:13.5px;color:var(--mut);margin-top:3px}
 .foot{flex:0 0 auto;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);background:#fff;position:relative;z-index:3}
 .btn{display:block;width:100%;background:var(--g);color:#fff;font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:19px;border-radius:3px;text-align:center;transition:opacity .3s,transform .15s}
 .btn:active{transform:scale(.985)}.btn.l{background:#fff;color:var(--g);border:1.5px solid var(--g)}.btn[disabled]{opacity:.35}
-.steps .s{display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--ln)}.steps .s b{font-family:Play,serif;font-size:22px;color:var(--g);width:22px}.steps .s span{font-size:15.5px;line-height:1.45}
 /* chapter list dropping from the bar */
-.drop{position:absolute;left:0;right:0;z-index:5;background:var(--g);color:#fff;padding:0 0 22px;transform:translateY(-8px);opacity:0;pointer-events:none;transition:opacity .35s var(--e),transform .35s var(--e)}
+.drop{position:absolute;left:0;right:0;z-index:5;background:var(--g);color:#fff;padding:18px 0 34px;text-align:center;transform:translateY(-8px);opacity:0;pointer-events:none;transition:opacity .35s var(--e),transform .35s var(--e)}
 .drop.on{opacity:1;transform:none;pointer-events:auto}
-.drop .it{width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 24px;border-top:1px solid rgba(255,255,255,.13);text-align:left}
-.drop .it small{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.65}
-.drop .it .nm{font-family:Play,serif;font-size:21px;margin-top:3px;opacity:.75}.drop .it.on .nm{opacity:1;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
-.drop .it .cnt{font-size:13px;opacity:.75}
-.drop .add{display:block;width:calc(100% - 48px);margin:16px 24px 0;border:1px solid rgba(255,255,255,.55);text-align:center;padding:14px;font-size:13.5px;letter-spacing:.14em;text-transform:uppercase}
+.drop .it{display:block;width:100%;padding:13px 24px;font-family:Play,serif;font-size:25px;color:rgba(255,255,255,.72)}
+.drop .it.on{color:#fff}
+.drop .it.add{font-family:Man;font-size:13.5px;letter-spacing:.16em;text-transform:uppercase;margin-top:12px}
 .dim{position:absolute;inset:0;background:rgba(20,25,22,.4);z-index:4;opacity:0;pointer-events:none;transition:opacity .35s}.dim.on{opacity:1;pointer-events:auto}
 /* writing, like a notes page: one long page, the text goes up as it grows */
 .ed{padding:22px 22px 30px}
@@ -92,8 +84,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .two{display:flex;gap:10px}.two .btn{flex:1}
 /* sent */
 .ok{width:64px;height:64px;border-radius:50%;border:1.5px solid var(--g);display:flex;align-items:center;justify-content:center;margin:0 auto}.blk.g .ok:after{border-color:#fff}.ok:after{content:'';width:20px;height:11px;border-left:2px solid var(--g);border-bottom:2px solid var(--g);transform:rotate(-45deg) translate(2px,-3px)}
-.mini{display:flex;gap:14px;align-items:center;background:var(--p);padding:14px;margin-top:24px;text-align:left}.mini img{width:64px;height:64px;object-fit:cover}.mini .t{font-family:Play,serif;font-size:17px}.mini .s{font-size:13px;color:var(--mut);margin-top:4px}
-.lnk{display:inline-block;font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--g);border-bottom:1px solid var(--g);padding-bottom:5px;margin-top:22px;font-weight:600}
 /* author */
 .tabs{display:flex;gap:22px;padding:16px 22px 0;border-bottom:1px solid var(--ln)}.tabs button{padding-bottom:12px;font-size:15px;color:var(--mut)}.tabs button.on{color:var(--g);border-bottom:2px solid var(--g);font-weight:700}
 .row{display:flex;gap:14px;padding:16px 22px;border-bottom:1px solid var(--ln);align-items:flex-start}.row img{width:70px;height:70px;object-fit:cover;flex:0 0 auto}.row .nf{width:70px;height:70px;background:var(--p);flex:0 0 auto}
@@ -113,17 +103,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .blk .q{font-family:Play,serif;font-size:21px;line-height:1.5;margin-top:14px}
 .blk .by{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:14px;opacity:.9}.blk .by img{width:34px;filter:brightness(0) invert(1)}
 .go{display:inline-flex;align-items:center;gap:8px;margin-top:20px;font-size:13.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;border-bottom:1.5px solid currentColor;padding-bottom:5px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff;padding:4px 0}.grid img{width:100%;height:170px;object-fit:cover;display:block}.grid img.wide{grid-column:span 2;height:200px}
-.stp{display:flex;gap:18px;align-items:baseline;padding:16px 0;border-top:1px solid rgba(23,58,43,.15)}.stp:first-of-type{margin-top:18px}.stp b{font-family:Play,serif;font-size:34px;color:var(--g);line-height:1;width:26px}.stp span{font-size:16px;line-height:1.45}
 .chap{position:relative;display:block;width:100%;height:250px;overflow:hidden;margin-top:4px;text-align:left}.chap img{width:100%;height:100%;object-fit:cover;display:block}
 .chap .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(10,20,15,.75))}
 .chap .tx{position:absolute;left:22px;right:22px;bottom:20px;color:#fff}.chap .tx small{font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.85}
 .chap .tx b{display:block;font-family:Play,serif;font-weight:500;font-size:28px;margin-top:4px}.chap .tx span{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13.5px}
 .chap .tx span em{font-style:normal;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px;border-bottom:1.5px solid #fff;padding-bottom:3px}
-.acc{border-top:1px solid rgba(255,255,255,.22)}.acc button{width:100%;display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.22);font-family:Play,serif;font-size:19px;color:#fff;text-align:left}
-.acc .pl{font-family:Man;font-weight:300;font-size:26px;line-height:1}
 .endlogo{text-align:center;margin-top:30px}.endlogo img{width:52px;filter:brightness(0) invert(1);opacity:.9}.endlogo div{font-family:Play,serif;letter-spacing:.32em;font-size:14px;margin-top:12px}
 .full{position:absolute;inset:0;display:flex;flex-direction:column}
+/* photo under the text */
+.bgph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,12,.55),rgba(8,16,12,.25) 40%,rgba(8,16,12,.75))}
+.cen{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:0 28px}
+.lgw{width:84px;filter:brightness(0) invert(1)}.wm.w{color:#fff;margin-top:20px}.wm.w small{color:rgba(255,255,255,.85)}
+.bt{font-family:Play,serif;font-weight:500;font-size:38px;line-height:1.1;margin-top:10px}.sl{font-size:16px;line-height:1.55;margin-top:14px;opacity:.9}
+.btn.wh{background:#fff;color:var(--g)}
+.hd.gr{background:var(--g);border-bottom:0}.hd.gr .wm{color:#fff}.hd.gr .wm small{color:rgba(255,255,255,.8)}.hd.gr .bg,.hd.gr .bg:after{border-color:#fff}
+.fan{position:relative;height:300px;margin-top:40px}.fan img{position:absolute;top:0;left:50%;width:190px;height:240px;object-fit:cover;border:7px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.fan img:first-child{transform:translateX(-82%) rotate(-8deg)}.fan img:last-child{transform:translateX(-18%) translateY(26px) rotate(6deg)}
 /* curtains */
 .cw{position:absolute;inset:0;z-index:20;pointer-events:none}
 .cw .c{position:absolute;top:0;bottom:0;width:51%;background-size:cover;background-position:center;transition:transform 1s var(--e)}
@@ -157,22 +153,20 @@ const count=n=>{const k=(SEED[n]||[]).length+S.sent.filter(x=>x.ch===n).length;r
 const HD=(right)=>`<div class="hd"><div class="wm">EVSTAFIADI<small>МАСТЕРСКАЯ ДИЗАЙНА</small></div>${right||'<button class="ib" data-go="side" aria-label="Меню"><span class="bg"></span></button>'}</div>`;
 const XB=to=>`<button class="ib" data-go="${to}" aria-label="Закрыть"><span class="x"></span></button>`;
 const BAR=()=>`<button class="bar" data-drop><span class="n">Глава ${ch().n}</span><b>${esc(ch().name)}</b><span class="chev"></span></button>`;
-const DROP=()=>`<div class="drop">${CH.map(c=>`<button class="it${c.n===S.ch?' on':''}" data-ch="${c.n}"><div><small>Глава ${c.n}</small><div class="nm">${esc(c.name)}</div></div><span class="cnt">${count(c.n)}</span></button>`).join('')}<button class="add" data-own>+ Своя тема</button></div>`;
+const DROP=()=>`<div class="drop">${CH.map(c=>`<button class="it${c.n===S.ch?' on':''}" data-ch="${c.n}">${esc(c.name)}</button>`).join('')}<button class="it add" data-own>+ Своя тема</button></div>`;
 let cur='',bookAt=0,tab='in',sheetI=-1;
 const V={
-first:()=>`${HD('<span></span>')}<div class="scr"><div class="hero" style="height:300px"><img src="${PH}semya.jpg" alt=""><div class="sh"></div><div class="tx"><div class="kick">Вас пригласила ${BOOK.owner}</div><h1>${BOOK.title}</h1></div></div>
-<div class="blk g"><div class="q">«Я собираю книгу о нашей семье. Ваши воспоминания станут её частью — расскажите, что помните».</div><div class="by"><img src="../assets/vitrine/logo-ring.svg" alt="">${BOOK.ownerFull}</div></div>
-<div class="blk p"><div class="ey" style="color:var(--g)">Как это устроено</div><div class="stp"><b>1</b><span>Выберите, о чём рассказать</span></div><div class="stp"><b>2</b><span>Напишите, как помните. Можно коротко</span></div><div class="stp"><b>3</b><span>Добавьте фото, если есть, и отправьте</span></div></div></div>
-<div class="foot"><button class="btn" data-go="home" data-seen>Начать</button></div>`,
+first:()=>`<div class="full"><img src="${PH}semya.jpg" class="bgph" alt=""><div class="veil"></div>
+<div class="cen"><img src="../assets/vitrine/logo-ring.svg" class="lgw" alt=""><div class="wm w">EVSTAFIADI<small>МАСТЕРСКАЯ ДИЗАЙНА</small></div>
+<div class="kick" style="margin-top:46px">Вас пригласила ${BOOK.owner}</div><h1 class="bt">${BOOK.title}</h1><div class="sl">Расскажите, что вы помните, — это станет частью книги</div></div>
+<div class="foot" style="background:none"><button class="btn wh" data-go="home" data-seen>Начать</button></div></div>`,
 home:()=>`${HD()}<button class="bar" data-drop><b>${BOOK.title}</b><span class="chev"></span></button>
 <div style="position:relative;flex:1 1 auto;display:flex;flex-direction:column;min-height:0"><div class="dim"></div>${DROP()}
-<div class="scr"><div class="hero" style="height:340px"><img src="${PH}semya.jpg" alt=""><div class="sh"></div><div class="tx"><div class="kick">Книга семьи</div><h1>Расскажите, что вы помните</h1><button class="go" data-go="write" style="color:#fff">Рассказать ›</button></div></div>
-<div class="blk g"><div class="q">«Каждый помнит что-то своё. Вместе получится целая книга — для детей и внуков».</div><div class="by"><img src="../assets/vitrine/logo-ring.svg" alt="">${BOOK.ownerFull} · собирает книгу</div></div>
-<div class="grid"><img src="${PH}para.jpg" class="wide" alt=""><img src="${PH}babushka-kuhnya.jpg" alt=""><img src="${PH}chasy.jpg" alt=""></div>
-<div class="blk p"><div class="ey" style="color:var(--g)">Главы книги</div><h2 style="color:var(--g)">О чём рассказать</h2><div style="font-size:15px;color:var(--mut);margin-top:8px;line-height:1.5">Выберите главу — или предложите свою тему.</div></div>
-${CH.map(c=>`<button class="chap" data-ch="${c.n}"><img src="${PH+c.img}" alt=""><div class="sh"></div><div class="tx"><small>Глава ${c.n}</small><b>${esc(c.name)}</b><span>${count(c.n)}<em>Рассказать ›</em></span></div></button>`).join('')}
-<div class="blk w" style="text-align:center"><button class="btn l" data-own>+ Своя тема</button></div>
-<div class="blk g"><div class="acc"><button data-go="book">Посмотреть книгу<span class="pl">›</span></button><button data-go="first">Как это работает<span class="pl">›</span></button><button data-own>Написать ${BOOK.owner==='Марина'?'Марине':BOOK.owner}<span class="pl">›</span></button></div>
+<div class="scr"><div class="hero" style="height:420px"><img src="${PH}para.jpg" alt=""><div class="sh"></div><div class="tx" style="text-align:center"><div class="kick">Книга семьи</div><h1>Расскажите, что вы помните</h1></div></div>
+<div class="blk g" style="text-align:center"><div class="q">«Каждый помнит что-то своё. Вместе получится целая книга — для детей и внуков».</div><div class="by" style="justify-content:center">${BOOK.ownerFull}</div></div>
+<div class="blk w" style="text-align:center;padding-bottom:26px"><h2 style="color:var(--g)">О чём рассказать</h2></div>
+${CH.map(c=>`<button class="chap" data-ch="${c.n}"><img src="${PH+c.img}" alt=""><div class="sh"></div><div class="tx" style="text-align:center"><small>Глава ${c.n}</small><b>${esc(c.name)}</b></div></button>`).join('')}
+<div class="blk g" style="text-align:center;margin-top:4px"><button class="go" data-go="book" style="color:#fff">Посмотреть книгу</button><br><button class="go" data-go="first" style="color:#fff">Как это работает</button><br><button class="go" data-own style="color:#fff">Своя тема</button>
 <div class="endlogo"><img src="../assets/vitrine/logo-ring.svg" alt=""><div>EVSTAFIADI</div></div></div></div></div>
 <div class="foot"><button class="btn" data-go="write">Рассказать историю</button></div>`,
 write:()=>{const d=dr();return `<div class="hd s"><div class="wm">EVSTAFIADI</div><div style="display:flex;align-items:center;gap:16px"><span class="saved" id="sv" style="opacity:0"><i></i>Сохранено</span>${XB('home')}</div></div>${BAR()}
@@ -183,10 +177,11 @@ write:()=>{const d=dr();return `<div class="hd s"><div class="wm">EVSTAFIADI</di
 <div class="phs">${d.ph.map((p,i)=>`<button class="ph" data-ph="${i}"><img src="${p.src}" alt="">${p.cap?`<span>${esc(p.cap)}</span>`:''}</button>`).join('')}<button class="plus" data-add><b>+</b>Фото</button></div></div></div></div>
 <div class="foot" id="wf"><div class="wbar"><button class="ic" data-add>+ Фото</button><button class="btn" data-send ${sendable()?'':'disabled'}>Отправить ${BOOK.owner==='Марина'?'Марине':BOOK.owner}</button></div></div>
 <div class="dim" id="sd" style="z-index:5"></div><div class="sheet" id="sh"></div>`;},
-sent:()=>{const x=S.sent[S.sent.length-1]||{t:'',ph:[]};return `${HD()}<div class="scr" style="background:var(--g)"><div class="blk g" style="text-align:center;padding-top:70px"><div class="ok" style="border-color:#fff"></div><h2 style="font-size:34px;margin-top:26px">Спасибо!</h2>
-<div class="q" style="font-size:18px;opacity:.9">Рассказ у Марины. Она решит, в какую главу его поставить. Если что-то поправит — вы увидите это здесь.</div></div>
-<div class="blk p" style="margin:0 16px"><div class="mini" style="margin:0;padding:0;background:none">${x.ph[0]?`<img src="${x.ph[0].src}" alt="">`:''}<div><div class="t">${esc(x.t||'Без названия')}</div><div class="s">Глава ${x.ch} · ${esc((CH.find(c=>c.n===x.ch)||{}).name)} · ${x.ph.length} фото</div></div></div></div>
-<div class="blk g" style="text-align:center"><button class="go" data-go="book" style="color:#fff">Посмотреть книгу ›</button></div></div><div class="foot" style="background:var(--g)"><button class="btn l" data-go="write">Рассказать ещё</button></div>`;},
+sent:()=>{const x=S.sent[S.sent.length-1]||{t:'',ph:[]};const im=[...(x.ph||[]).map(p=>p.src),PH+'pismo.jpg',PH+'babushka-kuhnya.jpg'].slice(0,2);return `<div class="full" style="background:var(--g);color:#fff">${HD().replace('class="hd"','class="hd gr"')}
+<div class="scr"><div class="fan"><img src="${im[1]}" alt=""><img src="${im[0]}" alt=""></div>
+<div style="text-align:center;padding:0 30px"><h2 class="bt" style="margin-top:34px">Спасибо!</h2><div class="sl" style="font-size:17px">«${esc(x.t||'Рассказ')}» — у Марины. Она поставит его в главу «${esc((CH.find(c=>c.n===x.ch)||{}).name||'')}». Если что-то поправит, вы увидите это здесь.</div>
+<button class="go" data-go="book" style="color:#fff;margin-top:28px">Посмотреть книгу</button></div></div>
+<div class="foot" style="background:none"><button class="btn wh" data-go="write">Рассказать ещё</button></div></div>`;},
 book:()=>{const pages=bookPages();const p=pages[Math.min(bookAt,pages.length-1)];return `${HD()}<div class="bar" style="cursor:default"><b style="font-size:17px">Книга</b><span class="n" style="margin-left:6px">${Math.min(bookAt,pages.length-1)+1} из ${pages.length}</span></div>
 <div class="scr"><div class="page" id="pg">${p}</div>${S.see==='own'?`<div class="lock"><i></i>Остальные главы ${BOOK.owner} пока не открыла</div>`:''}<div style="height:20px"></div></div>
 <div class="foot"><div class="two"><button class="btn l" data-pg="-1">‹ Назад</button><button class="btn l" data-pg="1">Дальше ›</button></div></div>`;},
