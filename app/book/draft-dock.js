@@ -53,7 +53,7 @@
       bar.classList.toggle('narrow',Wd<820);restB=restF;}
     if(!on&&!busy){if(frame.style.transform!==restF)frame.style.transform=restF;if(bar.style.transform!==restB)bar.style.transform=restB;}
     return {left:L,iw:bd.offsetWidth||innerWidth};}
-  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';/* v417: unseen until it comes out from behind the curtain (it stood on its place over the book while it loaded: a piece of the book blinked) */frame.style.visibility='hidden';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261230-v418';
+  function make(){if(frame)return;const bd=board();if(!bd)return;frame=document.createElement('iframe');frame.className='bk-draft';/* v417: unseen until it comes out from behind the curtain (it stood on its place over the book while it loaded: a piece of the book blinked) */frame.style.visibility='hidden';frame.title='Черновик';frame.src='proba/chernovik.html?embed=1&v=20261231-v419';
     bd.appendChild(frame);bd.appendChild(bar);place();frame.addEventListener('load',()=>{W=frame.contentWindow;loadedFor=BK()?.structure?.()||null;fmt();});}
   /* v416: the draft's pages take the book's format (an upright book had a square draft) */
   function fmt(){try{const z=BK()?.size?.();if(z&&z[0]>0&&z[1]>0)W?.__draft?.format?.(z[0]/z[1]);}catch(_){}}
@@ -61,7 +61,7 @@
   addEventListener('oc-format',()=>{fmt();let k=0;const t=setInterval(()=>{if(on&&!busy)place();if(++k>30)clearInterval(t);},200);});
   const waitReady=async ms=>{const t0=performance.now();while(!(W&&W.__draft&&W.__draft.ready())&&performance.now()-t0<ms)await new Promise(r=>setTimeout(r,40));return !!(W&&W.__draft&&W.__draft.ready());};
   const textOf=html=>{const t=document.createElement('template');t.innerHTML=html||'';return t.content.textContent||'';};
-  const key=s=>String(s||'').replace(/[\u00AD\u200B-\u200D\uFEFF]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const key=s=>String(s||'').replace(/[\u00AD\u200B-\u200D\u2060-\u2064\uFEFF]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   // words written in the draft go to the book (the editor keeps the whole book)
   function save(){clearTimeout(saveT);if(!W?.__draft?.changed?.())return Promise.resolve(false);let secs=null;try{secs=W.__draft.sections();}catch(err){console.warn('draft save',err);return Promise.resolve(false);}
     const f=document.getElementById('v35SheetFrame');if(!f?.contentWindow||!secs)return Promise.resolve(false);
@@ -80,8 +80,8 @@
   async function toDraft(){if(on||busy||!bookOpen())return;const st=D().state?.()||{};if(st.busy||st.flipping)return;busy=true;make();fmt();T.t0=performance.now();
     try{if(!await waitReady(6000)){busy=false;return;}
       T.ready=performance.now()-T.t0;const s=BK()?.structure?.();T.reload=0;if(s&&s!==loadedFor){const a=performance.now();W.__draft.reload(s.sections||[]);loadedFor=s;T.reload=performance.now()-a;}
-      let txt='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),D().cur());txt=textOf(sp?.left)+' '+textOf(sp?.right);}catch(_){}{const a=performance.now();/* v411: the book on its cover — the draft on its cover */if(leftAt&&D().cur()===leftAt.book)W.__draft.show?.(Math.min(leftAt.draft,(W.__draft.n?.()||1)-1));else if(D().cur()===0&&W.__draft.atCover?.())W.__draft.show?.(0);else if(!W.__draft.goText(txt)){const ds=draftAtBook(D().cur());if(!(ds&&W.__draft.goSec?.(ds.sid,ds.frac)))W.__draft.show?.(1);}T.go=performance.now()-a;}
-      const r=place();if(!r){busy=false;return;}const outX=(r.iw-CURT+GAP)-r.left;T.start=performance.now()-T.t0;
+      let txt='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),D().cur());txt=textOf(sp?.left)+' '+textOf(sp?.right);}catch(_){}{const a=performance.now();/* v411: the book on its cover — the draft on its cover */cameFrom=null;if(leftAt&&D().cur()===leftAt.book)W.__draft.show?.(Math.min(leftAt.draft,(W.__draft.n?.()||1)-1));else if(D().cur()===0&&W.__draft.atCover?.())W.__draft.show?.(0);else if(/* v419: the contents is built by itself — no line of it is written in the draft */isToc(txt)&&W.__draft.goSec?.('contents',0)){}else if(!W.__draft.goText(txt)){const ds=draftAtBook(D().cur());if(!(ds&&W.__draft.goSec?.(ds.sid,ds.frac)))W.__draft.show?.(1);}T.go=performance.now()-a;}
+      cameFrom={book:D().cur(),draft:W.__draft.cur()};const r=place();if(!r){busy=false;return;}const outX=(r.iw-CURT+GAP)-r.left;T.start=performance.now()-T.t0;
       H.classList.add('dk-on','dk-move');stop();shift=outX;
       anims=group().map(el=>slide(el,'translateX(0px)',`translateX(${outX/kOf(el)}px)`,true));
       frame.animate([{transform:restF},{transform:'translateX(0px)'}],{duration:DUR,easing:EASE});bar.animate([{transform:restB},{transform:'translateX(0px)'}],{duration:DUR,delay:LAG,easing:EASE,fill:'backwards'});
@@ -89,7 +89,8 @@
       await new Promise(r=>setTimeout(r,DUR+LAG));on=true;H.classList.remove('dk-move');try{frame.focus();W.__draft.focus();}catch(_){}
     }catch(err){console.warn('draft open',err);H.classList.remove('dk-on','dk-move');stop();shift=0;on=false;place();}busy=false;}
   /* v416: the book's spread of each chapter and part, by its pages — the draft and the book find each other by section where no paragraph's start is there to find (photo spreads, openings, parts, empty chapters: both went to the cover) */
-  function secStarts(){const secs=(BK()?.structure?.()?.sections)||[],out=[];let prev=-1;
+  function secStarts(){let secs=(BK()?.structure?.()?.sections)||[],out=[];let prev=-1;
+    /* v419: in the draft's order (the front sheets kept where the record has them: one left out of the book sent the draft to its end) */{const o=W?.__draft?.sids?.()||[];if(o.length){const r=id=>{const i=o.indexOf(id);return i<0?1e9:i;};secs=secs.map((x,i)=>[x,i]).sort((a,b)=>r(a[0]?.id)-r(b[0]?.id)||a[1]-b[1]).map(a=>a[0]);}}
     /* v417: every sheet the draft shows (the book's own pages too), not chapters and parts only */secs.forEach(sec=>{if(!sec||sec.included===false)return;const pg=(sec.pages||[]).find(x=>x&&x.included!==false);let at=-1;
       try{at=BK().secSpread?.(sec.id);if(!(at>=0)&&pg){const r=window.__ocherkiPeekPage?.(pg.uid||pg.id,-1,undefined,false,true);if(r)at=r.spread>=0?r.spread:-1;}}catch(_){}
       if(at>=0){if(at<prev)at=prev;prev=at;}out.push({sid:sec.id,at:at>=0?at:-1});});return out;}
@@ -99,13 +100,23 @@
     const st=L[i].at,nx=(L.slice(i+1).find(x=>x.at>st)||{at:n}).at;return Math.max(st,Math.min(Math.max(st,nx-1),st+Math.round((sec.frac||0)*Math.max(0,nx-st))));}
   function draftAtBook(i){const L=secStarts().filter(x=>x.at>=0);let k=-1;L.forEach((x,j)=>{if(x.at<=i)k=j;});if(k<0)return null;const n=D().state?.().n||0,st=L[k].at,nx=(L.slice(k+1).find(x=>x.at>st)||{at:n}).at;return {sid:L[k].sid,frac:Math.max(0,i-st)/Math.max(1,nx-st)};}
   /* the spread the draft was left on and the book's spread it went to: the book not turned in «Дизайн», the draft comes back where it was */
-  let leftAt=null;
+  let leftAt=null,cameFrom=null;
+  /* v419: the contents spread — its own heading opens it (no line of it is written in the draft) */
+  const isToc=t=>/^(?:\S+\s+){0,2}(содержание|оглавление)\b/u.test(key(t));
   async function toBook(instant){pickOff();if(!on||busy)return;busy=true;let changed=false,k='';T.b0=performance.now();
     try{/* v418: a sheet taken from «Можно добавить» and left empty goes back to the list (the book has it not) */W.__draft.pruneSide?.();k=W.__draft.spreadText?.()||'';if(prep)await prep;await save();changed=dirty;dirty=false;T.save=performance.now()-T.b0;}catch(err){console.warn('draft back',err);}
     if(instant){on=false;stop();shift=0;H.classList.remove('dk-on','dk-move');busy=false;place();return;}
     let at=D().cur();try{if(W.__draft.atCover?.()&&W.__draft.cur()===0){k='';at=0;}const n=changed?BK().ready():(D().state?.().n||0);
-      let hit=false;if(k){const tries=[k.slice(0,40),k.slice(0,22)];outer:for(const q of tries){if(q.length<8)continue;for(let i=0;i<n;i++){let t='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),i);t=key(textOf(sp?.left)+' '+textOf(sp?.right));}catch(_){}if(t.includes(q)){at=i;hit=true;break outer;}}}}
-      if(!hit&&!(W.__draft.atCover?.()&&W.__draft.cur()===0)){const b=bookAtSec(W.__draft.secAt?.());if(b>=0)at=b;else if(W.__draft.cur()>0&&at===0)at=Math.min(1,Math.max(0,n-1));}
+      /* v419: the book's spread sharing the most lines with the draft's spread; of equal ones, the nearest to where its section stands (a line the book repeats sent the draft back to the chapter's first spread) */
+      /* v419: the draft not turned and nothing changed — back to the very spread it was opened from (the draft holds several of the book's spreads on one: they all went back to one of them) */
+      if(!changed&&cameFrom&&W.__draft.cur()===cameFrom.draft&&cameFrom.book<n){at=cameFrom.book;k='';}
+      let hit=false;const keys=(W.__draft.spreadKeys?.()||(k?[k.slice(0,40)]:[])).filter(q=>q&&q.length>=8);if(keys.length&&k!==''&&!(cameFrom&&!changed&&W.__draft.cur()===cameFrom.draft)){const near=bookAtSec(W.__draft.secAt?.());let best=-1,bs=0;
+        /* the spread where the draft's spread begins: its first line found in the book; of several such, the one sharing the most lines, then the one where it stands first, then the nearest to its section */
+        const T=[];for(let i=0;i<n;i++){let t='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),i);t=key(textOf(sp?.left)+' '+textOf(sp?.right));}catch(_){}T.push(t);}
+        const q0=keys.find(q=>T.some(t=>t.includes(q)));let bix=1e9;if(q0){for(let i=0;i<n;i++){if(!T[i].includes(q0))continue;const s=keys.filter(q=>T[i].includes(q)).length;
+          const ix=T[i].indexOf(q0);if(s>bs||(s===bs&&(ix<bix||(ix===bix&&near>=0&&Math.abs(i-near)<Math.abs(best-near))))){bs=s;best=i;bix=ix;}}}if(best>=0){at=best;hit=true;}}
+      if(!hit&&!(cameFrom&&!changed&&W.__draft.cur()===cameFrom.draft)&&!(W.__draft.atCover?.()&&W.__draft.cur()===0)){if(W.__draft.secAt?.()?.sid==='contents'){for(let i=0;i<n;i++){let t='';try{const sp=(BK().spreadLite||BK().spread).call(BK(),i);t=textOf(sp?.left)+' '+textOf(sp?.right);}catch(_){}if(isToc(t)){at=i;hit=true;break;}}}}
+      if(!hit&&!(cameFrom&&!changed&&W.__draft.cur()===cameFrom.draft)&&!(W.__draft.atCover?.()&&W.__draft.cur()===0)){const b=bookAtSec(W.__draft.secAt?.());if(b>=0)at=b;else if(W.__draft.cur()>0&&at===0)at=Math.min(1,Math.max(0,n-1));}
       leftAt={draft:W.__draft.cur(),book:at};      {const a=performance.now();D().jump(at,changed);T.jump=performance.now()-a;}}catch(err){console.warn('draft → book',err);}T.bstart=performance.now()-T.b0;
     const outX=shift;H.classList.add('dk-move');
     const back=group().map(el=>slide(el,`translateX(${outX/kOf(el)}px)`,'translateX(0px)',false));stop();

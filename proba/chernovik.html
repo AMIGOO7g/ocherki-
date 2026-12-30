@@ -55,10 +55,12 @@ html.night .shd{box-shadow:0 calc(3px*var(--k,1)) calc(6px*var(--k,1)) rgba(0,0,
 /* v409: the sample book (the same as «Дизайн» shows until the first own word) stands pale; it leaves at the first letter */
 .fl .smp,.fl .smpv{opacity:.45}.fl figure.smp{opacity:.6}
 /* глава всегда с новой страницы */
-.fl h2{font:700 27px/1.2 'CormorantCy',Georgia,serif;margin:38px 0 28px;text-align:left;break-after:avoid;clear:both}
-/* v417: the number is written on the heading (a counter began anew on the turning leaf's copy: «Глава 1» on chapter 2, then «Глава 2») */.fl .ck:not(.part)>h2[data-n]::before{content:'Глава ' attr(data-n) '. ';color:inherit}
+/* v419: the start of a chapter as the book has it — «Глава N» small above, the name large in the middle, the first episode's name under it as the chapter's subtitle */
+.fl h2{font:600 34px/1.15 'CormorantCy',Georgia,serif;letter-spacing:.06em;text-transform:uppercase;margin:46px 0 10px;text-align:center;break-after:avoid;clear:both}
+/* v417: the number is written on the heading (a counter began anew on the turning leaf's copy: «Глава 1» on chapter 2, then «Глава 2») */.fl .ck:not(.part)>h2[data-n]::before{content:'Глава ' attr(data-n);display:block;font:500 13px/1.4 'CormorantCy',Georgia,serif;letter-spacing:.24em;color:#8a8378;margin-bottom:10px}
 .fl h2:empty::after{content:'Название главы';color:#bdb6a8}
 .fl h3.ep{font:600 30px/1.2 'CormorantCy',Georgia,serif;text-align:center;margin:34px 0 6px;break-after:avoid;clear:both}
+.fl .ck>h2+h3.ep{font:italic 400 19px/1.35 'CormorantCy',Georgia,serif;color:#5b554c;margin:0 0 26px}
 .fl .ck>h3.ep:not(h2+h3){break-before:column}
 .fl h3.ep:empty::before{content:'Название эпизода';color:#bdb6a8}
 .fl p.epl{font:24px/1.3 'SignThatS','CormorantCy',serif;text-align:center;color:#4a4540;margin:0 0 26px;break-after:avoid}
@@ -278,6 +280,9 @@ $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('bookPreviewPrev'
 addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const d={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();if(flipping)return;if(mode==='write')turnTo(cur+d,tell);else turn(d);},true);
 
 // ——— курсор ушёл за разворот: книга перелистывается сама
+/* v419: the blocks by which the draft and the book find each other */
+const syncBlocks=()=>[...flow.querySelectorAll(':scope>.ck:not(.hid)>p:not(.epl),:scope>.ck:not(.hid)>h3.ep,:scope>.fm:not(.hid) .gt:not(.auto),:scope>.fm:not(.hid) [data-fi],:scope>.part [contenteditable]')].filter(e=>e.getClientRects().length);
+const syncKey=e=>{let t=textKey(e.textContent);if(e.matches('h3.ep'))t=t.replace(/^эпизод\s+\d+\s*/u,'');return t.slice(0,40);};
 function caretPage(){const s=getSelection();if(!s.rangeCount||!flow.contains(s.anchorNode))return null;const r=s.getRangeAt(0).cloneRange();let q=r.getClientRects()[0];
   if(!q){const e=(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);q=e.getBoundingClientRect();}
   const x=(q.left-win.getBoundingClientRect().left)/scale+cur*2*STRIDE;return Math.max(0,Math.floor(x/STRIDE));}
@@ -287,8 +292,14 @@ function blockOnSpread(i){const c=[...flow.querySelectorAll('.fm [contenteditabl
 function caretHere(){if(mode!=='write')return;const p=caretPage();if(p!=null&&Math.floor(p/2)===cur)return;const b=blockOnSpread(cur);if(!b){const s=getSelection();if(s.rangeCount&&flow.contains(s.anchorNode))s.removeAllRanges();savedRange=null;return;}caretTo(b);keep();}
 let followT=0;function follow(after){clearTimeout(followT);followT=setTimeout(()=>{if(mode!=='write'||flipping)return;relayout();const p=caretPage();if(p==null){after&&after();return;}const want=Math.floor(p/2);if(want!==cur)turnTo(want,after);else{folios();after&&after();}},120);}
 /* v413: the draft follows the caret only when the person moved it (typing, a click, the keys) — never after a caret put there by the draft itself */
+/* v419: Enter on the handwritten line under an episode (or on the episode's name) starts the plain text under it — the browser
+   copied the line, and all that followed was written in hand */
+flow.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;const s=getSelection();if(!s.rangeCount)return;const n=s.anchorNode;const el=(n&&n.nodeType===1?n:n?.parentElement)?.closest?.('p.epl,h3.ep');if(!el||!flow.contains(el))return;
+  e.preventDefault();const after=el.matches('h3.ep')&&el.nextElementSibling?.matches('p.epl')?el.nextElementSibling:el;if(el!==after){caretTo(after,true);keep();return;}
+  let nx=after.nextElementSibling;if(!(nx&&nx.tagName==='P'&&!nx.classList.contains('epl')&&!norm(nx.textContent))){nx=document.createElement('p');nx.innerHTML='<br>';after.after(nx);}
+  caretTo(nx);keep();relayout();follow();},true);
 let actAt=-1e9;/* v414: no press yet (at 0 the draft's first 0.7 s counted as a press: the caret set at its birth turned it to the first chapter) */const act=()=>{actAt=performance.now();};flow.addEventListener('keydown',act,true);flow.addEventListener('pointerdown',act,true);
-flow.addEventListener('input',()=>{act();ensureP();relayout();follow();});flow.addEventListener('load',relayoutSoon,true);document.addEventListener('selectionchange',()=>{if(mode!=='write')return;keep();if(performance.now()-actAt<700)follow();});
+flow.addEventListener('input',()=>{act();ensureP();relayout();follow();});flow.addEventListener('load',relayoutSoon,true);document.addEventListener('selectionchange',()=>{if(mode!=='write')return;keep();/* v419: while a stretch of text is selected the book stays where it is (dragging the selection left turned it) */if(!getSelection().isCollapsed)return;if(performance.now()-actAt<700)follow();});
 function ensureP(){if(!flow.querySelector('.ck')){flow.innerHTML='<div class="ck"><h2></h2><p><br></p></div>';relayout();}}
 function keep(){const s=getSelection();if(s.rangeCount&&flow.contains(s.anchorNode))savedRange=s.getRangeAt(0).cloneRange();}
 function caretTo(node,atEnd){const host=(node.nodeType===1?node:node.parentElement).closest('[contenteditable="true"]')||flow;host.focus({preventScroll:true});const r=document.createRange();r.selectNodeContents(node);r.collapse(!atEnd);const s=getSelection();s.removeAllRanges();s.addRange(r);savedRange=r.cloneRange();}
@@ -369,13 +380,20 @@ let frontSecs=[],sideSecs={head:[],tail:[]};
 /* v417: the book's other sheets (about, intro, from the author, contents, thanks, dedication, epigraph; at the end the timeline… the
    colophon, the back cover) — each its own sheet in the book's order, with the book's sample and a switch «в книге» on it */
 const SIDE_SKIP=new Set(['cover','title','chapter','part','endpaper','back-endpaper','inside-back-cover']);
-function splitSide(all){const body=x=>x&&(x.type==='chapter'||x.type==='part');const first=all.findIndex(body);let last=-1;all.forEach((x,i)=>{if(body(x))last=i;});
-  const ok=x=>x&&!SIDE_SKIP.has(x.type)&&!SIDE_SKIP.has(x.id);return {head:all.filter((x,i)=>ok(x)&&(first<0||i<first)),tail:all.filter((x,i)=>ok(x)&&first>=0&&i>last)};}
+/* v419: in the book's own order (book-engine): the front — about, intro, from the author, dedication, thanks, contents, epigraph,
+   the family tree — before the chapters; the rest after them — voices, recipes, interview, timeline, final, afterword, sources,
+   colophon, back cover. Where the record keeps them does not matter (the draft followed the record: «Оглавление» and «От автора»
+   stood at its end, the book had them in front) */
+const FRONT_ORDER=['about','intro','author','dedication','thanks','contents','epigraph','family-tree'],BACK_ORDER=['voices','recipes','interview','timeline','final','afterword','sources','colophon','back-cover'];
+function splitSide(all){const ok=x=>x&&x.type!=='chapter'&&x.type!=='part'&&!SIDE_SKIP.has(x.type)&&!SIDE_SKIP.has(x.id);const key=x=>x.id==='back-cover'||x.type==='back-cover'?'back-cover':x.id;
+  const side=all.filter(ok),rank=(list,x)=>{const i=list.indexOf(key(x));return i<0?list.length:i;};
+  const head=side.filter(x=>FRONT_ORDER.includes(key(x))).sort((a,b)=>rank(FRONT_ORDER,a)-rank(FRONT_ORDER,b));
+  const tail=side.filter(x=>!FRONT_ORDER.includes(key(x))).map((x,i)=>[x,i]).sort((a,b)=>rank(BACK_ORDER,a[0])-rank(BACK_ORDER,b[0])||a[1]-b[1]).map(a=>a[0]);return {head,tail};}
 const sampleOf=sec=>{let S={};try{S=parent.document.getElementById('v35SheetFrame')?.contentWindow?.OCHERKI_AUTO_SAMPLES||{};}catch(_){}const k=sec.id==='back-cover'?'backCover':sec.id;return String(S[k]||'').trim();};
 /* v418: a sheet nothing is written on yet stays out of the draft (the book has it not either) — it is offered in «главы ▾»,
    «Можно добавить в книгу»; taken from there it stands in its place, and left empty it goes back when the draft goes aside */
 function sideNode(sec){const pg=(sec.pages||[])[0]||{};const on=sec.included!==false&&pg.included!==false;const auto=sec.type==='contents'||pg.autoContents;
-  const own=pg.sample?'':String(pg.text||'').trim();
+  const own=untouched(pg)?'':String(pg.text||'').trim();
   const d=document.createElement('div');/* the book prints these whatever is written (the contents, the colophon, the back cover) — so the draft has them too */const always=auto||sec.type==='colophon'||sec.type==='back-cover'||sec.id==='back-cover';d.className='ck fm side'+(on?'':' off')+(always?' keep':own?'':' hid');d.dataset.sid=sec.id;d.contentEditable='false';
   d.innerHTML=`<div class="tg">${esc(sec.title||'Лист')}</div><button type="button" class="inb" contenteditable="false" aria-pressed="${on}">${on?'в книге':'не в книге'}</button>`+
     (auto?`<div class="gt auto">Соберётся само — из названий глав</div>`:`<div class="gt" contenteditable="true" data-ph="${esc(sampleOf(sec)||'Впишите текст этого листа')}">${esc(own)}</div>`);return d;}
@@ -526,7 +544,7 @@ function clearSamples(){if(!flow.querySelector('.smp,.smpv'))return false;const 
   relayout();if(spot)caretTo(spot);else if(field)caretTo(field);return true;}
 flow.addEventListener('beforeinput',e=>{if(e.isComposing||!clearSamples())return;const t=e.inputType||'';
   if(t==='insertText'&&e.data){e.preventDefault();document.execCommand('insertText',false,e.data);}else if(t!=='insertFromPaste')e.preventDefault();tell();},true);
-const textKey=t=>norm(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const textKey=t=>norm(t).replace(/[\u00AD\u200B-\u200D\u2060-\u2064\uFEFF]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 window.__draft={ready:()=>ready,
   /* v410: the photo, hero and letter choice lives in the constructor's own bottom plate (it asks for the photos and gives back the one chosen) */
   photos(){return photos.map(p=>p.src);},
@@ -553,9 +571,14 @@ window.__draft={ready:()=>ready,
   caretText(){const b=blockAtCaret();let e=b;while(e&&(e.tagName!=='P'||e.classList.contains('epl')||norm(e.textContent).length<12))e=e.previousElementSibling;
     if(!e){const pg=cur*2;e=[...flow.querySelectorAll('.ck>p:not(.epl)')].find(p=>norm(p.textContent).length>=12&&pageOf(p)>=pg);}return e?textKey(e.textContent).slice(0,60):'';},
   // открыть черновик на месте разворота книги: первый абзац, чьё начало есть в тексте разворота
-  goText(t){const T=textKey(t);relayout();const ps=[...flow.querySelectorAll('.ck>p:not(.epl)')].filter(p=>textKey(p.textContent).length>=12);
-    const hit=ps.find(p=>T.includes(textKey(p.textContent).slice(0,40)));const b=hit||null;
-    /* v416: no paragraph of that spread begins here (photos, an opening, a part) — the caller places it by its section (it went to the cover) */if(!b)return false;const pg=pageOf(b);showWrite(pg>>1);caretTo(b);tell();return true;},
+  /* v419: the book's spread is found by all the lines it shares with the draft — paragraphs, episode names, the sheets' fields,
+     the parts' lines — the spread sharing the most wins (one repeated line, «Рассказывает Константин Георгиевич», sent it to the
+     wrong spread; the front sheets and parts were not looked at at all) */
+  goText(t){const T=textKey(t);if(T.length<8)return false;relayout();const sc=new Map();let first=new Map();
+    syncBlocks().forEach(b=>{const k=syncKey(b);if(k.length<12||!T.includes(k))return;const sp=pageOf(b)>>1;sc.set(sp,(sc.get(sp)||0)+1);if(!first.has(sp))first.set(sp,b);});
+    if(!sc.size)return false;const best=[...sc.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0];const b=first.get(best);showWrite(best);if(b.matches('[contenteditable="true"],.ck>p,.ck>h3'))caretTo(b);tell();return true;},
+  sids(){return [...flow.querySelectorAll(':scope>[data-sid]')].map(e=>e.dataset.sid);},
+  spreadKeys(){relayout();return syncBlocks().filter(e=>{const pg=pageOf(e);return pg>=2*cur&&pg<=2*cur+1;}).map(syncKey).filter(k=>k.length>=12);},
   /* v416: the shown spread by its section — its id and how far into it (for the spreads with no paragraph's start: photos, openings, parts) */
   addable(){return [...flow.querySelectorAll(':scope>.fm.side.hid')].map(d=>({sid:d.dataset.sid,title:norm(d.querySelector('.tg')?.textContent)||'Лист',ph:String(d.querySelector('.gt')?.dataset.ph||'').split(/\n/)[0].slice(0,60)}));},
   addSide(sid){const d=[...flow.querySelectorAll(':scope>.fm.side.hid')].find(x=>x.dataset.sid===sid);if(!d)return false;d.classList.remove('hid');relayout();
