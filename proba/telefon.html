@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .x{width:20px;height:20px;position:relative}.x:before,.x:after{content:'';position:absolute;left:-2px;right:-2px;top:9px;border-top:1.6px solid var(--g);transform:rotate(45deg)}.x:after{transform:rotate(-45deg)}
 .saved{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);transition:opacity .4s}.saved i{width:7px;height:7px;border-radius:50%;background:#3f8a5e}
 .bar{flex:0 0 auto;width:100%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 0;position:relative;z-index:4}
-.bar b{font-family:Play,serif;font-weight:500;font-size:19px}.bar .n{font-size:11px;letter-spacing:.2em;opacity:.75;text-transform:uppercase}
+.bar b{font-family:Play,serif;font-weight:500;font-size:19px;transition:opacity .18s}.bar .n{font-size:11px;letter-spacing:.2em;opacity:.75;text-transform:uppercase}
 .chev{width:9px;height:9px;border-right:1.6px solid #fff;border-bottom:1.6px solid #fff;transform:rotate(45deg) translate(-2px,-2px);transition:transform .35s var(--e)}
 .bar.open .chev{transform:rotate(-135deg) translate(-2px,-2px)}
 .scr{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero h1{font-family:Play,serif;font-weight:500;font-size:34px;line-height:1.08;margin-top:8px}
 .sec{padding:22px}
 .foot{flex:0 0 auto;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);background:#fff;position:relative;z-index:3}
-.btn{display:block;width:100%;background:var(--g);color:#fff;font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:19px;border-radius:3px;text-align:center;transition:opacity .3s,transform .15s}
+.btn{display:block;width:100%;background:var(--g);color:#fff;font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:19px;border-radius:16px;text-align:center;transition:opacity .3s,transform .15s}
 .btn:active{transform:scale(.985)}.btn.l{background:#fff;color:var(--g);border:1.5px solid var(--g)}.btn[disabled]{opacity:.35}
 /* chapter list dropping from the bar */
 .drop{position:absolute;left:0;right:0;z-index:5;background:var(--g);color:#fff;padding:18px 0 34px;text-align:center;transform:translateY(-8px);opacity:0;pointer-events:none;transition:opacity .35s var(--e),transform .35s var(--e)}
@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .phs .ph,.phs .plus{width:100%;aspect-ratio:1;display:block;position:relative;overflow:hidden}.phs .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .phs .plus{background:var(--p);display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--g);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}.phs .plus b{font-weight:300;font-size:30px;line-height:1}
 .phs .ph span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;font-size:10.5px;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wbar{display:flex;gap:10px;align-items:center}.wbar .ic{flex:0 0 auto;border:1.5px solid var(--g);color:var(--g);padding:15px 14px;font-size:13px;font-weight:600;letter-spacing:.06em;border-radius:3px}.wbar .btn{flex:1;padding:16px}
+.wbar{display:flex;gap:10px;align-items:center}.wbar .ic{flex:0 0 auto;border:1.5px solid var(--g);color:var(--g);padding:15px 14px;font-size:13px;font-weight:600;letter-spacing:.06em;border-radius:12px}.wbar .btn{flex:1;padding:16px}
 /* bottom sheet */
 .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:14px 14px 0 0;padding:10px 22px calc(env(safe-area-inset-bottom) + 24px);z-index:6;transform:translateY(105%);transition:transform .45s var(--e)}
 .sheet.on{transform:none}.sheet .gr{width:38px;height:4px;border-radius:2px;background:#d6d2c8;margin:0 auto 16px}
@@ -90,7 +90,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .row .w{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}.row .w .new{background:var(--g);color:#fff;font-size:10.5px;letter-spacing:.12em;padding:3px 7px;text-transform:uppercase}
 .row .t{font-family:Play,serif;font-size:18px;margin-top:4px}.row .s{font-size:13.5px;color:var(--mut);margin-top:3px}
 .row .acts{display:flex;gap:18px;margin-top:10px}.row .acts button{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--g);text-transform:uppercase;padding:4px 0}
-.opt{width:100%;display:flex;gap:14px;align-items:flex-start;padding:16px;border:1.5px solid #ddd8cd;margin-top:12px;text-align:left;transition:background .3s,border-color .3s}.opt.on{border-color:var(--g);background:var(--p)}
+.opt{width:100%;display:flex;gap:14px;align-items:flex-start;padding:16px;border:1.5px solid #ddd8cd;border-radius:16px;margin-top:12px;text-align:left;transition:background .3s,border-color .3s}.opt.on{border-color:var(--g);background:var(--p)}
 .opt .rd{width:20px;height:20px;border-radius:50%;border:1.6px solid var(--g);flex:0 0 auto;margin-top:2px;position:relative}.opt.on .rd:after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--g)}
 .opt b{font-size:16px;display:block}.opt span{font-size:14px;color:var(--mut);display:block;margin-top:3px;line-height:1.4}
 .lab{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-top:20px}
@@ -101,9 +101,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .blk .ey{font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;opacity:.8}
 .blk h2{font-family:Play,serif;font-weight:500;font-size:30px;line-height:1.15;margin-top:10px}
 .blk .q{font-family:Play,serif;font-size:21px;line-height:1.5;margin-top:14px}
-.blk .by{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:14px;opacity:.9}.blk .by img{width:34px;filter:brightness(0) invert(1)}
+.blk .by{display:flex;align-items:center;gap:12px;margin-top:14px;font-family:Hand,serif;font-size:27px;white-space:nowrap;opacity:.95}.blk .by img{width:34px;filter:brightness(0) invert(1)}
 .go{display:inline-flex;align-items:center;gap:8px;margin-top:20px;font-size:13.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;border-bottom:1.5px solid currentColor;padding-bottom:5px}
-.chap{position:relative;display:block;width:100%;height:250px;overflow:hidden;margin-top:4px;text-align:left}.chap img{width:100%;height:100%;object-fit:cover;display:block}
+.chap{position:relative;display:block;width:calc(100% - 24px);height:250px;overflow:hidden;margin:0 12px 10px;border-radius:18px;text-align:left}.chap img{width:100%;height:100%;object-fit:cover;display:block}
 .chap .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(10,20,15,.75))}
 .chap .tx{position:absolute;left:22px;right:22px;bottom:20px;color:#fff}.chap .tx small{font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.85}
 .chap .tx b{display:block;font-family:Play,serif;font-weight:500;font-size:28px;margin-top:4px}.chap .tx span{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13.5px}
@@ -112,6 +112,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .full{position:absolute;inset:0;display:flex;flex-direction:column}
 /* photo under the text */
 .bgph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bgph.bl{filter:blur(3px);transform:scale(1.06)}
 .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,12,.55),rgba(8,16,12,.25) 40%,rgba(8,16,12,.75))}
 .cen{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:0 28px}
 .lgw{width:84px;filter:brightness(0) invert(1)}.wm.w{color:#fff;margin-top:20px}.wm.w small{color:rgba(255,255,255,.85)}
@@ -120,6 +121,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hd.gr{background:var(--g);border-bottom:0}.hd.gr .wm{color:#fff}.hd.gr .wm small{color:rgba(255,255,255,.8)}.hd.gr .bg,.hd.gr .bg:after{border-color:#fff}
 .fan{position:relative;height:300px;margin-top:40px}.fan img{position:absolute;top:0;left:50%;width:190px;height:240px;object-fit:cover;border:7px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35)}
 .fan img:first-child{transform:translateX(-82%) rotate(-8deg)}.fan img:last-child{transform:translateX(-18%) translateY(26px) rotate(6deg)}
+/* green block with a thin white double frame, like the mat */
+.frm{border:1px solid rgba(255,255,255,.7);border-radius:20px;padding:5px}.frm>div{border:1px solid rgba(255,255,255,.7);border-radius:16px;padding:30px 22px 22px;text-align:center}
+.frm .q{font-size:19px}
+/* photo section: picture under the words */
+.phs2{position:relative;height:440px;overflow:hidden;display:flex;align-items:flex-end}.phs2 .tx{position:relative;width:100%;text-align:center;color:#fff;padding:0 26px 34px}
+.phs2 h2{font-family:Play,serif;font-weight:500;font-size:32px;line-height:1.12}.phs2 p{font-size:15.5px;line-height:1.55;margin-top:12px;opacity:.92}
+.phs2.top{align-items:flex-start}.phs2.top .veil{background:linear-gradient(180deg,rgba(8,16,12,.82),rgba(8,16,12,.55) 60%,rgba(8,16,12,.3))}.phs2.top .tx{padding-top:40px}
+.st3{margin-top:18px;display:grid;gap:10px}.st3 div{font-family:Play,serif;font-size:19px}.st3 div b{font-family:Man;font-weight:600;font-size:12px;letter-spacing:.2em;display:block;opacity:.75;margin-bottom:2px}
 /* curtains */
 .cw{position:absolute;inset:0;z-index:20;pointer-events:none}
 .cw .c{position:absolute;top:0;bottom:0;width:51%;background-size:cover;background-position:center;transition:transform 1s var(--e)}
@@ -130,6 +139,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cw .mid{position:absolute;left:0;right:0;top:33%;text-align:center;opacity:0;transition:opacity .7s}.cw.half .mid{opacity:1}.cw.open .mid{opacity:0}
 .cw .mid img{width:96px}.cw .mid .wm{font-size:19px;letter-spacing:.26em;margin-top:22px}.cw .mid .wm small{font-size:9.5px}
 .cw.shut .c{transition-duration:.6s}
+.cw .drape{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cw.gl .c{display:none}.cw.gl.pre .bk{background:#14261d}.cw.gl.nobk .bk{display:none}.cw.gl:not(.on){visibility:hidden}.cw.gl .bk{transition:opacity .9s}.cw.gl.fade .bk{opacity:0}.cw .mid{z-index:2}
 .view{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .3s}
 </style></head>
 <body><div id="app"></div>
@@ -154,20 +165,23 @@ const HD=(right)=>`<div class="hd"><div class="wm">EVSTAFIADI<small>МАСТЕР
 const XB=to=>`<button class="ib" data-go="${to}" aria-label="Закрыть"><span class="x"></span></button>`;
 const BAR=()=>`<button class="bar" data-drop><span class="n">Глава ${ch().n}</span><b>${esc(ch().name)}</b><span class="chev"></span></button>`;
 const DROP=()=>`<div class="drop">${CH.map(c=>`<button class="it${c.n===S.ch?' on':''}" data-ch="${c.n}">${esc(c.name)}</button>`).join('')}<button class="it add" data-own>+ Своя тема</button></div>`;
+const SECS=[['top','Начало'],['ch','О чём рассказать'],['book','Посмотреть книгу'],['how','Как это работает']];
 let cur='',bookAt=0,tab='in',sheetI=-1;
 const V={
-first:()=>`<div class="full"><img src="${PH}semya.jpg" class="bgph" alt=""><div class="veil"></div>
+first:()=>`<div class="full"><img src="${PH}semya.jpg" class="bgph bl" alt=""><div class="veil"></div>
 <div class="cen"><img src="../assets/vitrine/logo-ring.svg" class="lgw" alt=""><div class="wm w">EVSTAFIADI<small>МАСТЕРСКАЯ ДИЗАЙНА</small></div>
 <div class="kick" style="margin-top:46px">Вас пригласила ${BOOK.owner}</div><h1 class="bt">${BOOK.title}</h1><div class="sl">Расскажите, что вы помните, — это станет частью книги</div></div>
 <div class="foot" style="background:none"><button class="btn wh" data-go="home" data-seen>Начать</button></div></div>`,
-home:()=>`${HD()}<button class="bar" data-drop><b>${BOOK.title}</b><span class="chev"></span></button>
-<div style="position:relative;flex:1 1 auto;display:flex;flex-direction:column;min-height:0"><div class="dim"></div>${DROP()}
-<div class="scr"><div class="hero" style="height:420px"><img src="${PH}para.jpg" alt=""><div class="sh"></div><div class="tx" style="text-align:center"><div class="kick">Книга семьи</div><h1>Расскажите, что вы помните</h1></div></div>
-<div class="blk g" style="text-align:center"><div class="q">«Каждый помнит что-то своё. Вместе получится целая книга — для детей и внуков».</div><div class="by" style="justify-content:center">${BOOK.ownerFull}</div></div>
-<div class="blk w" style="text-align:center;padding-bottom:26px"><h2 style="color:var(--g)">О чём рассказать</h2></div>
+home:()=>`${HD()}<button class="bar" data-drop><b id="secn">Начало</b><span class="chev"></span></button>
+<div style="position:relative;flex:1 1 auto;display:flex;flex-direction:column;min-height:0"><div class="dim"></div><div class="drop">${SECS.map(x=>`<button class="it${x[0]==='top'?' on':''}" data-sec="${x[0]}">${x[1]}</button>`).join('')}</div>
+<div class="scr" id="hs"><section data-s="top"><div class="hero" style="height:420px"><img src="${PH}para.jpg" alt=""><div class="sh"></div><div class="tx" style="text-align:center"><div class="kick">Книга семьи</div><h1>Расскажите, что вы помните</h1></div></div>
+<div class="blk g"><div class="frm"><div><div class="q">«Каждый помнит что-то своё. Вместе получится целая книга — для детей и внуков».</div><div class="by" style="justify-content:center">Марина Воронина</div></div></div></div></section>
+<section data-s="ch"><div class="blk w" style="text-align:center;padding-bottom:24px"><h2 style="color:var(--g)">О чём рассказать</h2><div style="font-size:15px;color:var(--mut);margin-top:8px">Выберите главу</div></div>
 ${CH.map(c=>`<button class="chap" data-ch="${c.n}"><img src="${PH+c.img}" alt=""><div class="sh"></div><div class="tx" style="text-align:center"><small>Глава ${c.n}</small><b>${esc(c.name)}</b></div></button>`).join('')}
-<div class="blk g" style="text-align:center;margin-top:4px"><button class="go" data-go="book" style="color:#fff">Посмотреть книгу</button><br><button class="go" data-go="first" style="color:#fff">Как это работает</button><br><button class="go" data-own style="color:#fff">Своя тема</button>
-<div class="endlogo"><img src="../assets/vitrine/logo-ring.svg" alt=""><div>EVSTAFIADI</div></div></div></div></div>
+<div style="text-align:center;padding:8px 0 30px"><button class="go" data-own style="color:var(--g)">Предложить свою тему</button></div></section>
+<section data-s="book"><div class="phs2"><img src="${PH}pismo.jpg" class="bgph" alt=""><div class="veil"></div><div class="tx"><div class="kick">Что уже написано</div><h2>Книга «${BOOK.title}»</h2><button class="go" data-go="book" style="color:#fff">Посмотреть книгу</button></div></div></section>
+<section data-s="how"><div class="phs2 top"><img src="${PH}chasy.jpg" class="bgph" alt=""><div class="veil"></div><div class="tx"><h2>Как это работает</h2><div class="st3"><div><b>1</b>Выберите главу</div><div><b>2</b>Напишите, как помните</div><div><b>3</b>Добавьте фото и отправьте</div></div></div></div></section>
+<div class="blk g" style="text-align:center"><div class="endlogo" style="margin-top:4px"><img src="../assets/vitrine/logo-ring.svg" alt=""><div>EVSTAFIADI</div></div></div></div></div>
 <div class="foot"><button class="btn" data-go="write">Рассказать историю</button></div>`,
 write:()=>{const d=dr();return `<div class="hd s"><div class="wm">EVSTAFIADI</div><div style="display:flex;align-items:center;gap:16px"><span class="saved" id="sv" style="opacity:0"><i></i>Сохранено</span>${XB('home')}</div></div>${BAR()}
 <div style="position:relative;flex:1 1 auto;display:flex;flex-direction:column;min-height:0"><div class="dim"></div>${DROP()}
@@ -179,7 +193,7 @@ write:()=>{const d=dr();return `<div class="hd s"><div class="wm">EVSTAFIADI</di
 <div class="dim" id="sd" style="z-index:5"></div><div class="sheet" id="sh"></div>`;},
 sent:()=>{const x=S.sent[S.sent.length-1]||{t:'',ph:[]};const im=[...(x.ph||[]).map(p=>p.src),PH+'pismo.jpg',PH+'babushka-kuhnya.jpg'].slice(0,2);return `<div class="full" style="background:var(--g);color:#fff">${HD().replace('class="hd"','class="hd gr"')}
 <div class="scr"><div class="fan"><img src="${im[1]}" alt=""><img src="${im[0]}" alt=""></div>
-<div style="text-align:center;padding:0 30px"><h2 class="bt" style="margin-top:34px">Спасибо!</h2><div class="sl" style="font-size:17px">«${esc(x.t||'Рассказ')}» — у Марины. Она поставит его в главу «${esc((CH.find(c=>c.n===x.ch)||{}).name||'')}». Если что-то поправит, вы увидите это здесь.</div>
+<div style="text-align:center;padding:0 30px"><h2 class="bt" style="margin-top:34px">Спасибо!</h2><div class="sl" style="font-size:17px">«${esc(x.t||'Рассказ')}» — у Марины. Она поставит его в главу «${esc((CH.find(c=>c.n===x.ch)||{}).name||'')}». Если что-то поправит, вы увидите это здесь.</div><div class="by" style="justify-content:center;margin-top:18px">Марина</div>
 <button class="go" data-go="book" style="color:#fff;margin-top:28px">Посмотреть книгу</button></div></div>
 <div class="foot" style="background:none"><button class="btn wh" data-go="write">Рассказать ещё</button></div></div>`;},
 book:()=>{const pages=bookPages();const p=pages[Math.min(bookAt,pages.length-1)];return `${HD()}<div class="bar" style="cursor:default"><b style="font-size:17px">Книга</b><span class="n" style="margin-left:6px">${Math.min(bookAt,pages.length-1)+1} из ${pages.length}</span></div>
@@ -207,8 +221,38 @@ function show(v,opt={}){const old=app.firstElementChild;const el=document.create
   if(old){if(opt.cut)old.remove();else{requestAnimationFrame(()=>{el.style.opacity='1';old.style.opacity='0';});setTimeout(()=>old.remove(),320);}}
   if(v==='write')setTimeout(()=>{const b=el.querySelector('.b');if(!dr().t&&!dr().b){el.querySelector('.t')?.focus();}else if(b){}},350);}
 const cw=$('#cw');
-function curtain(fn){cw.className='cw half shut';setTimeout(()=>{cw.className='cw shut';setTimeout(()=>{fn();setTimeout(()=>{cw.className='cw half';setTimeout(()=>{cw.className='cw open';},650);},250);},620);},0);}
-function curtainIn(fn){cw.className='cw open';requestAnimationFrame(()=>{cw.className='cw half shut';setTimeout(()=>{cw.className='cw shut';setTimeout(()=>{fn();setTimeout(()=>cw.className='cw half',200);setTimeout(()=>cw.className='cw open',1000);},620);},40);});}
+const DRBASE='../assets/vitrine/',DRFETCH=(u,o)=>fetch(u,o),DRCODE=()=>fetch('../app/vitrine/curtain-worker.js').then(r=>r.text());
+/* the curtains: the constructor's own cloth (app/vitrine/curtain-worker.js, unchanged) drawn here on the page. They open with
+   the same swing as in the constructor. Without a graphics card, the plain sliding curtains stay. */
+const DR=(()=>{const cv=document.createElement('canvas');cv.className='drape';let gl=null;try{gl=document.createElement('canvas').getContext('webgl');}catch(_){}
+ if(!gl)return null;let port=null,ok=false,W=innerWidth,Hh=innerHeight,st={t0c:-100,t0o:1e9,wF:0,wT:0};const now=()=>performance.now()/1000;
+ const post=m=>{try{port&&port.postMessage(m);}catch(_){}};
+ const size=()=>{W=innerWidth;Hh=innerHeight;const d=Math.min(2,devicePixelRatio||1);post({size:{W,H:Hh,bw:Math.round(W*d),bh:Math.round(Hh*d)}});};
+ const send=(m,anim)=>{if(!ok)return;size();post(Object.assign({green:true,lamps:{L:[-9999,-9999,-9999,-9999],lr:1},st,anim:!!anim,hold:false},m||{}));};
+ const spring=(x,z)=>{if(x<=0)return 0;const w=7.2,q=Math.sqrt(1-z*z);return 1-Math.exp(-z*w*x)*(Math.cos(w*q*x)+z/q*Math.sin(w*q*x));};
+ const ZC=y=>.72+(.62-.72)*y,SC=1.5,SO=1.78,WC=k=>W/2+W*(k<0?44:6)/1600;
+ const shut=wF=>{const thr=(W-2*wF+W*8/1600)/(WC(-1)+WC(1)-2*wF);let last=0;for(let t=0;t<4;t+=1/120)for(let j=0;j<=10;j++){const y=j/10,c=spring((t-0.24*Math.pow(y,1.2))/0.95,ZC(y));if(c<thr){last=t;break;}}return last+1/60;};
+ const settle=()=>{const d=WC(-1)-st.wT;let last=0;for(let t=0;t<5;t+=1/60)for(let j=0;j<=10;j++){const y=j/10,o=spring((t-0.24*Math.pow(y,1.2))/1.05,ZC(y));if(Math.abs(1-o)*d>0.4){last=t;break;}}return last+1/30;};
+ const glide=(a,b)=>{let last=0;for(let t=0;t<5;t+=1/120)for(let j=0;j<=10;j++){const y=j/10,c=spring((t-0.24*Math.pow(y,1.2))/0.95,ZC(y));if(Math.abs(1-c)*Math.abs(b-a)>0.4){last=t;break;}}return last+1/30;};
+ /* the cloth moves by itself while anim is on; at the end it is drawn once where it stands */
+ let tick=0;const loop=(ms,w)=>{const k=++tick;send({},true);setTimeout(()=>{if(k!==tick)return;if(w!=null)st={t0c:-100,t0o:-100,wF:w,wT:w};send({draw:0},false);},ms);};
+ const API={ready:null,
+  /* shut from where they stand; cb once they meet */
+  close(cb){const w=st.wT;st={t0c:now(),t0o:1e9,wF:w,wT:w,sc:SC};const t=shut(w)/SC+.03;send({},true);setTimeout(()=>cb&&cb(),t*1000);},
+  /* open to width w at each side (0 = gone); cb once still */
+  open(w,cb){st=Object.assign({},st,{wT:w,t0o:now()});const t=settle()/SO;loop(t*1000+60,w);setTimeout(()=>cb&&cb(),t*1000);},
+  /* from one open width to another, with the same swing */
+  move(w,cb){const a=st.wT;st={t0c:now(),t0o:1e9,wF:a,wT:w,wc:w};const t=glide(a,w);loop(t*1000+60,w);setTimeout(()=>cb&&cb(),t*1000);}};
+ API.ready=new Promise(res=>{const onMsg=d=>{if(d&&d.ready){ok=true;st={t0c:-100,t0o:1e9,wF:0,wT:0};send({draw:0});res(true);}};
+  const run=code=>{const fake={postMessage:onMsg,requestAnimationFrame:requestAnimationFrame.bind(window),onmessage:null};
+   new Function('self','fetch',code)(fake,DRFETCH);port={postMessage:m=>{fake.onmessage&&fake.onmessage({data:m});}};
+   cw.appendChild(cv);post({init:true,canvas:cv,base:DRBASE,origin:performance.timeOrigin});size();};
+  DRCODE().then(run).catch(()=>res(false));setTimeout(()=>res(false),5000);});
+ addEventListener('resize',()=>{if(ok)send({draw:0});});return API;})();
+function curtainCss(fn){cw.className='cw half shut';setTimeout(()=>{cw.className='cw shut';setTimeout(()=>{fn();setTimeout(()=>{cw.className='cw half';setTimeout(()=>{cw.className='cw open';},650);},250);},620);},0);}
+/* a change of screen through the menu: the curtains close, the screen changes behind them, they open again */
+function curtain(fn){if(!DR||!cw.classList.contains('gl'))return curtainCss(fn);cw.classList.add('on','nobk');DR.close(()=>{fn();setTimeout(()=>DR.open(0,()=>cw.classList.remove('on','nobk')),250);});}
+const curtainIn=curtain;
 function toast(t){let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';document.body.appendChild(e);}e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200);}
 function side(){const s=document.createElement('div');s.className='side';s.innerHTML=`<div class="hd"><div class="wm">EVSTAFIADI<small>МАСТЕРСКАЯ ДИЗАЙНА</small></div><button class="ib" data-x aria-label="Закрыть"><span class="x"></span></button></div>
 <button class="li" data-to="home">Книга семьи<small>${BOOK.title}</small></button><button class="li" data-to="write">Мой рассказ<small>${S.sent.length?S.sent.length+' отправлено':''}</small></button><button class="li" data-to="book">Посмотреть книгу<small></small></button><button class="li" data-to="author">Вид автора<small>пример</small></button>
@@ -216,12 +260,17 @@ function side(){const s=document.createElement('div');s.className='side';s.inner
  document.body.appendChild(s);requestAnimationFrame(()=>s.classList.add('on'));const close=()=>{s.classList.remove('on');setTimeout(()=>s.remove(),460);};
  s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x!==undefined)return close();if(b.dataset.reset!==undefined){localStorage.removeItem(K);location.reload();return;}
   const to=b.dataset.to;if(to){close();if(to!==cur)curtainIn(()=>{bookAt=0;show(to,{cut:true});});}};}
-function wire(el){
+function secWatch(el){const sc=el.querySelector('#hs');if(!sc)return;const nm=el.querySelector('#secn');const ss=[...sc.querySelectorAll('section')];
+ sc.addEventListener('scroll',()=>{const y=sc.scrollTop+90;let c=ss[0];for(const x of ss)if(x.offsetTop<=y)c=x;const t=(SECS.find(v=>v[0]===c.dataset.s)||SECS[0])[1];
+  if(nm.textContent!==t){nm.style.opacity='0';setTimeout(()=>{nm.textContent=t;nm.style.opacity='1';},180);}
+  el.querySelectorAll('.drop .it').forEach(b=>b.classList.toggle('on',b.dataset.sec===c.dataset.s));},{passive:true});}
+function wire(el){secWatch(el);
  el.addEventListener('click',e=>{const b=e.target.closest('button,[data-ph]');if(!b)return;const d=b.dataset;
   if(d.seen!==undefined){S.seen=true;save();}
   if(d.go==='side')return side();
   if(d.drop!==undefined)return drop(el);
   if(d.ch){const n=+d.ch;if(cur==='write'){if(n===S.ch)return drop(el,false);drop(el,false);curtain(()=>{S.ch=n;save();show('write',{cut:true});});return;}S.ch=n;save();return show('write');}
+  if(d.sec){drop(el,false);const t=el.querySelector('section[data-s="'+d.sec+'"]');el.querySelector('#hs').scrollTo({top:t.offsetTop,behavior:'smooth'});return;}
   if(d.own!==undefined){drop(el,false);toast('Своя тема: напишите название — Марина поставит её в книгу');return;}
   if(d.go){if(d.dropnow!==undefined){show('write');setTimeout(()=>drop(app.lastElementChild),400);return;}return show(d.go);}
   if(d.add!==undefined){sheetI=-1;$('#file').click();return;}
@@ -260,5 +309,8 @@ function send(){if(!sendable())return;const d=dr();S.sent.push({ch:S.ch,t:d.t,h:
 if(window.visualViewport){const vv=visualViewport;const fit=()=>{const k=Math.max(0,innerHeight-vv.height-vv.offsetTop);document.body.style.bottom=k+'px';const el=app.lastElementChild;if(el&&cur==='write')keepCaret(el);};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);}
 /* entry: the curtains, our sign between them, then the book */
 show(S.seen?'home':'first',{cut:true});
-cw.className='cw';setTimeout(()=>cw.className='cw half',350);setTimeout(()=>cw.className='cw open',1700);
+/* entry: closed curtains, they part a little onto our sign, then open wholly */
+const cssIn=()=>{cw.className='cw';setTimeout(()=>cw.className='cw half',350);setTimeout(()=>cw.className='cw open',1700);};
+if(!DR)cssIn();else{cw.className='cw gl on pre';DR.ready.then(ok=>{if(!ok)return cssIn();cw.classList.remove('pre');setTimeout(()=>{DR.open(Math.round(innerWidth*.22),()=>{});setTimeout(()=>cw.classList.add('half'),350);},250);
+ setTimeout(()=>{cw.classList.remove('half');cw.classList.add('fade');DR.move(0,()=>cw.classList.remove('on','fade'));},2600);});}
 </script></body></html>
