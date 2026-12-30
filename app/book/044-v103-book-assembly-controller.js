@@ -2722,7 +2722,8 @@
     // v285: for the check that «Так ляжет» (one chapter laid out alone) equals the same chapter in the whole book
     structure:()=>structure,
     // v416: the first spread a section's pages lie on (-1: none) — the draft finds its place by section where it has no words to find
-    secSpread:id=>bookSpreads.findIndex(sp=>sp?.left?.sectionId===id||sp?.right?.sectionId===id),
+    secSpread:id=>{const i=bookSpreads.findIndex(sp=>sp?.left?.sectionId===id||sp?.right?.sectionId===id);if(i>=0)return i;
+      /* v420: the tree, voices, recipes, interview and timeline are built without a section's number: known by their own sheet */const m={'family-tree':'TREE',voices:'VOICES',recipes:'RECIPE',interview:'INTERVIEW',timeline:'TIMELINE'}[id];return m?bookSpreads.findIndex(sp=>String(sp?.master||'').includes('SPREAD')&&String(sp.master).includes(m)):-1;},
     /* v420: what lies on each spread, by number and not by words: the letters of the chapter it carries (counted from the chapter's start), its
        photographs, its documents, its sections. A composition only decides where these stand; the numbers stay — the draft finds its place by them */
     marks(){if(markOf.book===bookSpreads)return markOf.m;const L=new Map(),lets=(src,at)=>{let c=L.get(src);if(!c)L.set(src,c=new Map());if(!c.has(at))c.set(at,String(src.text||'').slice(0,at).replace(/\u2063[^\u2063]*(\u2063|$)/g,'').replace(/[^\p{L}\p{N}]+/gu,'').length);return c.get(at);};
